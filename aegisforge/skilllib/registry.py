@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -33,6 +34,9 @@ ALLOWED_RISK_LEVELS = {"none", "low", "moderate", "high", "critical"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 REGISTRY_FILES = ("skills.json", "domains.json", "capabilities.json", "aliases.json")
+MANIFEST_FILE = "manifest.json"
+MANIFEST_SCHEMA_VERSION = "1.0.0"
+REGISTRY_SCHEMA_VERSION = "1.1.0"
 UNSAFE_BODY_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b(?:curl|wget)[^\n|]*\|\s*(?:ba)?sh\b", "pipes downloaded content directly into a shell"),
     (r"\brm\s+-rf\s+/(?:\s|$)", "contains destructive root deletion"),
@@ -207,7 +211,7 @@ def registry_document(records: Iterable[SkillRecord]) -> dict[str, Any]:
         data = asdict(record)
         data.pop("metadata", None)
         items.append(data)
-    return {"schema_version": "1.1.0", "count": len(items), "skills": items}
+    return {"schema_version": REGISTRY_SCHEMA_VERSION, "count": len(items), "skills": items}
 
 
 def write_registry(root: str | Path, records: Iterable[SkillRecord]) -> Path:
@@ -232,21 +236,71 @@ def write_registry(root: str | Path, records: Iterable[SkillRecord]) -> Path:
     for mapping, filename in ((domains, "domains.json"), (capabilities, "capabilities.json"), (aliases, "aliases.json")):
         normalized = {key: sorted(value) if isinstance(value, list) else value for key, value in sorted(mapping.items())}
         (directory / filename).write_text(json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    source_digest, source_count = source_fingerprint(root)
+    manifest = {
+        "schema_version": MANIFEST_SCHEMA_VERSION,
+        "registry_schema_version": REGISTRY_SCHEMA_VERSION,
+        "source_count": source_count,
+        "source_digest": source_digest,
+        "outputs": {filename: _file_sha256(directory / filename) for filename in REGISTRY_FILES},
+    }
+    (directory / MANIFEST_FILE).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return output
 
 
+def _file_sha256(path: Path) -> str:
+    # Normalize CRLF so a Windows checkout with core.autocrlf hashes the same as LF.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
+def source_fingerprint(root: str | Path) -> tuple[str, int]:
+    """Return a SHA-256 digest over every ``skills/**/SKILL.md`` and the file count.
+
+    The digest covers each file's path relative to the root and the SHA-256 of
+    its bytes (CRLF read as LF), in sorted path order. It does not depend on modification times,
+    so it gives the same answer after ``git clone``, a zip extraction, or ``touch``.
+    """
+    root = Path(root).resolve()
+    entries = sorted(
+        (path.relative_to(root).as_posix(), _file_sha256(path))
+        for path in (root / "skills").rglob("SKILL.md")
+        if path.is_file()
+    )
+    digest = hashlib.sha256()
+    for relative, file_digest in entries:
+        digest.update(relative.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(file_digest.encode("ascii"))
+        digest.update(b"\n")
+    return digest.hexdigest(), len(entries)
+
+
 def registry_is_fresh(root: str | Path) -> bool:
-    """Return whether every generated registry index is present and current."""
+    """Return whether the generated registry matches the current skill sources.
+
+    Fresh means: ``registry/manifest.json`` exists, was written by this registry
+    schema, records the digest of the current ``SKILL.md`` files, and every
+    generated index still has the digest recorded in the manifest.
+    """
     root = Path(root).resolve()
     registry_dir = root / "registry"
-    generated = [registry_dir / filename for filename in REGISTRY_FILES]
-    if not all(path.is_file() for path in generated):
+    try:
+        manifest = json.loads((registry_dir / MANIFEST_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return False
-    source_paths = list((root / "skills").rglob("SKILL.md"))
-    if not source_paths:
+    if not isinstance(manifest, dict) or manifest.get("registry_schema_version") != REGISTRY_SCHEMA_VERSION:
         return False
-    newest_source = max(path.stat().st_mtime_ns for path in source_paths)
-    return all(path.stat().st_mtime_ns >= newest_source for path in generated)
+    outputs = manifest.get("outputs")
+    if not isinstance(outputs, dict) or set(outputs) != set(REGISTRY_FILES):
+        return False
+    for filename in REGISTRY_FILES:
+        path = registry_dir / filename
+        if not path.is_file() or _file_sha256(path) != outputs[filename]:
+            return False
+    source_digest, source_count = source_fingerprint(root)
+    if source_count == 0:
+        return False
+    return bool(manifest.get("source_digest") == source_digest and manifest.get("source_count") == source_count)
 
 
 def load_registry(root: str | Path) -> list[SkillRecord]:

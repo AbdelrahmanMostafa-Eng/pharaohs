@@ -23,7 +23,7 @@ Most agent frameworks optimize for code generation alone. AegisForge adds the mi
 | Explainable discovery | Search results include the keywords, domains, or metadata that caused a match. |
 | Conservative routing | Routing prefers stable and lower-risk skills over experimental, deprecated, or archived skills. |
 | Repository validation | Validation checks required repository files, structured skill metadata, duplicate IDs, semantic versions, required sections, and JSON syntax. |
-| Registry generation | Indexing writes `registry/skills.json`, domain indexes, capability indexes, and aliases. |
+| Registry generation | Indexing writes `registry/skills.json`, domain indexes, capability indexes, aliases, and `registry/manifest.json`. The manifest records SHA-256 digests of the sources and outputs; `doctor` and `validate` compare content, not modification times. |
 | Ecosystem intelligence | `quality`, `duplicates`, `coverage`, and `relationships` provide explainable maintenance signals without deleting specialized skills. |
 | Packs and portability | Curated packs are validated against the registry; `export` produces reproducible Claude Code, Cursor, Codex, or generic bundles. |
 | Contributor experience | `create-skill` scaffolds a safe draft and CI checks tests, schemas, indexes, packs, relationships, and package builds. |
@@ -97,7 +97,7 @@ The generated catalog contains many experimental scaffolds by design. The catalo
 AGENTS.md                 Project bootstrap and agent operating rules
 skills/                   Canonical skill packages
 schemas/                  Machine-readable task and skill contracts
-registry/                 Generated skill, domain, capability, and alias indexes
+registry/                 Generated skill, domain, capability, and alias indexes, plus a digest manifest
 aegisforge/               Risk engine, unified CLI, validator, and skill runtime
 catalog/                  Canonical filename inventory for catalog generation
 tools/                    Catalog and migration utilities

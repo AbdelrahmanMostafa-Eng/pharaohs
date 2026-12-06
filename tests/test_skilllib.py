@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -118,6 +120,72 @@ class SkillLibraryTests(unittest.TestCase):
             self.assertTrue(registry_is_fresh(root))
             (root / "registry" / "domains.json").unlink()
             self.assertFalse(registry_is_fresh(root))
+
+    def _indexed_root(self, directory: str) -> tuple[Path, Path]:
+        root = Path(directory)
+        path = root / "skills" / "testing" / "example-skill" / "SKILL.md"
+        path.parent.mkdir(parents=True)
+        path.write_text(VALID_SKILL, encoding="utf-8")
+        records, _ = discover(root)
+        write_registry(root, records)
+        return root, path
+
+    def test_registry_freshness_ignores_modification_times(self):
+        # A fresh git clone or a zip extraction gives files arbitrary mtimes.
+        with tempfile.TemporaryDirectory() as directory:
+            root, _ = self._indexed_root(directory)
+            for generated in (root / "registry").glob("*.json"):
+                os.utime(generated, (978_307_200, 978_307_200))  # 2001-01-01
+            self.assertTrue(registry_is_fresh(root))
+
+    def test_registry_freshness_detects_content_change_with_old_mtime(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, path = self._indexed_root(directory)
+            path.write_text(VALID_SKILL.replace("Do an example task.", "Do a changed task."), encoding="utf-8")
+            os.utime(path, (978_307_200, 978_307_200))
+            self.assertFalse(registry_is_fresh(root))
+
+    def test_registry_freshness_detects_added_and_removed_skills(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, path = self._indexed_root(directory)
+            extra = root / "skills" / "testing" / "second-skill" / "SKILL.md"
+            extra.parent.mkdir(parents=True)
+            extra.write_text(VALID_SKILL.replace("test.example-skill", "test.second-skill").replace("example-skill", "second-skill"), encoding="utf-8")
+            self.assertFalse(registry_is_fresh(root))
+            extra.unlink()
+            self.assertTrue(registry_is_fresh(root))
+            path.unlink()
+            self.assertFalse(registry_is_fresh(root))
+
+    def test_registry_freshness_detects_hand_edited_index(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, _ = self._indexed_root(directory)
+            skills_json = root / "registry" / "skills.json"
+            skills_json.write_text(skills_json.read_text(encoding="utf-8").replace("Do an example task.", "Edited."), encoding="utf-8")
+            self.assertFalse(registry_is_fresh(root))
+
+    def test_registry_freshness_ignores_line_ending_conversion(self):
+        # git on Windows with core.autocrlf rewrites LF to CRLF on checkout.
+        with tempfile.TemporaryDirectory() as directory:
+            root, path = self._indexed_root(directory)
+            for target in [path, *(root / "registry").glob("*.json")]:
+                target.write_bytes(target.read_bytes().replace(b"\n", b"\r\n"))
+            self.assertTrue(registry_is_fresh(root))
+
+    def test_registry_without_manifest_is_stale(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, _ = self._indexed_root(directory)
+            (root / "registry" / "manifest.json").unlink()
+            self.assertFalse(registry_is_fresh(root))
+
+    def test_registry_manifest_records_source_and_output_digests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, _ = self._indexed_root(directory)
+            manifest = json.loads((root / "registry" / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["source_count"], 1)
+            self.assertRegex(manifest["source_digest"], r"^[0-9a-f]{64}$")
+            self.assertEqual(sorted(manifest["outputs"]), ["aliases.json", "capabilities.json", "domains.json", "skills.json"])
+            self.assertNotIn("generated_at", manifest)  # deterministic output, no timestamps
 
     def test_route_prefers_stable_low_risk_skill(self):
         with tempfile.TemporaryDirectory() as directory:

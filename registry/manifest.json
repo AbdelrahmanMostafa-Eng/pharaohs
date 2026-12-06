@@ -1,0 +1,12 @@
+{
+  "outputs": {
+    "aliases.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "capabilities.json": "16317ee1437246509baf68cec1bc4e610ee19b67a8dbff230aa2778380b40fe0",
+    "domains.json": "493177092c57f78b62f64806f17df165985ecf20e8ee29552ae6cfe37b72cc47",
+    "skills.json": "4ad20e4bc92e17c385e3b0c24cbec83ef7845ba774d11f3f9bbeed3b77a0cb80"
+  },
+  "registry_schema_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "source_count": 2933,
+  "source_digest": "c4613a0015c0924de58ea13c47ab50aba53c3371858fc57617f4c6cc08753a38"
+}
