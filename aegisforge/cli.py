@@ -40,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
     assess_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON (default)")
     assess_parser.add_argument("--human", action="store_true", help="emit readable human-oriented output")
     assess_parser.add_argument("--pretty", action="store_true", help="compatibility alias for JSON output")
+    assess_parser.add_argument(
+        "--explain",
+        action="store_true",
+        help="print the readable report plus every signal, including negated and mentioned ones",
+    )
 
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -125,19 +130,28 @@ def _run_assess(args: argparse.Namespace) -> int:
     if not text:
         raise SystemExit("assess requires a task description")
     result = assess(text).to_dict()
-    if args.json or not getattr(args, "human", False):
+    explain = getattr(args, "explain", False)
+    if not explain and (args.json or not getattr(args, "human", False)):
         _json_print(result)
-    else:
-        print(f"Risk: {result['risk_level'].upper()}")
-        print(f"Workflow: {result['workflow']}")
-        print(f"Task type: {result['task_type']}")
-        print(f"Confirmation required: {'yes' if result['requires_confirmation'] else 'no'}")
-        print("Reasons:")
-        for reason in result["reasons"]:
-            print(f"  - {reason}")
-        print("Required controls:")
-        for control in result["required_controls"]:
-            print(f"  - {control}")
+        return 0
+    print(f"Risk: {result['risk_level'].upper()}")
+    print(f"Workflow: {result['workflow']}")
+    print(f"Task type: {result['task_type']}")
+    print(f"Confirmation required: {'yes' if result['requires_confirmation'] else 'no'}")
+    print("Reasons:")
+    for reason in result["reasons"]:
+        print(f"  - {reason}")
+    print("Required controls:")
+    for control in result["required_controls"]:
+        print(f"  - {control}")
+    if explain:
+        print("Signals:")
+        if not result["signals"]:
+            print("  (none)")
+        for signal in result["signals"]:
+            state = "negated" if signal["negated"] else "mentioned" if signal["mentioned"] else "active"
+            start, end = signal["span"]
+            print(f"  - [{state}] {signal['id']} ({signal['level']}) chars {start}-{end}: {signal['text']!r}")
     return 0
 
 

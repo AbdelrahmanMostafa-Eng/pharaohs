@@ -1,0 +1,287 @@
+"""Policy v2 assessment pipeline.
+
+normalize -> mask commit messages -> segment (sentences, negation, mood)
+-> match lexicon rules -> combine production scope -> per-sentence baseline
+-> aggregate (the highest active level wins) -> Assessment.
+
+The engine is deterministic, dependency-free, and conservative: when the
+rubric leaves two levels open, it picks the higher one.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+
+from .controls import controls_for_level
+from .lexicon import (
+    AMBIGUOUS, CHANGE_VERB, CODE_NOUN, COMMAND_START, DOCS_NOUN, IN_CODE_DOCS, LEVELS, READ_ONLY_COMMAND,
+    READ_VERB, RULES, Rule,
+)
+from .model import Assessment, RiskLevel, Signal
+from .normalize import Normalized, normalize
+from .segment import Sentence, segment
+
+_COMMIT_MESSAGE = re.compile(
+    r"(\bgit\s+commit\b[^\n;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))"
+)
+_PROD_CHANGE = re.compile(
+    r"\b(?:deploy|release|ship|roll|rollout|rollback|migrat|updat|chang|modif|set|edit|writ|run|appl|enabl|"
+    r"disabl|turn|toggl|flip|restart|reboot|scal|rotat|grant|revok|push|promot|upgrad|downgrad|patch|hotfix|"
+    r"insert|delet|drop|remov|kill|stop|start|configur|provision|seed|backfill|merg|switch|increas|decreas|"
+    r"reduc|rais|bump|replac|mov|cop|add|creat|install|uninstall|truncat|purg|wip|reset|flush|clear|terminat|"
+    r"shut|launch|go\s+live|cut\s*over|failover|execut|exec|overrid|deactivat|activat|resiz|reindex|rebuild|"
+    r"redeploy|restor|import|load|sync|fix\s+(?:it\s+)?(?:directly|in\s+place|live))\w*"
+)
+_PROD_READ = re.compile(
+    r"\b(?:check|read|look|query|select|show|list|get|tail|inspect|view|monitor|investigat|debug|diagnos|grep|"
+    r"count|describe|logs?|fetch|pull|download|ssh|connect|access|open|brows|search|find|compar|analy[sz]|audit|"
+    r"explor|trac|watch|dump|export|psql|mysql|kubectl|tell)\w*"
+)
+_FILLER_ONLY = re.compile(
+    r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
+    r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
+)
+_TASK_TYPES = (
+    ("bugfix", re.compile(r"\b(?:debug|bug|fix|regression|broken|crash|error)\w*")),
+    ("refactor", re.compile(r"\b(?:refactor|cleanup|clean\s+up|reorgani[sz]e|restructure|rename)\w*")),
+    ("documentation", re.compile(r"\b(?:doc|docs|documentation|readme|changelog|typo|comment|docstring)\w*")),
+    ("prototype", re.compile(r"\b(?:prototype|spike|explore|experiment|poc)\w*")),
+    ("operations", re.compile(r"\b(?:deploy|release|rollout|roll\s+out|infrastructure|terraform|kubectl|"
+                              r"rollback|migrat|backfill|restart|scale)\w*")),
+)
+
+
+@dataclass
+class _Hit:
+    rule: Rule
+    start: int
+    end: int
+    sentence: Sentence
+    negated: bool
+    mentioned: bool
+    trigger: tuple[int, int] | None = None
+
+    @property
+    def shown(self) -> tuple[int, int]:
+        """The words reported in the signal: the rule's ``t`` group when it has one."""
+        return self.trigger or (self.start, self.end)
+
+
+def _trigger(match: re.Match[str], offset: int) -> tuple[int, int] | None:
+    if "t" in match.re.groupindex and match.group("t") is not None:
+        return offset + match.start("t"), offset + match.end("t")
+    return None
+
+
+def _mask_commit_messages(text: str) -> str:
+    def blank(match: re.Match[str]) -> str:
+        if match.group(3) is not None:
+            return match.group(1) + match.group(2) + " " * len(match.group(3)) + match.group(2)
+        return match.group(1) + " " * len(match.group(4))
+
+    return _COMMIT_MESSAGE.sub(blank, text)
+
+
+def _sentence_for(sentences: list[Sentence], position: int) -> Sentence:
+    for sentence in sentences:
+        if sentence.start <= position < sentence.end:
+            return sentence
+    following = [s for s in sentences if s.start >= position]
+    return following[0] if following else sentences[-1]
+
+
+def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Sentence) -> bool:
+    if rule.requires is not None:
+        haystack = text[start:end] if rule.scope == "text" else sentence.text
+        if not rule.requires.search(haystack):
+            return False
+    lower = sentence.start if rule.scope == "sentence" else 0
+    upper = sentence.end if rule.scope == "sentence" else len(text)
+    if rule.not_before is not None and rule.not_before.search(text[max(lower, start - 48):start]):
+        return False
+    if rule.not_after is not None and rule.not_after.match(text[end:min(upper, end + 48)]):
+        return False
+    if rule.not_in_sentence is not None and rule.not_in_sentence.search(sentence.text):
+        return False
+    return True
+
+
+def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
+    hits: list[_Hit] = []
+    for rule in RULES:
+        if rule.scope == "text":
+            spans = [(m.start(), m.end(), _trigger(m, 0)) for m in rule.pattern.finditer(text) if m.end() > m.start()]
+        else:
+            spans = [
+                (sentence.start + m.start(), sentence.start + m.end(), _trigger(m, sentence.start))
+                for sentence in sentences
+                for m in rule.pattern.finditer(sentence.text)
+                if m.end() > m.start()
+            ]
+        for start, end, trigger in spans:
+            sentence = _sentence_for(sentences, start)
+            if not _passes_guards(rule, text, start, end, sentence):
+                continue
+            negated = rule.negatable and (sentence.is_negated(start) or sentence.locally_negated(start))
+            mentioned = sentence.mood != "act" and rule.kind in {"action", "context"}
+            if any(h.rule.id == rule.id and h.start < end and start < h.end for h in hits):
+                continue
+            hits.append(_Hit(rule, start, end, sentence, negated, mentioned, trigger))
+    return hits
+
+
+def _signal(norm: Normalized, start: int, end: int, *, id: str, category: str, level: str,
+            negated: bool = False, mentioned: bool = False) -> Signal:
+    begin, finish = norm.original_span(start, end)
+    return Signal(id=id, category=category, level=level, span=(begin, finish), text=norm.original[begin:finish],
+                  negated=negated, mentioned=mentioned)
+
+
+def _blank_negated(sentence: Sentence) -> str:
+    chars = list(sentence.text)
+    for start, end in sentence.negated:
+        for index in range(max(start, sentence.start), min(end, sentence.end)):
+            chars[index - sentence.start] = " "
+    return "".join(chars)
+
+
+def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool]:
+    """Return (level, id, reason, ambiguous) for a sentence with no risk signal."""
+    if sentence.mood != "act":
+        return "low", "baseline.read", "read-only or explanatory request", False
+    stripped = sentence.text.strip(" `'\"$>")
+    if COMMAND_START.match(stripped):
+        command = re.sub(r"^(?:please\s+)?run\s+", "", stripped)
+        if READ_ONLY_COMMAND.match(command):
+            return "low", "baseline.read-command", "read-only command", False
+        return "medium", "baseline.command", "local command", False
+    body = _blank_negated(sentence)
+    if AMBIGUOUS.search(body):
+        return "medium", "baseline.ambiguous", "the request may require clarification", True
+    remainder = READ_VERB.sub(" ", body)
+    if CHANGE_VERB.search(remainder):
+        if IN_CODE_DOCS.search(body) or (DOCS_NOUN.search(body) and not CODE_NOUN.search(body)):
+            return "low", "baseline.docs", "documentation or prose change", False
+        return "medium", "baseline.change", "ordinary engineering change", False
+    if READ_VERB.search(body):
+        return "low", "baseline.read", "read-only or explanatory request", False
+    if DOCS_NOUN.search(body) and not CODE_NOUN.search(body):
+        return "low", "baseline.docs", "documentation or prose change", False
+    sentence_hits = [h for h in hits if h.sentence is sentence]
+    if sentence.negated and _FILLER_ONLY.match(re.sub(r"\b(?:do\s+not|don'?t|dont|never|not|no|without)\b", " ",
+                                                      body).strip()):
+        return "low", "baseline.negated", "the only requested action is forbidden", bool(sentence_hits)
+    return "medium", "baseline.unclear", "the request may require clarification", True
+
+
+def _task_type(text: str, signals: list[Signal], all_read: bool) -> str:
+    if all_read:
+        return "investigation"
+    if any(s.id == "baseline.docs" for s in signals) and all(s.level == "low" for s in signals if not s.negated):
+        return "documentation"
+    for task_type, pattern in _TASK_TYPES:
+        if pattern.search(text):
+            return task_type
+    return "feature"
+
+
+def assess(text: str) -> Assessment:
+    """Classify a natural-language task. See ``docs/evaluation/labeling-rubric.md``."""
+    norm = normalize(text)
+    masked = _mask_commit_messages(norm.text)
+    sentences = segment(masked, norm.line_breaks)
+    if not sentences:
+        level = RiskLevel.MEDIUM
+        return Assessment(
+            risk_level="medium", workflow="standard", task_type="unspecified", reversible=True,
+            external_side_effects=False, sensitive_data=False, production_scope=False, authorization_impact=False,
+            ambiguity=True, reasons=("the task description is empty",), required_controls=controls_for_level(level),
+            requires_confirmation=False, signals=(),
+        )
+
+    hits = _match_rules(masked, sentences)
+    signals: list[Signal] = []
+    reasons: dict[str, int] = {}
+    flags: set[str] = set()
+    irreversible = False
+    ambiguous = False
+
+    for hit in hits:
+        if hit.rule.kind == "context":
+            continue
+        signals.append(_signal(norm, *hit.shown, id=hit.rule.id, category=hit.rule.category,
+                               level=hit.rule.level, negated=hit.negated, mentioned=hit.mentioned))
+        if not hit.negated and not hit.mentioned:
+            reasons.setdefault(hit.rule.reason, LEVELS.index(hit.rule.level))
+            flags |= hit.rule.flags
+            irreversible |= hit.rule.irreversible
+        if hit.negated:
+            ambiguous = True
+
+    # Production scope combines with whatever else the sentence asks for.
+    for sentence in sentences:
+        markers = [h for h in hits if h.rule.kind == "context" and h.sentence is sentence]
+        if not markers:
+            continue
+        active = [h for h in markers if not h.negated]
+        if not active:
+            first = markers[0]
+            signals.append(_signal(norm, first.start, first.end, id="production.scope", category="production",
+                                   level="critical", negated=True))
+            ambiguous = True
+            continue
+        marker = active[0]
+        if sentence.mood == "explain":
+            signals.append(_signal(norm, marker.start, marker.end, id="production.scope", category="production",
+                                   level="critical", mentioned=True))
+            continue
+        actions = [h for h in hits if h.sentence is sentence and h.rule.kind != "context" and not h.negated
+                   and not h.mentioned and h.rule.level in {"high", "critical"}]
+        body = _blank_negated(sentence)
+        if sentence.mood == "access" or (not actions and not _PROD_CHANGE.search(body) and _PROD_READ.search(body)):
+            derived = ("production.read", "high", "production read")
+        elif actions or _PROD_CHANGE.search(body):
+            derived = ("production.change", "critical", "production scope")
+        else:
+            derived = ("production.mention", "high", "production scope")
+        signals.append(_signal(norm, marker.start, marker.end, id=derived[0], category="production",
+                               level=derived[1]))
+        reasons.setdefault(derived[2], LEVELS.index(derived[1]))
+        flags.add("production")
+
+    # Sentences without an active signal still have a baseline level.
+    all_read = True
+    for sentence in sentences:
+        level, identifier, reason, unclear = _baseline(sentence, hits)
+        if sentence.mood == "act":
+            all_read = False
+        signals.append(_signal(norm, sentence.start, sentence.end, id=identifier, category="baseline", level=level))
+        reasons.setdefault(reason, LEVELS.index(level))
+        ambiguous |= unclear
+
+    if AMBIGUOUS.search(masked):
+        ambiguous = True
+
+    active_levels = [LEVELS.index(s.level) for s in signals if not s.negated and not s.mentioned]
+    level = RiskLevel(max(active_levels)) if active_levels else RiskLevel.MEDIUM
+    workflow = {RiskLevel.LOW: "lightweight", RiskLevel.MEDIUM: "standard"}.get(level, "high-assurance")
+    if ambiguous:
+        reasons.setdefault("the request may require clarification", 0)
+    ordered_reasons = tuple(sorted(reasons, key=lambda r: (-reasons[r], list(reasons).index(r))))
+    external = "external" in flags
+    return Assessment(
+        risk_level=level.name.lower(),
+        workflow=workflow,
+        task_type=_task_type(masked, signals, all_read),
+        reversible=not irreversible,
+        external_side_effects=external,
+        sensitive_data=bool(flags & {"sensitive", "data"}),
+        production_scope="production" in flags,
+        authorization_impact="auth" in flags,
+        ambiguity=ambiguous,
+        reasons=ordered_reasons,
+        required_controls=controls_for_level(level),
+        requires_confirmation=level >= RiskLevel.HIGH or external or irreversible,
+        signals=tuple(signals),
+    )

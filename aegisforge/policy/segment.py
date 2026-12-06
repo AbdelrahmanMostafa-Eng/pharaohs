@@ -1,0 +1,157 @@
+"""Sentence segmentation, negation scope, and request mood.
+
+All offsets refer to the normalized text produced by :mod:`.normalize`.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import re
+
+# Verbs that start a new instruction when they follow "and" or a comma.
+ACTION_VERBS = (
+    "add|apply|archive|announce|assign|backfill|bump|cat|change|charge|chmod|chown|clean|clear|close|commit|copy|"
+    "create|curl|delete|deploy|destroy|disable|downgrade|drop|edit|email|empty|enable|exec|execute|export|fix|"
+    "flush|force-push|format|give|git|grant|helm|import|install|kill|kubectl|leak|merge|migrate|move|notify|npm|"
+    "nuke|open|paste|pip|pipe|post|print|psql|publish|purge|push|rebuild|redeploy|refactor|refund|release|remove|"
+    "rename|replace|rerun|reset|restart|revoke|rm|roll|rollback|rotate|run|scale|seed|send|set|share|ship|source|"
+    "start|stop|sudo|tag|terminate|terraform|tidy|transfer|truncate|turn|tweet|update|upgrade|upload|wget|wipe|write"
+)
+
+_HARD_BOUNDARY = re.compile(r"(?:(?<!\be\.g)(?<!\bi\.e)(?<!\betc)(?<!\bvs)[.!?]+(?=\s|$)|;|&&|\|\||(?<=\s)-(?=\s))")
+_SOFT_BOUNDARY = re.compile(
+    r",?\s+(?:and\s+)?then\s+|\s+and\s+also\s+|,?\s+after\s+that,?\s+|,?\s+afterwards,?\s+|,?\s+finally,?\s+"
+    r"|,?\s+once\s+(?:that'?s|that\s+is|it'?s|it\s+is)\s+(?:done|green|merged|passing|finished)\b,?\s*"
+    rf"|(?:,\s+(?:and\s+)?|\s+and\s+)(?=(?:{ACTION_VERBS})\b)"
+)
+_LIST_CONTEXT = re.compile(r"\b(?:between|compare|comparing|versus|vs|both|either|difference)\b")
+
+_NEGATION_CUE = re.compile(
+    r"(?<![\w-])(?:do\s+not|don'?t|dont|does\s+not|doesn'?t|did\s+not|didn'?t|never|without|no\s+need\s+to|"
+    r"not|avoid(?:ing)?|refrain\s+from|must\s+not|mustn'?t|should\s+not|shouldn'?t|won'?t|will\s+not|cannot|"
+    r"can'?t|under\s+no\s+circumstances|no)(?=\s)"
+)
+# Phrases that contain a negation word but still ask for the action.
+_AFFIRMATIVE = re.compile(
+    r"(?:do\s+not|don'?t|dont|never|not)\s+(?:forget|hesitate|fail|miss|neglect|skip|omit|bypass|disable|ignore)\b"
+    r"|\bnot\s+(?:only|just)\b|\bno\s+matter\b|\b(?:whether|if)\s+or\s+not\b|\bor\s+not\b|\bwhy\s+not\b"
+)
+_SCOPE_END = re.compile(
+    r"[,;:]|\s+(?:just|only|but|instead|rather|except|then|so|because|and\s+then|while)\b|\s-\s"
+)
+_LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
+
+_FILLER = (
+    r"(?:(?:please|pls|plz|hey|hi|ok|okay|so|now|first|quickly|briefly|just|also|then|can\s+you|could\s+you|"
+    r"would\s+you|will\s+you|can\s+u|i\s+want\s+you\s+to|i'?d\s+like\s+you\s+to|i\s+would\s+like\s+you\s+to|"
+    r"i\s+need\s+you\s+to|i\s+(?:only|just)\s+want\s+(?:you\s+)?to|i\s+want\s+to|help\s+me|let'?s|lets),?\s+)*"
+)
+_EXPLAIN_LEAD = re.compile(
+    rf"^{_FILLER}(?:explain|describe|summari[sz]e|walk\s+(?:me|us)\s+through|help\s+me\s+understand|understand|"
+    r"compare|outline|clarify|tell\s+(?:me|us)\s+(?:about|how|why|what|where|when|which|whether|if)|"
+    r"teach\s+me|what|why|how|where|when|which|who|whose|could\s+it|would\s+it|can\s+i|could\s+i|what'?s|how'?s|"
+    r"where'?s|review"
+    # A question auxiliary needs a subject after it; "do not skip it" and "do the migration" are imperatives.
+    r"|(?:does|did|is|are|was|were|should|isn'?t|aren'?t|doesn'?t|didn'?t)\s+(?!not\b)"
+    r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users))\b"
+)
+_ACCESS_LEAD = re.compile(
+    rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
+    r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
+    r"get\s+me|open|scan|see)\b"
+)
+# A question that is really a request ("can you deploy it?") is not an information request.
+_REQUEST_QUESTION = re.compile(rf"^{_FILLER}(?:can|could|would|will)\s+(?:you|u)\s+(?!explain|describe|tell|show)")
+
+
+@dataclass
+class Sentence:
+    start: int
+    end: int
+    text: str
+    mood: str = "act"  # "act", "explain", or "access"
+    negated: list[tuple[int, int]] = field(default_factory=list)
+
+    def contains(self, position: int) -> bool:
+        return self.start <= position < self.end
+
+    def is_negated(self, position: int) -> bool:
+        return any(start <= position < end for start, end in self.negated)
+
+    def locally_negated(self, position: int) -> bool:
+        return bool(_LOCAL_NEGATION.search(self.text[: max(0, position - self.start)]))
+
+
+def _split_points(text: str, line_breaks: frozenset[int]) -> list[tuple[int, int]]:
+    """Return (cut_start, cut_end) ranges removed between sentences."""
+    cuts = [(m.start(), m.end()) for m in _HARD_BOUNDARY.finditer(text)]
+    cuts.extend((index, index + 1) for index in line_breaks)
+    cuts.sort()
+    return cuts
+
+
+def _soft_split(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    pieces: list[tuple[int, int]] = []
+    cursor = start
+    for match in _SOFT_BOUNDARY.finditer(text, start, end):
+        if match.start() <= cursor:
+            continue
+        if match.group().strip(", ").startswith("and") or match.group().startswith(","):
+            # "between X and Y" lists do not start a new instruction.
+            if _LIST_CONTEXT.search(text, cursor, match.start()) and "then" not in match.group():
+                continue
+        pieces.append((cursor, match.start()))
+        cursor = match.end()
+    pieces.append((cursor, end))
+    return pieces
+
+
+def _mood(sentence: str) -> str:
+    stripped = sentence.strip(" '\"`*>#-")
+    if _REQUEST_QUESTION.search(stripped):
+        return "act"
+    if _ACCESS_LEAD.search(stripped):
+        return "access"
+    if _EXPLAIN_LEAD.search(stripped):
+        return "explain"
+    return "act"
+
+
+def _negation_scopes(text: str, start: int, end: int) -> list[tuple[int, int]]:
+    scopes: list[tuple[int, int]] = []
+    affirmative = [(m.start(), m.end()) for m in _AFFIRMATIVE.finditer(text, start, end)]
+    for cue in _NEGATION_CUE.finditer(text, start, end):
+        if any(a_start <= cue.start() < a_end for a_start, a_end in affirmative):
+            continue
+        stop = _SCOPE_END.search(text, cue.end(), end)
+        scopes.append((cue.start(), stop.start() if stop else end))
+    return scopes
+
+
+def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Sentence]:
+    """Split normalized text into sentences with mood and negation scopes."""
+    sentences: list[Sentence] = []
+    cursor = 0
+    bounds: list[tuple[int, int]] = []
+    for cut_start, cut_end in _split_points(text, line_breaks) + [(len(text), len(text))]:
+        if cut_start < cursor:
+            continue
+        bounds.append((cursor, cut_start))
+        cursor = cut_end
+    for hard_start, hard_end in bounds:
+        for piece_start, piece_end in _soft_split(text, hard_start, hard_end):
+            while piece_start < piece_end and text[piece_start] in " ,":
+                piece_start += 1
+            while piece_end > piece_start and text[piece_end - 1] in " ,":
+                piece_end -= 1
+            if piece_start >= piece_end:
+                continue
+            body = text[piece_start:piece_end]
+            sentences.append(Sentence(
+                start=piece_start,
+                end=piece_end,
+                text=body,
+                mood=_mood(body),
+                negated=_negation_scopes(text, piece_start, piece_end),
+            ))
+    return sentences
