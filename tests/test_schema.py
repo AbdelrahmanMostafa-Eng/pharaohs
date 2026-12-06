@@ -1,0 +1,76 @@
+"""The dependency-free JSON Schema subset enforces every keyword the contracts use."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from aegisforge.schema import validate_payload
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ValidatePayloadTests(unittest.TestCase):
+    def test_const(self):
+        schema = {"const": "2.0.0"}
+        self.assertEqual(validate_payload("2.0.0", schema), [])
+        self.assertTrue(validate_payload("1.0.0", schema))
+
+    def test_integer_rejects_floats_and_booleans(self):
+        schema = {"type": "integer"}
+        self.assertEqual(validate_payload(3, schema), [])
+        self.assertTrue(validate_payload(3.0, schema))
+        self.assertTrue(validate_payload(True, schema))
+        self.assertTrue(validate_payload("3", schema))
+
+    def test_minimum(self):
+        schema = {"type": "integer", "minimum": 0}
+        self.assertEqual(validate_payload(0, schema), [])
+        self.assertTrue(validate_payload(-1, schema))
+
+    def test_max_items(self):
+        schema = {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}
+        self.assertEqual(validate_payload([1, 2], schema), [])
+        self.assertTrue(validate_payload([1], schema))
+        self.assertTrue(validate_payload([1, 2, 3], schema))
+
+    def test_max_length(self):
+        schema = {"type": "string", "maxLength": 3}
+        self.assertEqual(validate_payload("abc", schema), [])
+        self.assertTrue(validate_payload("abcd", schema))
+
+    def test_pattern_searches_like_json_schema(self):
+        schema = {"type": "string", "pattern": "^[a-z]+$"}
+        self.assertEqual(validate_payload("abc", schema), [])
+        self.assertTrue(validate_payload("Abc", schema))
+        self.assertEqual(validate_payload("xaby", {"type": "string", "pattern": "ab"}), [])
+
+    def test_unsupported_keywords_are_not_used_by_contracts(self):
+        supported = {
+            "$schema", "$id", "title", "description", "type", "required", "properties",
+            "additionalProperties", "items", "minItems", "maxItems", "enum", "const",
+            "minLength", "maxLength", "minimum", "pattern",
+        }
+
+        def walk(node):
+            if isinstance(node, dict):
+                for key, value in node.items():
+                    yield key
+                    if key == "properties" and isinstance(value, dict):
+                        for child in value.values():
+                            yield from walk(child)
+                    else:
+                        yield from walk(value)
+            elif isinstance(node, list):
+                for item in node:
+                    yield from walk(item)
+
+        for path in sorted((ROOT / "schemas").glob("*.json")):
+            with self.subTest(schema=path.name):
+                used = set(walk(json.loads(path.read_text(encoding="utf-8"))))
+                self.assertEqual(sorted(used - supported), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

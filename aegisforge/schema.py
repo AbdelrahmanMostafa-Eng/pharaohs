@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +60,9 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
             minimum = schema.get("minItems")
             if isinstance(minimum, int) and len(payload) < minimum:
                 findings.append(f"{path} must contain at least {minimum} item(s)")
+            maximum = schema.get("maxItems")
+            if isinstance(maximum, int) and len(payload) > maximum:
+                findings.append(f"{path} must contain at most {maximum} item(s)")
             item_schema = schema.get("items")
             if isinstance(item_schema, dict):
                 for index, item in enumerate(payload):
@@ -67,9 +71,26 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
         findings.append(f"{path} must be a string")
     elif expected_type == "boolean" and not isinstance(payload, bool):
         findings.append(f"{path} must be a boolean")
+    elif expected_type == "integer" and (isinstance(payload, bool) or not isinstance(payload, int)):
+        findings.append(f"{path} must be an integer")
+    if "const" in schema and payload != schema["const"]:
+        findings.append(f"{path} must equal {schema['const']!r}")
+    minimum_value = schema.get("minimum")
+    if (
+        isinstance(minimum_value, (int, float))
+        and isinstance(payload, (int, float))
+        and not isinstance(payload, bool)
+        and payload < minimum_value
+    ):
+        findings.append(f"{path} must be at least {minimum_value}")
+    pattern = schema.get("pattern")
+    if isinstance(pattern, str) and isinstance(payload, str) and re.search(pattern, payload) is None:
+        findings.append(f"{path} must match pattern {pattern!r}")
     enum = schema.get("enum")
     if isinstance(enum, list) and payload not in enum:
         findings.append(f"{path} must be one of {enum}")
     if isinstance(payload, str) and isinstance(schema.get("minLength"), int) and len(payload) < schema["minLength"]:
         findings.append(f"{path} must contain at least {schema['minLength']} character(s)")
+    if isinstance(payload, str) and isinstance(schema.get("maxLength"), int) and len(payload) > schema["maxLength"]:
+        findings.append(f"{path} must contain at most {schema['maxLength']} character(s)")
     return findings
