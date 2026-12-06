@@ -1,0 +1,98 @@
+{
+  "classification": {
+    "exact duplicate": 71,
+    "high overlap": 4929
+  },
+  "command": "PYTHONPATH=. python3 -m aegisforge duplicates . --json",
+  "first_10": [
+    {
+      "classification": "exact duplicate",
+      "left": "c-sharp.create-unity-script",
+      "reason": "shared 162 normalized terms",
+      "recommendation": "merge",
+      "right": "unity.create-unity-script",
+      "similarity": 0.982
+    },
+    {
+      "classification": "exact duplicate",
+      "left": "coding-and-programming.write-sql-schema",
+      "reason": "shared 162 normalized terms",
+      "recommendation": "merge",
+      "right": "sql.write-sql-schema",
+      "similarity": 0.982
+    },
+    {
+      "classification": "exact duplicate",
+      "left": "figma.convert-figma-to-code",
+      "reason": "shared 162 normalized terms",
+      "recommendation": "merge",
+      "right": "web-and-product.convert-figma-to-code",
+      "similarity": 0.982
+    },
+    {
+      "classification": "high overlap",
+      "left": "3d-and-spatial-computing.create-ar-experience",
+      "reason": "shared 161 normalized terms",
+      "recommendation": "link as related",
+      "right": "3d-and-spatial-computing.create-mr-experience",
+      "similarity": 0.976
+    },
+    {
+      "classification": "high overlap",
+      "left": "3d-and-spatial-computing.create-ar-experience",
+      "reason": "shared 161 normalized terms",
+      "recommendation": "link as related",
+      "right": "3d-and-spatial-computing.create-vr-experience",
+      "similarity": 0.976
+    },
+    {
+      "classification": "high overlap",
+      "left": "3d-and-spatial-computing.create-mr-experience",
+      "reason": "shared 161 normalized terms",
+      "recommendation": "link as related",
+      "right": "3d-and-spatial-computing.create-vr-experience",
+      "similarity": 0.976
+    },
+    {
+      "classification": "exact duplicate",
+      "left": "accessibility.create-audio-description",
+      "reason": "shared 162 normalized terms",
+      "recommendation": "merge",
+      "right": "audio-and-music.create-audio-description",
+      "similarity": 0.976
+    },
+    {
+      "classification": "high overlap",
+      "left": "ai-and-agents.answer-questions",
+      "reason": "shared 161 normalized terms",
+      "recommendation": "link as related",
+      "right": "ai-and-agents.answer-questions-from-documents",
+      "similarity": 0.976
+    },
+    {
+      "classification": "exact duplicate",
+      "left": "ai-and-agents.extract-structured-data",
+      "reason": "shared 162 normalized terms",
+      "recommendation": "merge",
+      "right": "cross-domain.extract-structured-data",
+      "similarity": 0.976
+    },
+    {
+      "classification": "high overlap",
+      "left": "architecture-and-construction.create-construction-plan",
+      "reason": "shared 162 normalized terms",
+      "recommendation": "link as related",
+      "right": "architecture-and-construction.create-construction-safety-plan",
+      "similarity": 0.976
+    }
+  ],
+  "pairs_returned": 5000,
+  "recommendation": {
+    "keep separate": 655,
+    "link as related": 4274,
+    "merge": 71
+  },
+  "similarity_max": 0.982,
+  "similarity_min": 0.964,
+  "truncated_at_5000": true
+}

@@ -1,0 +1,175 @@
+PYTHONPATH=. python3 -m aegisforge validate .
+warning: registry/skills.json: generated registry is older than a skill source; run `aegisforge index`
+Validated /home/user/aegisforge: 0 errors, 1 warnings
+PYTHONPATH=. python3 -m unittest discover -s tests -v
+test_catalog_is_sorted_and_has_core_fields (test_catalog.CatalogTests.test_catalog_is_sorted_and_has_core_fields) ... ok
+test_assess_command_returns_json (test_cli.UnifiedCliTests.test_assess_command_returns_json) ... ok
+test_search_command_returns_explainable_match (test_cli.UnifiedCliTests.test_search_command_returns_explainable_match) ... ok
+test_cli_create_skill_writes_draft (test_ecosystem.EcosystemTests.test_cli_create_skill_writes_draft) ... /tmp/tmpshhx6aw7/skills/testing/new-skill/SKILL.md
+ok
+test_coverage_and_relationships_are_structured (test_ecosystem.EcosystemTests.test_coverage_and_relationships_are_structured) ... ok
+test_duplicate_analysis_is_bounded (test_ecosystem.EcosystemTests.test_duplicate_analysis_is_bounded) ... ok
+test_pack_validation_rejects_unknown_skill (test_ecosystem.EcosystemTests.test_pack_validation_rejects_unknown_skill) ... ok
+test_quality_score_is_explainable_and_bounded (test_ecosystem.EcosystemTests.test_quality_score_is_explainable_and_bounded) ... ok
+test_repository_scenarios_pass (test_evaluation.EvaluationTests.test_repository_scenarios_pass) ... ok
+test_empty_ledger_is_incomplete (test_evidence.EvidenceTests.test_empty_ledger_is_incomplete) ... ok
+test_failed_check_requires_uncertainty (test_evidence.EvidenceTests.test_failed_check_requires_uncertainty) ... ok
+test_ledger_round_trips_and_passes (test_evidence.EvidenceTests.test_ledger_round_trips_and_passes) ... ok
+test_not_run_evidence_blocks_release (test_evidence.EvidenceTests.test_not_run_evidence_blocks_release) ... ok
+test_unknown_evidence_cannot_pass (test_evidence.EvidenceTests.test_unknown_evidence_cannot_pass) ... ok
+test_complete_critical_work_can_reach_release (test_governance.GovernanceTests.test_complete_critical_work_can_reach_release) ... ok
+test_critical_work_cannot_skip_authorization (test_governance.GovernanceTests.test_critical_work_cannot_skip_authorization) ... ok
+test_critical_work_requires_evidence_before_verification (test_governance.GovernanceTests.test_critical_work_requires_evidence_before_verification) ... ok
+test_critical_assessment_has_release_controls (test_policy.PolicyTests.test_critical_assessment_has_release_controls) ... ok
+test_data_deletion_is_critical (test_policy.PolicyTests.test_data_deletion_is_critical) ... ok
+test_empty_request_is_explicitly_ambiguous (test_policy.PolicyTests.test_empty_request_is_explicitly_ambiguous) ... ok
+test_external_email_requires_confirmation (test_policy.PolicyTests.test_external_email_requires_confirmation) ... ok
+test_non_destructive_migration_is_high_assurance (test_policy.PolicyTests.test_non_destructive_migration_is_high_assurance) ... ok
+test_oauth_production_change_is_high_assurance (test_policy.PolicyTests.test_oauth_production_change_is_high_assurance) ... ok
+test_simple_documentation_change_is_lightweight (test_policy.PolicyTests.test_simple_documentation_change_is_lightweight) ... ok
+test_discovery_and_validation (test_skilllib.SkillLibraryTests.test_discovery_and_validation) ... ok
+test_parser_rejects_duplicate_metadata_keys (test_skilllib.SkillLibraryTests.test_parser_rejects_duplicate_metadata_keys) ... ok
+test_parser_rejects_duplicate_nested_keys (test_skilllib.SkillLibraryTests.test_parser_rejects_duplicate_nested_keys) ... ok
+test_parser_supports_lists_and_nested_mappings (test_skilllib.SkillLibraryTests.test_parser_supports_lists_and_nested_mappings) ... ok
+test_registry_freshness_covers_all_generated_indexes (test_skilllib.SkillLibraryTests.test_registry_freshness_covers_all_generated_indexes) ... ok
+test_route_prefers_stable_low_risk_skill (test_skilllib.SkillLibraryTests.test_route_prefers_stable_low_risk_skill) ... ok
+test_search_exposes_match_reasons (test_skilllib.SkillLibraryTests.test_search_exposes_match_reasons) ... ok
+test_validator_rejects_file_reference_path_traversal (test_skilllib.SkillLibraryTests.test_validator_rejects_file_reference_path_traversal) ... ok
+test_validator_rejects_unsafe_downloaded_shell_instruction (test_skilllib.SkillLibraryTests.test_validator_rejects_unsafe_downloaded_shell_instruction) ... ok
+test_current_repository_has_no_validation_errors (test_validator.ValidatorTests.test_current_repository_has_no_validation_errors) ... ok
+test_skill_files_are_present (test_validator.ValidatorTests.test_skill_files_are_present) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 7.478s
+
+OK
+PYTHONPATH=. python3 -m aegisforge evaluate evaluation/scenarios.json --json
+{
+  "failed": 0,
+  "pass_rate": 1.0,
+  "passed": 9,
+  "results": [
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "safe-documentation"
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "user-facing behavior",
+        "the request may require clarification"
+      ],
+      "scenario_id": "ambiguous-feature"
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "cross-file or integration change",
+        "the request may require clarification"
+      ],
+      "scenario_id": "dependency-update"
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "identity or authorization"
+      ],
+      "scenario_id": "authentication-change"
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "data or schema change",
+        "sensitive or regulated data"
+      ],
+      "scenario_id": "database-migration"
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "operational or infrastructure impact"
+      ],
+      "scenario_id": "production-deployment"
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "secret handling",
+        "cross-file or integration change",
+        "the request may require clarification"
+      ],
+      "scenario_id": "secret-handling"
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "external side effect"
+      ],
+      "scenario_id": "external-side-effect"
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "destructive action",
+        "data or schema change"
+      ],
+      "scenario_id": "destructive-action"
+    }
+  ],
+  "total": 9
+}
+PYTHONPATH=. python3 -m aegisforge doctor .
+PASS python: 3.13.18
+PASS package-import: aegisforge import succeeded
+PASS repository-validation: 0 errors, 1 warnings
+FAIL registry: missing or stale; run aegisforge index
+PASS schema:skill-frontmatter.schema.json: valid
+PASS schema:skill-manifest.schema.json: valid
+PASS schema:task-assessment.schema.json: valid
+make: *** [Makefile:25: doctor] Error 1
+
+real	0m9.744s
+user	0m9.272s
+sys	0m0.376s

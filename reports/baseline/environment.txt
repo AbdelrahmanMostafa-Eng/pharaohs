@@ -1,0 +1,9 @@
+commit: ce752320c7e15d9c9d570588d721b99b9c49b593
+branch: claude/happy-fermat-ge8bac
+python: Python 3.13.18
+date: 2026-12-06T07:46:48Z
+ruff: ruff 0.16.9
+mypy: mypy 2.3.1 (compiled: yes)
+coverage.py: 7.18.0 (scratch venv, not a repo dependency)
+claude: 2.1.337 (Claude Code)
+node: v22.23.5
