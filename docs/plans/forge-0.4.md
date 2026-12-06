@@ -1,6 +1,6 @@
 # Forge 0.4 implementation plan
 
-Status: **Phase 0 complete; waiting for owner approval.** No product code has been written. The only files Phase 0 added are this plan and `reports/baseline/`.
+Status: **Approved by the owner on 2026-12-06** ("yes for everything … your recommendations, do them"). Phase 1 in progress.
 
 ## Outcome
 
@@ -388,4 +388,10 @@ Conventions for every task:
 |---|---|---|---|---|
 | Phase 0 ran outside plan mode | Stay in plan mode | Phase 0 itself must write `reports/baseline/` and this plan; no product code was written | agent | 2026-12-06 |
 | Mission workflow is high-assurance; per-phase overrides recorded above | Follow the engine literally | The engine misreads Phases 2 and 3 (see the assessment table) | agent, pending owner approval | 2026-12-06 |
-| D1–D16 | see the Decisions table | see the Decisions table | pending owner approval | — |
+| D1–D16 accepted as recommended | see the Decisions table | owner: "yes for everything … your recommendations, do them" | owner | 2026-12-06 |
+| Q1: stay on `claude/happy-fermat-ge8bac`; push at each phase gate | `forge/v0.4` | the session is configured for this branch; the owner approved pushing | owner | 2026-12-06 |
+| Q2–Q3: deploy through the attached Vercel connector; project `aegisforge` on `*.vercel.app` | CLI login; secure credential form; Git integration | no token in chat or on disk | owner | 2026-12-06 |
+| Q4: hand over the workflow file if the push is rejected | — | — | owner | 2026-12-06 |
+| Q5: the clean-session test may call the model | model-free only | — | owner | 2026-12-06 |
+| Q6: delete `skilllib/cli.py`; keep the `skill`/`skill-md` aliases, marked deprecated | remove the aliases now | removing aliases would break existing users; deprecate first | owner | 2026-12-06 |
+| Q7: demote stable skills that fail the new gate | keep them stable on assertion | no skill stays `stable` on assertion | owner | 2026-12-06 |
