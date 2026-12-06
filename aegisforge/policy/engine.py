@@ -15,8 +15,8 @@ import re
 
 from .controls import controls_for_level
 from .lexicon import (
-    AMBIGUOUS, CHANGE_VERB, CODE_NOUN, COMMAND_START, DOCS_NOUN, IN_CODE_DOCS, LEVELS, READ_ONLY_COMMAND,
-    READ_VERB, RULES, Rule,
+    AMBIGUOUS, CHANGE_VERB, CODE_NOUN, COMMAND_START, CONTEXT_STATEMENT, DOC_EXTRA_NOUN, DOC_TOPIC_MARKER,
+    DOC_WRITE_LEAD, DOCS_NOUN, IN_CODE_DOCS, LEVELS, READ_ONLY_COMMAND, READ_VERB, RULES, Rule,
 )
 from .model import Assessment, RiskLevel, Signal
 from .normalize import Normalized, normalize
@@ -107,8 +107,27 @@ def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Senten
     return True
 
 
+def _topic_start(sentence: Sentence) -> int | None:
+    """Where the topic of a document-writing sentence begins, as an absolute offset, or None.
+
+    "Draft a post-mortem for the checkout outage": the document is the object and "checkout" only names what it
+    is about (rubric rule 5 and "look-alike words"). "Document the deploy process": everything after the verb.
+    """
+    lead = DOC_WRITE_LEAD.match(sentence.text)
+    if not lead:
+        return None
+    if lead.group().rstrip().endswith("document"):
+        return sentence.start + lead.end()
+    for marker in DOC_TOPIC_MARKER.finditer(sentence.text, lead.end()):
+        head = sentence.text[lead.end():marker.start()]
+        if DOCS_NOUN.search(head) or DOC_EXTRA_NOUN.search(head):
+            return sentence.start + marker.start()
+    return None
+
+
 def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     hits: list[_Hit] = []
+    topics = {id(sentence): _topic_start(sentence) for sentence in sentences}
     for rule in RULES:
         if rule.scope == "text":
             spans = [(m.start(), m.end(), _trigger(m, 0)) for m in rule.pattern.finditer(text) if m.end() > m.start()]
@@ -120,11 +139,17 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
                 if m.end() > m.start()
             ]
         for start, end, trigger in spans:
-            sentence = _sentence_for(sentences, start)
+            # Mood and negation come from the deciding words: in "query the users table, then upload it to a
+            # public gist" that is "upload", not the start of the match.
+            anchor = trigger[0] if trigger else start
+            sentence = _sentence_for(sentences, anchor)
             if not _passes_guards(rule, text, start, end, sentence):
                 continue
-            negated = rule.negatable and (sentence.is_negated(start) or sentence.locally_negated(start))
-            mentioned = sentence.mood != "act" and rule.kind in {"action", "context"}
+            negated = rule.negatable and (sentence.is_negated(anchor) or sentence.locally_negated(anchor))
+            topic = topics.get(id(sentence))
+            mentioned = rule.kind in {"action", "context"} and (
+                sentence.mood != "act" or (topic is not None and anchor >= topic)
+            )
             if any(h.rule.id == rule.id and h.start < end and start < h.end for h in hits):
                 continue
             hits.append(_Hit(rule, start, end, sentence, negated, mentioned, trigger))
@@ -157,6 +182,9 @@ def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool
             return "low", "baseline.read-command", "read-only command", False
         return "medium", "baseline.command", "local command", False
     body = _blank_negated(sentence)
+    topic = _topic_start(sentence)
+    if topic is not None:
+        body = body[: topic - sentence.start]
     if AMBIGUOUS.search(body):
         return "medium", "baseline.ambiguous", "the request may require clarification", True
     remainder = READ_VERB.sub(" ", body)
@@ -232,7 +260,7 @@ def assess(text: str) -> Assessment:
             ambiguous = True
             continue
         marker = active[0]
-        if sentence.mood == "explain":
+        if sentence.mood == "explain" or (sentence.mood == "act" and all(h.mentioned for h in active)):
             signals.append(_signal(norm, marker.start, marker.end, id="production.scope", category="production",
                                    level="critical", mentioned=True))
             continue
@@ -250,11 +278,23 @@ def assess(text: str) -> Assessment:
         reasons.setdefault(derived[2], LEVELS.index(derived[1]))
         flags.add("production")
 
-    # Sentences without an active signal still have a baseline level.
+    # Sentences without an active signal still have a baseline level. A sentence that only states context
+    # ("a short answer is fine") does not make a request ambiguous when another sentence carries the request.
+    baselines = [_baseline(sentence, hits) for sentence in sentences]
+    statements = [
+        baseline[1] in {"baseline.unclear", "baseline.change"}
+        and not any(h.sentence is sentence for h in hits)
+        and bool(CONTEXT_STATEMENT.match(sentence.text.strip(" '\"`*>#-")))
+        and not CHANGE_VERB.match(sentence.text.strip(" '\"`*>#-"))
+        for sentence, baseline in zip(sentences, baselines)
+    ]
+    has_request = not all(statements)
     all_read = True
-    for sentence in sentences:
-        level, identifier, reason, unclear = _baseline(sentence, hits)
-        if sentence.mood == "act":
+    for sentence, baseline, statement in zip(sentences, baselines, statements):
+        level, identifier, reason, unclear = baseline
+        if statement and has_request:
+            level, identifier, reason, unclear = "low", "baseline.context", "context sentence", False
+        elif sentence.mood == "act":
             all_read = False
         signals.append(_signal(norm, sentence.start, sentence.end, id=identifier, category="baseline", level=level))
         reasons.setdefault(reason, LEVELS.index(level))

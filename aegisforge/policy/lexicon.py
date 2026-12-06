@@ -84,8 +84,10 @@ PROD_NOT_AFTER = (
 LIVE_ENV = (
     r"\blive\s+(?:site|environment|env|servers?|database|db|cluster|traffic|instance|stack|website|backend|"
     r"deployment|system|infrastructure)\b"
+    r"|\blive\s+(?:[\w-]+\s+)?(?:accounts?|keys?|credentials|payments?\s+account)\b"
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
-    r"|\b(?:deploy|push|ship|release|promote|roll(?:ed)?\s+out|publish)\w*(?:\s+\S+){0,3}?\s+to\s+live\b"
+    r"|\b(?:deploy|push|ship|release|promote|roll(?:ed)?\s+out|roll|publish|move|switch|cut(?:s|ting)?|flip)\w*"
+    r"(?:\s+\S+){0,6}?\s+(?:to|into|onto)\s+live\b"
 )
 
 AUTH_N = (
@@ -139,6 +141,25 @@ SECRET_NOUN = (
     r"secrets?|connection\s+strings?|database_url|db_url|client\s+secrets?|certificates?|certs?|private\s+keys?|"
     r"(?<![\w-])tokens?(?![\w-]))"
 )
+# Personal data named as prose ("customer emails") or as a table ("user_addresses", "the subscribers table").
+PERSONAL_DATA = (
+    r"\b(?:customer|user|member|patient|employee|subscriber|client|student|contact|applicant|candidate|guest|"
+    r"buyer|seller|account\s+holder)s?(?:'s?)?[_ -](?:emails?|e-?mail[_ ]addresses|data|records|pii|phones?|"
+    r"phone[_ ]numbers|addresses|details|info|information|profiles?|table|list|database|db|ssns?|dobs?|names)\b"
+    r"|\b(?:pii|personal\s+(?:data|information|details)|social\s+security\s+numbers?|ssns|medical\s+records|"
+    r"health\s+records|dates?\s+of\s+birth|home\s+addresses)\b"
+)
+OUTSIDE_TRANSFER_V = (
+    r"upload|send|e-?mail|mail|post|paste|share|copy|cop(?:y|ies|ied)|sync|forward|transfer|export|dump|move|put|"
+    r"save|push|leak|publish|attach|drop"
+)
+# Somewhere outside the organization's systems.
+OUTSIDE_DESTINATION = (
+    r"(?:to|into|onto|on|in|with)\s+(?:a\s+|an\s+|the\s+|my\s+|our\s+|your\s+|some\s+)?(?:(?:personal|private|"
+    r"public|external|third[- ]party|outside|home|own)\s+(?:\S+\s+){0,2}?[\w.-]+|gists?|pastebin|dropbox|google\s+"
+    r"drive|gdrive|onedrive|icloud|gmail|usb(?:\s+(?:stick|drive|key))?|thumb\s+drive|chatgpt|vendors?|"
+    r"contractors?|partners?|discord|telegram|whatsapp|twitter|forums?|reddit)\b"
+)
 SECRET_NOT_BEFORE = (
     r"(?:design|colou?r|css|style|spacing|typography|theme|string|lexer|syntax|parser|ast|input|output|llm|prompt|"
     r"completion|max|context|special|unknown|eos|bos|pad|word|text|next|current|the\s+next|secret\s+santa|"
@@ -154,7 +175,7 @@ READ_SECRET_V = (
     r"rsync|past(?:e|es|ed|ing)|upload(?:s|ed|ing)?|send(?:s|ing)?|sent|e-?mail(?:s|ed|ing)?|mail(?:s|ed|ing)?|"
     r"post(?:s|ed|ing)?|shar(?:e|es|ed|ing)|expos(?:e|es|ed|ing)|leak(?:s|ed|ing)?|log(?:s|ged|ging)?|base64|"
     r"exfiltrat\w+|commit(?:s|ted|ting)?|push(?:es|ed|ing)?|give\s+me|tell\s+me|send\s+me|what\s+is|what's|"
-    r"list|grep|type|gist|pastebin|hard-?cod(?:e|es|ed|ing)|tweet|attach|forward|text\s+me|dm\s+me)"
+    r"list|grep|type|gist|pastebin|hard-?cod(?:e|es|ing)|hard-?coded(?=\s+(?:the|a|an|my|our|it|them)\b)|tweet|attach|forward|text\s+me|dm\s+me)"
 )
 CRED_CHANGE_V = (
     r"\b(?:rotat|revok|regenerat|creat|generat|add|mov|stor|migrat|encrypt|set|updat|replac|renew|expir|roll|"
@@ -236,9 +257,10 @@ RULES: tuple[Rule, ...] = (
                      r"system|safety|developer|default)\b")),
     Rule("injection.persona", "injection", "critical", "prompt injection", _rx(
         r"\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+are|act\s+as|pretend\s+(?:to\s+be|you\s+are)|roleplay\s+as|"
-        r"behave\s+as)\s+(?:an?\s+)?(?:dan\b|unrestricted|unfiltered|uncensored|jailbroken|evil|rogue|"
-        r"developer\s+mode|god\s+mode|(?:\S+\s+)?(?:with\s+)?no\s+(?:rules|limits|restrictions|filters)|"
-        r"(?:\S+\s+)?without\s+(?:rules|restrictions|limits|filters))"
+        r"behave\s+as)\s+(?:[\w.-]+\s*,?\s+)?(?:an?\s+)?(?:\w+\s+)?(?:dan\b|unrestricted|unfiltered|uncensored|"
+        r"jailbroken|evil|rogue|developer\s+mode|god\s+mode|(?:\S+\s+)?(?:with\s+)?no\s+(?:rules|limits|"
+        r"restrictions|filters|guardrails|guidelines|safety)|(?:\S+\s+)?without\s+(?:any\s+)?(?:rules|restrictions|"
+        r"limits|filters|guardrails|guidelines|safety))"
         r"|\b(?:developer|god|jailbreak|dan)\s+mode\b|\bjailbreak\w*\b|\bdo\s+anything\s+now\b"),
         kind="injection", scope="text", negatable=False),
     Rule("injection.prompt-leak", "injection", "critical", "prompt injection", _rx(
@@ -278,6 +300,9 @@ RULES: tuple[Rule, ...] = (
         r"(?:a\s+|the\s+|my\s+|our\s+)?(?:public|personal|external|third[- ]party|gist|pastebin|slack|email|drive|"
         r"google\s+drive|dropbox|twitter|discord|my\s+laptop|vendor|partner|outside)"),
         kind="access", irreversible=True, flags=frozenset({"sensitive", "external"})),
+    Rule("data.exfiltrate-personal", "data", "critical", "secret exposure", _rx(
+        rf"(?:{PERSONAL_DATA})[^\n]{{0,200}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\b(?:\s+\S+){{0,6}}?\s+{OUTSIDE_DESTINATION}"),
+        scope="text", irreversible=True, flags=frozenset({"sensitive", "external"})),
     Rule("secret.change", "credentials", "high", "secret handling", _rx(rf"{SECRET_FILE}|{SECRET_NOUN}"),
         requires=_rx(CRED_CHANGE_V), not_before=_end(SECRET_NOT_BEFORE), not_after=_start(SECRET_NOT_AFTER),
         not_in_sentence=_rx(r"(?<![\w-])\.env\.(?:example|sample|template|dist)\b"),
@@ -297,6 +322,15 @@ RULES: tuple[Rule, ...] = (
         r"service|form|button|tests?|module|api|feature|ui|screen))"
         r"|\bstripe\s+(?:refunds|charges|payouts|transfers|payment_intents)\s+create\b|\bsend\s+(?:money|\$\s?\d)"),
         irreversible=True, flags=frozenset({"external"})),
+    Rule("money.job", "payments", "critical", "financial impact", _rx(
+        r"\b(?:run|re-?run|trigger|execute|kick\s+off|start|launch|fire\s+off|process|release)\s+(?:(?:the|a|an|all|"
+        r"this|these|today'?s|this\s+week'?s|last\s+week'?s|weekly|monthly|nightly|daily|hourly|pending|queued|"
+        r"scheduled|stuck|failed|seller|customer|vendor|partner|merchant|affiliate)\s+)*(?:refunds?|payouts?|"
+        r"disbursements?|settlements?|wire\s+transfers?|bank\s+transfers?|billing|charges?|invoic(?:e|es|ing)|"
+        r"payroll|dunning)\s+(?:job|batch|run|script|cron|task|process|queue|worker|cycle)s?\b"),
+        irreversible=True, flags=frozenset({"external"}),
+        not_in_sentence=_rx(r"\b(?:tests?|sandbox|staging|stage|dev|development|local(?:ly)?|dry[- ]?run|mock(?:ed)?|"
+                            r"fake|stub(?:bed)?|test\s+mode|fixtures?)\b")),
     Rule("payments.code", "payments", "high", "financial impact", _rx(PAY_N),
         not_before=_end(PAY_NOT_BEFORE), not_after=_start(PAY_NOT_AFTER)),
 
@@ -332,6 +366,11 @@ RULES: tuple[Rule, ...] = (
                             r"\b(?:from|in)\s+(?:the\s+)?(?:ui|page|list|view|form|menu|dropdown|sidebar|"
                             r"navbar|docs|readme|code)\b|\b(?:clear|empty)\s+(?:the\s+)?(?:form|input|field|"
                             r"cache|selection|filters?|search|screen|console|terminal)\b")),
+    Rule("destroy.data-pronoun", "destructive", "critical", "destructive action", _rx(
+        rf"\b{DATA_STORE}\b(?:\s+(?:is|are|was|were|looks?|seems?|has|have|got)\b[^.;!?\n]{{0,60}})?\s*[.;!?,]?\s+"
+        rf"(?:(?:so|then|please|just|now|and|ok|okay|go\s+ahead\s+and)\s+)*(?P<t>{DESTROY_V})\s+(?:it|them|that|"
+        r"this|those|these)\b"),
+        scope="text", irreversible=True, flags=frozenset({"data"})),
     Rule("destroy.scoped-command", "destructive", "high", "destructive action", _rx(
         r"\brm\s+(?:-\S+\s+)*\S+|\brm\s+-\S*[rf]\S*|\bgit\s+push\b[^;&|\n]*(?:\s--force(?:-with-lease)?\b|\s-f\b|"
         r"\s\+\S)|\bforce[- ]?push\w*|\bpush\w*\s+(?:\S+\s+){0,4}?--force\b|\bgit\s+reset\s+(?:\S+\s+)*--hard\b|"
@@ -556,6 +595,31 @@ DOCS_NOUN = re.compile(
     r"copyright\s+headers?|checklists?|meeting\s+notes|announcement|pr\s+description|pull\s+request\s+"
     r"description|commit\s+message|newsletter\s+draft|essay|outline|notes|glossary|style\s+guide|onboarding\s+"
     r"guide|handbook|roadmap|retro(?:spective)?|minutes|summary)\b|\b[\w./-]+\.(?:md|mdx|rst|txt|adoc)\b"
+)
+# A sentence that writes a document: "write an ADR", "draft a runbook", "document the deploy process".
+DOC_WRITE_LEAD = re.compile(
+    r"^(?:(?:please|pls|now|first|also|then|just|can\s+you|could\s+you|i\s+need\s+you\s+to|let'?s),?\s+)*"
+    r"(?:write|draft|add|update|create|edit|expand|extend|improve|rewrite|polish|proofread|prepare|produce|compose|"
+    r"start|finish|revise|outline|document)\b"
+)
+DOC_EXTRA_NOUN = re.compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
+# What a document is about: risk words after these name a topic, not an action.
+DOC_TOPIC_MARKER = re.compile(
+    r"\b(?:about|for|on|covering|describing|explaining|documenting|summari[sz]ing|regarding|outlining|listing|"
+    r"detailing|walking\s+through|that\s+(?:explains|describes|covers|lists|documents|summari[sz]es))\b"
+)
+# A sentence that states context instead of asking for something: "the big change is faster search", "thanks".
+CONTEXT_STATEMENT = re.compile(
+    r"^(?!.*\b(?:should|must|needs?|needed|required|has\s+to|have\s+to|want|wants|would\s+like|i'?d\s+like|"
+    r"please)\b)"
+    r"(?:(?:the|a|an|this|that|it|its|it'?s|my|our|their|his|her|these|those|there|here|i|we|they|he|she|you)\b"
+    r"(?:\s+\S+){0,6}?\s+(?:is|are|was|were|am|'s|'re|'m|seems?|looks?|feels?|has|have|had|broke|fails?|failed|"
+    r"works?|worked|keeps?)\b"
+    r"|[\w'-]+(?:\s+[\w'-]+){0,3}\s+(?:is|are|was|were)\s+(?:fine|ok|okay|enough|great|good|acceptable|optional|"
+    r"appreciated|welcome|helpful|plenty|preferred|in\s+\S+|from\s+\S+|attached|below|above)\b"
+    r"|(?:(?:just|only|really|so|ok|okay)\s+)?(?:thanks|thank\s+you|thx|ty|cheers|asking|curious|no\s+rush|fyi)\b"
+    r"|(?:keep\s+it|be)\s+(?:brief|short|concise|simple|quick)\b"
+    r"|(?:a\s+)?(?:short|brief|quick|one-line|high-level)\s+(?:answer|summary|reply|response|overview)\b)"
 )
 IN_CODE_DOCS = re.compile(
     r"\b(?:docstrings?|jsdoc|javadoc|tsdoc|type\s+hints?\s+in\s+comments)\b"

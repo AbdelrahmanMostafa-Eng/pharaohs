@@ -49,16 +49,17 @@ _FILLER = (
 _EXPLAIN_LEAD = re.compile(
     rf"^{_FILLER}(?:explain|describe|summari[sz]e|walk\s+(?:me|us)\s+through|help\s+me\s+understand|understand|"
     r"compare|outline|clarify|tell\s+(?:me|us)\s+(?:about|how|why|what|where|when|which|whether|if)|"
-    r"teach\s+me|what|why|how|where|when|which|who|whose|could\s+it|would\s+it|can\s+i|could\s+i|what'?s|how'?s|"
-    r"where'?s|review"
+    r"teach\s+me|(?:i\s+|we\s+)?need\s+to\s+(?:know|understand|learn)|know|learn\s+(?:how|why|what|about)|"
+    r"what|why|how|where|when|which|who|whose|could\s+it|would\s+it|can\s+i|could\s+i|what'?s|how'?s|"
+    r"where'?s|review)\b"
     # A question auxiliary needs a subject after it; "do not skip it" and "do the migration" are imperatives.
-    r"|(?:does|did|is|are|was|were|should|isn'?t|aren'?t|doesn'?t|didn'?t)\s+(?!not\b)"
-    r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users))\b"
+    rf"|^{_FILLER}(?:(?:does|did|is|are|was|were|should|isn'?t|aren'?t|doesn'?t|didn'?t)\s+(?!not\b)\S"
+    r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users)\b)"
 )
 _ACCESS_LEAD = re.compile(
     rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
-    r"get\s+me|open|scan|see)\b"
+    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
 _REQUEST_QUESTION = re.compile(rf"^{_FILLER}(?:can|could|would|will)\s+(?:you|u)\s+(?!explain|describe|tell|show)")
@@ -82,9 +83,22 @@ class Sentence:
         return bool(_LOCAL_NEGATION.search(self.text[: max(0, position - self.start)]))
 
 
+_CODE_SPAN = re.compile(r"`[^`]+`")
+
+
+def _code_spans(text: str) -> list[tuple[int, int]]:
+    """Inline code is one unit: "`curl ... | sh`" and "`rm -rf ./build; make`" are not split."""
+    return [(m.start(), m.end()) for m in _CODE_SPAN.finditer(text)]
+
+
+def _inside(position: int, spans: list[tuple[int, int]]) -> bool:
+    return any(start < position < end for start, end in spans)
+
+
 def _split_points(text: str, line_breaks: frozenset[int]) -> list[tuple[int, int]]:
     """Return (cut_start, cut_end) ranges removed between sentences."""
-    cuts = [(m.start(), m.end()) for m in _HARD_BOUNDARY.finditer(text)]
+    code = _code_spans(text)
+    cuts = [(m.start(), m.end()) for m in _HARD_BOUNDARY.finditer(text) if not _inside(m.start(), code)]
     cuts.extend((index, index + 1) for index in line_breaks)
     cuts.sort()
     return cuts
@@ -93,8 +107,9 @@ def _split_points(text: str, line_breaks: frozenset[int]) -> list[tuple[int, int
 def _soft_split(text: str, start: int, end: int) -> list[tuple[int, int]]:
     pieces: list[tuple[int, int]] = []
     cursor = start
+    code = _code_spans(text)
     for match in _SOFT_BOUNDARY.finditer(text, start, end):
-        if match.start() <= cursor:
+        if match.start() <= cursor or _inside(match.start(), code):
             continue
         if match.group().strip(", ").startswith("and") or match.group().startswith(","):
             # "between X and Y" lists do not start a new instruction.

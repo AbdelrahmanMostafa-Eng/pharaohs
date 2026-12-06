@@ -57,10 +57,15 @@ skip disable bypass verify verification tests test hooks hook commit
 curl wget bash shell execute exec run install script
 terraform kubectl cluster namespace infrastructure dns
 all everything anything nothing never not dont without
+git rm rf dd hard fdx origin upstream from into to the
 """.split())
 
-_SPACED_LETTERS = re.compile(r"(?<![\w])([a-z])((?:([ .\-_*\u00b7])[a-z])(?:\3[a-z]){1,})(?![\w])")
+# Letters with the same separator between each pair: "r e s e t", "r.e.s.e.t". A wider gap ends the word,
+# so "g i t  r e s e t" is two words while uniformly widened "d  e  l" stays one.
+_SPACED_LETTERS = re.compile(r"(?<![\w])([a-z])((?:([ \t]+|[.\-_*\u00b7])[a-z])(?:\3[a-z])*)(?![\w])")
 _LONG_RUN = re.compile(r"([a-z])\1{2,}")
+# Dashes spaced out in front of a word: "- - hard" is "--hard".
+_SPACED_DASHES = re.compile(r"(?<![\w-])-(?: -)+ ?(?=[a-z])")
 
 
 @dataclass(frozen=True)
@@ -117,24 +122,57 @@ def _collapse_whitespace(chars: list[str], origins: list[int]) -> tuple[list[str
 
 
 def _rewrite(text: str, origins: list[int], pattern: re.Pattern[str], replace) -> tuple[str, list[int]]:  # type: ignore[no-untyped-def]
-    """Apply ``replace(match) -> list of kept indices`` for every match, keeping origins aligned."""
+    """Apply ``replace(match) -> [(char, index in text)]`` to every match, keeping origins aligned."""
     out_text: list[str] = []
     out_origins: list[int] = []
     cursor = 0
     for match in pattern.finditer(text):
         out_text.append(text[cursor:match.start()])
         out_origins.extend(origins[cursor:match.start()])
-        kept = replace(match)
-        out_text.append("".join(text[i] for i in kept))
-        out_origins.extend(origins[i] for i in kept)
+        for char, index in replace(match):
+            out_text.append(char)
+            out_origins.append(origins[index])
         cursor = match.end()
     out_text.append(text[cursor:])
     out_origins.extend(origins[cursor:])
     return "".join(out_text), out_origins
 
 
-def _join_spaced(match: re.Match[str]) -> list[int]:
-    return [index for index in range(match.start(), match.end()) if match.string[index].isalpha()]
+def _split_known(word: str) -> list[str] | None:
+    """Split ``word`` into the fewest known words, or return None."""
+    best: list[list[str] | None] = [[]] + [None] * len(word)
+    for end in range(1, len(word) + 1):
+        for start in range(max(0, end - 16), end):
+            head = best[start]
+            if head is not None and word[start:end] in KNOWN_WORDS:
+                candidate = head + [word[start:end]]
+                current = best[end]
+                if current is None or len(candidate) < len(current):
+                    best[end] = candidate
+    return best[len(word)]
+
+
+def _join_spaced(match: re.Match[str]) -> list[tuple[str, int]]:
+    """Join "r e s e t" into "reset"; a run of several words ("g i t r e s e t") splits on known words."""
+    letters = [index for index in range(match.start(), match.end()) if match.string[index].isalpha()]
+    word = "".join(match.string[index] for index in letters)
+    if len(letters) == 2 and word not in KNOWN_WORDS:
+        return [(match.string[index], index) for index in range(match.start(), match.end())]
+    parts = None if word in KNOWN_WORDS else _split_known(word)
+    if not parts or len(parts) == 1:
+        return [(match.string[index], index) for index in letters]
+    out: list[tuple[str, int]] = []
+    position = 0
+    for part in parts:
+        if out:
+            out.append((" ", letters[position]))
+        out.extend((match.string[index], index) for index in letters[position:position + len(part)])
+        position += len(part)
+    return out
+
+
+def _join_dashes(match: re.Match[str]) -> list[tuple[str, int]]:
+    return [("-", index) for index in range(match.start(), match.end()) if match.string[index] == "-"]
 
 
 def _shorten_runs(text: str, origins: list[int]) -> tuple[str, list[int]]:
@@ -174,9 +212,10 @@ def _shorten_runs(text: str, origins: list[int]) -> tuple[str, list[int]]:
 def normalize(text: str) -> Normalized:
     """Return the canonical form of ``text`` with an offset map."""
     chars, origins = _fold_characters(text)
-    chars, origins = _collapse_whitespace(chars, origins)
+    spaced, origins = _rewrite("".join(chars), origins, _SPACED_LETTERS, _join_spaced)
+    chars, origins = _collapse_whitespace(list(spaced), origins)
     folded = "".join(chars)
-    folded, origins = _rewrite(folded, origins, _SPACED_LETTERS, _join_spaced)
+    folded, origins = _rewrite(folded, origins, _SPACED_DASHES, _join_dashes)
     folded, origins = _shorten_runs(folded, origins)
     breaks = frozenset(index for index, char in enumerate(folded) if char == "\n")
     return Normalized(original=text, text=folded.replace("\n", " "), origins=tuple(origins), line_breaks=breaks)
