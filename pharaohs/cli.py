@@ -594,6 +594,11 @@ def _records(root: Path) -> list[SkillRecord]:
     return records
 
 
+def _printable(text: str) -> str:
+    """Escape control characters, so a file named "a\\nb" cannot forge a second output line."""
+    return "".join(char if char.isprintable() else repr(char)[1:-1] for char in text)
+
+
 def _run_scan(args: argparse.Namespace) -> int:
     from .scan import scan_diff, scan_paths, scan_pins
 
@@ -603,12 +608,12 @@ def _run_scan(args: argparse.Namespace) -> int:
             _json_print(pins.to_dict())
         else:
             for item in pins.findings:
-                print(f"{item.path}:{item.line}: {item.rule}: {item.message}")
+                print(f"{_printable(item.path)}:{item.line}: {item.rule}: {item.message}")
             print(f"Checked {len(pins.files)} files: {len(pins.findings)} unpinned")
         for missing in pins.missing:
-            print(f"scan: no such file or directory: {missing}", file=sys.stderr)
+            print(f"scan: no such file or directory: {_printable(missing)}", file=sys.stderr)
         for unreadable in pins.unreadable:
-            print(f"scan: could not read: {unreadable}", file=sys.stderr)
+            print(f"scan: could not read: {_printable(unreadable)}", file=sys.stderr)
         if pins.missing or pins.unreadable:
             return 2
         return 1 if pins.findings else 0
@@ -621,9 +626,9 @@ def _run_scan(args: argparse.Namespace) -> int:
         return 2
     # A typo in a path, or a directory whose files are all ignored, must not look like a clean scan.
     for missing in report.missing:
-        print(f"scan: no such file or directory: {missing}", file=sys.stderr)
+        print(f"scan: no such file or directory: {_printable(missing)}", file=sys.stderr)
     for unreadable in report.unreadable:
-        print(f"scan: could not read: {unreadable}", file=sys.stderr)
+        print(f"scan: could not read: {_printable(unreadable)}", file=sys.stderr)
     if not args.diff and not report.files and not report.skipped and not report.unreadable:
         print("scan: nothing was scanned", file=sys.stderr)
         return 2
@@ -631,7 +636,7 @@ def _run_scan(args: argparse.Namespace) -> int:
         _json_print(report.to_dict())
     else:
         for finding in report.findings:
-            print(f"{finding.path}:{finding.line}:{finding.column}: {finding.rule}: {finding.excerpt}")
+            print(f"{_printable(finding.path)}:{finding.line}:{finding.column}: {finding.rule}: {finding.excerpt}")
         print(
             f"Scanned {len(report.files)} files: {len(report.findings)} finding(s)"
             + (f", {len(report.skipped)} skipped (binary or over 10 MB)" if report.skipped else "")

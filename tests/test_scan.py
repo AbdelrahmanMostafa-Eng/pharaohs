@@ -547,6 +547,17 @@ class SecondReviewTests(unittest.TestCase):
             with self.subTest(placeholder=placeholder):
                 self.assertEqual(scan_text(f"api_key = {placeholder}\n", "x"), [])
 
+    def test_control_characters_in_a_path_are_escaped_in_output(self) -> None:
+        """Second Gate 1 review, finding G: a path with a newline could forge an extra output line."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._repo_with_change(directory, "a\nb.txt", f"id = {_aws_key_id()}\n".encode())
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                code = main(["scan", "--diff", "HEAD", "--root", str(root)])
+        self.assertEqual(code, 1)
+        first = stdout.getvalue().splitlines()[0]
+        self.assertTrue(first.startswith("a\\nb.txt:1:"), first)
+
     def test_many_secrets_on_one_line_stay_linear(self) -> None:
         line = " ".join(f"token={_jwt()}" for _ in range(2000))
         started = time.perf_counter()
