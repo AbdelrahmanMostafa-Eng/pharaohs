@@ -11,9 +11,14 @@ A directory inside a git work tree is listed with ``git ls-files --cached --othe
 directories are walked, skipping vendored, build and binary files. A line that
 contains ``pharaohs-scan: allow`` is not reported.
 
+A file that cannot be read, a path that does not exist, and an unexpected ``git diff``
+header are errors, never a clean result. In ``--diff`` mode a file that git shows as
+binary (a ``-diff`` attribute, UTF-16 text) is scanned whole from the working tree.
+
 Known limits: a value assigned to a secret-like name must mix letters with digits or
-case to count (so all-lowercase random strings are missed), and ``--diff`` does not see
-untracked files.
+case to count (so all-lowercase random strings are missed), ``--diff`` does not see
+untracked files, and a value that contains a placeholder word such as ``example`` as a
+separate word is treated as a placeholder.
 """
 
 from __future__ import annotations
@@ -49,10 +54,13 @@ SKIP_DIRS = frozenset(
         "vendor",
     }
 )
+_PLACEHOLDER_WORDS = ("example", "changeme", "change_me", "redacted", "dummy", "placeholder", "your", "fake", "sample")
+# A placeholder word counts only in one case (fake, FAKE, Fake) and not inside a longer run of letters, so
+# "your-api-key" and AWS's documented "...7EXAMPLE" are skipped but a random token that happens to contain
+# "yOUr" or "FAke" is still reported.
 _PLACEHOLDER = re.compile(
-    r"example|\$\{|\{\{|[<>]|x{4,}|\*{4,}|changeme|change_me|redacted|dummy|placeholder|"
-    r"your[_-]?|fake|sample",
-    re.IGNORECASE,
+    r"\$\{|\{\{|[<>]|x{4,}|X{4,}|\*{4,}|"
+    + "|".join(rf"(?<![A-Za-z])(?:{word}|{word.upper()}|{word.title()})(?![a-z])" for word in _PLACEHOLDER_WORDS)
 )
 
 
@@ -90,7 +98,10 @@ _SECRET_WORD = (
 )
 # A name that contains a secret word, matched from the start of the identifier only.
 _SECRET_NAME = rf"(?<![A-Za-z0-9_.-])(?=[A-Za-z0-9_.-]*?{_SECRET_WORD})[A-Za-z0-9_.-]++"
-_LINE_BREAK = r"(?:\s|\\[nr])"  # a real line break, or an escaped one inside a JSON string
+# A real line break, an escaped one inside a JSON string, or the joint between two quoted string pieces
+# ("...\n"  "..." or '...' + '...'), so a key pasted into source code as string literals is still one block.
+_LINE_BREAK = r"""(?:\s|\\[nr]|["']\s*+\+?\s*+["'])"""
+_BASE64 = r"(?:[A-Za-z0-9+/=]|\\/)"  # JSON may escape "/" as "\/"
 
 RULES: tuple[Rule, ...] = (
     Rule(
@@ -98,9 +109,9 @@ RULES: tuple[Rule, ...] = (
         "private key block",
         re.compile(
             r"-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY(?: BLOCK)?-----"
-            rf"{_LINE_BREAK}++(?:[A-Za-z-]++: [^\n\\]*+{_LINE_BREAK}++)*+([A-Za-z0-9+/=]{{40,}}+)"
+            rf"{_LINE_BREAK}++(?:[A-Za-z-]++: [^\n\\]*+{_LINE_BREAK}++)*+({_BASE64}{{40,}}+)"
             # The rest of the body and the END line, so the whole block is redacted.
-            rf"(?:{_LINE_BREAK}++[A-Za-z0-9+/=]++)*+(?:{_LINE_BREAK}*+-----END [A-Z ]{{0,30}}KEY(?: BLOCK)?-----)?"
+            rf"(?:{_LINE_BREAK}++{_BASE64}++)*+(?:{_LINE_BREAK}*+-----END [A-Z ]{{0,30}}KEY(?: BLOCK)?-----)?"
         ),
     ),
     Rule(
@@ -158,7 +169,7 @@ RULES: tuple[Rule, ...] = (
     Rule(
         "connection-string-password",
         "password in a connection string",
-        re.compile(r"(?i)\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@'\"]{1,64}:([^\s@/'\"]{6,128})@[^\s/'\"]"),
+        re.compile(r"(?i)\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@'\"]{0,64}:([^\s@'\"]{6,128})@[^\s/'\"]"),
         group=1,
         min_entropy=3.0,
         check=_looks_generated,
@@ -213,6 +224,7 @@ class ScanReport:
     files: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     missing: list[str] = field(default_factory=list)
+    unreadable: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -220,6 +232,7 @@ class ScanReport:
             "files_scanned": len(self.files),
             "skipped": self.skipped,
             "missing": self.missing,
+            "unreadable": self.unreadable,
             "findings": [finding.to_dict() for finding in self.findings],
         }
 
@@ -232,8 +245,16 @@ class _Match:
     secret: str
 
 
-def _candidates(text: str) -> list[_Match]:
+def _line_breaks(text: str) -> list[int]:
+    return [match.start() for match in re.finditer("\n", text)]
+
+
+def _candidates(text: str, breaks: Sequence[int] | None = None) -> list[_Match]:
     """Every rule's matches that are not placeholders, in rule order (more specific rules first)."""
+    if breaks is None:
+        breaks = _line_breaks(text)
+    # Lines that carry the allow marker, found once: a per-match search of the line was quadratic on long lines.
+    allowed = {bisect.bisect_left(breaks, match.start()) for match in re.finditer(re.escape(ALLOW_MARKER), text)}
     found: list[_Match] = []
     for rule in RULES:
         for match in rule.pattern.finditer(text):
@@ -243,19 +264,17 @@ def _candidates(text: str) -> list[_Match]:
             if rule.check is not None and not rule.check(secret):
                 continue
             start, end = match.span() if rule.id == "private-key" else match.span(rule.group)
-            line_start = text.rfind("\n", 0, start) + 1
-            line_end = text.find("\n", start)
-            if ALLOW_MARKER in text[line_start : line_end if line_end != -1 else len(text)]:
+            if allowed and bisect.bisect_left(breaks, start) in allowed:
                 continue
             found.append(_Match(start, end, rule, secret))
     return found
 
 
-def _matches(text: str) -> list[_Match]:
+def _matches(candidates: Sequence[_Match]) -> list[_Match]:
     """One finding per secret: a match that overlaps one from a more specific rule is not reported again."""
     kept: list[_Match] = []  # sorted by start and never overlapping, so a bisect finds the neighbours
     starts: list[int] = []
-    for candidate in _candidates(text):
+    for candidate in candidates:
         index = bisect.bisect_right(starts, candidate.start)
         if index and kept[index - 1].end > candidate.start:
             continue
@@ -283,19 +302,32 @@ def _redact(text: str, matches: Sequence[_Match]) -> str:
 
 def redact_text(text: str) -> tuple[str, list[Finding]]:
     """Return ``text`` with every secret replaced, and the findings (path left empty)."""
-    findings = scan_text(text, "")
-    return _redact(text, _candidates(text)), findings
+    breaks = _line_breaks(text)
+    candidates = _candidates(text, breaks)
+    redacted = _redact(text, candidates)
+    return redacted, _findings(text, "", candidates, breaks, redacted, None)
 
 
 def scan_text(text: str, path: str, line_numbers: Sequence[int] | None = None) -> list[Finding]:
     """Scan one text. ``line_numbers`` maps the text's lines to the file's lines (for diffs)."""
-    candidates = _candidates(text)
+    breaks = _line_breaks(text)
+    candidates = _candidates(text, breaks)
     if not candidates:
         return []
-    matches = _matches(text)
+    return _findings(text, path, candidates, breaks, _redact(text, candidates), line_numbers)
+
+
+def _findings(
+    text: str,
+    path: str,
+    candidates: Sequence[_Match],
+    breaks: Sequence[int],
+    redacted: str,
+    line_numbers: Sequence[int] | None,
+) -> list[Finding]:
+    matches = _matches(candidates)
     # Lines are split on "\n" only, the same way the redaction keeps them, so excerpts line up.
-    redacted_lines = _redact(text, candidates).split("\n")
-    breaks = [index for index, char in enumerate(text) if char == "\n"]
+    redacted_lines = redacted.split("\n")
     findings = []
     for match in matches:
         index = bisect.bisect_left(breaks, match.start)
@@ -339,15 +371,22 @@ def _walk_files(directory: Path) -> list[str]:
     return names
 
 
+_BOMS = (
+    # UTF-32 first: its little-endian mark begins with the UTF-16 little-endian one.
+    (codecs.BOM_UTF32_LE, "utf-32"),
+    (codecs.BOM_UTF32_BE, "utf-32"),
+    (codecs.BOM_UTF16_LE, "utf-16"),  # Windows tools often write UTF-16 with a byte-order mark
+    (codecs.BOM_UTF16_BE, "utf-16"),
+)
+
+
 def _read(path: Path) -> str | None:
-    try:
-        if path.stat().st_size > MAX_FILE_BYTES:
-            return None
-        data = path.read_bytes()
-    except OSError:
+    """The file's text, or ``None`` for a binary file or one over the size limit. Raises ``OSError``."""
+    if path.stat().st_size > MAX_FILE_BYTES:
         return None
-    for bom, codec in ((codecs.BOM_UTF16_LE, "utf-16"), (codecs.BOM_UTF16_BE, "utf-16")):
-        if data.startswith(bom):  # Windows tools often write UTF-16 with a byte-order mark
+    data = path.read_bytes()
+    for bom, codec in _BOMS:
+        if data.startswith(bom):
             return data.decode(codec, "replace")
     if b"\0" in data[:8192]:
         return None
@@ -377,7 +416,11 @@ def scan_paths(paths: Iterable[Path]) -> ScanReport:
         for path, label in _entries(given):
             if not path.is_file():
                 continue
-            text = _read(path)
+            try:
+                text = _read(path)
+            except OSError:
+                report.unreadable.append(label)  # a file we could not read is not a clean file
+                continue
             if text is None:
                 report.skipped.append(label)
                 continue
@@ -412,41 +455,69 @@ def _diff_path(header: str) -> str | None:
             raw += char.encode("utf-8")
             index += 1
         header = raw.decode("utf-8", "replace")
-    return header[2:] if header.startswith("b/") else None
+    if not header.startswith("b/"):
+        # scan_diff forces the a/ and b/ prefixes, so anything else means the output was misread: fail closed.
+        raise ValueError(f"unexpected git diff file header: {header!r}")
+    return header[2:]
+
+
+def _git_output(root: Path, *args: str) -> bytes:
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)
+    if result.returncode != 0:
+        raise ValueError(f"git {args[0]} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
+    return result.stdout
 
 
 def scan_diff(root: Path, revision: str) -> ScanReport:
-    """Scan the lines added between ``revision`` and the working tree (tracked files only)."""
+    """Scan the lines added between ``revision`` and the working tree (tracked files only).
+
+    The user's git configuration cannot change what is read: prefixes are forced to ``a/`` and ``b/``, rename
+    detection, external diff tools and text conversion are off. A file git treats as binary (a ``-diff``
+    attribute, or UTF-16 text) has no added lines to read, so its current content is scanned whole, and a
+    real binary file is listed as skipped.
+    """
     if revision.startswith("-"):
         raise ValueError("revision must not start with '-'")
-    command = ["git", "-C", str(root), "-c", "core.quotePath=false", "diff", "--no-color", "--no-ext-diff"]
-    result = subprocess.run(
-        [*command, "--no-textconv", "--unified=0", revision, "--"],
-        capture_output=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise ValueError(f"git diff {revision} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
+    top = Path(_git_output(root, "rev-parse", "--show-toplevel").decode("utf-8", "replace").strip())
+    options = [
+        "-c",
+        "core.quotePath=false",
+        "diff",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--no-renames",
+        "--src-prefix=a/",
+        "--dst-prefix=b/",
+    ]
+    binary: list[str] = []
+    for record in _git_output(root, *options, "--numstat", "-z", revision, "--").split(b"\0"):
+        added, _, rest = record.partition(b"\t")
+        removed, _, entry = rest.partition(b"\t")
+        if added == b"-" and removed == b"-" and entry:
+            binary.append(entry.decode("utf-8", "replace"))
+    output = _git_output(root, *options, "--unified=0", revision, "--")
+
     report = ScanReport()
-    added: dict[str, list[tuple[int, str]]] = {}
+    added_lines: dict[str, list[tuple[int, str]]] = {}
     path: str | None = None
     number = 0
     in_header = False  # file headers ("--- a/x", "+++ b/x") come between "diff --git" and the first hunk
-    for raw in result.stdout.decode("utf-8", "replace").split("\n"):
+    for raw in output.decode("utf-8", "replace").split("\n"):
         if raw.startswith("diff --git "):
             in_header, path = True, None
         elif in_header and raw.startswith("+++ "):
             path = _diff_path(raw[4:].rstrip("\t"))
             if path is not None:
-                added.setdefault(path, [])
+                added_lines.setdefault(path, [])
         elif raw.startswith("@@"):
             in_header = False
             hunk = _HUNK.match(raw)
             number = int(hunk.group(1)) if hunk else 0
         elif not in_header and path is not None and raw.startswith("+"):
-            added[path].append((number, raw[1:]))
+            added_lines[path].append((number, raw[1:]))
             number += 1
-    for name, lines in added.items():
+    for name, lines in added_lines.items():
         report.files.append(name)
         # Scan contiguous runs together so a multi-line private key is seen whole.
         runs: list[list[tuple[int, str]]] = []
@@ -457,6 +528,20 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
                 runs.append([item])
         for run in runs:
             report.findings.extend(scan_text("\n".join(text for _, text in run), name, [n for n, _ in run]))
+    for name in binary:
+        file = top / name
+        if not file.is_file():
+            continue  # deleted in the working tree: nothing was added
+        try:
+            text = _read(file)
+        except OSError:
+            report.unreadable.append(name)
+            continue
+        if text is None:
+            report.skipped.append(name)
+            continue
+        report.files.append(name)
+        report.findings.extend(scan_text(text, name))
     return report
 
 
@@ -483,11 +568,15 @@ class PinFinding:
 class PinReport:
     findings: list[PinFinding] = field(default_factory=list)
     files: list[str] = field(default_factory=list)
+    missing: list[str] = field(default_factory=list)
+    unreadable: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         return {
             "clean": not self.findings,
             "files_checked": len(self.files),
+            "missing": self.missing,
+            "unreadable": self.unreadable,
             "findings": [finding.to_dict() for finding in self.findings],
         }
 
@@ -542,16 +631,29 @@ def _check_requirements(text: str, label: str) -> list[PinFinding]:
     return findings
 
 
+def _pin_text(path: Path, label: str, report: PinReport) -> str | None:
+    try:
+        return _read(path)
+    except OSError:
+        report.unreadable.append(label)
+        return None
+
+
 def scan_pins(paths: Iterable[Path]) -> PinReport:
     """Report unpinned GitHub Actions, package.json files without a lockfile and unpinned requirements."""
     report = PinReport()
     for given in paths:
+        if not given.exists():
+            report.missing.append(str(given))
+            continue
         entries = _entries(given)
         names = {label for _, label in entries}
         for path, label in entries:
             name = Path(label).name
+            if not path.is_file():
+                continue
             if name.endswith((".yml", ".yaml")):
-                text = _read(path)
+                text = _pin_text(path, label, report)
                 if text is not None and "uses:" in text:
                     report.files.append(label)
                     report.findings.extend(_check_workflow(text, label))
@@ -570,7 +672,7 @@ def scan_pins(paths: Iterable[Path]) -> PinReport:
                         )
                     )
             elif _REQUIREMENT_FILE.match(name) or (Path(label).parent.name == "requirements" and name.endswith(".txt")):
-                text = _read(path)
+                text = _pin_text(path, label, report)
                 if text is not None:
                     report.files.append(label)
                     report.findings.extend(_check_requirements(text, label))

@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import random
 import subprocess
 import tempfile
@@ -415,6 +416,145 @@ class HardeningTests(unittest.TestCase):
             (root / "notes.txt").write_text(f"++ new\nid = {_aws_key_id()}\n", encoding="utf-8")
             report = scan_diff(root, "HEAD")
             self.assertEqual([(f.path, f.line) for f in report.findings], [("notes.txt", 2)])
+
+
+class SecondReviewTests(unittest.TestCase):
+    """Findings of the second Gate 1 review. Each one failed before its fix."""
+
+    def _repo_with_change(self, directory: str, name: str, content: bytes, *, attributes: str = "") -> Path:
+        root = _git_repo(directory)
+        (root / "seed.txt").write_text("seed\n", encoding="utf-8", newline="\n")
+        if attributes:
+            (root / ".gitattributes").write_text(attributes, encoding="utf-8", newline="\n")
+        _git(root, "add", ".")
+        _git(root, "commit", "-q", "-m", "seed")
+        (root / name).write_bytes(content)
+        _git(root, "add", name)
+        return root
+
+    def test_diff_ignores_the_users_prefix_settings(self) -> None:
+        for setting in ("diff.noprefix", "diff.mnemonicPrefix"):
+            with self.subTest(setting=setting), tempfile.TemporaryDirectory() as directory:
+                root = self._repo_with_change(directory, "creds.txt", f"id = {_aws_key_id()}\n".encode())
+                _git(root, "config", setting, "true")
+                report = scan_diff(root, "HEAD")
+                self.assertEqual([(f.path, f.rule) for f in report.findings], [("creds.txt", "aws-access-key-id")])
+
+    def test_diff_scans_files_git_shows_as_binary(self) -> None:
+        secret = f"id = {_aws_key_id()}\n"
+        cases = {
+            "-diff attribute": ("creds.txt", secret.encode(), "creds.txt -diff\n"),
+            "utf-16": ("creds16.txt", secret.encode("utf-16"), ""),
+        }
+        for label, (name, content, attributes) in cases.items():
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as directory:
+                root = self._repo_with_change(directory, name, content, attributes=attributes)
+                report = scan_diff(root, "HEAD")
+                self.assertEqual([(f.path, f.rule) for f in report.findings], [(name, "aws-access-key-id")])
+
+    def test_diff_reports_a_real_binary_file_as_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._repo_with_change(directory, "image.bin", b"\x00\x01\x02" * 50)
+            report = scan_diff(root, "HEAD")
+            self.assertEqual(report.skipped, ["image.bin"])
+
+    def test_unparseable_diff_header_is_an_error(self) -> None:
+        from pharaohs.scan import _diff_path
+
+        with self.assertRaises(ValueError):
+            _diff_path("w/creds.txt")
+
+    def test_pins_on_a_missing_path_exits_2(self) -> None:
+        stderr = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+            code = main(["scan", "--pins", str(ROOT / "no-such-directory")])
+        self.assertEqual(code, 2)
+        self.assertIn("no such file or directory", stderr.getvalue())
+
+    def test_utf32_is_decoded(self) -> None:
+        secret = f"id = {_aws_key_id()}\n"
+        for codec in ("utf-32", "utf-32-be"):
+            with self.subTest(codec=codec), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory, "creds.txt")
+                data = secret.encode(codec)
+                if codec == "utf-32-be":
+                    data = b"\x00\x00\xfe\xff" + data
+                path.write_bytes(data)
+                self.assertEqual([f.rule for f in scan_paths([path]).findings], ["aws-access-key-id"])
+
+    @unittest.skipIf(os.name == "nt" or os.geteuid() == 0, "needs a POSIX user that file modes apply to")
+    def test_an_unreadable_file_fails_the_scan(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "locked.txt")
+            path.write_text("text\n", encoding="utf-8", newline="\n")
+            path.chmod(0)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["scan", str(path)]), 2)
+            finally:
+                path.chmod(0o600)
+
+    def test_unreadable_file_is_reported_not_skipped(self) -> None:
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "locked.txt")
+            path.write_text("text\n", encoding="utf-8", newline="\n")
+            with mock.patch.object(Path, "read_bytes", side_effect=PermissionError(13, "Permission denied")):
+                report = scan_paths([path])
+                stderr = io.StringIO()
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(stderr):
+                    code = main(["scan", str(path)])
+        self.assertEqual((report.unreadable, report.skipped), ([str(path)], []))
+        self.assertEqual(code, 2)
+        self.assertIn("could not read", stderr.getvalue())
+
+    def test_connection_string_shapes(self) -> None:
+        password = "Xk9mQ2vL7pR4zz"
+        for url in (
+            f"redis://:{password}@cache:6379/0",
+            "postgres" + "://app:" + password[:6] + "/" + password[6:] + "@db.internal:5432/app",
+        ):
+            with self.subTest(url=url):
+                self.assertEqual([f.rule for f in scan_text(f"URL = {url}\n", "x")], ["connection-string-password"])
+        for benign in ("https://registry.example:443/@scope/pkg", "postgres://app:${DB_PASSWORD}@db/app"):
+            with self.subTest(benign=benign):
+                self.assertEqual(scan_text(f"URL = {benign}\n", "x"), [])
+
+    def test_private_key_in_escaped_json_and_string_pieces(self) -> None:
+        key = _private_key()
+        escaped = json.dumps({"key": key}).replace("/", "\\/")
+        pieces = "key = (\n" + "\n".join(f'    "{line}\\n"' for line in key.split("\n")) + "\n)\n"
+        for label, text in (("json with escaped slashes", escaped), ("string pieces", pieces)):
+            with self.subTest(shape=label):
+                self.assertEqual([f.rule for f in scan_text(text, "x")], ["private-key"])
+                redacted, _ = redact_text(text)
+                for line in key.split("\n")[1:-1]:
+                    self.assertNotIn(line[:20], redacted.replace("\\/", "/"))
+
+    def test_placeholder_words_by_chance_inside_a_random_secret(self) -> None:
+        """Found while writing the test below: a random token containing "yOUr" or "FAke" was skipped."""
+        for word in ("yOUr", "FAke", "sAMPLE", "dummY"):
+            token = _jwt()
+            token = token[:20] + word + token[24:]
+            with self.subTest(word=word):
+                self.assertEqual([f.rule for f in scan_text(f"token={token}\n", "x")], ["jwt"])
+        for placeholder in (
+            "your-api-key-here-0123456789",
+            "EXAMPLE_TOKEN_0123456789abcdef",
+            "fake_9f8e7d6c5b4a3f2e1d0c",
+        ):
+            with self.subTest(placeholder=placeholder):
+                self.assertEqual(scan_text(f"api_key = {placeholder}\n", "x"), [])
+
+    def test_many_secrets_on_one_line_stay_linear(self) -> None:
+        line = " ".join(f"token={_jwt()}" for _ in range(2000))
+        started = time.perf_counter()
+        findings = scan_text(line, "x")
+        redact_text(line)
+        elapsed = time.perf_counter() - started
+        self.assertEqual(len(findings), 2000)
+        self.assertLess(elapsed, 3.0)
 
 
 if __name__ == "__main__":
