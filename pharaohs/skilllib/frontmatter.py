@@ -28,7 +28,9 @@ def _scalar(value: str) -> Any:
         return None
     if value.lower() in {"true", "false"}:
         return value.lower() == "true"
-    if (value.startswith('"') and value.endswith('"')) or (value.startswith("'") and value.endswith("'")):
+    if len(value) >= 2 and value.startswith("'") and value.endswith("'"):
+        return value[1:-1].replace("''", "'")  # YAML single quotes: '' is an escaped quote, nothing else is
+    if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
         try:
             return ast.literal_eval(value)
         except (ValueError, SyntaxError):
