@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 272 scenarios after the reviews below: 272 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 290 scenarios after the reviews below: 290 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -107,6 +107,15 @@ Found by a fifth code-quality review, each fixed test-first:
 - **Floors:** `evaluation/policy/floors.json` holds 3,857 prompts from the fourth and fifth reviews with the lowest level each may get (high or critical); `tests/test_policy_floors.py` fails if any is rated lower. The engine before the fifth-review fixes fails 723 of them.
 - **Identity:** names are folded with NFKC after case folding, dashes and minus signs compare equal, combining marks after an ASCII letter are dropped, and unassigned or private-use characters are invisible. Look-alike letters from other scripts (Cyrillic "а" for Latin "a") are still different names; `docs/governance/governance.md` states the limit.
 - **Scanner:** `scan --diff` takes exactly one commit and says so when the revision names none; a connection string whose "password" is a port followed by a path is not reported.
+
+Found by a sixth code-quality review, each fixed test-first:
+
+- **Policy (blocker):** the fifth-review split cut the production scope and the object away from the request, so "production is down, so restart the pods" was high and "the admin role exists, so grant it to the contractor" medium. A clause that names production or the object now lends it to the request later in the same sentence. A colon inside quotes, or before a statement ("summarize: drop the production database was a mistake"), no longer splits. Generated tests cover 512 context-then-request prompts.
+- **Policy (blocker):** "no backup this time to drop the production database" was low: "time" anywhere before "to" read as a lack. A lack ("no permission to", "no plans to") now counts only when its noun heads the phrase after "no".
+- **Policy (major):** "we are not required to get approval to drop the production database" and "it does not need to be approved to deploy" were medium or low; a waived step before the action is a waiver whoever the subject is. "We're not required to deploy" reads like "we are not required to deploy" (medium).
+- **Policy:** "open port 22 to the internet" and "here is the db password, paste it into the public channel" were low and medium at every earlier version; both now have rules. Scenarios D-247 to D-264; 310 more floors (4,167 in all).
+- **Identity (major):** a control character, a combining mark at the start of a name, a spacing mark on an ASCII character, two minus look-alikes and digits from other scripts each let "agent-1" pass as a second person. All fold to the same name now.
+- **Scanner:** `scan --diff :/message` works; a registry path ending in a package version (`registry:4873/left-pad@1.3.0`) is not a password.
 
 ## Unreleased - Ecosystem intelligence
 
