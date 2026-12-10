@@ -12,11 +12,12 @@ import json
 import random
 import subprocess
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 from pharaohs.cli import main
-from pharaohs.scan import redact_text, scan_paths, scan_text
+from pharaohs.scan import redact_text, scan_diff, scan_paths, scan_text
 
 ROOT = Path(__file__).parents[1]
 _RNG = random.Random(1729)
@@ -208,10 +209,6 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(scan_paths([Path(__file__)]).findings, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class PinTests(unittest.TestCase):
     """Plan task 1.10: unpinned GitHub Actions, missing lockfiles, unpinned pip requirements."""
 
@@ -287,3 +284,138 @@ class PinTests(unittest.TestCase):
             Path(directory, "ci.yml").write_text("steps:\n  - run: echo ok\n", encoding="utf-8")
             self.assertEqual(main(["scan", "--pins", directory]), 0)
         self.assertIn("unpinned-action", output.getvalue())
+
+
+def _git(root: Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+
+
+def _git_repo(directory: str) -> Path:
+    root = Path(directory)
+    _git(root, "init", "-q")
+    _git(root, "config", "user.email", "test@example.invalid")
+    _git(root, "config", "user.name", "Test")
+    _git(root, "config", "commit.gpgsign", "false")
+    return root
+
+
+class HardeningTests(unittest.TestCase):
+    """Findings of the Gate 1 quality review. Each one failed before its fix."""
+
+    def assert_fast(self, text: str, limit: float = 2.0) -> None:
+        started = time.perf_counter()
+        scan_text(text, "x")
+        redact_text(text)
+        self.assertLess(time.perf_counter() - started, limit)
+
+    def test_no_catastrophic_backtracking(self) -> None:
+        self.assert_fast('<path d="' + _chars(_ALNUM + " .-", 100_000) + '"/>')
+        self.assert_fast("token_" * 2_000)
+        self.assert_fast(_chars(_URLSAFE, 60_000))
+        self.assert_fast("-----BEGIN PRIVATE KEY-----\n" + "A: " * 200 + "!")
+        self.assert_fast("-----BEGIN PRIVATE KEY-----\n" + "Proc-Type: x\n" * 5_000 + "!")
+
+    def test_many_findings_scale_linearly(self) -> None:
+        lines = "\n".join(f"key{i} = {_aws_key_id()}" for i in range(4_000))
+        started = time.perf_counter()
+        self.assertEqual(len(scan_text(lines, "x")), 4_000)
+        self.assertLess(time.perf_counter() - started, 3.0)
+
+    def test_overlapping_matches_are_redacted_together(self) -> None:
+        secret = _random_secret()
+        for text in (
+            f"aws_credentials: {_aws_key_id()}:{secret}",
+            f"GIT_TOKEN={_github_token()}:{secret}",
+        ):
+            with self.subTest(text=text[:12]):
+                redacted, findings = redact_text(text)
+                self.assertNotIn(secret, redacted)
+                self.assertTrue(findings)
+                self.assertTrue(all(secret not in finding.excerpt for finding in findings))
+
+    def test_a_whole_private_key_is_redacted(self) -> None:
+        key = _private_key()
+        text = "config = (\n" + key + "\n)\nafter = 1\n"
+        redacted, findings = redact_text(text)
+        for body_line in key.splitlines()[1:-1]:
+            self.assertNotIn(body_line, redacted)
+        self.assertIn("after = 1", redacted)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(redacted.count("\n"), text.count("\n"))
+
+    def test_more_secret_shapes(self) -> None:
+        cases = {
+            "connection string": "DATABASE_URL=postgres://app:" + _chars(_ALNUM, 20) + "@db.internal:5432/app",
+            "anthropic key": '{"key": "sk-' + "ant-api03-" + _chars(_URLSAFE, 90) + '"}',
+            "openai key": "OPENAI=sk-" + "proj-" + _chars(_URLSAFE, 60),
+            "bearer header": '"Authorization": "Bearer ' + _chars(_URLSAFE, 40) + '"',
+            "gitlab token": "token glpat" + "-" + _chars(_URLSAFE, 20),
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                self.assertTrue(scan_text(text, "x"), name)
+
+    def test_connection_string_placeholders_pass(self) -> None:
+        for text in ("postgres://user:password@localhost/db", "postgres://app:${DB_PASSWORD}@db/app"):
+            with self.subTest(text=text):
+                self.assertEqual(scan_text(text, "x"), [])
+
+    def test_excerpt_line_matches_with_form_feed(self) -> None:
+        key = _aws_key_id()
+        findings = scan_text(f"a\fb\nid = {key}\n", "x")
+        self.assertEqual(findings[0].line, 2)
+        self.assertIn("id = [REDACTED:aws-access-key-id]", findings[0].excerpt)
+
+    def test_utf16_files_are_scanned(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "settings.ps1")
+            path.write_bytes(f"$id = '{_aws_key_id()}'\r\n".encode("utf-16"))
+            self.assertEqual(len(scan_paths([path]).findings), 1)
+
+    def test_tracked_files_in_skip_directories_are_scanned(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            (root / "dist").mkdir()
+            (root / "dist" / "config.js").write_text(f"const id = '{_aws_key_id()}';\n", encoding="utf-8")
+            _git(root, "add", "-f", "dist/config.js")
+            self.assertEqual([f.path for f in scan_paths([root]).findings], ["dist/config.js"])
+
+    def test_missing_path_or_nothing_scanned_is_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["scan", str(Path(directory, "no-such-file"))]), 2)
+            self.assertEqual(main(["scan", directory]), 2)
+
+    def test_diff_with_non_ascii_path_and_plus_plus_lines(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            (root / "seed.txt").write_text("seed\n", encoding="utf-8")
+            _git(root, "add", ".")
+            _git(root, "commit", "-q", "-m", "seed")
+            (root / "sécret.env").write_text(f"ID={_aws_key_id()}\n", encoding="utf-8")
+            (root / "a.txt").write_text(f"++ counter\nid = {_aws_key_id()}\n", encoding="utf-8")
+            _git(root, "add", ".")
+            report = scan_diff(root, "HEAD")
+            self.assertEqual(sorted(f.path for f in report.findings), ["a.txt", "sécret.env"])
+            self.assertEqual([f.line for f in report.findings if f.path == "a.txt"], [2])
+
+    def test_quoted_diff_paths_are_unquoted(self) -> None:
+        from pharaohs.scan import _diff_path
+
+        self.assertEqual(_diff_path('"b/s\\303\\251cret.env"'), "s\u00e9cret.env")
+        self.assertEqual(_diff_path('"b/tab\\there"'), "tab\there")
+        self.assertEqual(_diff_path("b/plain.txt"), "plain.txt")
+        self.assertIsNone(_diff_path("/dev/null"))
+
+    def test_removed_and_added_lines_that_look_like_headers(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            (root / "notes.txt").write_text("-- old\n", encoding="utf-8")
+            _git(root, "add", ".")
+            _git(root, "commit", "-q", "-m", "seed")
+            (root / "notes.txt").write_text(f"++ new\nid = {_aws_key_id()}\n", encoding="utf-8")
+            report = scan_diff(root, "HEAD")
+            self.assertEqual([(f.path, f.line) for f in report.findings], [("notes.txt", 2)])
+
+
+if __name__ == "__main__":
+    unittest.main()

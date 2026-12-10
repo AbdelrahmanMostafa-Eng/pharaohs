@@ -590,6 +590,12 @@ def _run_scan(args: argparse.Namespace) -> int:
     except ValueError as error:
         print(f"scan: {error}", file=sys.stderr)
         return 2
+    # A typo in a path, or a directory whose files are all ignored, must not look like a clean scan.
+    for missing in report.missing:
+        print(f"scan: no such file or directory: {missing}", file=sys.stderr)
+    if not args.diff and not report.files and not report.skipped:
+        print("scan: nothing was scanned", file=sys.stderr)
+        return 2
     if args.json:
         _json_print(report.to_dict())
     else:
@@ -599,6 +605,8 @@ def _run_scan(args: argparse.Namespace) -> int:
             f"Scanned {len(report.files)} files: {len(report.findings)} finding(s)"
             + (f", {len(report.skipped)} skipped (binary or over 10 MB)" if report.skipped else "")
         )
+    if report.missing:
+        return 2
     return 1 if report.findings else 0
 
 
