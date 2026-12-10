@@ -786,12 +786,21 @@ class SixthReviewTests(unittest.TestCase):
                 scan_diff(root, ":/no commit says this")
 
     def test_a_package_and_its_version_after_a_port_is_not_a_password(self) -> None:
-        """A one-segment registry path ending in "@x.y.z" is a package version, not user:password@host."""
-        for url in ("http://verdaccio:4873/left-pad@1.3.0", "https://registry:5000/react@18.2.0-rc.1"):
+        """A one-segment registry path ending in "@x.y.z" is a package version, not user:password@host. A
+        pre-release suffix is not excused: "@1.2.3-db" could be a host, so it fails closed."""
+        for url in ("http://verdaccio:4873/left-pad@1.3.0", "https://registry:5000/react@18.2.0"):
             with self.subTest(url=url):
                 self.assertEqual(scan_text(url + "\n", "x"), [])
         tail = "".join(_RNG.choice(_ALNUM) for _ in range(14))
-        for host in ("10.0.0.5:6379", "cache:6379", "db.internal", "1.2.3:3306/db", "1.2.3.4"):
+        for host in (
+            "10.0.0.5:6379",
+            "cache:6379",
+            "db.internal",
+            "1.2.3:3306/db",
+            "1.2.3.4",
+            "1.2.3-db",
+            "1.2.3-rc.1",
+        ):
             with self.subTest(host=host):
                 self.assertEqual(len(scan_text("url = redis://:" + "443/" + tail + "@" + host + "\n", "x")), 1)
 
