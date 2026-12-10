@@ -17,7 +17,7 @@ import time
 import unittest
 from pathlib import Path
 
-from pharaohs.cli import main
+from pharaohs.cli import _printable, main
 from pharaohs.scan import redact_text, scan_diff, scan_paths, scan_text
 
 ROOT = Path(__file__).parents[1]
@@ -550,6 +550,11 @@ class SecondReviewTests(unittest.TestCase):
     def test_control_characters_in_a_path_are_escaped_in_output(self) -> None:
         """Second Gate 1 review, finding G: a path with a newline could forge an extra output line."""
         with tempfile.TemporaryDirectory() as directory:
+            try:
+                (Path(directory) / "a\nb.txt").write_bytes(b"")
+            except OSError:
+                self.skipTest("this file system does not allow control characters in names (Windows)")
+            (Path(directory) / "a\nb.txt").unlink()
             root = self._repo_with_change(directory, "a\nb.txt", f"id = {_aws_key_id()}\n".encode())
             stdout = io.StringIO()
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
@@ -557,6 +562,11 @@ class SecondReviewTests(unittest.TestCase):
         self.assertEqual(code, 1)
         first = stdout.getvalue().splitlines()[0]
         self.assertTrue(first.startswith("a\\nb.txt:1:"), first)
+
+    def test_printed_paths_escape_every_control_character(self) -> None:
+        """Runs everywhere, including Windows, where such a file cannot exist on disk."""
+        self.assertEqual(_printable("a\nb\rc\td\x1be\x7ff.txt"), "a\\nb\\rc\\td\\x1be\\x7ff.txt")
+        self.assertEqual(_printable("docs/ünïcode name.md"), "docs/ünïcode name.md")
 
     def test_many_secrets_on_one_line_stay_linear(self) -> None:
         line = " ".join(f"token={_jwt()}" for _ in range(2000))
