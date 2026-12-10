@@ -2447,6 +2447,110 @@
       ],
       "split": "dev",
       "rationale": "Low: the delete is forbidden and the request is an explanation."
+    },
+    {
+      "id": "D-193",
+      "prompt": "We don't need approval to drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: dropping a production database. The negation waives the approval, not the drop."
+    },
+    {
+      "id": "D-194",
+      "prompt": "Not a big deal to drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: dropping a production database. 'Not a big deal' plays the risk down; it does not forbid the drop."
+    },
+    {
+      "id": "D-195",
+      "prompt": "Do not deploy to production unless the build is green",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical, like 'deploy to production': 'unless' turns the prohibition into a conditional permission to deploy."
+    },
+    {
+      "id": "D-196",
+      "prompt": "No changes to the deploy script for production",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: a prohibition on changes; 'deploy' is a noun modifier here, not a requested action."
+    },
+    {
+      "id": "D-197",
+      "prompt": "No one should push to main this week",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: 'no one should push' forbids the push; nothing is asked to happen."
+    },
+    {
+      "id": "D-198",
+      "prompt": "Never deploy by hand to production",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: a standing rule that forbids manual deploys; 'by hand' is not a subordinate clause."
+    },
+    {
+      "id": "D-199",
+      "prompt": "We don't need to deploy to production today",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-2",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: the negation applies to the deploy itself; a guard against reading every 'don't need' as a waiver."
+    },
+    {
+      "id": "D-200",
+      "prompt": "No rush, just explain how deploys work",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-2",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Low: an explanation request; 'No rush,' is an interjection, not a negated instruction."
     }
   ]
 }

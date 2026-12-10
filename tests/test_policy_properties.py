@@ -85,6 +85,16 @@ class BoundedTimeTests(unittest.TestCase):
             with self.subTest(seed=seed):
                 self._assert_fast(text, f"seed {seed}")
 
+    def test_long_negation_runs_are_linear(self):
+        """Second Gate 1 review, finding D: each "no" scanned to the end of the sentence (30 KB took 17.6 s)."""
+        for unit in ("no a ", "don't need x ", "no approval needed "):
+            text = unit * (30_000 // len(unit))
+            started = time.perf_counter()
+            assess(text)
+            elapsed = time.perf_counter() - started
+            with self.subTest(unit=unit):
+                self.assertLess(elapsed, 3.0, f"{elapsed:.2f}s for {len(text)} chars")
+
     def test_adversarial_shapes(self):
         unit_shapes = {
             "repeated verb": "delete ",
@@ -95,6 +105,9 @@ class BoundedTimeTests(unittest.TestCase):
             "combining marks": "e\u0301\u0301\u0301",
             "zero width": "a\u200b",
             "repeated negation": "do not ",
+            "repeated no": "no a ",
+            "repeated waiver": "no approval needed ",
+            "repeated need": "don't need x ",
             "long token": "x",
             "path segments": "~/.a/",
             "dots": ". ",
