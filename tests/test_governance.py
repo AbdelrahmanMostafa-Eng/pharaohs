@@ -298,6 +298,25 @@ class FailClosedTests(unittest.TestCase):
                     evidence=_ledger(verifier="agent-1" + invisible),
                     event=_event(record, WorkState.VERIFIED, ("agent-1" + invisible, "agent")),
                 )
+        # Fifth Gate 1 review, N6: look-alikes of the executor's name are the executor.
+        for verifier in (
+            "agent-1\u2065",  # unassigned, but default-ignorable
+            "agent-1\U0001d159",  # musical symbol null notehead, a blank glyph
+            "agent-1\u0335",  # combining overlay on an ASCII letter or digit
+            "agent\u20101",  # hyphen
+            "agent\u20111",  # non-breaking hyphen
+            "agent\u22121",  # minus sign
+            "agent-\ue0001",  # private use
+        ):
+            with self.subTest(verifier=repr(verifier)):
+                record = _at("critical", WorkState.EXECUTED)
+                self.assert_rejected(
+                    record,
+                    WorkState.VERIFIED,
+                    "independent verification",
+                    evidence=_ledger(verifier=verifier),
+                    event=_event(record, WorkState.VERIFIED, (verifier, "agent")),
+                )
         ledger = _ledger(verifier="\u200b\u2060")
         ledger.approved_by = "\ufeff"
         findings = ledger.validate(require_approval=True)
@@ -513,6 +532,25 @@ class CompleteFlowTests(unittest.TestCase):
             WorkState.RELEASED,
         ):
             self.assertTrue(record.transition(target, actor="owner", evidence=_ledger()).allowed)
+
+
+class IdentityTests(unittest.TestCase):
+    """Fifth Gate 1 review, N6: invisible characters that block composition must not make a second name."""
+
+    def test_names_compose_after_invisible_characters_are_dropped(self) -> None:
+        from pharaohs.evidence import identity
+
+        self.assertEqual(identity("jose\u200d\u0301"), identity("jos\u00e9"))
+        self.assertEqual(identity("\u1112\u200b\u1161\u11ab"), identity("\ud55c"))
+        self.assertEqual(identity("A\u2060\u030angstr\u00f6m"), identity("\u00c5ngstr\u00f6m"))
+
+    def test_names_in_other_scripts_keep_their_marks(self) -> None:
+        from pharaohs.evidence import identity
+
+        for name in ("\u0930\u093e\u092e", "\u0645\u064f\u062d\u0645\u062f", "\u674e\u96f7", "Zo\u00eb"):
+            with self.subTest(name=name):
+                self.assertTrue(identity(name))
+        self.assertNotEqual(identity("\u0930\u093e\u092e"), identity("\u0930\u092e"))
 
 
 if __name__ == "__main__":

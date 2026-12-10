@@ -17,8 +17,8 @@ Outcome = Literal["pass", "fail", "not-run", "unknown"]
 VALID_OUTCOMES = {"pass", "fail", "not-run", "unknown"}
 
 
-# Unicode's Default_Ignorable_Code_Point ranges (DerivedCoreProperties.txt) that are not already in the format
-# category Cf, plus the braille blank, which renders as an empty cell. None of them is visible in a name.
+# Unicode's Default_Ignorable_Code_Point ranges (DerivedCoreProperties.txt) outside the categories that are
+# dropped whole below, plus glyphs that render blank. None of them is visible in a name.
 _INVISIBLE_RANGES = (
     (0x034F, 0x034F),  # combining grapheme joiner
     (0x115F, 0x1160),  # Hangul choseong and jungseong fillers
@@ -28,13 +28,16 @@ _INVISIBLE_RANGES = (
     (0x3164, 0x3164),  # Hangul filler
     (0xFE00, 0xFE0F),  # variation selectors
     (0xFFA0, 0xFFA0),  # halfwidth Hangul filler
-    (0xFFF0, 0xFFF8),  # unassigned specials
+    (0x1D159, 0x1D159),  # musical symbol null notehead
     (0xE0000, 0xE0FFF),  # tags and variation selectors supplement
 )
+# Format, unassigned, private-use and surrogate code points: none of them is a visible, agreed character.
+_INVISIBLE_CATEGORIES = frozenset({"Cf", "Cn", "Co", "Cs"})
+_DASHES = frozenset({"\u2212", "\u2043"})  # minus sign and hyphen bullet look like "-" too
 
 
 def _invisible(char: str) -> bool:
-    if unicodedata.category(char) == "Cf":
+    if unicodedata.category(char) in _INVISIBLE_CATEGORIES:
         return True
     point = ord(char)
     return any(low <= point <= high for low, high in _INVISIBLE_RANGES)
@@ -43,13 +46,27 @@ def _invisible(char: str) -> bool:
 def identity(name: str | None) -> str:
     """A person or agent name, normalized for comparison. Empty means no identity.
 
-    NFKC folds look-alike forms, invisible characters (format characters such as a zero-width space or a soft
-    hyphen, fillers, variation selectors, the braille blank) are dropped, case is folded and runs of whitespace
-    become one space. A name with no letter or digit left is no name.
+    Invisible characters are dropped first, so they cannot block composition ("jose" + zero-width joiner + an
+    accent is "josé"). Then NFKC folds look-alike forms, case is folded (and NFKC applied again, as case folding
+    can undo it), every dash becomes "-", a combining mark left on an ASCII letter or digit is dropped (an overlay
+    cannot make "agent-1" a second name) and runs of whitespace become one space. A name with no letter or digit
+    left is no name.
+
+    Look-alike letters from other scripts (Cyrillic U+0430 for Latin "a") still make a different name: names are
+    labels, not authenticated identities (see docs/governance/governance.md).
     """
-    folded = unicodedata.normalize("NFKC", name or "")
-    visible = "".join(char for char in folded if not _invisible(char))
-    normalized = " ".join(visible.casefold().split())
+    visible = "".join(char for char in (name or "") if not _invisible(char))
+    folded = unicodedata.normalize("NFKC", unicodedata.normalize("NFKC", visible).casefold())
+    kept: list[str] = []
+    for char in folded:
+        category = unicodedata.category(char)
+        if category == "Pd" or char in _DASHES:
+            kept.append("-")
+        elif category in {"Mn", "Me"} and kept and kept[-1].isascii():
+            continue
+        else:
+            kept.append(char)
+    normalized = " ".join("".join(kept).split())
     if not any(unicodedata.category(char)[0] in "LN" for char in normalized):
         return ""
     return normalized
