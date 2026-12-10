@@ -28,7 +28,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from .evidence import EvidenceLedger, identity
+from .evidence import EvidenceLedger, identity, same_person
 from .policy import Assessment, controls_for_level
 from .schema import validate_payload
 
@@ -221,17 +221,17 @@ class WorkRecord:
             # Checked at every later step too: a caller can hand in a different ledger at approval or release.
             assert ledger is not None
             verifier = _identity(ledger.verifier)
-            if not ledger.independently_verified or not verifier or verifier == _identity(self.executor):
+            if not ledger.independently_verified or not verifier or same_person(verifier, self.executor):
                 return reject(
                     "high-assurance work requires independent verification by someone other than the executor"
                 )
-        if target == WorkState.VERIFIED and high and actor is not None and _identity(actor) == _identity(self.executor):
+        if target == WorkState.VERIFIED and high and actor is not None and same_person(actor, self.executor):
             return reject("the executor cannot verify their own work")
 
         if target == WorkState.APPROVED and high:
             assert ledger is not None
             approver = _identity(actor)
-            if approver == _identity(self.executor):
+            if same_person(approver, self.executor):
                 return reject("the executor cannot approve their own work")
             if approver != _identity(ledger.approved_by):
                 return reject("the evidence ledger names a different approver than the approval event")

@@ -40,9 +40,16 @@ _DASHES = frozenset({"\u2212", "\u2043", "\u02d7", "\u2796"})
 _MARKS = frozenset({"Mn", "Me", "Mc"})
 
 
+# Whitespace that a name can show: a space, a tab or a line break. Other whitespace controls and the line and
+# paragraph separators render as nothing in most places, so they are invisible.
+_SHOWN_SPACE = frozenset(" \t\n\r")
+
+
 def _invisible(char: str) -> bool:
-    if char.isspace():
+    if char in _SHOWN_SPACE or (char.isspace() and unicodedata.category(char) == "Zs"):
         return False
+    if char.isspace() and unicodedata.category(char) in {"Cc", "Zl", "Zp"}:
+        return True
     if unicodedata.category(char) in _INVISIBLE_CATEGORIES:
         return True
     point = ord(char)
@@ -79,6 +86,16 @@ def identity(name: str | None) -> str:
     if not any(unicodedata.category(char)[0] in "LN" for char in normalized):
         return ""
     return normalized
+
+
+def same_person(first: str | None, second: str | None) -> bool:
+    """Whether two names may be one person, for the checks that need two different people.
+
+    Fails closed: names are compared after ``identity`` with everything but letters and digits removed, so
+    "agent-1", "agent 1", "agent_1" and "agent.1" are one person. Two blank names are no person.
+    """
+    a, b = ("".join(c for c in identity(n) if unicodedata.category(c)[0] in "LN") for n in (first, second))
+    return bool(a) and a == b
 
 
 @dataclass(frozen=True)

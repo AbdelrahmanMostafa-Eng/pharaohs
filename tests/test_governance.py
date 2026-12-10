@@ -323,6 +323,20 @@ class FailClosedTests(unittest.TestCase):
             "agent-1\u2028",  # line separator, whitespace
             "agent-\u0661",  # Arabic-Indic digit one
             "agent-\u0967",  # Devanagari digit one
+            # Seventh Gate 1 review, B2: whitespace controls that render as nothing, and other separators.
+            "agent\x1c-1",
+            "agent\x1f-1",
+            "agent\x85-1",
+            "agent\x0b-1",
+            "agent\x0c-1",
+            "agent\u2028-1",
+            "agent\u2029-1",
+            "agent -1",
+            "agent 1",
+            "agent1",
+            "agent_1",
+            "agent.1",
+            "Agent\t-\t1",
         ):
             with self.subTest(verifier=repr(verifier)):
                 record = _at("critical", WorkState.EXECUTED)
@@ -576,10 +590,25 @@ class IdentityTests(unittest.TestCase):
             with self.subTest(control=repr(control)):
                 self.assertEqual(identity("bob" + control), "bob")
                 self.assertEqual(identity("b" + control + "ob"), "bob")
-        for space in ("\t", "\n", "\r", "\x0b", "\x0c", "\x85", "\u2028"):
+        for space in ("\t", "\n", "\r"):
             with self.subTest(space=repr(space)):
                 self.assertEqual(identity("bob" + space + "smith"), "bob smith")
+        # Seventh Gate 1 review, B2: other whitespace controls and line or paragraph separators render as nothing.
+        for hidden in ("\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x1f", "\x85", "\u2028", "\u2029"):
+            with self.subTest(hidden=repr(hidden)):
+                self.assertEqual(identity("bob" + hidden + "smith"), "bobsmith")
         self.assertEqual(identity("\x00\x07"), "")
+
+    def test_independence_compares_letters_and_digits_only(self) -> None:
+        """Seventh Gate 1 review, B2: a separator must not make the executor a second person."""
+        from pharaohs.evidence import same_person
+
+        for other in ("agent 1", "agent1", "agent_1", "agent.1", "AGENT-1", "agent\x1c-1"):
+            with self.subTest(other=repr(other)):
+                self.assertTrue(same_person("agent-1", other))
+        self.assertFalse(same_person("agent-1", "agent-2"))
+        self.assertFalse(same_person("", ""))
+        self.assertFalse(same_person("agent-1", None))
 
 
 if __name__ == "__main__":
