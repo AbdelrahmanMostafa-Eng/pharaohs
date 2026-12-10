@@ -116,6 +116,14 @@ _WAIVED_NEED = re.compile(
     r"\s+(?:need|needs|needed|require|requires|required|have|has)\s+(?!to\b)(?:\S+\s+){0,7}?\S+\s+to\s+(?=\S)"
     r"|\s+(?:a\s+)?(?:big\s+deal|problem|an\s+issue|issue)\s+(?:\S+\s+){0,2}?to\s+(?=\S)"
 )
+# "Approval is not required to drop the database": the negation waives the safeguard that is the subject, and
+# the action after "to" is still asked for. With a person as the subject ("we are not required to deploy", "it is
+# not necessary to drop it") the obligation itself is negated and the action is not requested.
+_WAIVED_PARTICIPLE = re.compile(r"\s+(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to\s+(?=\S)")
+_PERSON_SUBJECT = re.compile(
+    r"(?:^|\s)(?:we|you|i|they|he|she|it|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|did))?\s+$",
+    re.IGNORECASE,
+)
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
 _FILLER = (
@@ -265,6 +273,10 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
             if _PERMISSIVE.fullmatch(stop.group()):
                 continue  # a conditional permission: the action stays requested
         waived = _WAIVED_NEED.match(text, cue.end(), scope_end)
+        if not waived:
+            waived = _WAIVED_PARTICIPLE.match(text, cue.end(), scope_end)
+            if waived and _PERSON_SUBJECT.search(text, max(start, cue.start() - 24), cue.start()):
+                waived = None
         if waived:
             scope_end = waived.end()
         elif _DETERMINER_NO.fullmatch(cue.group()):
