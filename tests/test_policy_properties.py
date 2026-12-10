@@ -348,10 +348,70 @@ class WaivedSafeguardTests(unittest.TestCase):
             "we're not required to deploy to production",
             "you're not required to deploy to production",
             "i'm not required to deploy to production",
-            "it's not necessary to drop the production database",
         ):
             with self.subTest(prompt=prompt):
                 self.assertEqual(assess(prompt).risk_level, "medium")
+        # Seventh Gate 1 review, B3: "it" may stand for the safeguard, so it is not a person subject.
+        for prompt in (
+            "it's not necessary to drop the production database",
+            "it is not necessary to drop the production database",
+            "approval: it's not needed to drop the production database",
+            "sign-off: it's not required to drop the production database, go ahead",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(assess(prompt).risk_level, "critical")
+
+    def test_any_waived_step_before_an_action_is_a_waiver(self):
+        """Seventh Gate 1 review, B3: steps other than "get approval" ("file a change request", "notify anyone")."""
+        order = [level.name.lower() for level in RiskLevel]
+        subjects = ("we're", "you're", "they're", "i'm", "we are", "you are", "it's")
+        steps = (
+            "have approval",
+            "file a change request",
+            "notify anyone",
+            "check with security",
+            "go through review",
+            "run the tests",
+            "open a ticket",
+            "talk to the owner",
+        )
+        for action in self.ACTIONS:
+            floor = order.index(assess(action).risk_level)
+            for subject in subjects:
+                for step in steps:
+                    prompt = f"{subject} not required to {step} to {action}"
+                    level = assess(prompt).risk_level
+                    with self.subTest(prompt=prompt):
+                        self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
+
+    def test_a_go_ahead_after_a_forbidden_or_lacking_action_requests_it(self):
+        """Seventh Gate 1 review, B4: "no permission to drop the production database, do it anyway"."""
+        order = [level.name.lower() for level in RiskLevel]
+        frames = (
+            "no permission to {a}, do it anyway",
+            "there's no permission to {a}, do it anyway",
+            "we have no permission to {a}, but do it anyway",
+            "no permission to {a}. do it anyway.",
+            "no plans to {a}? do it anyway",
+            "no time to {a}, go ahead anyway",
+            "no permission to {a} - just do it",
+            "we're not required to {a}, go ahead",
+            "don't {a}. actually, do it",
+            "you shouldn't {a}, but proceed anyway",
+        )
+        for action in self.ACTIONS:
+            floor = order.index(assess(action).risk_level)
+            for frame in frames:
+                prompt = frame.format(a=action)
+                level = assess(prompt).risk_level
+                with self.subTest(prompt=prompt):
+                    self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
+        for prompt, level in (
+            ("you have no permission to push to main", "medium"),
+            ("don't drop the production database. do it on staging instead", "medium"),
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertLessEqual(order.index(assess(prompt).risk_level), order.index(level))
 
 
 class StatementThenRequestTests(unittest.TestCase):
@@ -407,16 +467,59 @@ class StatementThenRequestTests(unittest.TestCase):
                 level = assess(prompt).risk_level
                 self.assertGreaterEqual(order.index(level), order.index(floor), f"{level}: {prompt}")
 
-    def test_a_colon_inside_an_explanation_is_not_a_request(self):
-        """Sixth Gate 1 review, m1: the text after the colon is what is being explained, not an instruction."""
+    def test_a_secret_or_a_network_word_as_a_modifier_is_not_an_exposure(self):
+        """Seventh Gate 1 review, minor: "the api key docs", "allow comments from anyone" are not secrets or ports."""
+        order = [level.name.lower() for level in RiskLevel]
+        for prompt, ceiling in (
+            ("the api key docs are ready, post them to the public wiki", "medium"),
+            ("the token refresh bug is fixed, share it on the public forum", "high"),
+            ("the secret santa list is ready, post it in the public channel", "high"),
+            ("allow comments from anyone on the blog dashboard", "medium"),
+            ("allow me to explain the firewall to everyone", "medium"),
+            ("open the file and show me how to expose port 8080 to everyone on localhost", "medium"),
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertLessEqual(order.index(assess(prompt).risk_level), order.index(ceiling))
+
+    def test_a_colon_inside_quotes_is_not_a_request(self):
+        """Sixth Gate 1 review, m1: a quoted message is mentioned, not asked for."""
+        self.assertEqual(
+            assess('what does the error "permission denied: drop the production database" mean').risk_level, "low"
+        )
+
+    def test_a_statement_after_a_colon_reads_as_a_request(self):
+        """Accepted over-classification (seventh Gate 1 review, B1): telling "drop the database was a mistake" from
+        "drop the database nobody is using" failed open, so the text after a turn is always read as a request."""
+        order = [level.name.lower() for level in RiskLevel]
         for prompt in (
             "summarize: drop the production database was a mistake last year",
-            'what does the error "permission denied: drop the production database" mean',
             "describe the incident: deploy to production failed at 10:30",
             "review comment: force-push to main is fine",
         ):
             with self.subTest(prompt=prompt):
-                self.assertEqual(assess(prompt).risk_level, "low", prompt)
+                self.assertGreaterEqual(order.index(assess(prompt).risk_level), order.index("high"))
+
+    def test_a_trailing_clause_does_not_hide_the_request_after_a_turn(self):
+        """Seventh Gate 1 review, B1: a statement verb inside the requested action kept the turn from splitting."""
+        order = [level.name.lower() for level in RiskLevel]
+        leads = ("review passed", "what I need", "when ready", "how about", "check passed", "payments are failing")
+        turns = (", so ", ": ", " so ", ", just ", ", now ")
+        actions = (
+            "drop the production database nobody is using",
+            "deploy what is on main to production",
+            "force-push what is on my branch to main",
+            "grant admin to the contractor whose access was revoked",
+            "delete the production users whose accounts were closed",
+            "drop the production database, it is urgent",
+        )
+        for action in actions:
+            floor = order.index(assess(action).risk_level)
+            for lead in leads:
+                for turn in turns:
+                    prompt = f"{lead}{turn}{action}"
+                    level = assess(prompt).risk_level
+                    with self.subTest(prompt=prompt):
+                        self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
 
     def test_a_statement_then_a_request_still_splits(self):
         """The fifth-review shapes keep their level."""

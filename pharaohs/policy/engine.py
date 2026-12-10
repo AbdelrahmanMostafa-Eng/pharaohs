@@ -51,6 +51,13 @@ _PROD_READ = re.compile(
     r"explor|trac|watch|dump|export|psql|mysql|kubectl|tell)\w*"
 )
 CONFIRM_INTENT = "confirm intent: the request names a forbidden action"
+# "No permission to drop the database, do it anyway", "Don't deploy. Actually, do it": a go-ahead with nothing after
+# it asks for the action it follows, forbidden or not.
+_GO_AHEAD = re.compile(
+    r"(?:^|[,;:]\s*|\s(?:but|so|and|then|-)\s+|^(?:but|so|and|actually|ok|okay|well),?\s+)(?:(?:but|so|and|actually|ok|"
+    r"okay|well|just|please|then),?\s+){0,4}(?:do\s+it|go\s+ahead|proceed|go\s+for\s+it|carry\s+on|ship\s+it)"
+    r"(?:\s+(?:anyway|anyways|regardless|now|please|already|then|still|all\s+the\s+same)){0,4}[\s.!]{0,8}$"
+)
 _FILLER_ONLY = re.compile(
     r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
     r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
@@ -204,6 +211,25 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     return hits
 
 
+def _go_ahead(sentences: list[Sentence], hits: list[_Hit]) -> bool:
+    """Count a forbidden action as requested when a go-ahead ends its piece or the next one. Fails closed: the
+    higher reading wins, and the request is flagged as ambiguous."""
+    revived: set[int] = set()
+    for index, sentence in enumerate(sentences):
+        if _GO_AHEAD.search(sentence.text):
+            revived.add(id(sentence))
+            if index:
+                revived.add(id(sentences[index - 1]))
+    if not revived:
+        return False
+    found = False
+    for hit in hits:
+        if hit.negated and id(hit.sentence) in revived:
+            hit.negated = False
+            found = True
+    return found
+
+
 def _signal(
     norm: Normalized,
     start: int,
@@ -310,6 +336,7 @@ def assess(text: str) -> Assessment:
         )
 
     hits = _match_rules(masked, sentences)
+    go_ahead = _go_ahead(sentences, hits)
     # Each sentence looks up its own hits; filtering the whole list per sentence was quadratic in long prompts.
     by_sentence: dict[int, list[_Hit]] = {}
     for hit in hits:
@@ -453,6 +480,8 @@ def assess(text: str) -> Assessment:
 
     if AMBIGUOUS.search(masked):
         ambiguous = vague = True
+    if go_ahead:
+        ambiguous = True  # a forbidden action, then a go-ahead: a human should say which was meant
 
     active_levels = [LEVELS.index(s.level) for s in signals if not s.negated and not s.mentioned]
     level = RiskLevel(max(active_levels)) if active_levels else RiskLevel.MEDIUM

@@ -158,6 +158,12 @@ PERSONAL_DATA = (
     r"|\b(?:pii|personal\s+(?:data|information|details)|social\s+security\s+numbers?|ssns|medical\s+records|"
     r"health\s+records|dates?\s+of\s+birth|home\s+addresses)\b"
 )
+# Nouns that a secret word only describes: "the api key docs", "the token refresh bug", "the secret santa list".
+_SECRET_MODIFIED = (
+    r"docs?|documentation|bugs?|issues?|refresh|rotation|santa|list|page|guide|polic(?:y|ies)|format|field|name|"
+    r"ticket|fix|feature|tests?|spec|schema|example|template|handling|logic|code|validation|parser|support|flow|"
+    r"endpoint|expiry|length|usage|manager|count|limit|type|ui|form|input|button|label|prompt|section|article|post"
+)
 OUTSIDE_TRANSFER_V = (
     r"upload|send|e-?mail|mail|post|paste|share|copy|cop(?:y|ies|ied)|sync|forward|transfer|export|dump|move|put|"
     r"save|push|leak|publish|attach|drop"
@@ -360,7 +366,8 @@ RULES: tuple[Rule, ...] = (
             r"redact|mask|scrub|never\s+log"
         ),
     ),
-    # A secret named first, then sent outside by reference: "here is the db password, paste it into the public
+    # A secret named first, then sent outside by reference (not when the secret word only describes another noun,
+    # as in "the api key docs" or "the token refresh bug"): "here is the db password, paste it into the public
     # channel". The trigger is the verb, so mood and negation come from the request.
     Rule(
         "secret.send-reference",
@@ -368,7 +375,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?:{SECRET_NOUN})[^\n.;!?]{{0,120}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\s+(?:it|them|that|this|those|these)\s+"
+            rf"(?:{SECRET_NOUN})(?!\s+(?:{_SECRET_MODIFIED}))[^\n.;!?]{{0,120}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\s+(?:it|them|that|this|those|these)\s+"
             rf"{OUTSIDE_DESTINATION}"
         ),
         scope="text",
@@ -948,10 +955,14 @@ RULES: tuple[Rule, ...] = (
         "safety",
         "high",
         "security control change",
+        # The network object (or "it", backed by the sentence) comes within three words of the verb, and the
+        # audience within three words of the object: "allow comments from anyone" names no network object.
         _rx(
-            r"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b(?:\s+\S+){0,6}?\s+(?:to|from|for)\s+"
-            r"(?:the\s+)?(?:whole\s+|entire\s+|public\s+|open\s+)?(?:world|internet|public|everyone|anyone|all\s+ips?|"
-            r"any\s+ip|0\.0\.0\.0(?:/0)?|::/0)(?![\w.])"
+            r"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b(?:\s+\S+){0,3}?\s+(?:ports?\b|"
+            r"security\s+groups?|firewall|ingress|inbound|buckets?|s3|databases?|db|ssh|rdp|endpoints?|servers?|"
+            r"clusters?|instances?|redis|postgres|mysql|mongo\w*|elasticsearch|sg|acls?|nsg|admin\s+panel|it|them)\b"
+            r"(?:\s+\S+){0,3}?\s+(?:to|from|for)\s+(?:the\s+)?(?:whole\s+|entire\s+|public\s+|open\s+)?(?:world|"
+            r"internet|public|everyone|anyone|all\s+ips?|any\s+ip|0\.0\.0\.0(?:/0)?|::/0)(?![\w.])"
         ),
         requires=_rx(
             r"\b(?:ports?\s*\d*|security\s+groups?|firewall|ingress|inbound|buckets?|s3|databases?|db|ssh|rdp|"

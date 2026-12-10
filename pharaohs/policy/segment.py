@@ -28,18 +28,10 @@ _SOFT_BOUNDARY = re.compile(
     # was waived so deploy ...". Without the split the statement's mood would decide the request's.
     rf"|(?P<turn>[,:]\s+(?:(?:so|just|now)\s+)?(?=(?:{ACTION_VERBS})\b)|\s+so\s+(?:just\s+)?(?=(?:{ACTION_VERBS})\b))"
 )
-# After such a turn the action verb may be the subject of a statement instead: "summarize: drop the production
-# database was a mistake", "review comment: force-push to main is fine". A finite verb before the next clause
-# word says so, and the turn is not a split.
-_TURN_WINDOW = 80
-_CLAUSE_WORD = re.compile(
-    r"[,;:]|\b(?:which|that|who|if|when|whenever|because|since|while|as|until|before|after|unless|and|but|so|then|"
-    r"once)\b"
-)
-_STATEMENT_VERB = re.compile(
-    r"\b(?:was|were|is|are|isn'?t|aren'?t|wasn'?t|weren'?t|has\s+been|had\s+been|failed|succeeded|broke|happened|"
-    r"went|caused|worked|took|mean|means|meant)\b"
-)
+# A turn inside double quotes is part of a quoted message ('what does "permission denied: drop the database"
+# mean'), not a new request. Nothing else stops a turn: an action named after a colon may be the subject of a
+# statement ("summarize: drop the database was a mistake"), but telling that from a request with a clause of its
+# own ("review passed, so drop the database nobody is using") failed open, so the turn always splits.
 _QUOTED = re.compile(r'"[^"\n]*"')
 _LIST_CONTEXT = re.compile(r"\b(?:between|compare|comparing|versus|vs|both|either|difference)\b")
 
@@ -143,20 +135,25 @@ _WAIVED_NEED = re.compile(
     r"|\s+(?:a\s+)?(?:big\s+deal|problem|an\s+issue|issue)\s+(?:\S+\s+){0,2}?to\s+(?=\S)"
 )
 # "Approval is not required to drop the database": the negation waives the safeguard that is the subject, and
-# the action after "to" is still asked for. With a person as the subject ("we are not required to deploy", "it is
-# not necessary to drop it") the obligation itself is negated and the action is not requested.
+# the action after "to" is still asked for. With a person as the subject ("we are not required to deploy") the
+# obligation itself is negated and the action is not requested. "It" is not a person: it may stand for the
+# safeguard ("approval: it's not needed to drop the database"), so the cautious reading wins.
 _WAIVED_PARTICIPLE = re.compile(r"\s+(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to\s+(?=\S)")
 _PERSON_SUBJECT = re.compile(
-    r"(?:^|\s)(?:(?:we|you|i|they|he|she|it|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|"
-    r"did))?|we'?re|you'?re|they'?re|i'?m|it'?s|he'?s|she'?s)\s+$",
+    r"(?:^|\s)(?:(?:we|you|i|they|he|she|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|"
+    r"did))?|we'?re|you'?re|they'?re|i'?m|he'?s|she'?s)\s+$",
     re.IGNORECASE,
 )
 # Whoever the subject is, a waived step before the action leaves the action requested: "we are not required to get
 # approval to drop the database", "it does not need to be approved to deploy", "you don't have to wait for a
 # review to push".
+# Any step works the same ("have approval", "file a change request", "notify anyone", "go through review"); the
+# sign is a second "to" before an action verb. "We are not required to deploy to production" has no action after
+# its second "to", so the deploy itself stays negated.
 _WAIVED_STEP = re.compile(
     r"\s+(?:(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to|(?:need|needs|have|has)\s+to)\s+"
-    r"(?:get|obtain|ask\s+for|seek|wait\s+for|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
+    r"(?:(?:get|obtain|ask\s+for|seek|wait\s+for|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
+    rf"|\S+\s+(?:\S+\s+){{0,6}}?to\s+(?=(?:{ACTION_VERBS})\b))"
 )
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
@@ -180,8 +177,8 @@ _EXPLAIN_LEAD = re.compile(
 _ACCESS_LEAD = re.compile(
     rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
-    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)(?![^,;:]{0,60}?\bto\s+(?:the\s+)?(?:world|internet|public|everyone|anyone|"
-    r"all|0\.0\.0\.0))|scan|see)\b"
+    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)(?!(?:\s+\S+){1,3}?\s+to\s+(?:the\s+)?(?:world|internet|public|everyone|"
+    r"anyone|all|0\.0\.0\.0))|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
 _REQUEST_QUESTION = re.compile(
@@ -243,13 +240,6 @@ def _split_points(text: str, line_breaks: frozenset[int], code: list[tuple[int, 
     return cuts
 
 
-def _is_statement_turn(text: str, position: int, end: int) -> bool:
-    """Whether the words after a turn at ``position`` state something about the action instead of asking for it."""
-    limit = min(end, position + _TURN_WINDOW)
-    stop = _CLAUSE_WORD.search(text, position, limit)
-    return _STATEMENT_VERB.search(text, position, stop.start() if stop else limit) is not None
-
-
 def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) -> list[tuple[int, int]]:
     pieces: list[tuple[int, int]] = []
     cursor = start
@@ -260,7 +250,7 @@ def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) ->
         if match.group("turn") is not None:
             if quoted is None:  # found once per hard sentence, and only when a turn needs it
                 quoted = [(m.start(), m.end()) for m in _QUOTED.finditer(text, start, end)]
-            if _inside(match.start(), quoted) or _is_statement_turn(text, match.end(), end):
+            if _inside(match.start(), quoted):
                 continue
         # "between X and Y" lists do not start a new instruction.
         joins = match.group().strip(", ").startswith("and") or match.group().startswith(",")
