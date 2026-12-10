@@ -21,8 +21,8 @@ from .skilllib.frontmatter import read_skill_file
 from .skilllib.registry import discover, load_registry, record_tier, registry_is_fresh, write_registry
 from .skilllib.router import explain_route, nearest_specialized, search
 from .validator import validate_repo
-from .quality import audit
-from .intelligence import find_overlaps, relationship_report, coverage
+from .quality import audit, distribution, distribution_markdown, gate
+from .intelligence import coverage, duplicate_summary, find_overlaps, relationship_report
 from .packs import load_packs, validate_packs
 import shutil
 
@@ -104,8 +104,14 @@ def build_parser() -> argparse.ArgumentParser:
     quality_parser.add_argument("path", nargs="?", default=".")
     quality_parser.add_argument("--skill", help="score one skill ID")
     quality_parser.add_argument("--json", action="store_true")
+    quality_parser.add_argument("--gate", action="store_true",
+                                help="exit 1 if any stable skill scores under 80 or lacks passing positive and negative scenarios")
+    quality_parser.add_argument("--summary", action="store_true", help="print the score distribution by tier and status")
     for command, help_text in (("duplicates", "find exact and near-duplicate skills"), ("coverage", "report measurable catalog coverage"), ("relationships", "validate and inspect skill relationships"), ("packs", "list or validate curated skill packs")):
         p = subparsers.add_parser(command, help=help_text); p.add_argument("path", nargs="?", default="."); p.add_argument("--json", action="store_true")
+        if command == "duplicates":
+            p.add_argument("--limit", type=int, default=50, help="pairs to list (default 50); the total is always reported")
+            p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
     export_parser.add_argument("--agent", required=True, choices=("claude-code", "cursor", "codex", "generic"))
     export_parser.add_argument("--root", default="."); export_parser.add_argument("--output", required=True)
@@ -420,7 +426,18 @@ def _records(root: Path):
     return records
 
 def _run_quality(args: argparse.Namespace) -> int:
-    root = _root(args.path); reports = audit(_records(root), root)
+    root = _root(args.path); records = _records(root); reports = audit(records, root)
+    if args.gate:
+        failures = gate(records, reports)
+        stable = sum(1 for record in records if record.status == "stable")
+        for failure in failures: print(f"FAIL {failure}")
+        print(f"Quality gate: {stable - len(failures)}/{stable} stable skills eligible")
+        return 1 if failures else 0
+    if args.summary:
+        summary = {"skills": len(reports), **distribution(reports)}
+        if args.json: _json_print(summary)
+        else: print(distribution_markdown(summary))
+        return 0
     if args.skill: reports = [report for report in reports if report.skill_id == args.skill]
     payload = [report.to_dict() for report in reports]
     if args.json: _json_print(payload)
@@ -432,7 +449,8 @@ def _run_quality(args: argparse.Namespace) -> int:
 
 def _run_intelligence(args: argparse.Namespace) -> int:
     root = _root(args.path); records = _records(root)
-    if args.command == "duplicates": payload = [item.to_dict() for item in find_overlaps(records, root)]
+    if args.command == "duplicates":
+        payload = duplicate_summary(records, find_overlaps(records, root), None if args.all else max(args.limit, 0))
     elif args.command == "coverage": payload = coverage(records)
     elif args.command == "relationships": payload = relationship_report(records)
     else:

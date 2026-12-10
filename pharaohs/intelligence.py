@@ -49,7 +49,23 @@ def find_overlaps(records: list[SkillRecord], root: str | Path, threshold: float
             classification = "exact duplicate" if exact else ("high overlap" if similarity >= .65 else "near duplicate")
             recommendation = "merge" if exact else ("keep separate" if left.slug != right.slug and left.domains != right.domains else "link as related")
             result.append(Overlap(left.id, right.id, classification, round(similarity, 3), recommendation, f"shared {len(a & b)} normalized terms"))
-    return sorted(result, key=lambda x: (-x.similarity, x.left, x.right))[:5000]
+    return sorted(result, key=lambda x: (-x.similarity, x.left, x.right))
+
+def duplicate_summary(records: list[SkillRecord], overlaps: list[Overlap], limit: int | None = 50) -> dict[str, Any]:
+    """The total number of overlapping pairs, by classification and by tier pair, with the top ``limit`` pairs."""
+    from .skilllib.registry import record_tier
+
+    tiers = {record.id: record_tier(record) for record in records}
+    by_classification: dict[str, int] = {}
+    by_tier_pair: dict[str, int] = {}
+    for item in overlaps:
+        by_classification[item.classification] = by_classification.get(item.classification, 0) + 1
+        pair = "-".join(sorted((tiers.get(item.left, "authored"), tiers.get(item.right, "authored"))))
+        by_tier_pair[pair] = by_tier_pair.get(pair, 0) + 1
+    shown = overlaps if limit is None else overlaps[:limit]
+    return {"total": len(overlaps), "by_classification": dict(sorted(by_classification.items())),
+            "by_tier_pair": dict(sorted(by_tier_pair.items())), "shown": len(shown),
+            "pairs": [item.to_dict() for item in shown]}
 
 def relationship_report(records: list[SkillRecord]) -> dict[str, Any]:
     ids = {r.id for r in records}; edges=[]; broken=[]

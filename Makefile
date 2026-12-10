@@ -1,4 +1,4 @@
-.PHONY: validate test skills search route index evaluate doctor quality duplicates coverage relationships packs package check
+.PHONY: validate test skills search route index evaluate doctor quality quality-gate duplicates coverage relationships packs package check
 
 validate:
 	PYTHONPATH=. python3 -m pharaohs validate .
@@ -27,6 +27,9 @@ doctor:
 quality:
 	PYTHONPATH=. python3 -m pharaohs quality .
 
+quality-gate:
+	PYTHONPATH=. python3 -m pharaohs quality . --gate
+
 duplicates:
 	PYTHONPATH=. python3 -m pharaohs duplicates .
 
@@ -42,4 +45,4 @@ packs:
 package:
 	python3 -m pip wheel --no-deps . -w dist
 
-check: validate test evaluate doctor
+check: validate test evaluate doctor quality-gate
