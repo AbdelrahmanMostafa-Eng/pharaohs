@@ -19,14 +19,19 @@ Pharaohs is designed for **bounded autonomy**. The agent may explore, draft, tes
 
 ## State transitions
 
-`pharaohs.governance.WorkRecord` moves work forward one step at a time: planned, authorized, executed, verified, approved, released. Any other step, including staying put or going back, is rejected; `tests/test_governance.py` tries all 36 pairs at low, high and critical risk. At high and critical risk:
+`pharaohs.governance.WorkRecord` moves work forward one step at a time: planned, authorized, executed, verified, approved, released. Any other step, including staying put or going back, is rejected; `tests/test_governance.py` tries all 36 pairs at low, high and critical risk. At high and critical risk the checks fail closed: leaving an identity out never opens a path.
 
-- authorization needs a named actor, and an agent cannot authorize;
-- verification is independent: the evidence ledger names a verifier who is not the executor;
-- approval is given at approval time by a human who is not the executor (an earlier authorization does not count);
-- an agent cannot release, and critical work needs a passing evidence item of kind `release`.
+- Authorize, approve and release each need an approval event whose actor kind is exactly `human`. A bare actor name is not enough, and an agent cannot take these steps.
+- Execution needs a named executor.
+- Verification is independent: the evidence ledger names a verifier who is not the executor.
+- Approval is given at approval time (an earlier authorization does not count) by a human who is not the executor and who is the approver the ledger records.
+- Critical work needs a passing evidence item of kind `release` before it is released.
 
-Each step can carry an approval event (`schemas/approval-event.schema.json`): the action, the from and to states, the actor (`id`, `kind`: `human` or `agent`), an RFC 3339 timestamp, the risk level and optionally the ledger head hash. `validate_approval_event` checks the schema and the rules a schema cannot express, and `WorkRecord.transition` rejects an event that does not describe the step being taken.
+Names are compared after Unicode NFKC normalization, case folding and whitespace collapsing, so `Bob`, `bob ` and a full-width `ｂｏｂ` count as one person.
+
+An approval event (`schemas/approval-event.schema.json`) holds the action, the from and to states, the actor (`id`, `kind`: `human` or `agent`), an RFC 3339 timestamp, the risk level and optionally the ledger head hash. `validate_approval_event` checks the schema and the rules a schema cannot express. `WorkRecord.transition` validates every event it receives, even one built directly in code, and rejects an event that does not describe the step being taken.
+
+These checks stop mistakes and an agent acting on its own; they do not authenticate anyone. A process that can write the record can also write a false `human` event. Authentication belongs to the system that creates the events, such as a signed commit or a review in the code host.
 
 Every requirement and control should be marked **verified**, **partially verified**, **unverified**, **blocked**, or **not applicable**. The agent must explain the limitation of evidence. Passing tests do not prove untested behavior, and a reviewer’s confidence does not replace an independent check where the impact is high.
 

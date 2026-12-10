@@ -1,21 +1,28 @@
 """Explicit governance state transitions for agent-controlled work.
 
 Work moves forward one step at a time: planned, authorized, executed, verified,
-approved, released. Every other step is rejected. At high and critical risk:
+approved, released. Every other step is rejected. At high and critical risk the
+checks fail closed, so leaving an identity out never opens a path:
 
-- authorization needs a named actor, and an agent cannot authorize;
-- verification is independent: the ledger names a verifier who did not execute;
+- authorize, approve and release each need a valid :class:`ApprovalEvent` whose actor
+  kind is exactly ``human``; a bare actor string is not enough;
+- execution needs a named executor;
+- verification is independent: the ledger names a verifier who is not the executor;
 - approval is explicit at approval time (authorizing earlier does not count), by a
-  human who did not execute;
+  human who is not the executor and who is the approver the ledger records;
 - critical release needs a passing ``release`` item in the evidence ledger.
 
-Each step can carry an :class:`ApprovalEvent` (``schemas/approval-event.schema.json``)
-that records who acted, and it must describe exactly the step being taken.
+Identities are compared after Unicode NFKC normalization, case folding and
+whitespace collapsing, so ``Bob``, ``bob `` and a full-width ``ｂｏｂ`` are one person.
+
+Every event (``schemas/approval-event.schema.json``) is validated when it is used,
+even one built directly, and it must describe exactly the step being taken.
 """
 
 from __future__ import annotations
 
 import json
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
@@ -54,6 +61,11 @@ _ACTION_FOR = {
 _HUMAN_ONLY = frozenset({"authorize", "approve", "release"})
 _HIGH_ASSURANCE = frozenset({"high", "critical"})
 _SCHEMA_PATH = Path(__file__).parent / "resources" / "schemas" / "approval-event.schema.json"
+
+
+def _identity(name: str | None) -> str:
+    """Normalize a person or agent name for comparison. Empty means no identity."""
+    return " ".join(unicodedata.normalize("NFKC", name or "").casefold().split())
 
 
 def _schema() -> dict[str, Any]:
@@ -171,15 +183,27 @@ class WorkRecord:
             ):
                 if actual != expected:
                     return reject(f"approval event {field} is {actual!r}; this step needs {expected!r}")
-            if actor is not None and actor != event.actor_id:
+            findings = validate_approval_event(event.to_dict())
+            if findings:
+                return reject("invalid approval event: " + "; ".join(findings))
+            if actor is not None and _identity(actor) != _identity(event.actor_id):
                 return reject("actor and approval event actor differ")
             actor, actor_kind = event.actor_id, event.actor_kind
 
-        if target == WorkState.AUTHORIZED and high:
-            if not actor:
-                return reject("high-assurance work requires an authorizing actor")
-            if actor_kind == "agent":
-                return reject("an agent cannot authorize high-assurance work; a human must")
+        action = _ACTION_FOR[target]
+        if high and action in _HUMAN_ONLY:
+            if event is None:
+                needs = {
+                    "authorize": "an authorizing actor",
+                    "approve": "explicit approval at approval time",
+                    "release": "a releasing actor",
+                }[action]
+                return reject(f"high-assurance work requires {needs}: a human approval event")
+            if actor_kind != "human":
+                return reject(f"an agent cannot {action} high-assurance work; a human must")
+
+        if target == WorkState.EXECUTED and high and not _identity(actor):
+            return reject("high-assurance work requires a named executor")
 
         ledger = evidence or self.evidence
         if target in {WorkState.VERIFIED, WorkState.APPROVED, WorkState.RELEASED}:
@@ -191,26 +215,23 @@ class WorkRecord:
 
         if target == WorkState.VERIFIED and high:
             assert ledger is not None
-            if not ledger.independently_verified or not ledger.verifier or ledger.verifier == self.executor:
+            verifier = _identity(ledger.verifier)
+            if not ledger.independently_verified or not verifier or verifier == _identity(self.executor):
                 return reject(
                     "high-assurance work requires independent verification by someone other than the executor"
                 )
-            if actor is not None and self.executor is not None and actor == self.executor:
+            if actor is not None and _identity(actor) == _identity(self.executor):
                 return reject("the executor cannot verify their own work")
 
         if target == WorkState.APPROVED and high:
             assert ledger is not None
-            approver = actor or ledger.approved_by
-            if not approver:
-                return reject("explicit approval is required before approval or release")
-            if actor_kind == "agent":
-                return reject("an agent cannot approve high-assurance work; a human must")
-            if self.executor is not None and approver == self.executor:
+            approver = _identity(actor)
+            if approver == _identity(self.executor):
                 return reject("the executor cannot approve their own work")
+            if approver != _identity(ledger.approved_by):
+                return reject("the evidence ledger names a different approver than the approval event")
 
         if target == WorkState.RELEASED:
-            if high and actor_kind == "agent":
-                return reject("an agent cannot release high-assurance work; a human must")
             if self.assessment.risk_level == "critical":
                 assert ledger is not None
                 if not any(item.kind == "release" and item.outcome == "pass" for item in ledger.items):

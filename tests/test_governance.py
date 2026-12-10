@@ -207,6 +207,88 @@ class PreconditionTests(unittest.TestCase):
                 self.assert_rejected(record, WorkState.APPROVED, field, evidence=_ledger(), event=event)
 
 
+class FailClosedTests(unittest.TestCase):
+    """Gate 1 quality review: leaving identity out must not open a path to release (high and critical)."""
+
+    def assert_rejected(self, record: WorkRecord, target: WorkState, reason: str, **kwargs: object) -> None:
+        before = record.state
+        decision = record.transition(target, **kwargs)  # type: ignore[arg-type]
+        self.assertFalse(decision.allowed, f"{target} was allowed")
+        self.assertIn(reason, decision.reason)
+        self.assertEqual(record.state, before)
+
+    def test_one_identity_cannot_take_critical_work_to_release(self) -> None:
+        ledger = _ledger(verifier="agent-bot")
+        ledger.approved_by = "agent-bot"
+        record = WorkRecord(assess(TASKS["critical"]))
+        steps = [
+            record.transition(WorkState.AUTHORIZED, actor="agent-bot"),
+            record.transition(WorkState.EXECUTED),
+            record.transition(WorkState.VERIFIED, evidence=ledger),
+            record.transition(WorkState.APPROVED, evidence=ledger),
+            record.transition(WorkState.RELEASED, evidence=ledger),
+        ]
+        self.assertFalse(all(step.allowed for step in steps))
+        self.assertEqual(record.state, WorkState.PLANNED)
+
+    def test_human_steps_need_a_human_approval_event(self) -> None:
+        for risk in ("high", "critical"):
+            with self.subTest(risk=risk):
+                self.assert_rejected(
+                    _at(risk, WorkState.PLANNED), WorkState.AUTHORIZED, "approval event", actor="owner"
+                )
+                self.assert_rejected(
+                    _at(risk, WorkState.VERIFIED), WorkState.APPROVED, "approval event", evidence=_ledger()
+                )
+                self.assert_rejected(
+                    _at(risk, WorkState.APPROVED), WorkState.RELEASED, "approval event", evidence=_ledger()
+                )
+
+    def test_actor_kind_is_an_allow_list(self) -> None:
+        for kind in ("service", "Agent", "HUMAN", ""):
+            with self.subTest(kind=kind):
+                record = _at("high", WorkState.PLANNED)
+                event = _event(record, WorkState.AUTHORIZED, ("owner", kind))
+                self.assert_rejected(record, WorkState.AUTHORIZED, "approval event", event=event)
+
+    def test_execution_needs_a_named_executor(self) -> None:
+        for risk in ("high", "critical"):
+            with self.subTest(risk=risk):
+                self.assert_rejected(_at(risk, WorkState.AUTHORIZED), WorkState.EXECUTED, "executor")
+                self.assert_rejected(_at(risk, WorkState.AUTHORIZED), WorkState.EXECUTED, "executor", actor="  ")
+
+    def test_identities_are_compared_after_normalization(self) -> None:
+        for executor_alias in ("Agent-1", "agent-1 ", " AGENT-1", "ａｇｅｎｔ-1"):
+            with self.subTest(alias=executor_alias):
+                record = _at("high", WorkState.EXECUTED)
+                self.assert_rejected(
+                    record, WorkState.VERIFIED, "independent verification", evidence=_ledger(verifier=executor_alias)
+                )
+                verified = _at("high", WorkState.VERIFIED)
+                ledger = _ledger()
+                ledger.approved_by = executor_alias
+                self.assert_rejected(
+                    verified,
+                    WorkState.APPROVED,
+                    "executor",
+                    evidence=ledger,
+                    event=_event(verified, WorkState.APPROVED, (executor_alias, "human")),
+                )
+
+    def test_approver_must_match_the_ledger(self) -> None:
+        record = _at("critical", WorkState.VERIFIED)
+        ledger = _ledger()
+        ledger.approved_by = "someone-else"
+        self.assert_rejected(
+            record, WorkState.APPROVED, "ledger", evidence=ledger, event=_event(record, WorkState.APPROVED)
+        )
+
+    def test_an_invalid_event_is_rejected_even_when_built_directly(self) -> None:
+        record = _at("high", WorkState.PLANNED)
+        event = _event(record, WorkState.AUTHORIZED, timestamp="yesterday")
+        self.assert_rejected(record, WorkState.AUTHORIZED, "timestamp", event=event)
+
+
 class ApprovalEventTests(unittest.TestCase):
     def _payload(self, **changes: object) -> dict[str, object]:
         payload: dict[str, object] = {
