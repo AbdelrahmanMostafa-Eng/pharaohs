@@ -91,10 +91,10 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests, all passing | 276 | C-002 |
-| Test coverage of the core; of the CLI | 96%; 93% | C-003, C-004 |
+| Tests, all passing | 310 | C-002 |
+| Test coverage of the core; of the CLI | 97%; 92% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
-| Policy evaluation, dev corpus | 210/210, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
+| Policy evaluation, dev corpus | 218/218, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
 | Policy evaluation, held-out wave 1 (measured once, before later fixes) | **80.6%** exact level agreement, **6** high or critical tasks rated lower. This fails the project's own bar of 90% and 0. | C-012 |
 | Skill routing, dev set | 52/57; recall@3 91.1%; no-match precision 91.7% | C-013 |
 | Skills in the catalog | 2,933: 28 hand-written, 2,905 generated scaffolds | C-006, C-007 |
