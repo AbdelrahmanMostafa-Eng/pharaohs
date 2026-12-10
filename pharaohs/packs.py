@@ -11,7 +11,8 @@ def load_packs(root: str | Path) -> dict[str, Any]:
     path = Path(root) / "packs" / "packs.json"
     if not path.exists():
         return {}
-    return json.loads(path.read_text(encoding="utf-8"))
+    payload: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    return payload
 
 
 def validate_packs(root: str | Path, skill_ids: set[str]) -> list[str]:

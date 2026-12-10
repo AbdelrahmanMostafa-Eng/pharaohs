@@ -20,7 +20,15 @@ from .policy import assess
 from .quality import audit, distribution, distribution_markdown, gate
 from .schema import load_schema, validate_schema_document
 from .skilllib.frontmatter import read_skill_file
-from .skilllib.registry import discover, load_registry, record_tier, registry_is_fresh, write_registry
+from .skilllib.registry import (
+    SkillRecord,
+    ValidationIssue,
+    discover,
+    load_registry,
+    record_tier,
+    registry_is_fresh,
+    write_registry,
+)
 from .skilllib.router import explain_route, nearest_specialized, search
 from .validator import validate_repo
 
@@ -182,7 +190,7 @@ def _root(value: str) -> Path:
     return Path(value).resolve()
 
 
-def _load_records(root: Path):
+def _load_records(root: Path) -> tuple[list[SkillRecord], list[ValidationIssue]]:
     if registry_is_fresh(root):
         try:
             return load_registry(root), []
@@ -264,8 +272,8 @@ def _run_skills(args: argparse.Namespace) -> int:
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
-        for record in payload:
-            print(f"{record['id']}\t{record['status']}\t{record['risk']}\t{record['summary']}")
+        for row in payload:
+            print(f"{row['id']}\t{row['status']}\t{row['risk']}\t{row['summary']}")
         if issues:
             print(f"Discovery reported {len(issues)} issue(s)", file=sys.stderr)
     return 0
@@ -553,7 +561,7 @@ def _run_evidence(args: argparse.Namespace) -> int:
     return 0 if not findings else 1
 
 
-def _records(root: Path):
+def _records(root: Path) -> list[SkillRecord]:
     records, issues = discover(root)
     if any(issue.severity == "error" for issue in issues):
         raise SystemExit("cannot analyze repository with validation errors")

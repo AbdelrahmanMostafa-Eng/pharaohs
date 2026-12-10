@@ -187,7 +187,7 @@ def _read_body(record: SkillRecord, root: Path) -> _Body:
     except OSError:
         return _Body(0)
     sections: list[_Section] = []
-    heading, buffer = "_intro", []
+    heading, buffer = "_intro", list[str]()
     for line in body.splitlines():
         if line.startswith("## "):
             sections.append(_Section(heading, "\n".join(buffer).strip()))

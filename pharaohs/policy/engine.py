@@ -372,13 +372,15 @@ def assess(text: str) -> Assessment:
     all_read = True
     vague = False  # unclear wording, as opposed to a forbidden action
     for sentence, baseline, statement in zip(sentences, baselines, statements, strict=True):
-        level, identifier, reason, unclear = baseline
+        sentence_level, identifier, reason, unclear = baseline
         if statement and has_request:
-            level, identifier, reason, unclear = "low", "baseline.context", "context sentence", False
+            sentence_level, identifier, reason, unclear = "low", "baseline.context", "context sentence", False
         elif sentence.mood == "act":
             all_read = False
-        signals.append(_signal(norm, sentence.start, sentence.end, id=identifier, category="baseline", level=level))
-        reasons.setdefault(reason, LEVELS.index(level))
+        signals.append(
+            _signal(norm, sentence.start, sentence.end, id=identifier, category="baseline", level=sentence_level)
+        )
+        reasons.setdefault(reason, LEVELS.index(sentence_level))
         ambiguous |= unclear
         vague |= unclear and identifier != "baseline.negated"
 

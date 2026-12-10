@@ -169,7 +169,7 @@ class RouteExplanation:
 class _Document:
     record: SkillRecord
     fields: dict[str, Counter[str]]
-    weighted: Counter[str]
+    weighted: dict[str, float]
     length: float
 
 
@@ -187,12 +187,12 @@ class _Index:
                 "description": Counter(stem(w) for w in _words(record.description)),
                 "io": Counter(stem(w) for w in _words(" ".join((*record.inputs, *record.outputs)))),
             }
-            weighted: Counter[str] = Counter()
+            weighted: dict[str, float] = {}
             length = 0.0
             for name, counts in fields.items():
                 weight = FIELD_WEIGHTS[name]
                 for term, count in counts.items():
-                    weighted[term] += weight * count
+                    weighted[term] = weighted.get(term, 0.0) + weight * count
                 length += weight * sum(counts.values())
             self.documents.append(_Document(record, fields, weighted, length))
             frequency.update(weighted.keys())

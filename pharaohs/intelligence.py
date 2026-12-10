@@ -21,7 +21,7 @@ class Overlap:
     recommendation: str
     reason: str
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -52,7 +52,8 @@ def find_overlaps(records: list[SkillRecord], root: str | Path, threshold: float
             continue
         for i, left_id in enumerate(ids):
             for right_id in ids[i + 1 :]:
-                candidates.add(tuple(sorted((left_id, right_id))))
+                first, second = sorted((left_id, right_id))
+                candidates.add((first, second))
     by_id = {r.id: r for r in records}
     for left_id, right_id in candidates:
         left, right = by_id[left_id], by_id[right_id]

@@ -220,9 +220,10 @@ def load_scenarios(path: str | Path) -> tuple[EvaluationScenario, ...]:
     elif isinstance(payload, dict):
         if payload.get("format") not in ACCEPTED_SCENARIO_FORMATS:
             raise ValueError(f"{source}: unsupported scenario format {payload.get('format')!r}")
-        items = payload.get("scenarios")
-        if not isinstance(items, list):
+        listed = payload.get("scenarios")
+        if not isinstance(listed, list):
             raise ValueError(f"{source}: 'scenarios' must be a list")
+        items = listed
         default_split = str(payload.get("split", "default"))
     else:
         raise ValueError(f"{source}: evaluation scenarios must be a JSON list or a v2 object")
