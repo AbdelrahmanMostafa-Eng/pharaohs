@@ -22,8 +22,8 @@ class Finding:
     code: str = "invalid"
 
 
-# A warning until the catalog is re-tiered (plan task 1.7), then an error.
-UNDERSTATED_RISK_SEVERITY = "warning"
+# An error since the catalog was re-tiered in plan task 1.7 (reports/retier/applied.md).
+UNDERSTATED_RISK_SEVERITY = "error"
 
 _REQUIRED_FILES = (
     "README.md", "AGENTS.md", "LICENSE", "CONTRIBUTING.md", "pyproject.toml",

@@ -76,6 +76,14 @@ class UnderstatedRiskTests(unittest.TestCase):
         self.assertEqual(len(findings), 1)
         self.assertIn("data or schema change", findings[0].message)
 
+    def test_finding_is_an_error(self) -> None:
+        # The catalog was re-tiered in plan task 1.7, so an understated skill now fails validation.
+        with tempfile.TemporaryDirectory() as directory:
+            root = _repo(directory, {"data.run-database-migration": SKILLS["data.run-database-migration"]},
+                         "low", "never")
+            severities = {f.severity for f in validate_repo(root) if f.code == "understated-risk"}
+        self.assertEqual(severities, {"error"})
+
     def test_benign_skills_are_not_flagged(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(_flagged(_repo(directory, BENIGN, "low", "never")), set())

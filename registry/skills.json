@@ -6146,7 +6146,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws account setup and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6164,7 +6164,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-account-setup/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-account-setup",
       "status": "experimental",
@@ -6183,7 +6183,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws api gateway and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6201,7 +6201,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-api-gateway/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-api-gateway",
       "status": "experimental",
@@ -6220,7 +6220,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws budget alert and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6238,7 +6238,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-budget-alert/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-budget-alert",
       "status": "experimental",
@@ -6257,7 +6257,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws cdk application and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6275,7 +6275,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-cdk-application/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-cdk-application",
       "status": "experimental",
@@ -6294,7 +6294,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws cloudformation stack and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6312,7 +6312,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-cloudformation-stack/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-cloudformation-stack",
       "status": "experimental",
@@ -6331,7 +6331,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws cloudfront distribution and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6349,7 +6349,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-cloudfront-distribution/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-cloudfront-distribution",
       "status": "experimental",
@@ -6368,7 +6368,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws cloudwatch monitor and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6386,7 +6386,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-cloudwatch-monitor/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-cloudwatch-monitor",
       "status": "experimental",
@@ -6405,7 +6405,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws dynamodb table and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6423,7 +6423,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-dynamodb-table/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-dynamodb-table",
       "status": "experimental",
@@ -6442,7 +6442,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws ec2 instance and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6460,7 +6460,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-ec2-instance/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-ec2-instance",
       "status": "experimental",
@@ -6479,7 +6479,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws ecs service and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6497,7 +6497,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-ecs-service/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-ecs-service",
       "status": "experimental",
@@ -6516,7 +6516,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws eks cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6534,7 +6534,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-eks-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-eks-cluster",
       "status": "experimental",
@@ -6553,7 +6553,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws iam policy and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6571,7 +6571,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-iam-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-iam-policy",
       "status": "experimental",
@@ -6590,7 +6590,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws lambda function and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6608,7 +6608,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-lambda-function/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-lambda-function",
       "status": "experimental",
@@ -6627,7 +6627,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws rds database and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6645,7 +6645,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-rds-database/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-rds-database",
       "status": "experimental",
@@ -6664,7 +6664,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws s3 bucket and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6682,7 +6682,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-s3-bucket/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-s3-bucket",
       "status": "experimental",
@@ -6701,7 +6701,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws security group and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6719,7 +6719,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-security-group/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-security-group",
       "status": "experimental",
@@ -6738,7 +6738,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws subnet and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6756,7 +6756,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-subnet/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-subnet",
       "status": "experimental",
@@ -6775,7 +6775,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create aws vpc and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6793,7 +6793,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/create-aws-vpc/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-aws-vpc",
       "status": "experimental",
@@ -6812,7 +6812,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires migrate to aws and the task can be completed within the declared boundaries.",
       "domains": [
         "amazon-web-services"
@@ -6830,7 +6830,7 @@
         "completed-result"
       ],
       "path": "skills/amazon-web-services/migrate-to-aws/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "migrate-to-aws",
       "status": "experimental",
@@ -7663,7 +7663,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires monitor kafka cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "apache-kafka"
@@ -7681,7 +7681,7 @@
         "completed-result"
       ],
       "path": "skills/apache-kafka/monitor-kafka-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "monitor-kafka-cluster",
       "status": "experimental",
@@ -7922,7 +7922,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy spark job and the task can be completed within the declared boundaries.",
       "domains": [
         "apache-spark"
@@ -7940,7 +7940,7 @@
         "completed-result"
       ],
       "path": "skills/apache-spark/deploy-spark-job/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-spark-job",
       "status": "experimental",
@@ -15211,7 +15211,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create role definition and the task can be completed within the declared boundaries.",
       "domains": [
         "business-and-management"
@@ -15229,7 +15229,7 @@
         "completed-result"
       ],
       "path": "skills/business-and-management/create-role-definition/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-role-definition",
       "status": "experimental",
@@ -16987,7 +16987,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure cdn and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17005,7 +17005,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/configure-cdn/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-cdn",
       "status": "experimental",
@@ -17061,7 +17061,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure dns and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17079,7 +17079,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/configure-dns/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-dns",
       "status": "experimental",
@@ -17098,7 +17098,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure domain name and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17116,7 +17116,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/configure-domain-name/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-domain-name",
       "status": "experimental",
@@ -17135,7 +17135,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure firewall and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17153,7 +17153,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/configure-firewall/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-firewall",
       "status": "experimental",
@@ -17172,7 +17172,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure load balancer and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17190,7 +17190,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/configure-load-balancer/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-load-balancer",
       "status": "experimental",
@@ -17283,7 +17283,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure reverse proxy and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17301,7 +17301,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/configure-reverse-proxy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-reverse-proxy",
       "status": "experimental",
@@ -17431,7 +17431,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cd pipeline and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17449,7 +17449,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-cd-pipeline/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cd-pipeline",
       "status": "experimental",
@@ -17468,7 +17468,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create ci pipeline and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17486,7 +17486,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-ci-pipeline/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-ci-pipeline",
       "status": "experimental",
@@ -17616,7 +17616,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloud function and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17634,7 +17634,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-cloud-function/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloud-function",
       "status": "experimental",
@@ -17801,7 +17801,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create infrastructure as code and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17819,7 +17819,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-infrastructure-as-code/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-infrastructure-as-code",
       "status": "experimental",
@@ -17838,7 +17838,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes helm chart and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17856,7 +17856,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-kubernetes-helm-chart/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-helm-chart",
       "status": "experimental",
@@ -17875,7 +17875,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes manifest and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17893,7 +17893,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-kubernetes-manifest/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-manifest",
       "status": "experimental",
@@ -17912,7 +17912,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes operator and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -17930,7 +17930,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-kubernetes-operator/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-operator",
       "status": "experimental",
@@ -17986,7 +17986,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create release pipeline and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18004,7 +18004,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/create-release-pipeline/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-release-pipeline",
       "status": "experimental",
@@ -18134,7 +18134,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy to kubernetes and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18152,7 +18152,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/deploy-to-kubernetes/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-to-kubernetes",
       "status": "experimental",
@@ -18245,7 +18245,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires execute cloud migration and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18263,7 +18263,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/execute-cloud-migration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "execute-cloud-migration",
       "status": "experimental",
@@ -18282,7 +18282,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires manage certificates and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18300,7 +18300,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/manage-certificates/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "manage-certificates",
       "status": "experimental",
@@ -18393,7 +18393,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires manage kubernetes cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18411,7 +18411,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/manage-kubernetes-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "manage-kubernetes-cluster",
       "status": "experimental",
@@ -18430,7 +18430,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires manage secrets and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18448,7 +18448,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/manage-secrets/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "manage-secrets",
       "status": "experimental",
@@ -18541,7 +18541,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires perform blue green deployment and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18559,7 +18559,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/perform-blue-green-deployment/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "perform-blue-green-deployment",
       "status": "experimental",
@@ -18874,7 +18874,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires plan cloud migration and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -18892,7 +18892,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/plan-cloud-migration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "plan-cloud-migration",
       "status": "experimental",
@@ -18985,7 +18985,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires troubleshoot kubernetes and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -19003,7 +19003,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/troubleshoot-kubernetes/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "troubleshoot-kubernetes",
       "status": "experimental",
@@ -19059,7 +19059,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write cloudformation template and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -19077,7 +19077,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/write-cloudformation-template/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-cloudformation-template",
       "status": "experimental",
@@ -19207,7 +19207,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write pulumi configuration and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -19225,7 +19225,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/write-pulumi-configuration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-pulumi-configuration",
       "status": "experimental",
@@ -19244,7 +19244,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write terraform configuration and the task can be completed within the declared boundaries.",
       "domains": [
         "cloud-and-infrastructure"
@@ -19262,7 +19262,7 @@
         "completed-result"
       ],
       "path": "skills/cloud-and-infrastructure/write-terraform-configuration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-terraform-configuration",
       "status": "experimental",
@@ -19281,7 +19281,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure cloudflare cdn and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19299,7 +19299,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/configure-cloudflare-cdn/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-cloudflare-cdn",
       "status": "experimental",
@@ -19318,7 +19318,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare access policy and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19336,7 +19336,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-access-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-access-policy",
       "status": "experimental",
@@ -19355,7 +19355,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare cache rule and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19373,7 +19373,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-cache-rule/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-cache-rule",
       "status": "experimental",
@@ -19392,7 +19392,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare dns record and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19410,7 +19410,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-dns-record/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-dns-record",
       "status": "experimental",
@@ -19429,7 +19429,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare durable object and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19447,7 +19447,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-durable-object/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-durable-object",
       "status": "experimental",
@@ -19466,7 +19466,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare firewall rule and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19484,7 +19484,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-firewall-rule/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-firewall-rule",
       "status": "experimental",
@@ -19503,7 +19503,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare pages site and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19521,7 +19521,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-pages-site/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-pages-site",
       "status": "experimental",
@@ -19540,7 +19540,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare queue and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19558,7 +19558,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-queue/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-queue",
       "status": "experimental",
@@ -19577,7 +19577,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare r2 bucket and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19595,7 +19595,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-r2-bucket/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-r2-bucket",
       "status": "experimental",
@@ -19614,7 +19614,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare turnstile and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19632,7 +19632,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-turnstile/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-turnstile",
       "status": "experimental",
@@ -19651,7 +19651,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare worker and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19669,7 +19669,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-worker/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-worker",
       "status": "experimental",
@@ -19688,7 +19688,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create cloudflare zone and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19706,7 +19706,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/create-cloudflare-zone/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-cloudflare-zone",
       "status": "experimental",
@@ -19725,7 +19725,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires secure cloudflare application and the task can be completed within the declared boundaries.",
       "domains": [
         "cloudflare"
@@ -19743,7 +19743,7 @@
         "completed-result"
       ],
       "path": "skills/cloudflare/secure-cloudflare-application/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "secure-cloudflare-application",
       "status": "experimental",
@@ -21279,7 +21279,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write api server and the task can be completed within the declared boundaries.",
       "domains": [
         "coding-and-programming"
@@ -21297,7 +21297,7 @@
         "completed-result"
       ],
       "path": "skills/coding-and-programming/write-api-server/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-api-server",
       "status": "experimental",
@@ -21686,7 +21686,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write cron job and the task can be completed within the declared boundaries.",
       "domains": [
         "coding-and-programming"
@@ -21704,7 +21704,7 @@
         "completed-result"
       ],
       "path": "skills/coding-and-programming/write-cron-job/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-cron-job",
       "status": "experimental",
@@ -21760,7 +21760,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write database migration and the task can be completed within the declared boundaries.",
       "domains": [
         "coding-and-programming"
@@ -21778,7 +21778,7 @@
         "completed-result"
       ],
       "path": "skills/coding-and-programming/write-database-migration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-database-migration",
       "status": "experimental",
@@ -24272,7 +24272,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create stripe invoice and the task can be completed within the declared boundaries.",
       "domains": [
         "crm-and-business-platforms"
@@ -24290,7 +24290,7 @@
         "completed-result"
       ],
       "path": "skills/crm-and-business-platforms/create-stripe-invoice/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-stripe-invoice",
       "status": "experimental",
@@ -24309,7 +24309,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create stripe payment link and the task can be completed within the declared boundaries.",
       "domains": [
         "crm-and-business-platforms"
@@ -24327,7 +24327,7 @@
         "completed-result"
       ],
       "path": "skills/crm-and-business-platforms/create-stripe-payment-link/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-stripe-payment-link",
       "status": "experimental",
@@ -24346,7 +24346,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create stripe price and the task can be completed within the declared boundaries.",
       "domains": [
         "crm-and-business-platforms"
@@ -24364,7 +24364,7 @@
         "completed-result"
       ],
       "path": "skills/crm-and-business-platforms/create-stripe-price/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-stripe-price",
       "status": "experimental",
@@ -24383,7 +24383,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create stripe product and the task can be completed within the declared boundaries.",
       "domains": [
         "crm-and-business-platforms"
@@ -24401,7 +24401,7 @@
         "completed-result"
       ],
       "path": "skills/crm-and-business-platforms/create-stripe-product/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-stripe-product",
       "status": "experimental",
@@ -26233,7 +26233,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires send notification and the task can be completed within the declared boundaries.",
       "domains": [
         "cross-domain"
@@ -26251,7 +26251,7 @@
         "completed-result"
       ],
       "path": "skills/cross-domain/send-notification/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "send-notification",
       "status": "experimental",
@@ -26936,7 +26936,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure firewall rule and the task can be completed within the declared boundaries.",
       "domains": [
         "cybersecurity"
@@ -26954,7 +26954,7 @@
         "completed-result"
       ],
       "path": "skills/cybersecurity/configure-firewall-rule/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-firewall-rule",
       "status": "experimental",
@@ -27306,7 +27306,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create security policy and the task can be completed within the declared boundaries.",
       "domains": [
         "cybersecurity"
@@ -27324,7 +27324,7 @@
         "completed-result"
       ],
       "path": "skills/cybersecurity/create-security-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-security-policy",
       "status": "experimental",
@@ -27676,7 +27676,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires harden kubernetes and the task can be completed within the declared boundaries.",
       "domains": [
         "cybersecurity"
@@ -27694,7 +27694,7 @@
         "completed-result"
       ],
       "path": "skills/cybersecurity/harden-kubernetes/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "harden-kubernetes",
       "status": "experimental",
@@ -27824,7 +27824,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires implement multi factor authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "cybersecurity"
@@ -27842,7 +27842,7 @@
         "completed-result"
       ],
       "path": "skills/cybersecurity/implement-multi-factor-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "implement-multi-factor-authentication",
       "status": "experimental",
@@ -27861,7 +27861,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires implement role based access and the task can be completed within the declared boundaries.",
       "domains": [
         "cybersecurity"
@@ -27879,7 +27879,7 @@
         "completed-result"
       ],
       "path": "skills/cybersecurity/implement-role-based-access/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "implement-role-based-access",
       "status": "experimental",
@@ -28046,7 +28046,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires manage certificates and the task can be completed within the declared boundaries.",
       "domains": [
         "cybersecurity"
@@ -28064,7 +28064,7 @@
         "completed-result"
       ],
       "path": "skills/cybersecurity/manage-certificates/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "manage-certificates",
       "status": "experimental",
@@ -34521,7 +34521,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create django authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "django"
@@ -34539,7 +34539,7 @@
         "completed-result"
       ],
       "path": "skills/django/create-django-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-django-authentication",
       "status": "experimental",
@@ -36852,7 +36852,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires extract invoice data and the task can be completed within the declared boundaries.",
       "domains": [
         "documents-and-presentations"
@@ -36870,7 +36870,7 @@
         "completed-result"
       ],
       "path": "skills/documents-and-presentations/extract-invoice-data/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "extract-invoice-data",
       "status": "experimental",
@@ -37481,7 +37481,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create dotnet authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "dotnet"
@@ -37499,7 +37499,7 @@
         "completed-result"
       ],
       "path": "skills/dotnet/create-dotnet-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-dotnet-authentication",
       "status": "experimental",
@@ -40659,7 +40659,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires analyze production data and the task can be completed within the declared boundaries.",
       "domains": [
         "engineering-and-manufacturing"
@@ -40677,7 +40677,7 @@
         "completed-result"
       ],
       "path": "skills/engineering-and-manufacturing/analyze-production-data/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "critical",
       "skill_type": "procedure",
       "slug": "analyze-production-data",
       "status": "experimental",
@@ -45728,7 +45728,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create fastapi authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "fastapi"
@@ -45746,7 +45746,7 @@
         "completed-result"
       ],
       "path": "skills/fastapi/create-fastapi-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-fastapi-authentication",
       "status": "experimental",
@@ -46024,7 +46024,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy fastapi application and the task can be completed within the declared boundaries.",
       "domains": [
         "fastapi"
@@ -46042,7 +46042,7 @@
         "completed-result"
       ],
       "path": "skills/fastapi/deploy-fastapi-application/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-fastapi-application",
       "status": "experimental",
@@ -47578,7 +47578,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create invoice and the task can be completed within the declared boundaries.",
       "domains": [
         "finance-and-accounting"
@@ -47596,7 +47596,7 @@
         "completed-result"
       ],
       "path": "skills/finance-and-accounting/create-invoice/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-invoice",
       "status": "experimental",
@@ -49021,7 +49021,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires process invoice and the task can be completed within the declared boundaries.",
       "domains": [
         "finance-and-accounting"
@@ -49039,7 +49039,7 @@
         "completed-result"
       ],
       "path": "skills/finance-and-accounting/process-invoice/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "process-invoice",
       "status": "experimental",
@@ -49169,7 +49169,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create flask authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "flask"
@@ -49187,7 +49187,7 @@
         "completed-result"
       ],
       "path": "skills/flask/create-flask-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-flask-authentication",
       "status": "experimental",
@@ -49428,7 +49428,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy flask application and the task can be completed within the declared boundaries.",
       "domains": [
         "flask"
@@ -49446,7 +49446,7 @@
         "completed-result"
       ],
       "path": "skills/flask/deploy-flask-application/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-flask-application",
       "status": "experimental",
@@ -49576,7 +49576,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create flutter authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "flutter"
@@ -49594,7 +49594,7 @@
         "completed-result"
       ],
       "path": "skills/flutter/create-flutter-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-flutter-authentication",
       "status": "experimental",
@@ -51477,7 +51477,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create github action and the task can be completed within the declared boundaries.",
       "domains": [
         "github"
@@ -51495,7 +51495,7 @@
         "completed-result"
       ],
       "path": "skills/github/create-github-action/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-github-action",
       "status": "experimental",
@@ -51551,7 +51551,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create github issue and the task can be completed within the declared boundaries.",
       "domains": [
         "github"
@@ -51569,7 +51569,7 @@
         "completed-result"
       ],
       "path": "skills/github/create-github-issue/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-github-issue",
       "status": "experimental",
@@ -51736,7 +51736,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create github release and the task can be completed within the declared boundaries.",
       "domains": [
         "github"
@@ -51754,7 +51754,7 @@
         "completed-result"
       ],
       "path": "skills/github/create-github-release/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-github-release",
       "status": "experimental",
@@ -52328,7 +52328,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy go service and the task can be completed within the declared boundaries.",
       "domains": [
         "go"
@@ -52346,7 +52346,7 @@
         "completed-result"
       ],
       "path": "skills/go/deploy-go-service/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-go-service",
       "status": "experimental",
@@ -52550,7 +52550,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create gcp cloud function and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -52568,7 +52568,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/create-gcp-cloud-function/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-gcp-cloud-function",
       "status": "experimental",
@@ -52587,7 +52587,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create gcp cloud run service and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -52605,7 +52605,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/create-gcp-cloud-run-service/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-gcp-cloud-run-service",
       "status": "experimental",
@@ -52698,7 +52698,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create gcp compute instance and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -52716,7 +52716,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/create-gcp-compute-instance/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-gcp-compute-instance",
       "status": "experimental",
@@ -52809,7 +52809,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create gcp gke cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -52827,7 +52827,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/create-gcp-gke-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-gcp-gke-cluster",
       "status": "experimental",
@@ -52846,7 +52846,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create gcp iam policy and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -52864,7 +52864,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/create-gcp-iam-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-gcp-iam-policy",
       "status": "experimental",
@@ -52994,7 +52994,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create gcp vpc and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -53012,7 +53012,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/create-gcp-vpc/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-gcp-vpc",
       "status": "experimental",
@@ -53031,7 +53031,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires migrate to gcp and the task can be completed within the declared boundaries.",
       "domains": [
         "google-cloud"
@@ -53049,7 +53049,7 @@
         "completed-result"
       ],
       "path": "skills/google-cloud/migrate-to-gcp/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "migrate-to-gcp",
       "status": "experimental",
@@ -55140,7 +55140,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires analyze population health data and the task can be completed within the declared boundaries.",
       "domains": [
         "healthcare-and-wellness"
@@ -55158,7 +55158,7 @@
         "completed-result"
       ],
       "path": "skills/healthcare-and-wellness/analyze-population-health-data/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "analyze-population-health-data",
       "status": "experimental",
@@ -63983,7 +63983,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes configmap and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64001,7 +64001,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-configmap/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-configmap",
       "status": "experimental",
@@ -64020,7 +64020,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes cronjob and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64038,7 +64038,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-cronjob/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-cronjob",
       "status": "experimental",
@@ -64057,7 +64057,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes daemonset and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64075,7 +64075,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-daemonset/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-daemonset",
       "status": "experimental",
@@ -64094,7 +64094,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes deployment and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64112,7 +64112,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-deployment/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-deployment",
       "status": "experimental",
@@ -64131,7 +64131,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes hpa and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64149,7 +64149,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-hpa/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-hpa",
       "status": "experimental",
@@ -64168,7 +64168,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes ingress and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64186,7 +64186,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-ingress/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-ingress",
       "status": "experimental",
@@ -64205,7 +64205,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes job and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64223,7 +64223,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-job/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-job",
       "status": "experimental",
@@ -64242,7 +64242,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes namespace and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64260,7 +64260,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-namespace/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-namespace",
       "status": "experimental",
@@ -64279,7 +64279,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes network policy and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64297,7 +64297,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-network-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-network-policy",
       "status": "experimental",
@@ -64316,7 +64316,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes persistent volume and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64334,7 +64334,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-persistent-volume/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-persistent-volume",
       "status": "experimental",
@@ -64353,7 +64353,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes rbac and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64371,7 +64371,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-rbac/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-rbac",
       "status": "experimental",
@@ -64390,7 +64390,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes secret and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64408,7 +64408,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-secret/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-secret",
       "status": "experimental",
@@ -64427,7 +64427,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes service and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64445,7 +64445,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-service/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-service",
       "status": "experimental",
@@ -64464,7 +64464,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create kubernetes statefulset and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64482,7 +64482,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/create-kubernetes-statefulset/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-kubernetes-statefulset",
       "status": "experimental",
@@ -64501,7 +64501,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires monitor kubernetes cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64519,7 +64519,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/monitor-kubernetes-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "monitor-kubernetes-cluster",
       "status": "experimental",
@@ -64538,7 +64538,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires secure kubernetes cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64556,7 +64556,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/secure-kubernetes-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "secure-kubernetes-cluster",
       "status": "experimental",
@@ -64575,7 +64575,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires troubleshoot kubernetes pod and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64593,7 +64593,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/troubleshoot-kubernetes-pod/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "troubleshoot-kubernetes-pod",
       "status": "experimental",
@@ -64612,7 +64612,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires upgrade kubernetes cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "kubernetes"
@@ -64630,7 +64630,7 @@
         "completed-result"
       ],
       "path": "skills/kubernetes/upgrade-kubernetes-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "upgrade-kubernetes-cluster",
       "status": "experimental",
@@ -72382,7 +72382,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create azure aks cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "microsoft-azure"
@@ -72400,7 +72400,7 @@
         "completed-result"
       ],
       "path": "skills/microsoft-azure/create-azure-aks-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-azure-aks-cluster",
       "status": "experimental",
@@ -72678,7 +72678,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create azure iam policy and the task can be completed within the declared boundaries.",
       "domains": [
         "microsoft-azure"
@@ -72696,7 +72696,7 @@
         "completed-result"
       ],
       "path": "skills/microsoft-azure/create-azure-iam-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-azure-iam-policy",
       "status": "experimental",
@@ -72863,7 +72863,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create azure virtual machine and the task can be completed within the declared boundaries.",
       "domains": [
         "microsoft-azure"
@@ -72881,7 +72881,7 @@
         "completed-result"
       ],
       "path": "skills/microsoft-azure/create-azure-virtual-machine/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-azure-virtual-machine",
       "status": "experimental",
@@ -72937,7 +72937,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires migrate to azure and the task can be completed within the declared boundaries.",
       "domains": [
         "microsoft-azure"
@@ -72955,7 +72955,7 @@
         "completed-result"
       ],
       "path": "skills/microsoft-azure/migrate-to-azure/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "migrate-to-azure",
       "status": "experimental",
@@ -73714,7 +73714,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires migrate mongodb data and the task can be completed within the declared boundaries.",
       "domains": [
         "mongodb"
@@ -73732,7 +73732,7 @@
         "completed-result"
       ],
       "path": "skills/mongodb/migrate-mongodb-data/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "migrate-mongodb-data",
       "status": "experimental",
@@ -74010,7 +74010,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create mysql migration and the task can be completed within the declared boundaries.",
       "domains": [
         "mysql"
@@ -74028,7 +74028,7 @@
         "completed-result"
       ],
       "path": "skills/mysql/create-mysql-migration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-mysql-migration",
       "status": "experimental",
@@ -74454,7 +74454,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create next js authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "next-js"
@@ -74472,7 +74472,7 @@
         "completed-result"
       ],
       "path": "skills/next-js/create-next-js-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-next-js-authentication",
       "status": "experimental",
@@ -74861,7 +74861,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy next js application and the task can be completed within the declared boundaries.",
       "domains": [
         "next-js"
@@ -74879,7 +74879,7 @@
         "completed-result"
       ],
       "path": "skills/next-js/deploy-next-js-application/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-next-js-application",
       "status": "experimental",
@@ -75009,7 +75009,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create node js authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "node-js"
@@ -75027,7 +75027,7 @@
         "completed-result"
       ],
       "path": "skills/node-js/create-node-js-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-node-js-authentication",
       "status": "experimental",
@@ -79296,7 +79296,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create postgresql migration and the task can be completed within the declared boundaries.",
       "domains": [
         "postgresql"
@@ -79314,7 +79314,7 @@
         "completed-result"
       ],
       "path": "skills/postgresql/create-postgresql-migration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-postgresql-migration",
       "status": "experimental",
@@ -80034,7 +80034,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy python application and the task can be completed within the declared boundaries.",
       "domains": [
         "python"
@@ -80052,7 +80052,7 @@
         "completed-result"
       ],
       "path": "skills/python/deploy-python-application/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-python-application",
       "status": "experimental",
@@ -80586,7 +80586,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create react authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "react"
@@ -80604,7 +80604,7 @@
         "completed-result"
       ],
       "path": "skills/react/create-react-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-react-authentication",
       "status": "experimental",
@@ -81141,7 +81141,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create react native authentication and the task can be completed within the declared boundaries.",
       "domains": [
         "react-native"
@@ -81159,7 +81159,7 @@
         "completed-result"
       ],
       "path": "skills/react-native/create-react-native-authentication/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-react-native-authentication",
       "status": "experimental",
@@ -81511,7 +81511,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires configure redis cluster and the task can be completed within the declared boundaries.",
       "domains": [
         "redis"
@@ -81529,7 +81529,7 @@
         "completed-result"
       ],
       "path": "skills/redis/configure-redis-cluster/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "configure-redis-cluster",
       "status": "experimental",
@@ -83583,7 +83583,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create security policy and the task can be completed within the declared boundaries.",
       "domains": [
         "repository-and-community-operations"
@@ -83601,7 +83601,7 @@
         "completed-result"
       ],
       "path": "skills/repository-and-community-operations/create-security-policy/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-security-policy",
       "status": "experimental",
@@ -86261,7 +86261,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create checkout flow and the task can be completed within the declared boundaries.",
       "domains": [
         "retail-and-ecommerce"
@@ -86279,7 +86279,7 @@
         "completed-result"
       ],
       "path": "skills/retail-and-ecommerce/create-checkout-flow/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-checkout-flow",
       "status": "experimental",
@@ -86372,7 +86372,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create coupon and the task can be completed within the declared boundaries.",
       "domains": [
         "retail-and-ecommerce"
@@ -86390,7 +86390,7 @@
         "completed-result"
       ],
       "path": "skills/retail-and-ecommerce/create-coupon/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-coupon",
       "status": "experimental",
@@ -86853,7 +86853,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create post purchase flow and the task can be completed within the declared boundaries.",
       "domains": [
         "retail-and-ecommerce"
@@ -86871,7 +86871,7 @@
         "completed-result"
       ],
       "path": "skills/retail-and-ecommerce/create-post-purchase-flow/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-post-purchase-flow",
       "status": "experimental",
@@ -86890,7 +86890,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create pricing plan and the task can be completed within the declared boundaries.",
       "domains": [
         "retail-and-ecommerce"
@@ -86908,7 +86908,7 @@
         "completed-result"
       ],
       "path": "skills/retail-and-ecommerce/create-pricing-plan/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-pricing-plan",
       "status": "experimental",
@@ -87593,7 +87593,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create subscription offer and the task can be completed within the declared boundaries.",
       "domains": [
         "retail-and-ecommerce"
@@ -87611,7 +87611,7 @@
         "completed-result"
       ],
       "path": "skills/retail-and-ecommerce/create-subscription-offer/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-subscription-offer",
       "status": "experimental",
@@ -87704,7 +87704,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires optimize checkout and the task can be completed within the declared boundaries.",
       "domains": [
         "retail-and-ecommerce"
@@ -87722,7 +87722,7 @@
         "completed-result"
       ],
       "path": "skills/retail-and-ecommerce/optimize-checkout/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "optimize-checkout",
       "status": "experimental",
@@ -94458,7 +94458,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires write sql migration and the task can be completed within the declared boundaries.",
       "domains": [
         "sql"
@@ -94476,7 +94476,7 @@
         "completed-result"
       ],
       "path": "skills/sql/write-sql-migration/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "write-sql-migration",
       "status": "experimental",
@@ -95457,7 +95457,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create purchase order and the task can be completed within the declared boundaries.",
       "domains": [
         "supply-chain-and-logistics"
@@ -95475,7 +95475,7 @@
         "completed-result"
       ],
       "path": "skills/supply-chain-and-logistics/create-purchase-order/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-purchase-order",
       "status": "experimental",
@@ -100193,7 +100193,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires migrate vector data and the task can be completed within the declared boundaries.",
       "domains": [
         "vector-databases"
@@ -100211,7 +100211,7 @@
         "completed-result"
       ],
       "path": "skills/vector-databases/migrate-vector-data/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "migrate-vector-data",
       "status": "experimental",
@@ -100674,7 +100674,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires deploy to vercel and the task can be completed within the declared boundaries.",
       "domains": [
         "vercel"
@@ -100692,7 +100692,7 @@
         "completed-result"
       ],
       "path": "skills/vercel/deploy-to-vercel/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "deploy-to-vercel",
       "status": "experimental",
@@ -104041,7 +104041,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires create checkout flow and the task can be completed within the declared boundaries.",
       "domains": [
         "web-and-product"
@@ -104059,7 +104059,7 @@
         "completed-result"
       ],
       "path": "skills/web-and-product/create-checkout-flow/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "create-checkout-flow",
       "status": "experimental",
@@ -105447,7 +105447,7 @@
         "codex",
         "cursor"
       ],
-      "confirmation": "never",
+      "confirmation": "explicit",
       "description": "Use when the request requires optimize checkout and the task can be completed within the declared boundaries.",
       "domains": [
         "web-and-product"
@@ -105465,7 +105465,7 @@
         "completed-result"
       ],
       "path": "skills/web-and-product/optimize-checkout/SKILL.md",
-      "risk_level": "low",
+      "risk_level": "high",
       "skill_type": "procedure",
       "slug": "optimize-checkout",
       "status": "experimental",

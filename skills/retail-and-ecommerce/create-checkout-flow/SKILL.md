@@ -20,8 +20,8 @@ inputs:
 outputs:
   - completed-result
 risk:
-  level: low
-  confirmation: never
+  level: high
+  confirmation: explicit
 compatible_harnesses:
   - generic
   - claude-code

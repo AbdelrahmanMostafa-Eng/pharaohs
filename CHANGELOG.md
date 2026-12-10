@@ -29,7 +29,9 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - `route` couples to risk: it reports `task_risk`, `effective_risk` (the strictest of task and selected skills), `risk_mismatch` warnings and `required_controls`, and says `no confident match` when nothing clears the threshold.
 - `search` and `route` hide generated scaffolds when an authored skill matches; `--include-scaffolds` shows them, labeled with `tier` and `nearest_specialized`.
-- `validate` warns when a skill declares low risk with confirmation `never` but its name, summary, keywords or ID imply a sensitive area (migrations, deploys, infrastructure, production, payments, identity, secrets, deletion, outbound sending). It becomes an error once the catalog is re-tiered.
+- `validate` warns when a skill declares low risk with confirmation `never` but its name, summary, keywords or ID imply a sensitive area (migrations, deploys, infrastructure, production, payments, identity, secrets, deletion, outbound sending). It reports an error (`understated-risk`) since the catalog was re-tiered.
+- Re-tiered the catalog: 142 skills that declared low risk with confirmation `never` now declare `high` (141) or `critical` (1) with confirmation `explicit`. Only those two lines changed in each file. The list, grouped by reason and policy rule, is in `reports/retier/applied.md`; `tools/retier_catalog.py` reproduces it. The catalog now has 164 high or critical skills, up from 22. A re-tiered skill is not a reviewed one: the tier comes from the policy engine reading its name, summary, keywords and ID.
+- Fixed policy look-alikes found while re-tiering, among them media or food production, production plans and crews, job roles, content clusters, server components, "concert" read as "cert", and language-version migrations.
 - `docs/evaluation/routing.md` and `tools/routing_curve.py`: method, threshold curve, known failures and limits of the router.
 
 ### Fixed
