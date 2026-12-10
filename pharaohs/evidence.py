@@ -7,6 +7,7 @@ can be checked into review artifacts or consumed by automation.
 from __future__ import annotations
 
 import json
+import re
 import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -88,14 +89,36 @@ def identity(name: str | None) -> str:
     return normalized
 
 
+# Latin letters that look like another Latin letter: script mixing is not needed to fake a name with them.
+_LATIN_LOOKALIKES = str.maketrans(
+    {"\u0261": "g", "\u0251": "a", "\u0131": "i", "\u0269": "i", "\u0283": "s", "\u0237": "j", "\u0275": "o"}
+)
+_DIGIT_RUN = re.compile(r"[0-9]+")
+
+
 def same_person(first: str | None, second: str | None) -> bool:
     """Whether two names may be one person, for the checks that need two different people.
 
-    Fails closed: names are compared after ``identity`` with everything but letters and digits removed, so
-    "agent-1", "agent 1", "agent_1" and "agent.1" are one person. Two blank names are no person.
+    Fails closed: names are compared after ``identity`` with separators and punctuation removed, so "agent-1",
+    "agent 1", "agent_1" and "agent.1" are one person. An accent on a Latin letter is dropped ("agént-1" is
+    "agent-1"), a few Latin look-alikes fold to the letter they copy (U+0261 script g is "g"), and leading zeros do
+    not count ("agent-01" is "agent-1"). Marks on other scripts are kept, as they tell names apart (Hindi "कमल"
+    and "कमला" are two names). Two blank names are no person.
     """
-    a, b = ("".join(c for c in identity(n) if unicodedata.category(c)[0] in "LN") for n in (first, second))
+    a, b = (_comparable(name) for name in (first, second))
     return bool(a) and a == b
+
+
+def _comparable(name: str | None) -> str:
+    kept: list[str] = []
+    for char in unicodedata.normalize("NFD", identity(name).translate(_LATIN_LOOKALIKES)):
+        group = unicodedata.category(char)[0]
+        if group == "M":
+            if kept and not kept[-1].isascii():
+                kept.append(char)  # a mark on a letter of another script is part of the name
+        elif group in "LN":
+            kept.append(char)
+    return _DIGIT_RUN.sub(lambda run: run.group().lstrip("0") or "0", "".join(kept))
 
 
 @dataclass(frozen=True)

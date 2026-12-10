@@ -606,7 +606,21 @@ class IdentityTests(unittest.TestCase):
         for other in ("agent 1", "agent1", "agent_1", "agent.1", "AGENT-1", "agent\x1c-1"):
             with self.subTest(other=repr(other)):
                 self.assertTrue(same_person("agent-1", other))
+        # Eighth Gate 1 review, minor: an accent on a Latin letter, Latin look-alikes and leading zeros.
+        for other in ("ag\u00e9nt-1", "a\u0261ent-1", "\u0251gent-1", "agent-01", "agent-001"):
+            with self.subTest(other=repr(other)):
+                self.assertTrue(same_person("agent-1", other))
         self.assertFalse(same_person("agent-1", "agent-2"))
+        self.assertFalse(same_person("agent-1", "agent-10"))
+        # Marks on other scripts tell names apart.
+        for first, second in (
+            ("\u0915\u092e\u0932", "\u0915\u092e\u0932\u093e"),
+            ("\u0915\u092e\u0932", "\u0915\u094b\u092e\u0932"),
+            ("\u09b8\u09c1\u09ae\u09bf", "\u09b8\u09be\u09ae\u09bf"),
+        ):
+            with self.subTest(first=first, second=second):
+                self.assertFalse(same_person(first, second))
+                self.assertTrue(same_person(first, first))
         self.assertFalse(same_person("", ""))
         self.assertFalse(same_person("agent-1", None))
 
