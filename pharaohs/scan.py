@@ -84,10 +84,15 @@ def entropy(value: str) -> float:
     return -sum(n / len(value) * math.log2(n / len(value)) for n in counts.values())
 
 
+_WORD = r"(?:[a-z]+|[A-Z][a-z]*|[A-Z]+)"
+_WORDS_JOINED = re.compile(rf"{_WORD}(?:[-_./]{_WORD})+")
+
+
 def _looks_generated(value: str) -> bool:
     """Generated secrets mix character classes; words joined by separators ("high-assurance") do not."""
     classes = sum(bool(re.search(pattern, value)) for pattern in (r"[a-z]", r"[A-Z]", r"[0-9]"))
-    return classes >= 2 and not re.fullmatch(r"[A-Za-z]+(?:[-_./][A-Za-z]+)+", value)
+    # A word is lower case, Capitalized or ALL CAPS; "UTLz/FoJusTeK" is two random pieces, not two words.
+    return classes >= 2 and not _WORDS_JOINED.fullmatch(value)
 
 
 # Every rule must run in linear time on hostile input (a 100 KB minified line, a long base64 run): no nested
@@ -169,7 +174,8 @@ RULES: tuple[Rule, ...] = (
     Rule(
         "connection-string-password",
         "password in a connection string",
-        re.compile(r"(?i)\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@'\"]{0,64}:([^\s@'\"]{6,128})@[^\s/'\"]"),
+        # A port followed by a path ("host:443/npm/pkg@1.2") is not a password.
+        re.compile(r"(?i)\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@'\"]{0,64}:(?!\d{1,5}/)([^\s@'\"]{6,128})@[^\s/'\"]"),
         group=1,
         min_entropy=3.0,
         check=_looks_generated,
@@ -359,7 +365,8 @@ def _git_files(directory: Path) -> list[str] | None:
         )
     except (OSError, subprocess.CalledProcessError):
         return None
-    return sorted({name for name in listed.stdout.decode("utf-8", "replace").split("\0") if name})
+    # os.fsdecode keeps a name that is not UTF-8 openable; "replace" turned it into a path that does not exist.
+    return sorted({os.fsdecode(name) for name in listed.stdout.split(b"\0") if name})
 
 
 def _walk_files(directory: Path) -> list[str]:
@@ -464,7 +471,8 @@ def _diff_path(header: str) -> str | None:
 def _git_output(root: Path, *args: str) -> bytes:
     result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)
     if result.returncode != 0:
-        raise ValueError(f"git {args[0]} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
+        command = next((arg for arg in args if not arg.startswith("-") and "=" not in arg), "")
+        raise ValueError(f"git {command} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
     return result.stdout
 
 
@@ -478,10 +486,14 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
     """
     if revision.startswith("-"):
         raise ValueError("revision must not start with '-'")
-    top = Path(_git_output(root, "rev-parse", "--show-toplevel").decode("utf-8", "replace").strip())
+    # The top level as a path relative to ``root``: Git for Windows can print --show-toplevel as /c/...
+    cdup = os.fsdecode(_git_output(root, "rev-parse", "--show-cdup").rstrip(b"\r\n"))
+    top = root / cdup if cdup else root
     options = [
         "-c",
         "core.quotePath=false",
+        "-c",
+        "diff.relative=false",  # paths from the top level, wherever the scan starts
         "diff",
         "--no-color",
         "--no-ext-diff",
@@ -491,12 +503,13 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
         "--dst-prefix=b/",
     ]
     binary: list[str] = []
-    for record in _git_output(root, *options, "--numstat", "-z", revision, "--").split(b"\0"):
+    # Deleted files are left out by git ("d"), so a listed file missing from disk is an error, not a deletion.
+    for record in _git_output(top, *options, "--numstat", "-z", "--diff-filter=d", revision, "--").split(b"\0"):
         added, _, rest = record.partition(b"\t")
         removed, _, entry = rest.partition(b"\t")
         if added == b"-" and removed == b"-" and entry:
-            binary.append(entry.decode("utf-8", "replace"))
-    output = _git_output(root, *options, "--unified=0", revision, "--")
+            binary.append(os.fsdecode(entry))
+    output = _git_output(top, *options, "--unified=0", revision, "--")
 
     report = ScanReport()
     added_lines: dict[str, list[tuple[int, str]]] = {}
@@ -531,7 +544,8 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
     for name in binary:
         file = top / name
         if not file.is_file():
-            continue  # deleted in the working tree: nothing was added
+            report.missing.append(name)
+            continue
         try:
             text = _read(file)
         except OSError:

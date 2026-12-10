@@ -11,14 +11,16 @@ import io
 import json
 import os
 import random
+import re
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
 
 from pharaohs.cli import _printable, main
-from pharaohs.scan import redact_text, scan_diff, scan_paths, scan_text
+from pharaohs.scan import _looks_generated, redact_text, scan_diff, scan_paths, scan_text
 
 ROOT = Path(__file__).parents[1]
 _RNG = random.Random(1729)
@@ -576,6 +578,99 @@ class SecondReviewTests(unittest.TestCase):
         elapsed = time.perf_counter() - started
         self.assertEqual(len(findings), 2000)
         self.assertLess(elapsed, 3.0)
+
+
+class ThirdReviewTests(unittest.TestCase):
+    """Findings of the third Gate 1 review. Each one failed before its fix."""
+
+    def test_diff_ignores_diff_relative_from_a_subdirectory(self) -> None:
+        """N2: with diff.relative, git printed paths relative to the subdirectory and the scan saw 0 files."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            sub = root / "sub"
+            sub.mkdir()
+            (root / "top.txt").write_text("seed\n", encoding="utf-8", newline="\n")
+            (sub / "wide.txt").write_bytes(b"")
+            _git(root, "add", ".")
+            _git(root, "commit", "-q", "-m", "seed")
+            (root / "top.txt").write_text(f"id = {_aws_key_id()}\n", encoding="utf-8", newline="\n")
+            (sub / "wide.txt").write_bytes(f"id = {_aws_key_id()}\n".encode("utf-16"))
+            _git(root, "config", "diff.relative", "true")
+            report = scan_diff(sub, "HEAD")
+        self.assertEqual(sorted({finding.path for finding in report.findings}), ["sub/wide.txt", "top.txt"])
+
+    def test_a_deleted_binary_file_is_not_reported(self) -> None:
+        """N2 guard: deletions now come from git, not from a missing file, and still add nothing to scan."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            (root / "wide.txt").write_bytes("seed\n".encode("utf-16"))
+            _git(root, "add", ".")
+            _git(root, "commit", "-q", "-m", "seed")
+            (root / "wide.txt").unlink()
+            report = scan_diff(root, "HEAD")
+        self.assertEqual((report.files, report.missing, report.findings), ([], [], []))
+
+    def test_tracked_files_with_non_utf8_names_are_scanned(self) -> None:
+        """N4: ls-files names were decoded with "replace", so such a file was never opened."""
+        if sys.platform == "win32" or sys.getfilesystemencoding().lower() not in {"utf-8", "utf8"}:
+            self.skipTest("needs a POSIX file system that stores raw bytes in names")
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            name = os.fsdecode(b"caf\xe9.txt")
+            (root / name).write_text(f"id = {_aws_key_id()}\n", encoding="utf-8", newline="\n")
+            _git(root, "add", ".")
+            report = scan_paths([root])
+        self.assertEqual(len(report.findings), 1)
+        self.assertEqual(report.files, [name])
+
+    def test_a_failed_git_command_is_named_in_the_error(self) -> None:
+        """N8: the message said "git -c failed" for a diff error."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            with self.assertRaisesRegex(ValueError, r"^git diff failed"):
+                scan_diff(root, "no-such-revision")
+
+    def test_excerpts_cannot_forge_output_lines(self) -> None:
+        """N5: a finding's excerpt was printed raw, so a carriage return could hide it on a terminal."""
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / "x.txt"
+            file.write_bytes(f"token={_jwt()}\rclean.txt:1:1: nothing\x1b[2K\n".encode())
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(io.StringIO()):
+                code = main(["scan", str(file)])
+        self.assertEqual(code, 1)
+        self.assertNotIn("\r", stdout.getvalue())
+        self.assertNotIn("\x1b", stdout.getvalue())
+
+    def test_a_port_and_path_are_not_a_connection_string_password(self) -> None:
+        """N7: allowing "/" in the password made "host:443/path@version" look like user:password@host."""
+        urls = (
+            "https://cdn.jsdelivr.net:443/npm/lodash4x@4.17.21/lodash.min.js",
+            "docker://registry.local:5000/team/api7Svc@sha256:0f3c",
+            "http://localhost:3000/api/v1/Auth2Token@home",
+        )
+        for url in urls:
+            with self.subTest(url=url):
+                self.assertEqual(scan_text(f"see {url}\n", "x"), [])
+        # A "/" inside a real password still counts; the string is split so this file does not hold a secret.
+        found = scan_text("url = postgres://app:" + "Qx7mR2" + "/kP9vLwZ3t" + "@db.internal/app\n", "x")
+        self.assertEqual([finding.rule for finding in found], ["connection-string-password"])
+
+    def test_mixed_case_pieces_joined_by_a_separator_are_not_words(self) -> None:
+        """Found while testing N7: 12% of random 12-letter passwords with a "/" were taken for words."""
+        rng = random.Random(5)
+        letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+        passwords = []
+        for _ in range(500):
+            token = "".join(rng.choice(letters) for _ in range(12))
+            passwords.append(token[:4] + "/" + token[4:])
+        # Only the words check is under test; a few random tokens also fall under the separate entropy floor.
+        mixed = [p for p in passwords if re.search("[a-z]", p) and re.search("[A-Z]", p)]
+        self.assertEqual([p for p in mixed if not _looks_generated(p)], [])
+        self.assertEqual(len(scan_text("url = postgres://app:" + "UTLz" + "/FoJusTeK" + "@db.internal/app\n", "x")), 1)
+        for words in ("high-assurance", "Release/Notes", "README.md", "API_KEY_NAME"):
+            with self.subTest(words=words):
+                self.assertEqual(scan_text(f"token = {words}\n", "x"), [])
 
 
 if __name__ == "__main__":

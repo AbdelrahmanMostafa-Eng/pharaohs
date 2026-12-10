@@ -595,7 +595,7 @@ def _records(root: Path) -> list[SkillRecord]:
 
 
 def _printable(text: str) -> str:
-    """Escape control characters, so a file named "a\\nb" cannot forge a second output line."""
+    """Escape control characters, so a file name or a scanned line cannot forge or hide an output line."""
     return "".join(char if char.isprintable() else repr(char)[1:-1] for char in text)
 
 
@@ -636,7 +636,8 @@ def _run_scan(args: argparse.Namespace) -> int:
         _json_print(report.to_dict())
     else:
         for finding in report.findings:
-            print(f"{_printable(finding.path)}:{finding.line}:{finding.column}: {finding.rule}: {finding.excerpt}")
+            where = f"{_printable(finding.path)}:{finding.line}:{finding.column}"
+            print(f"{where}: {finding.rule}: {_printable(finding.excerpt)}")
         print(
             f"Scanned {len(report.files)} files: {len(report.findings)} finding(s)"
             + (f", {len(report.skipped)} skipped (binary or over 10 MB)" if report.skipped else "")
