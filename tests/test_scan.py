@@ -791,7 +791,7 @@ class SixthReviewTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertEqual(scan_text(url + "\n", "x"), [])
         tail = "".join(_RNG.choice(_ALNUM) for _ in range(14))
-        for host in ("10.0.0.5:6379", "cache:6379", "db.internal"):
+        for host in ("10.0.0.5:6379", "cache:6379", "db.internal", "1.2.3:3306/db", "1.2.3.4"):
             with self.subTest(host=host):
                 self.assertEqual(len(scan_text("url = redis://:" + "443/" + tail + "@" + host + "\n", "x")), 1)
 
