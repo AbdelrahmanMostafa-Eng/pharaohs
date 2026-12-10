@@ -208,3 +208,63 @@ class RepositoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PinTests(unittest.TestCase):
+    """Plan task 1.10: unpinned GitHub Actions, missing lockfiles, unpinned pip requirements."""
+
+    def _pins(self, files: dict[str, str]) -> list[tuple[str, int, str]]:
+        from pharaohs.scan import scan_pins
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, text in files.items():
+                (root / name).parent.mkdir(parents=True, exist_ok=True)
+                (root / name).write_text(text, encoding="utf-8")
+            return [(f.path, f.line, f.rule) for f in scan_pins([root]).findings]
+
+    def test_tag_and_branch_refs_are_flagged(self) -> None:
+        workflow = ("jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n"
+                    "      - uses: actions/setup-python@main\n"
+                    "  reuse:\n    uses: octo/repo/.github/workflows/ci.yml@v1\n")
+        self.assertEqual(self._pins({".github/workflows/ci.yml": workflow}), [
+            (".github/workflows/ci.yml", 4, "unpinned-action"),
+            (".github/workflows/ci.yml", 5, "unpinned-action"),
+            (".github/workflows/ci.yml", 7, "unpinned-action")])
+
+    def test_sha_local_and_digest_refs_pass(self) -> None:
+        sha = "b4ffde65f46336ab88eb53be808477a3936bae11"
+        workflow = (f"steps:\n  - uses: actions/checkout@{sha} # v4.1.1\n  - uses: ./.github/actions/setup\n"
+                    f"  - uses: docker://alpine@sha256:{'ab' * 32}\n  - name: no uses here\n")
+        self.assertEqual(self._pins({".github/workflows/ci.yml": workflow}), [])
+
+    def test_docker_tag_is_flagged(self) -> None:
+        self.assertEqual(self._pins({"ci.yml": "steps:\n  - uses: docker://alpine:3.19\n"}),
+                         [("ci.yml", 2, "unpinned-action")])
+
+    def test_package_json_needs_a_lockfile(self) -> None:
+        self.assertEqual(self._pins({"site/package.json": "{}"}), [("site/package.json", 0, "missing-lockfile")])
+        self.assertEqual(self._pins({"site/package.json": "{}", "site/package-lock.json": "{}"}), [])
+        self.assertEqual(self._pins({"site/package.json": "{}", "site/pnpm-lock.yaml": ""}), [])
+
+    def test_unpinned_requirements_are_flagged(self) -> None:
+        requirements = ("# tools\nrequests==2.32.3\nflask>=3.0\nnumpy\n-r base.txt\n"
+                        "rich==13.7.1 \\\n    --hash=sha256:" + "0" * 64 + "\npydantic~=2.6\n")
+        self.assertEqual(self._pins({"requirements-dev.txt": requirements}), [
+            ("requirements-dev.txt", 3, "unpinned-requirement"),
+            ("requirements-dev.txt", 4, "unpinned-requirement"),
+            ("requirements-dev.txt", 8, "unpinned-requirement")])
+
+    def test_this_repository_docs_ci_examples_are_flagged(self) -> None:
+        from pharaohs.scan import scan_pins
+
+        found = {(f.path, f.line) for f in scan_pins([ROOT / "docs" / "ci"]).findings}
+        self.assertIn(("github-actions-ci.yml", 21), found)
+
+    def test_cli_pins_exit_code(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:
+            Path(directory, "ci.yml").write_text("steps:\n  - uses: actions/checkout@v4\n", encoding="utf-8")
+            self.assertEqual(main(["scan", "--pins", directory]), 1)
+            Path(directory, "ci.yml").write_text("steps:\n  - run: echo ok\n", encoding="utf-8")
+            self.assertEqual(main(["scan", "--pins", directory]), 0)
+        self.assertIn("unpinned-action", output.getvalue())

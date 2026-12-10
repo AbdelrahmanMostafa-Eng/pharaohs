@@ -220,18 +220,20 @@ def _read(path: Path) -> str | None:
     return data.decode("utf-8", "replace")
 
 
+def _entries(given: Path) -> list[tuple[Path, str]]:
+    """(path, label) pairs for a file, or for the files of a directory relative to it."""
+    if not given.is_dir():
+        return [(given, str(given))]
+    listed = _git_files(given)
+    names = listed if listed is not None else _walk_files(given)
+    return [(given / name, name) for name in names if not any(part in SKIP_DIRS for part in Path(name).parts)]
+
+
 def scan_paths(paths: Iterable[Path]) -> ScanReport:
     """Scan files and directories. Findings in a directory use paths relative to it."""
     report = ScanReport()
     for given in paths:
-        if given.is_dir():
-            listed = _git_files(given)
-            names = listed if listed is not None else _walk_files(given)
-            entries = [(given / name, name) for name in names
-                       if not any(part in SKIP_DIRS for part in Path(name).parts)]
-        else:
-            entries = [(given, str(given))]
-        for path, label in entries:
+        for path, label in _entries(given):
             if not path.is_file():
                 continue
             text = _read(path)
@@ -283,4 +285,107 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
                 runs.append([item])
         for run in runs:
             report.findings.extend(scan_text("\n".join(text for _, text in run), name, [n for n, _ in run]))
+    return report
+
+
+# --- dependency pins (scan --pins) -------------------------------------------------------------------------------
+
+LOCKFILES = ("package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml", "bun.lockb", "bun.lock")
+_USES = re.compile(r"^\s*(?:-\s+)?uses:\s*['\"]?([^'\"\s#]+)")
+_SHA = re.compile(r"^[0-9a-f]{40}$")
+_REQUIREMENT_FILE = re.compile(r"^requirements.*\.txt$|^constraints.*\.txt$")
+
+
+@dataclass(frozen=True)
+class PinFinding:
+    path: str
+    line: int
+    rule: str
+    message: str
+
+    def to_dict(self) -> dict[str, object]:
+        return {"path": self.path, "line": self.line, "rule": self.rule, "message": self.message}
+
+
+@dataclass
+class PinReport:
+    findings: list[PinFinding] = field(default_factory=list)
+    files: list[str] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, object]:
+        return {"clean": not self.findings, "files_checked": len(self.files),
+                "findings": [finding.to_dict() for finding in self.findings]}
+
+
+def _action_ref_pinned(reference: str) -> bool:
+    if reference.startswith("./") or reference.startswith("../"):
+        return True  # an action in this repository
+    if reference.startswith("docker://"):
+        return "@sha256:" in reference
+    if "@" not in reference:
+        return False
+    return bool(_SHA.match(reference.rsplit("@", 1)[1]))
+
+
+def _check_workflow(text: str, label: str) -> list[PinFinding]:
+    findings = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        match = _USES.match(line)
+        if match and not _action_ref_pinned(match.group(1)):
+            findings.append(PinFinding(label, number, "unpinned-action",
+                                       f"{match.group(1)} is not pinned to a full commit SHA (or an image digest)"))
+    return findings
+
+
+def _check_requirements(text: str, label: str) -> list[PinFinding]:
+    findings = []
+    logical, start = "", 0
+    for number, line in enumerate(text.splitlines() + [""], start=1):
+        if not logical:
+            start = number
+        if line.rstrip().endswith("\\"):
+            logical += line.rstrip()[:-1] + " "
+            continue
+        logical += line
+        requirement = re.split(r"\s+#", logical, maxsplit=1)[0].split(";", 1)[0].strip()
+        logical = ""
+        if not requirement or requirement.startswith(("#", "-")):
+            continue
+        requirement = re.split(r"\s+--", requirement, maxsplit=1)[0].strip()
+        if " @ " in requirement or re.match(r"^[a-z+]+://", requirement):
+            continue  # a direct reference; out of scope
+        if not re.search(r"===?\s*[^\s*,]+$", requirement) or "," in requirement:
+            findings.append(PinFinding(label, start, "unpinned-requirement",
+                                       f"{requirement} is not pinned with == to one version"))
+    return findings
+
+
+def scan_pins(paths: Iterable[Path]) -> PinReport:
+    """Report unpinned GitHub Actions, package.json files without a lockfile and unpinned requirements."""
+    report = PinReport()
+    for given in paths:
+        entries = _entries(given)
+        names = {label for _, label in entries}
+        for path, label in entries:
+            name = Path(label).name
+            if name.endswith((".yml", ".yaml")):
+                text = _read(path)
+                if text is not None and "uses:" in text:
+                    report.files.append(label)
+                    report.findings.extend(_check_workflow(text, label))
+            elif name == "package.json":
+                report.files.append(label)
+                folder = Path(label).parent
+                siblings = {(folder / lock).as_posix() for lock in LOCKFILES}
+                on_disk = any((path.parent / lock).is_file() for lock in LOCKFILES)
+                if not (siblings & names or on_disk):
+                    report.findings.append(PinFinding(label, 0, "missing-lockfile",
+                                                      "package.json has no lockfile next to it "
+                                                      f"({', '.join(LOCKFILES[:4])}, ...)"))
+            elif _REQUIREMENT_FILE.match(name) or Path(label).parent.name == "requirements" and name.endswith(".txt"):
+                text = _read(path)
+                if text is not None:
+                    report.files.append(label)
+                    report.findings.extend(_check_requirements(text, label))
+    report.findings.sort(key=lambda f: (f.path, f.line))
     return report

@@ -104,6 +104,8 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser.add_argument("paths", nargs="*", help="files or directories (default: .)")
     scan_parser.add_argument("--diff", metavar="REV", help="scan only lines added since REV (tracked files)")
     scan_parser.add_argument("--root", default=".", help="repository for --diff (default: .)")
+    scan_parser.add_argument("--pins", action="store_true",
+                             help="check dependency pins instead: GitHub Actions on full SHAs, lockfiles, == requirements")
     scan_parser.add_argument("--json", action="store_true")
 
     quality_parser = subparsers.add_parser("quality", help="score skills with explainable quality dimensions")
@@ -432,8 +434,17 @@ def _records(root: Path):
     return records
 
 def _run_scan(args: argparse.Namespace) -> int:
-    from .scan import scan_diff, scan_paths
+    from .scan import scan_diff, scan_paths, scan_pins
 
+    if args.pins:
+        pins = scan_pins([Path(p) for p in args.paths or ["."]])
+        if args.json:
+            _json_print(pins.to_dict())
+        else:
+            for item in pins.findings:
+                print(f"{item.path}:{item.line}: {item.rule}: {item.message}")
+            print(f"Checked {len(pins.files)} files: {len(pins.findings)} unpinned")
+        return 1 if pins.findings else 0
     try:
         report = scan_diff(Path(args.root), args.diff) if args.diff else scan_paths([Path(p) for p in args.paths or ["."]])
     except ValueError as error:
