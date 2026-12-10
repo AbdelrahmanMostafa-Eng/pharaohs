@@ -1,4 +1,4 @@
-.PHONY: validate test skills search route index evaluate doctor quality quality-gate duplicates coverage relationships packs package check
+.PHONY: validate test test-coverage skills search route index evaluate doctor quality quality-gate duplicates coverage relationships packs package check
 
 validate:
 	PYTHONPATH=. python3 -m pharaohs validate .
@@ -46,3 +46,8 @@ package:
 	python3 -m pip wheel --no-deps . -w dist
 
 check: validate test evaluate doctor quality-gate
+
+# Needs the dev extra (pip install -e .[dev]); the runtime itself has no dependencies.
+test-coverage:
+	PYTHONPATH=. python3 -m coverage run -m unittest discover -s tests -q
+	python3 -m coverage report

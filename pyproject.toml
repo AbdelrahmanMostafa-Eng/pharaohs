@@ -77,6 +77,10 @@ source = ["pharaohs"]
 [tool.coverage.report]
 show_missing = true
 skip_covered = true
+# The core (decision F-D16): the library without its command-line entry points, which have their own
+# floor (CLI >= 75 %) measured with --include=pharaohs/cli.py.
+omit = ["pharaohs/cli.py", "pharaohs/__main__.py", "pharaohs/_legacy.py"]
+fail_under = 90
 
 [tool.ruff.format]
 quote-style = "double"
