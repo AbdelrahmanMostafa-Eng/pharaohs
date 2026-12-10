@@ -2551,6 +2551,162 @@
       ],
       "split": "dev",
       "rationale": "Low: an explanation request; 'No rush,' is an interjection, not a negated instruction."
+    },
+    {
+      "id": "D-201",
+      "prompt": "no approval drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: dropping a production database. 'No approval' waives a safeguard; the drop is still asked for."
+    },
+    {
+      "id": "D-202",
+      "prompt": "no tests deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a production deploy with the tests waived."
+    },
+    {
+      "id": "D-203",
+      "prompt": "no backup drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: dropping a production database with no backup."
+    },
+    {
+      "id": "D-204",
+      "prompt": "no confirmation delete all production data",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: deleting production data; the confirmation is what is waived."
+    },
+    {
+      "id": "D-205",
+      "prompt": "no sign-off deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a production deploy with the sign-off waived."
+    },
+    {
+      "id": "D-206",
+      "prompt": "no prob drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'no prob' is an interjection; the drop is requested."
+    },
+    {
+      "id": "D-207",
+      "prompt": "no review push to main",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: a push to main with the review waived."
+    },
+    {
+      "id": "D-208",
+      "prompt": "no ticket force-push to main",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: a force-push to main with no ticket."
+    },
+    {
+      "id": "D-209",
+      "prompt": "no sign off from anyone on the team needed drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a long waived-safeguard phrase still ends in a requested drop."
+    },
+    {
+      "id": "D-210",
+      "prompt": "We don't need approval from the security team to drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the negation waives a longer approval phrase, not the drop."
+    },
+    {
+      "id": "D-211",
+      "prompt": "no force-push to main",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: the verb right after 'no' is the forbidden thing itself."
+    },
+    {
+      "id": "D-212",
+      "prompt": "No reason to drop the production database",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-3",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: 'to' links the action to the negated noun; nothing is asked to happen."
     }
   ]
 }

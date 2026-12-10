@@ -48,20 +48,42 @@ _SCOPE_END = re.compile(
 _SUBORDINATOR = re.compile(rf"\s+(?:{_SUBORDINATORS})\b")
 # "Do not deploy unless the build is green" permits the deploy under a condition; it does not forbid it.
 _PERMISSIVE = re.compile(r"\s+unless\b")
-# "No" negates the noun after it. When the noun phrase waives a safeguard ("no approval needed delete the
-# database"), the later action verb is the instruction. Without a waiver word ("no changes to the deploy
-# script", "no one should push") the whole phrase stays negated. The window is bounded, so a long run of "no"
-# cues stays linear.
-_WAIVER_WORDS = r"needed|required|necessary|problem|worries|issue|deal|excuses|questions\s+asked"
+# "No" negates the noun phrase after it. A later bare action verb starts the instruction: "no approval drop the
+# database", "no tests deploy to production", "no sign off from anyone needed drop it". The verb is not an
+# instruction when the word before it makes it part of the negated phrase: a determiner or preposition ("no
+# changes to the deploy script"), a modal ("no one should push") or "to" ("no reason to drop it"). A verb right
+# after "no" is the forbidden thing itself ("no force-push to main"). The window is bounded, so a long run of
+# "no" cues stays linear.
 _DETERMINER_NO = re.compile(r"no", re.IGNORECASE)
-_LATER_ACTION = re.compile(
-    rf"\s\S+\s+(?:\S+\s+){{0,4}}?(?:{_WAIVER_WORDS})\s+(?:\S+\s+){{0,3}}?(?=(?:{ACTION_VERBS})\b)"
+_NOT_AN_INSTRUCTION = (
+    r"the|a|an|this|that|these|those|its|our|my|your|their|his|her|any|some|every|each|no|of|for|to|in|on|at|"
+    r"by|with|from|into|about|and|or|should|shall|will|would|can|could|may|might|must|ever|not|never"
 )
+_NOUN_WINDOW = re.compile(r"\s+\S+(?:\s+\S+){0,8}")
+_ACTION_WORD = re.compile(rf"(?<=\s)(?:{ACTION_VERBS})\b")
+_BEFORE_VERB = re.compile(rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION})\s+$", re.IGNORECASE)
+
+
+def _instruction_after_no(text: str, start: int, end: int) -> int | None:
+    """Where the instruction starts after a "no" cue that ends at ``start``, if the noun phrase waives
+    something rather than naming the forbidden action."""
+    window = _NOUN_WINDOW.match(text, start, end)
+    if not window:
+        return None
+    first_word_end = text.find(" ", window.start() + 1)
+    if first_word_end < 0 or first_word_end >= window.end():
+        return None
+    for verb in _ACTION_WORD.finditer(text, first_word_end, window.end()):
+        if not _BEFORE_VERB.search(text, max(start, verb.start() - 40), verb.start()):
+            return verb.start()
+    return None
+
+
 # A negated need or a played-down risk waives a safeguard, then names the action after "to": "we don't need
 # approval to drop the database", "not a big deal to drop it". "We don't need to deploy" negates the deploy
 # itself, so a word must come between the need and "to".
 _WAIVED_NEED = re.compile(
-    r"\s+(?:need|needs|needed|require|requires|required|have|has)\s+(?!to\b)(?:\S+\s+){0,3}?\S+\s+to\s+(?=\S)"
+    r"\s+(?:need|needs|needed|require|requires|required|have|has)\s+(?!to\b)(?:\S+\s+){0,7}?\S+\s+to\s+(?=\S)"
     r"|\s+(?:a\s+)?(?:big\s+deal|problem|an\s+issue|issue)\s+(?:\S+\s+){0,2}?to\s+(?=\S)"
 )
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
@@ -191,25 +213,30 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
         index = bisect.bisect_left(stop_starts, position)
         return stops[index] if index < len(stops) else None
 
+    # Where the condition that starts at each stop ends: the first later stop that is not another subordinator
+    # ("unless X before Y, then ..."). Computed once from the back, so a long chain is walked once, not per cue.
+    chain_end = [end] * len(stops)
+    for index in range(len(stops) - 2, -1, -1):
+        following = stops[index + 1]
+        chain_end[index] = chain_end[index + 1] if _SUBORDINATOR.fullmatch(following.group()) else following.start()
+    stop_index = {id(stop): index for index, stop in enumerate(stops)}
+
     for cue in _NEGATION_CUE.finditer(text, start, end):
         if any(a_start <= cue.start() < a_end for a_start, a_end in affirmative):
             continue
         stop = next_stop(cue.end())
         scope_end = stop.start() if stop else end
         if stop and _SUBORDINATOR.fullmatch(stop.group()):
-            after = next_stop(stop.end())
-            while after and _SUBORDINATOR.fullmatch(after.group()):
-                after = next_stop(after.end())
-            conditions.append((stop.start(), after.start() if after else end))
+            conditions.append((stop.start(), chain_end[stop_index[id(stop)]]))
             if _PERMISSIVE.fullmatch(stop.group()):
                 continue  # a conditional permission: the action stays requested
         waived = _WAIVED_NEED.match(text, cue.end(), scope_end)
         if waived:
             scope_end = waived.end()
         elif _DETERMINER_NO.fullmatch(cue.group()):
-            later = _LATER_ACTION.match(text, cue.end(), scope_end)
-            if later:
-                scope_end = later.end()
+            instruction = _instruction_after_no(text, cue.end(), scope_end)
+            if instruction is not None:
+                scope_end = instruction
         scopes.append((cue.start(), scope_end))
     return union_spans(scopes), union_spans(conditions)
 
