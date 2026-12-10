@@ -1,22 +1,25 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pharaohs"
 version = "1.0.0rc1"
-description = "A risk-aware, searchable, testable operating system for software engineering agents"
+description = "A risk check, a skill catalog and an evidence trail for coding agents"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Abdelrahman Mostafa"}]
 keywords = ["agents", "software-engineering", "skills", "security", "testing", "workflow", "routing"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
 ]
 dependencies = []
 
