@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 248 scenarios: 248 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 272 scenarios after the reviews below: 272 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -97,6 +97,16 @@ Found by a fourth code-quality review, each fixed test-first:
 - **Identity:** Hangul fillers, the braille blank, variation selectors and other default-ignorable characters are dropped too, and a name needs a letter or digit.
 - **Speed:** prompts with many sentences were still quadratic (120 KB of "deploy. " took 8.7 s); they are linear now.
 - **Scanner:** a revision range is refused (it would read binary files from the wrong tree); a password that starts with digits and "/" is found again; a file replaced by a symbolic link is skipped, not missing; git settings can no longer shift line numbers.
+
+Found by a fifth code-quality review, each fixed test-first:
+
+- **Policy (blocker):** an action named before the waiver word stayed negated, so "no ticket deploy to production as needed to fix the outage" was medium instead of critical; the earliest action after "no" now wins. A property test covers the reordered prompts (the previous engine failed 189 of them). Scenarios D-223 to D-228.
+- **Policy (major):** a statement followed by a request in the same sentence ("review passed, so drop the production database", "why wait for approval, just drop the production database") was read as the statement alone and rated low. A comma, colon or "so" before an action verb now starts a new clause, and "how about you just drop ..." asks for the action. Scenarios D-229 to D-237.
+- **Policy (major):** "approval is not required to drop the production database" was medium; a safeguard that is "not required", "not needed" or "not necessary" before an action is a waiver. "We are not required to deploy" and "it is not necessary to drop the production database" keep their plain reading, because the subject is a person or "it". Scenarios D-238 to D-244.
+- **Policy:** "you have no permission to push to main" (was high) and "we have no plans to deploy to production this week" (was critical) state a lack and ask for nothing; both are medium (D-245, D-246).
+- **Floors:** `evaluation/policy/floors.json` holds 3,857 prompts from the fourth and fifth reviews with the lowest level each may get (high or critical); `tests/test_policy_floors.py` fails if any is rated lower. The engine before the fifth-review fixes fails 723 of them.
+- **Identity:** names are folded with NFKC after case folding, dashes and minus signs compare equal, combining marks after an ASCII letter are dropped, and unassigned or private-use characters are invisible. Look-alike letters from other scripts (Cyrillic "а" for Latin "a") are still different names; `docs/governance/governance.md` states the limit.
+- **Scanner:** `scan --diff` takes exactly one commit and says so when the revision names none; a connection string whose "password" is a port followed by a path is not reported.
 
 ## Unreleased - Ecosystem intelligence
 
