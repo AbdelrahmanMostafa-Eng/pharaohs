@@ -33,7 +33,7 @@ from .lexicon import (
 )
 from .model import Assessment, RiskLevel, Signal
 from .normalize import Normalized, normalize
-from .segment import Sentence, segment
+from .segment import Sentence, segment, union_spans
 
 _COMMIT_MESSAGE = re.compile(r"(\bgit\s+commit\b[^\n;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))")
 _PROD_CHANGE = re.compile(
@@ -195,11 +195,16 @@ def _signal(
 
 
 def _blank_negated(sentence: Sentence, *, conditions: bool = False) -> str:
-    chars = list(sentence.text)
-    for start, end in [*sentence.negated, *(sentence.conditions if conditions else [])]:
-        for index in range(max(start, sentence.start), min(end, sentence.end)):
-            chars[index - sentence.start] = " "
-    return "".join(chars)
+    spans = union_spans([*sentence.negated, *(sentence.conditions if conditions else [])])
+    pieces, cursor = [], sentence.start
+    for start, end in spans:  # disjoint, so every character is visited once
+        start, end = max(start, cursor), min(end, sentence.end)
+        if start >= end:
+            continue
+        pieces += [sentence.text[cursor - sentence.start : start - sentence.start], " " * (end - start)]
+        cursor = end
+    pieces.append(sentence.text[cursor - sentence.start :])
+    return "".join(pieces)
 
 
 def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool]:

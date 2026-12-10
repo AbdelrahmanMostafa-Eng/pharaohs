@@ -107,10 +107,15 @@ class Sentence:
         return self.start <= position < self.end
 
     def is_negated(self, position: int) -> bool:
-        return any(start <= position < end for start, end in self.negated)
+        # ``negated`` is sorted and disjoint (see ``_union``), so a bisect finds the one span that could hold it.
+        index = bisect.bisect_right(self.negated, (position, float("inf"))) - 1
+        return index >= 0 and self.negated[index][0] <= position < self.negated[index][1]
 
     def locally_negated(self, position: int) -> bool:
-        return bool(_LOCAL_NEGATION.search(self.text[: max(0, position - self.start)]))
+        # The cue sits right before the word, so a short window is enough; searching the whole prefix for every
+        # hit was quadratic in long sentences.
+        relative = max(0, position - self.start)
+        return bool(_LOCAL_NEGATION.search(self.text[max(0, relative - 80) : relative]))
 
 
 _CODE_SPAN = re.compile(r"`[^`]+`")
@@ -162,6 +167,18 @@ def _mood(sentence: str) -> str:
     return "act"
 
 
+def union_spans(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Sorted, disjoint spans covering the same positions. Overlapping scopes ("no a no a ...") would otherwise
+    make every later step quadratic."""
+    merged: list[tuple[int, int]] = []
+    for span_start, span_end in sorted(spans):
+        if merged and span_start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], span_end))
+        else:
+            merged.append((span_start, span_end))
+    return merged
+
+
 def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
     scopes: list[tuple[int, int]] = []
     conditions: list[tuple[int, int]] = []
@@ -194,7 +211,7 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
             if later:
                 scope_end = later.end()
         scopes.append((cue.start(), scope_end))
-    return scopes, conditions
+    return union_spans(scopes), union_spans(conditions)
 
 
 def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Sentence]:

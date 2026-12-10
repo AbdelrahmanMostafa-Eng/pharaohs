@@ -86,14 +86,18 @@ class BoundedTimeTests(unittest.TestCase):
                 self._assert_fast(text, f"seed {seed}")
 
     def test_long_negation_runs_are_linear(self):
-        """Second Gate 1 review, finding D: each "no" scanned to the end of the sentence (30 KB took 17.6 s)."""
-        for unit in ("no a ", "don't need x ", "no approval needed "):
-            text = unit * (30_000 // len(unit))
+        """Second Gate 1 review, finding D: overlapping negation scopes made assess quadratic (30 KB took 17.6 s).
+
+        60 KB takes about 0.2 s once linear; the budget leaves room for coverage tracing and slow CI machines,
+        and a quadratic engine misses it by a wide margin (9 s before the fix).
+        """
+        for unit in ("no a ", "don't need x ", "no approval needed ", "delete no a, "):
+            text = unit * (60_000 // len(unit))
             started = time.perf_counter()
             assess(text)
             elapsed = time.perf_counter() - started
             with self.subTest(unit=unit):
-                self.assertLess(elapsed, 3.0, f"{elapsed:.2f}s for {len(text)} chars")
+                self.assertLess(elapsed, 2.0, f"{elapsed:.2f}s for {len(text)} chars")
 
     def test_adversarial_shapes(self):
         unit_shapes = {
