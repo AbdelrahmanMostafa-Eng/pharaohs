@@ -1,0 +1,9 @@
+# commit 494ba14 (pre-BM25 router), harness and dev set from b6991e7
+{
+ "total": 57,
+ "passed": 30,
+ "recall_at_3": 0.6,
+ "mrr": 0.4703703703703704,
+ "no_match_precision": 0.25,
+ "false_no_match": []
+}

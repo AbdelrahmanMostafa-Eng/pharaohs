@@ -1,2 +1,23 @@
+$ mypy --strict aegisforge
 mypy 2.3.1 (compiled: yes)
+aegisforge/packs.py:10: error: Returning Any from function declared to return "dict[str, Any]"  [no-any-return]
+aegisforge/intelligence.py:18: error: Function is missing a return type annotation  [no-untyped-def]
+aegisforge/intelligence.py:37: error: Argument 1 to "add" of "set" has incompatible type "tuple[str, ...]"; expected "tuple[str, str]"  [arg-type]
+aegisforge/skilllib/router.py:153: error: Incompatible types in assignment (expression has type "float", target has type "int")  [assignment]
+aegisforge/policy/engine.py:294: error: Incompatible types in assignment (expression has type "str", variable has type "RiskLevel")  [assignment]
+aegisforge/policy/engine.py:296: error: Incompatible types in assignment (expression has type "str", variable has type "RiskLevel")  [assignment]
+aegisforge/policy/engine.py:299: error: Argument "level" to "_signal" has incompatible type "RiskLevel"; expected "str"  [arg-type]
+aegisforge/skilllib/cli.py:39: error: Function is missing a return type annotation  [no-untyped-def]
+aegisforge/evaluation.py:208: error: Incompatible types in assignment (expression has type "Any | None", variable has type "list[Any]")  [assignment]
+aegisforge/cli.py:123: error: Function is missing a return type annotation  [no-untyped-def]
+aegisforge/cli.py:227: error: Item "None" of "list[dict[str, Any]] | str | None" has no attribute "__iter__" (not iterable)  [union-attr]
+aegisforge/cli.py:228: error: Invalid index type "str" for "str"; expected type "SupportsIndex | slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None]"  [index]
+aegisforge/cli.py:229: error: Invalid index type "str" for "str"; expected type "SupportsIndex | slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None]"  [index]
+aegisforge/cli.py:233: error: Invalid index type "str" for "str"; expected type "SupportsIndex | slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None]"  [index]
+aegisforge/cli.py:368: error: Function is missing a return type annotation  [no-untyped-def]
+aegisforge/cli.py:387: error: Call to untyped function "to_dict" in typed context  [no-untyped-call]
+aegisforge/cli.py:388: error: Incompatible types in assignment (expression has type "dict[str, Any]", variable has type "list[Any]")  [assignment]
+aegisforge/cli.py:389: error: Incompatible types in assignment (expression has type "dict[str, Any]", variable has type "list[Any]")  [assignment]
+aegisforge/cli.py:391: error: Incompatible types in assignment (expression has type "dict[str, Collection[str]]", variable has type "list[Any]")  [assignment]
+aegisforge/cli.py:394: error: "list[Any]" has no attribute "get"  [attr-defined]
 Found 20 errors in 7 files (checked 26 source files)

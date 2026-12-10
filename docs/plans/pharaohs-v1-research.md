@@ -1,6 +1,13 @@
 # Pharaohs v1: Phase 0 research notes
 
-These are the first-hand findings behind [`pharaohs-v1.md`](pharaohs-v1.md), collected 2026-12-10. Subagents gathered them read-only: they cloned repositories shallowly into temp directories, ran nothing from them, and treated every page as data.
+These are the first-hand findings behind [`pharaohs-v1.md`](pharaohs-v1.md), collected 2026-12-10 by four read-only subagents:
+- one for the reference projects (§1);
+- one for CLI harness docs and one for IDE harness docs (§3);
+- one for specifications and Egyptology (§2, §4).
+
+They cloned repositories shallowly into temp directories, ran nothing from them, and treated every page as data.
+
+**One subagent per reference repo.** On 2026-12-06 (Forge 0.4 Phase 0), three subagents each read one reference repository first-hand; their briefs are summarized in `forge-0.4.md`. The 2026-12-10 re-read, which extracted the supported-harness lists, was done by **one** subagent covering all three repositories, at the commits listed in §1.
 
 **Reachability.** This session's network blocks agentskills.io, modelcontextprotocol.io, rfc-editor.org and the museum sites (metmuseum.org, britishmuseum.org, ucl.ac.uk and others). Each specification was therefore read from its official GitHub repository at the commit listed. The Egyptology points in section 4 come from search-result summaries of museum and scholarly pages. **Nobody has opened those pages yet.** They count as *unverified* until Phase 4 opens each cited URL (owner question Q8).
 
@@ -40,9 +47,9 @@ It stands out for writing down what each harness cannot do. Antigravity and Code
 | Full | Claude Code (hooks block destructive commands), Codex CLI (enforced once its hooks are trusted, Codex 0.170+) |
 | Experimental, with safety described as "advisory, not blocked" | OpenCode, Cursor, Factory Droid, Kiro, Copilot CLI, Antigravity CLI, Gemini CLI, OpenClaw, Hermes |
 | Instruction-only | Slate, GBrain |
-| Other mentions | dots, QM, Muse Code, Grok Build ("Claude-rendered, unverified"); Zed, Amp and Jules through a 2 KB rules digest; Capy and Vorflux as sandboxes |
+| Other mentions (`docs/hosts.md` lines 49 and 107–111) | dots, QM, Muse Code, Grok Build ("Claude-rendered, unverified"); Grok Bot and other chat-only tools by paste-in; Zed, Amp and Jules through a 2 KB rules digest; Capy and Vorflux as sandboxes |
 
-**Union, which the brief sets as the floor (35 entries):**
+**Union, which the brief sets as the floor: 33 harnesses plus 2 sandboxes.**
 - Claude Code, Codex CLI and App, Cursor, OpenCode, Gemini CLI, Copilot CLI, Copilot Chat
 - Antigravity, Factory Droid, Devin CLI, Grok Build, Grok Bot, Kimi Code, Qwen Code, Pi, Hermes, Muse
 - OpenClaw, Kiro, Zed, Qoder, Mistral Vibe, CodeBuddy, JoyCode, AdaL CLI, Trae

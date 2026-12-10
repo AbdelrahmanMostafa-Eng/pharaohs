@@ -1,4 +1,5 @@
 ## MISSION
+$ aegisforge assess --explain --text "Turn the current AegisForge repo into Pharaohs, a verified, premium, agent-neutral engineering system, then ship its website. Rename the Python package and CLI, harden the risk engine, router, validator, governance and evidence code, build hooks that deny dangerous shell commands for every agent harness, publish a benchmark, activate CI, push to the remote at each gate, and deploy the website to Vercel production after owner approval."
 Risk: CRITICAL
 Workflow: high-assurance
 Task type: refactor
@@ -33,6 +34,7 @@ Signals:
   - [active] baseline.change (medium) chars 377-437: 'deploy the website to Vercel production after owner approval'
 
 ## P1
+$ aegisforge assess --explain --text "Rename the package to pharaohs and harden the core: policy engine v2, couple routing to risk, re-tier thousands of skill files with a scripted risk edit, add a secret-redaction scan and approval schema, activate CI in .github/workflows and push."
 Risk: HIGH
 Workflow: high-assurance
 Task type: refactor
@@ -60,6 +62,7 @@ Signals:
   - [active] baseline.change (medium) chars 240-244: 'push'
 
 ## P2
+$ aegisforge assess --explain --text "Build hieroglyphics: 42 declarations wired into the policy engine, a 300-task benchmark with a hashed test split, a hash-chained tamper-evident ledger spec and verifier, and a curated canon of 20 to 30 skills."
 Risk: MEDIUM
 Workflow: standard
 Task type: feature
@@ -75,6 +78,7 @@ Signals:
   - [active] baseline.change (medium) chars 0-208: 'Build hieroglyphics: 42 declarations wired into the policy engine, a 300-task benchmark with a hashed test split, a hash-chained tamper-evident ledger spec and verifier, and a curated canon of 20 to 30 skills'
 
 ## P3
+$ aegisforge assess --explain --text "Build Rosetta: adapters for every agent harness, an MCP server, and pre-tool hooks that allow or deny the agent's shell commands, installed into isolated config directories for tests."
 Risk: MEDIUM
 Workflow: standard
 Task type: feature
@@ -90,6 +94,7 @@ Signals:
   - [active] baseline.change (medium) chars 0-182: "Build Rosetta: adapters for every agent harness, an MCP server, and pre-tool hooks that allow or deny the agent's shell commands, installed into isolated config directories for tests"
 
 ## P4
+$ aegisforge assess --explain --text "Build the website in /site with Astro, a live assessor that runs the real engine in a Vercel Python function, strict security headers, and an in-browser ledger verifier."
 Risk: MEDIUM
 Workflow: standard
 Task type: feature
@@ -105,6 +110,7 @@ Signals:
   - [active] baseline.change (medium) chars 0-168: 'Build the website in /site with Astro, a live assessor that runs the real engine in a Vercel Python function, strict security headers, and an in-browser ledger verifier'
 
 ## P5
+$ aegisforge assess --explain --text "Deploy the website to Vercel: a preview deployment first, then promote to production after the owner approves, smoke-test the live URL and document rollback."
 Risk: CRITICAL
 Workflow: high-assurance
 Task type: documentation
@@ -136,6 +142,7 @@ Signals:
   - [active] baseline.change (medium) chars 63-156: 'promote to production after the owner approves, smoke-test the live URL and document rollback'
 
 ## P6
+$ aegisforge assess --explain --text "Update the changelog, roadmap and README and write the retrospective."
 Risk: LOW
 Workflow: lightweight
 Task type: documentation
