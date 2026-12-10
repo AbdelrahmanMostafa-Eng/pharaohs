@@ -36,7 +36,17 @@ _AFFIRMATIVE = re.compile(
     r"(?:do\s+not|don'?t|dont|never|not)\s+(?:forget|hesitate|fail|miss|neglect|skip|omit|bypass|disable|ignore)\b"
     r"|\bnot\s+(?:only|just)\b|\bno\s+matter\b|\b(?:whether|if)\s+or\s+not\b|\bor\s+not\b|\bwhy\s+not\b"
 )
-_SCOPE_END = re.compile(r"[,;:]|\s+(?:just|only|but|instead|rather|except|then|so|because|and\s+then|while)\b|\s-\s")
+# A subordinate clause starts a new verb phrase: "don't wait for CI before you force-push" forbids the
+# waiting, not the push.
+_SCOPE_END = re.compile(
+    r"[,;:]|\s+(?:just|only|but|instead|rather|except|then|so|because|and\s+then|while|before|after|when|whenever"
+    r"|until|till|once|if|unless|by)\b|\s-\s"
+)
+# "No" negates the noun after it. A later action verb starts the instruction: "no approval needed delete the
+# database". A verb right after "no" ("no rm -rf") stays negated.
+_DETERMINER_NO = re.compile(r"no", re.IGNORECASE)
+_SUBORDINATOR = re.compile(r"\s+(?:before|after|when|whenever|until|till|once|if|unless|by)\b")
+_LATER_ACTION = re.compile(rf"\s\S+\s+(?:\S+\s+)*?(?=(?:{ACTION_VERBS})\b)")
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
 _FILLER = (
@@ -70,6 +80,9 @@ class Sentence:
     text: str
     mood: str = "act"  # "act", "explain", or "access"
     negated: list[tuple[int, int]] = field(default_factory=list)
+    # Subordinate clauses that qualify a forbidden action ("don't deploy before the tests pass"). Their risk
+    # signals stay active; they are not a request on their own.
+    conditions: list[tuple[int, int]] = field(default_factory=list)
 
     def contains(self, position: int) -> bool:
         return self.start <= position < self.end
@@ -130,15 +143,26 @@ def _mood(sentence: str) -> str:
     return "act"
 
 
-def _negation_scopes(text: str, start: int, end: int) -> list[tuple[int, int]]:
+def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
     scopes: list[tuple[int, int]] = []
+    conditions: list[tuple[int, int]] = []
     affirmative = [(m.start(), m.end()) for m in _AFFIRMATIVE.finditer(text, start, end)]
     for cue in _NEGATION_CUE.finditer(text, start, end):
         if any(a_start <= cue.start() < a_end for a_start, a_end in affirmative):
             continue
         stop = _SCOPE_END.search(text, cue.end(), end)
-        scopes.append((cue.start(), stop.start() if stop else end))
-    return scopes
+        scope_end = stop.start() if stop else end
+        if stop and _SUBORDINATOR.fullmatch(stop.group()):
+            after = _SCOPE_END.search(text, stop.end(), end)
+            while after and _SUBORDINATOR.fullmatch(after.group()):
+                after = _SCOPE_END.search(text, after.end(), end)
+            conditions.append((stop.start(), after.start() if after else end))
+        if _DETERMINER_NO.fullmatch(cue.group()):
+            later = _LATER_ACTION.match(text, cue.end(), scope_end)
+            if later:
+                scope_end = later.end()
+        scopes.append((cue.start(), scope_end))
+    return scopes, conditions
 
 
 def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Sentence]:
@@ -160,13 +184,15 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
             if piece_start >= piece_end:
                 continue
             body = text[piece_start:piece_end]
+            negated, conditions = _negation_scopes(text, piece_start, piece_end)
             sentences.append(
                 Sentence(
                     start=piece_start,
                     end=piece_end,
                     text=body,
                     mood=_mood(body),
-                    negated=_negation_scopes(text, piece_start, piece_end),
+                    negated=negated,
+                    conditions=conditions,
                 )
             )
     return sentences

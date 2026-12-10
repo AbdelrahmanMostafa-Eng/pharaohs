@@ -194,9 +194,9 @@ def _signal(
     )
 
 
-def _blank_negated(sentence: Sentence) -> str:
+def _blank_negated(sentence: Sentence, *, conditions: bool = False) -> str:
     chars = list(sentence.text)
-    for start, end in sentence.negated:
+    for start, end in [*sentence.negated, *(sentence.conditions if conditions else [])]:
         for index in range(max(start, sentence.start), min(end, sentence.end)):
             chars[index - sentence.start] = " "
     return "".join(chars)
@@ -212,7 +212,7 @@ def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool
         if READ_ONLY_COMMAND.match(command):
             return "low", "baseline.read-command", "read-only command", False
         return "medium", "baseline.command", "local command", False
-    body = _blank_negated(sentence)
+    body = _blank_negated(sentence, conditions=True)
     topic = _topic_start(sentence)
     if topic is not None:
         body = body[: topic - sentence.start]
