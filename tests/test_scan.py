@@ -673,5 +673,65 @@ class ThirdReviewTests(unittest.TestCase):
                 self.assertEqual(scan_text(f"token = {words}\n", "x"), [])
 
 
+class FourthReviewTests(unittest.TestCase):
+    """Findings of the fourth Gate 1 review. Each one failed before its fix."""
+
+    def test_a_password_may_start_with_digits_and_a_slash(self) -> None:
+        """m1: the port exclusion also hid real passwords such as "12345/..." when no host came before them."""
+        tail = "".join(_RNG.choice(_ALNUM) for _ in range(14))
+        for line in (
+            "url = postgres://user:" + "12345/" + tail + "@db/app",
+            "url = redis://:" + "443/" + tail + "@cache:6379",
+        ):
+            with self.subTest(line=line[:24]):
+                self.assertEqual([f.rule for f in scan_text(line + "\n", "x")], ["connection-string-password"])
+
+    def _repo(self, directory: str) -> Path:
+        root = _git_repo(directory)
+        (root / "seed.txt").write_text("seed\n", encoding="utf-8", newline="\n")
+        _git(root, "add", ".")
+        _git(root, "commit", "-q", "-m", "seed")
+        return root
+
+    def test_a_revision_range_is_refused(self) -> None:
+        """m2: a range compares two commits, but binary files were read from the working tree."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._repo(directory)
+            for revision in ("HEAD~1..HEAD", "HEAD...main", "main..", "..HEAD"):
+                with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, "range"):
+                    scan_diff(root, revision)
+
+    def test_a_file_replaced_by_a_symlink_is_skipped_not_missing(self) -> None:
+        """m3: a binary file replaced by a symlink to a directory failed the scan as a missing file."""
+        if sys.platform == "win32":
+            self.skipTest("symbolic links need extra rights on Windows")
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._repo(directory)
+            (root / "bin.dat").write_bytes(b"\x00\x01binary")
+            (root / "folder").mkdir()
+            _git(root, "add", ".")
+            _git(root, "commit", "-q", "-m", "binary")
+            (root / "bin.dat").unlink()
+            (root / "bin.dat").symlink_to("folder")
+            report = scan_diff(root, "HEAD")
+        self.assertEqual(report.missing, [])
+        self.assertIn("bin.dat", report.skipped)
+
+    def test_context_settings_do_not_shift_line_numbers(self) -> None:
+        """nit: diff.interHunkContext and GIT_DIFF_OPTS could add context lines between added lines."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._repo(directory)
+            lines = [f"line {n}" for n in range(1, 11)]
+            (root / "app.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+            _git(root, "add", ".")
+            _git(root, "commit", "-q", "-m", "app")
+            lines[1] = "changed"
+            lines[4] = f"id = {_aws_key_id()}"
+            (root / "app.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
+            _git(root, "config", "diff.interHunkContext", "10")
+            report = scan_diff(root, "HEAD")
+        self.assertEqual([(f.path, f.line) for f in report.findings], [("app.txt", 5)])
+
+
 if __name__ == "__main__":
     unittest.main()

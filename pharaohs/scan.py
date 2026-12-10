@@ -174,8 +174,14 @@ RULES: tuple[Rule, ...] = (
     Rule(
         "connection-string-password",
         "password in a connection string",
-        # A port followed by a path ("host:443/npm/pkg@1.2") is not a password.
-        re.compile(r"(?i)\b[a-z][a-z0-9+.-]{1,20}://[^\s:/@'\"]{0,64}:(?!\d{1,5}/)([^\s@'\"]{6,128})@[^\s/'\"]"),
+        # A host, a port and a path ("cdn.example.net:443/npm/pkg@1.2", "localhost:3000/a@b") is not
+        # user:password@host. Only a host-like name (a dot, or localhost) before the port is excluded, so
+        # "user:12345/..." and ":443/..." are still read as passwords.
+        re.compile(
+            r"(?i)\b[a-z][a-z0-9+.-]{1,20}://"
+            r"(?!(?:[^\s:/@'\".]{0,64}+\.[^\s:/@'\"]{0,64}+|localhost):\d{1,5}/)"
+            r"[^\s:/@'\"]{0,64}:([^\s@'\"]{6,128})@[^\s/'\"]"
+        ),
         group=1,
         min_entropy=3.0,
         check=_looks_generated,
@@ -468,8 +474,13 @@ def _diff_path(header: str) -> str | None:
     return header[2:]
 
 
+# Environment settings that change what git diff prints; the scan sets every option it relies on itself.
+_GIT_ENV_DROPPED = ("GIT_DIFF_OPTS", "GIT_EXTERNAL_DIFF")
+
+
 def _git_output(root: Path, *args: str) -> bytes:
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)
+    env = {key: value for key, value in os.environ.items() if key not in _GIT_ENV_DROPPED}
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False, env=env)
     if result.returncode != 0:
         command = next((arg for arg in args if not arg.startswith("-") and "=" not in arg), "")
         raise ValueError(f"git {command} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
@@ -486,6 +497,11 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
     """
     if revision.startswith("-"):
         raise ValueError("revision must not start with '-'")
+    if ".." in revision:
+        # A range compares two commits, but files git shows as binary are read from the working tree.
+        raise ValueError(
+            "scan --diff compares one revision with the working tree; a range such as A..B is not supported"
+        )
     # The top level as a path relative to ``root``: Git for Windows can print --show-toplevel as /c/...
     cdup = os.fsdecode(_git_output(root, "rev-parse", "--show-cdup").rstrip(b"\r\n"))
     top = root / cdup if cdup else root
@@ -494,6 +510,8 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
         "core.quotePath=false",
         "-c",
         "diff.relative=false",  # paths from the top level, wherever the scan starts
+        "-c",
+        "diff.interHunkContext=0",  # no context lines between added lines
         "diff",
         "--no-color",
         "--no-ext-diff",
@@ -530,6 +548,8 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
         elif not in_header and path is not None and raw.startswith("+"):
             added_lines[path].append((number, raw[1:]))
             number += 1
+        elif not in_header and raw.startswith(" "):
+            number += 1  # a context line (GIT_DIFF_OPTS can still ask for some) is in the new file too
     for name, lines in added_lines.items():
         report.files.append(name)
         # Scan contiguous runs together so a multi-line private key is seen whole.
@@ -543,6 +563,9 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
             report.findings.extend(scan_text("\n".join(text for _, text in run), name, [n for n, _ in run]))
     for name in binary:
         file = top / name
+        if file.is_symlink():
+            report.skipped.append(name)  # a link holds only its target's name, and git stores no more
+            continue
         if not file.is_file():
             report.missing.append(name)
             continue
