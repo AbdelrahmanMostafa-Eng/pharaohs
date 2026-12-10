@@ -128,7 +128,7 @@ class SkillLibraryTests(unittest.TestCase):
         root = Path(directory)
         path = root / "skills" / "testing" / "example-skill" / "SKILL.md"
         path.parent.mkdir(parents=True)
-        path.write_text(VALID_SKILL, encoding="utf-8")
+        path.write_text(VALID_SKILL, encoding="utf-8", newline="\n")  # as stored in git, before any checkout conversion
         records, _ = discover(root)
         write_registry(root, records)
         return root, path
