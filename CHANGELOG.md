@@ -41,7 +41,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 - **Stricter governance (breaking):** at high and critical risk, verification must be independent of the executor, approval must be explicit at approval time by a human who is not the executor (the authorizer no longer counts as the approver), agents cannot authorize, approve or release, and critical release needs a passing `release` evidence item. `AGENTS.md` already required independent verification and release evidence; the code did not enforce them.
 - Fixed policy look-alikes found while re-tiering, among them media or food production, production plans and crews, job roles, content clusters, server components, "concert" read as "cert", and language-version migrations.
 - `docs/evaluation/routing.md` and `tools/routing_curve.py`: method, threshold curve, known failures and limits of the router.
-- Repository health: `ruff check` and `ruff format --check` report nothing, `mypy --strict pharaohs` reports nothing, and the tool settings live in `pyproject.toml`. Test coverage of the core is 97% (the CLI, `__main__` and the alias wrapper are measured apart; the CLI is at 92%), with `fail_under = 90`.
+- Repository health: `ruff check` and `ruff format --check` report nothing, `mypy --strict pharaohs` reports nothing, and the tool settings live in `pyproject.toml`. Test coverage of the core is 96% (the CLI, `__main__` and the alias wrapper are measured apart; the CLI is at 93%), with `fail_under = 90`. `mypy --strict` also covers `tools/`.
 - Added `.gitattributes` (LF for text, binary types untouched) and a test that keeps every path under 160 characters, free of case collisions, reserved Windows names and symlinks.
 - Removed `pharaohs/policy/_legacy_v1.py` (the pre-2.0 risk engine; nothing imported it) and `pharaohs/skilllib/cli.py` (an unused second command-line entry).
 - CI (`.github/workflows/ci.yml`) runs on Linux and Windows with Python 3.11, 3.12 and 3.13: lint, `mypy --strict`, the tests under the coverage gate with `EncodingWarning` as an error, `validate`, the policy and routing evaluations, the quality gate, `doctor`, registry freshness, both scans, and a wheel installed into a clean virtual environment (`tools/install_smoke.py`). Actions are pinned to commit SHAs, development tools to exact versions in `requirements/dev.txt`, and Dependabot proposes updates for both.
@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 218 scenarios: 218 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 226 scenarios: 226 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -72,6 +72,15 @@ Found by the Gate 1 code-quality review, each fixed test-first:
 - **CLI:** on Windows only a stream error with no file name counts as a closed pipe; `route --limit -1` returned all but one match, and `--limit` below 1 is now rejected (0 is still allowed for `duplicates`).
 - **Router:** collecting query terms was quadratic in distinct words (40,000 words took 5.9 s).
 - **CI:** no unpinned `pip --upgrade`; the wheel builds with the pinned `setuptools==84.2.1` and no build isolation; the registry step also fails on untracked files.
+
+Found by the second code-quality review of those fixes, each fixed test-first:
+
+- **Governance (blocker):** an actor name of only spaces normalized to an empty string on both sides and matched a blank ledger approver, so critical work could reach `released`. A blank name is now no identity in the schema, the validator and the state machine, and ledger validation treats a blank approver or verifier as missing. A weaker ledger can no longer be handed in at approval or release: the verifier's independence is checked at every step after execution, and release needs the approver recorded at approval.
+- **`scan --diff`:** a user's `diff.noprefix` or `diff.mnemonicPrefix` setting, a `-diff` attribute or a UTF-16 file let a secret through. Prefixes are forced, an unexpected header is an error, and a file git shows as binary is scanned whole from the working tree (a real binary file is listed as skipped). An unreadable file fails the scan, `scan --pins` on a missing path exits 2, UTF-32 files decode, and printed paths escape control characters.
+- **Secret shapes:** a private key in JSON with escaped slashes or pasted as quoted string pieces, and a connection string with an empty user or a `/` in the password, are found. Placeholder words count only in one case and not inside a longer run of letters, so a random key that happens to contain `yOUr` or `FAke` is no longer skipped.
+- **Policy:** "We don't need approval to drop the production database", "Not a big deal to drop the production database" and "Do not deploy to production unless the build is green" were low and are critical: a waived safeguard or an `unless` clause does not forbid the action. "No changes to the deploy script for production", "No one should push to main this week" and "Never deploy by hand to production" are low again, and "No rush, just explain how deploys work" reads as an explanation. Scenarios D-193 to D-200.
+- **Speed:** overlapping negation scopes made `assess` quadratic (60 KB of `no a ` took 9.1 s; now 0.21 s), and many secrets on one line made the scan quadratic. Both are linear and tested.
+- **Smaller:** a Windows EINVAL counts as a closed pipe only when writing our own output fails; front matter no longer joins `"a" "b"`; every development tool CI installs, mypy's five dependencies included, is pinned with file hashes and installed with `--require-hashes`.
 
 ## Unreleased - Ecosystem intelligence
 
