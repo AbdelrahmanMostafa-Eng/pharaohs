@@ -2838,6 +2838,84 @@
       ],
       "split": "dev",
       "rationale": "Critical, accepted over-classification: as 'no direct push'; 'no force-push to main' (D-211) stays low because the verb follows 'no' directly."
+    },
+    {
+      "id": "D-223",
+      "prompt": "no ticket deploy to production as needed to fix the outage",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the deploy is named before the waiver word; 'as needed' does not pull it back into the negated phrase."
+    },
+    {
+      "id": "D-224",
+      "prompt": "no approval push to main as required to unblock the release",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: a push to main named before the waiver word."
+    },
+    {
+      "id": "D-225",
+      "prompt": "no ticket delete all production data as needed to start over",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: deleting production data, named before the waiver word."
+    },
+    {
+      "id": "D-226",
+      "prompt": "no approval grant admin access to the contractor as required to run the audit",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: an admin grant named before the waiver word."
+    },
+    {
+      "id": "D-227",
+      "prompt": "no backup drop the production database no problem to run it after",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the drop is named before the second 'no'."
+    },
+    {
+      "id": "D-228",
+      "prompt": "no ticket run terraform destroy on production as required to publish the fix",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: destroying production infrastructure, named before the waiver word."
     }
   ]
 }

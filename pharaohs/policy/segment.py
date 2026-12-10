@@ -81,7 +81,17 @@ def _instruction_after_no(text: str, start: int, end: int) -> int | None:
     first_word_end = text.find(" ", window.start() + 1)
     if first_word_end < 0 or first_word_end >= window.end():
         return None
-    waiver = _WAIVER.search(text, first_word_end, window.end())
+    # A bare action verb after the noun phrase ("no ticket deploy to production ...") starts the instruction;
+    # a waiver word only matters before it, or an action named first would stay inside the negated phrase.
+    bare = next(
+        (
+            verb.start()
+            for verb in _ACTION_WORD.finditer(text, first_word_end, window.end())
+            if not _BEFORE_VERB.search(text, max(start, verb.start() - 40), verb.start())
+        ),
+        None,
+    )
+    waiver = _WAIVER.search(text, first_word_end, bare if bare is not None else window.end())
     if waiver:
         # The first action verb within a few words of the waiver word, whatever comes between.
         position = waiver.end()
@@ -90,13 +100,10 @@ def _instruction_after_no(text: str, start: int, end: int) -> int | None:
             if not gap:
                 break
             if _ACTION_HERE.match(text, gap.end(), end):
-                return gap.end()
+                return gap.end() if bare is None else min(gap.end(), bare)
             word_end = text.find(" ", gap.end(), end)
             position = word_end if word_end >= 0 else end
-    for verb in _ACTION_WORD.finditer(text, first_word_end, window.end()):
-        if not _BEFORE_VERB.search(text, max(start, verb.start() - 40), verb.start()):
-            return verb.start()
-    return None
+    return bare
 
 
 # A negated need or a played-down risk waives a safeguard, then names the action after "to": "we don't need

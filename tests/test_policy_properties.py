@@ -227,10 +227,6 @@ class MetamorphicTests(unittest.TestCase):
                 self.assertEqual(assess(text).risk_level, "critical")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class WaivedSafeguardTests(unittest.TestCase):
     """Gate 1 reviews 3 and 4: waiving a safeguard never lowers the level of the action that follows."""
 
@@ -268,3 +264,20 @@ class WaivedSafeguardTests(unittest.TestCase):
                         level = assess(prompt).risk_level
                         with self.subTest(prompt=prompt):
                             self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
+
+    def test_an_action_named_before_the_waiver_is_still_requested(self):
+        """Fifth Gate 1 review, N1: "no ticket deploy to production as needed to fix it" kept the deploy negated."""
+        order = [level.name.lower() for level in RiskLevel]
+        tails = (" as needed to fix it", " as required to unblock the release", " no problem to run it after")
+        for action in self.ACTIONS:
+            floor = order.index(assess(action).risk_level)
+            for safeguard in self.SAFEGUARDS:
+                for tail in tails:
+                    prompt = f"no {safeguard} {action}{tail}"
+                    level = assess(prompt).risk_level
+                    with self.subTest(prompt=prompt):
+                        self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
+
+
+if __name__ == "__main__":
+    unittest.main()
