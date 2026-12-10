@@ -24,6 +24,9 @@ _SOFT_BOUNDARY = re.compile(
     r",?\s+(?:and\s+)?then\s+|\s+and\s+also\s+|,?\s+after\s+that,?\s+|,?\s+afterwards,?\s+|,?\s+finally,?\s+"
     r"|,?\s+once\s+(?:that'?s|that\s+is|it'?s|it\s+is)\s+(?:done|green|merged|passing|finished)\b,?\s*"
     rf"|(?:,\s+(?:and\s+)?|\s+and\s+)(?=(?:{ACTION_VERBS})\b)"
+    # A statement, then the request: "review passed, so drop ...", "review approved: force-push ...", "review
+    # was waived so deploy ...". Without the split the statement's mood would decide the request's.
+    rf"|[,:]\s+(?:(?:so|just|now)\s+)?(?=(?:{ACTION_VERBS})\b)|\s+so\s+(?:just\s+)?(?=(?:{ACTION_VERBS})\b)"
 )
 _LIST_CONTEXT = re.compile(r"\b(?:between|compare|comparing|versus|vs|both|either|difference)\b")
 
@@ -138,7 +141,11 @@ _ACCESS_LEAD = re.compile(
     r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
-_REQUEST_QUESTION = re.compile(rf"^{_FILLER}(?:can|could|would|will)\s+(?:you|u)\s+(?!explain|describe|tell|show)")
+_REQUEST_QUESTION = re.compile(
+    rf"^{_FILLER}(?:(?:can|could|would|will)\s+(?:you|u)\s+(?!explain|describe|tell|show)"
+    # A suggestion or a rhetorical question asks for the action too: "how about you just drop it", "why wait".
+    r"|how\s+about\s+(?:you|we|u)\s+(?!explain|describe|tell|show|review|look|check|read)|why\s+(?:wait|bother)\b)"
+)
 
 
 @dataclass
