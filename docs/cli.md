@@ -7,8 +7,8 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `assess <task>` | Classify risk and required controls. |
 | `validate [path]` | Validate repository, skills, schemas, relationships, packs, and registry freshness. |
 | `skills [path]` | List skills with lifecycle and domain filters. |
-| `search <query>` | Search metadata with explainable match reasons. |
-| `route <query>` | Select a conservative skill set and show rejected alternatives. |
+| `search <query>` | Search metadata with explainable match reasons. Scaffolds are hidden when an authored skill matches; `--include-scaffolds` shows them, each with `tier` and `nearest_specialized`. |
+| `route <query>` | Select a conservative skill set and show rejected alternatives. Reports `confident` (and `no confident match` when nothing clears the threshold), `task_risk`, `effective_risk`, `risk_mismatch` warnings and `required_controls`. See [routing evaluation](evaluation/routing.md). |
 | `inspect <skill>` | Display one skill's metadata and procedure. |
 | `quality [path]` | Produce explainable quality scores; use `--skill` for one ID. |
 | `duplicates [path]` | Report exact and near-duplicate candidates. |

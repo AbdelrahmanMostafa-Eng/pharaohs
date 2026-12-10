@@ -185,7 +185,13 @@ def _index(records: Sequence[SkillRecord]) -> _Index:
     key = tuple((record.id, record.path, record.searchable_text()) for record in records)
     if _CACHE is None or _CACHE[0] != key:
         _CACHE = (key, _Index(records))
-    return _CACHE[1]
+    index = _CACHE[1]
+    # The key covers only searchable text, so a hit can hold records that differ in risk, status or
+    # harnesses. Statistics depend on text alone; the records returned must be the caller's.
+    if any(document.record is not record for document, record in zip(index.documents, records)):
+        index.documents = [_Document(record, d.fields, d.weighted, d.length)
+                           for d, record in zip(index.documents, records)]
+    return index
 
 
 def _eligible(record: SkillRecord, harness: str | None) -> bool:
@@ -200,8 +206,13 @@ def search(
     limit: int = 10,
     *,
     harness: str | None = None,
+    include_scaffolds: bool = True,
 ) -> list[Match]:
-    """Rank every tier by BM25 relevance and explain each match. Discovery only."""
+    """Rank skills by BM25 relevance and explain each match. Discovery only.
+
+    With ``include_scaffolds=False`` generated scaffolds are left out unless no authored skill matches,
+    in which case the scaffolds are returned (labeled by their ``tier:`` reason).
+    """
     if limit <= 0:
         return []
     terms = query_terms(query)
@@ -218,7 +229,20 @@ def search(
             matches.append(Match(document.record, score, (*reasons, f"tier:{tier(document.record)}"),
                                  confidence=score / ceiling))
     matches.sort(key=lambda item: (-item.score, item.record.id))
+    if not include_scaffolds:
+        authored = [match for match in matches if tier(match.record) != "scaffold"]
+        matches = authored or matches
     return matches[:limit]
+
+
+def nearest_specialized(record: SkillRecord, candidates: Sequence[Match]) -> str | None:
+    """For a scaffold, the best-ranked authored candidate, preferring one in the same domain; else None."""
+    if tier(record) != "scaffold":
+        return None
+    authored = [match for match in candidates if tier(match.record) != "scaffold"]
+    same_domain = [match for match in authored if set(match.record.domains) & set(record.domains)]
+    best = (same_domain or authored)[:1]
+    return best[0].record.id if best else None
 
 
 def _rank(match: Match) -> Match:

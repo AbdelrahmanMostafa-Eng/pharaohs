@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 import platform
 import sys
-from typing import Any
+from typing import Any, Sequence
 
 from . import __version__
 from ._identity import NAME
@@ -18,8 +18,8 @@ from .evidence import EvidenceLedger
 from .policy import assess
 from .schema import load_schema, validate_schema_document
 from .skilllib.frontmatter import read_skill_file
-from .skilllib.registry import discover, load_registry, registry_is_fresh, write_registry
-from .skilllib.router import explain_route, search
+from .skilllib.registry import discover, load_registry, record_tier, registry_is_fresh, write_registry
+from .skilllib.router import explain_route, nearest_specialized, search
 from .validator import validate_repo
 from .quality import audit
 from .intelligence import find_overlaps, relationship_report, coverage
@@ -67,6 +67,8 @@ def build_parser() -> argparse.ArgumentParser:
         command_parser.add_argument("--harness", help="require compatibility with a harness")
         command_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON (default)")
         command_parser.add_argument("--human", action="store_true", help="emit readable human-oriented output")
+        command_parser.add_argument("--include-scaffolds", action="store_true",
+                                    help="also return generated scaffold skills when authored skills match")
 
     inspect_parser = subparsers.add_parser("inspect", help="inspect one skill by ID or path")
     inspect_parser.add_argument("skill")
@@ -194,15 +196,42 @@ def _run_skills(args: argparse.Namespace) -> int:
     return 0
 
 
-def _match_payload(match: Any) -> dict[str, Any]:
-    return {"id": match.record.id, "name": match.record.name, "score": round(match.score, 3), "risk": match.record.risk_level, "status": match.record.status, "path": match.record.path, "reasons": list(match.reasons)}
+def _match_payload(match: Any, candidates: Sequence[Any] = ()) -> dict[str, Any]:
+    return {"id": match.record.id, "name": match.record.name, "score": round(match.score, 3), "risk": match.record.risk_level, "status": match.record.status, "path": match.record.path, "reasons": list(match.reasons),
+            "tier": record_tier(match.record), "nearest_specialized": nearest_specialized(match.record, candidates)}
+
+
+# Skill risk words mapped onto the assessment levels.
+_SKILL_RISK = {"none": "low", "low": "low", "moderate": "medium", "medium": "medium", "high": "high", "critical": "critical"}
+_LEVEL_ORDER = ("low", "medium", "high", "critical")
+NO_CONFIDENT_MATCH = "no confident match: no skill cleared the confidence threshold; answer directly or rephrase the task"
+
+
+def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
+    """Couple routing to risk: the task's level, the strictest of task and skills, and any skill that understates it."""
+    from .policy import controls_for_level
+
+    task_risk = assess(query).risk_level
+    effective = task_risk
+    mismatch = []
+    for match in selected:
+        skill_risk = _SKILL_RISK.get(match.record.risk_level, "medium")
+        if _LEVEL_ORDER.index(skill_risk) > _LEVEL_ORDER.index(effective):
+            effective = skill_risk
+        if _LEVEL_ORDER.index(skill_risk) < _LEVEL_ORDER.index(task_risk):
+            mismatch.append({"skill": match.record.id, "skill_risk": skill_risk, "task_risk": task_risk,
+                             "warning": f"{match.record.id} declares {skill_risk} risk but the task assesses as "
+                                        f"{task_risk}; apply the task's controls"})
+    return {"task_risk": task_risk, "effective_risk": effective, "risk_mismatch": mismatch,
+            "required_controls": list(controls_for_level(effective))}
 
 
 def _run_search(args: argparse.Namespace) -> int:
     root = _root(args.root)
     records, issues = _load_records(root)
-    matches = search(records, args.query, args.limit, harness=args.harness)
-    payload = [_match_payload(match) for match in matches]
+    candidates = search(records, args.query, limit=10_000, harness=args.harness)
+    matches = search(records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds)
+    payload = [_match_payload(match, candidates) for match in matches]
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
@@ -219,15 +248,33 @@ def _run_search(args: argparse.Namespace) -> int:
 def _run_route(args: argparse.Namespace) -> int:
     root = _root(args.root)
     records, issues = _load_records(root)
-    explanation = explain_route(records, args.query, args.limit, harness=args.harness)
-    payload = {"query": explanation.query, "harness": explanation.harness, "selected": [_match_payload(match) for match in explanation.selected], "rejected": [_match_payload(match) for match in explanation.rejected]}
+    explanation = explain_route(records, args.query, args.limit, harness=args.harness,
+                                include_scaffolds=args.include_scaffolds)
+    candidates = search(records, args.query, limit=10_000, harness=args.harness)
+    payload: dict[str, Any] = {"query": explanation.query, "harness": explanation.harness,
+                               "confident": bool(explanation.selected), "fallback": explanation.fallback}
+    if not explanation.selected:
+        payload["message"] = NO_CONFIDENT_MATCH
+    payload.update(_route_risk(args.query, explanation.selected))
+    payload["selected"] = [_match_payload(match, candidates) for match in explanation.selected]
+    payload["rejected"] = [_match_payload(match, candidates) for match in explanation.rejected]
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
         print(f"Selected skills for: {args.query}")
+        if not payload["confident"]:
+            print(f"  {NO_CONFIDENT_MATCH}")
+        if payload["fallback"]:
+            print("  (scaffold fallback: no authored skill matched; scaffolds are generated and unreviewed)")
         for match in payload["selected"]:
-            print(f"  - {match['id']} [{match['status']}, {match['risk']}] score={match['score']}")
+            label = f", {match['tier']}" if match["tier"] == "scaffold" else ""
+            print(f"  - {match['id']} [{match['status']}, {match['risk']}{label}] score={match['score']}")
             print(f"    why: {', '.join(match['reasons'])}")
+            if match["nearest_specialized"]:
+                print(f"    nearest specialized skill: {match['nearest_specialized']}")
+        print(f"Task risk: {payload['task_risk']}; effective risk: {payload['effective_risk']}")
+        for item in payload["risk_mismatch"]:
+            print(f"  risk mismatch: {item['warning']}")
         if payload["rejected"]:
             print("Rejected alternatives:")
             for match in payload["rejected"][:5]:

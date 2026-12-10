@@ -27,7 +27,13 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 - Added tests that keep the old name out of user-facing files, check the alias command and imports, and load scenario files in both formats.
 - Assessment schema 2.1.0: every signal carries `declaration_ids` (empty until declarations are mapped). 2.0.0 documents still validate.
 
+- `route` couples to risk: it reports `task_risk`, `effective_risk` (the strictest of task and selected skills), `risk_mismatch` warnings and `required_controls`, and says `no confident match` when nothing clears the threshold.
+- `search` and `route` hide generated scaffolds when an authored skill matches; `--include-scaffolds` shows them, labeled with `tier` and `nearest_specialized`.
+- `docs/evaluation/routing.md` and `tools/routing_curve.py`: method, threshold curve, known failures and limits of the router.
+
 ### Fixed
+
+- The router's index cache could return records from an earlier catalog with the same text but a different risk, status or harness list.
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.

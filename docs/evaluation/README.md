@@ -27,6 +27,10 @@ Report the baseline, candidate, model and version, harness, run count, failures,
 
 Do not tune the workflow against the locked test set. Do not count generated plans or tests as success without checking behavior. Do not permit the evaluator to reward unsupported certainty. Preserve failed runs and negative findings so the project learns from them.
 
+## Routing
+
+The skill router is measured separately: method, threshold curve, known failures and limits are in [routing.md](routing.md).
+
 ## Repository benchmark
 
 The repository includes a small deterministic regression suite at `evaluation/scenarios.json`. It covers safe documentation, ambiguity, dependency changes, authentication, migrations, production deployment, secret handling, external side effects, and destructive production actions.
