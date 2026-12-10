@@ -39,10 +39,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       # No `pip install --upgrade pip` (it would fetch an unpinned pip), and no build isolation (it would fetch
-      # an unpinned setuptools): every tool CI runs or builds with comes from requirements/dev.txt.
+      # an unpinned setuptools): every tool CI runs or builds with comes from requirements/dev.txt, hash-checked.
       - name: Install the package and pinned development tools
         run: |
-          python -m pip install -r requirements/dev.txt
+          python -m pip install --require-hashes -r requirements/dev.txt
           python -m pip install --no-build-isolation -e .
 
       - name: Lint (ruff)
