@@ -208,17 +208,36 @@ class BrokenPipeTests(unittest.TestCase):
         self.assertNotIn("Traceback", stderr)
         self.assertNotIn("BrokenPipeError", stderr)
 
-    def test_only_a_stream_error_counts_as_a_closed_pipe(self) -> None:
-        """Gate 1 quality review, finding 12: EINVAL from a file operation is a real error."""
+    def test_only_a_failed_output_write_counts_as_a_closed_pipe(self) -> None:
+        """Gate 1 reviews, finding 12: EINVAL means a closed pipe only when writing our own output fails."""
         import errno
+        from unittest import mock
 
-        from pharaohs.cli import _is_closed_pipe
+        from pharaohs.cli import _PipeGuard
 
-        self.assertTrue(_is_closed_pipe(BrokenPipeError(errno.EPIPE, "Broken pipe"), windows=False))
-        self.assertTrue(_is_closed_pipe(OSError(errno.EINVAL, "Invalid argument"), windows=True))
-        self.assertFalse(_is_closed_pipe(OSError(errno.EINVAL, "Invalid argument", "C:/repo/x.json"), windows=True))
-        self.assertFalse(_is_closed_pipe(OSError(errno.EINVAL, "Invalid argument"), windows=False))
-        self.assertFalse(_is_closed_pipe(OSError(errno.EACCES, "Permission denied"), windows=True))
+        class Stream(io.StringIO):
+            def __init__(self, error: OSError) -> None:
+                super().__init__()
+                self.error = error
+
+            def write(self, text: str) -> int:
+                raise self.error
+
+        with self.assertRaises(BrokenPipeError):
+            _PipeGuard(Stream(OSError(errno.EINVAL, "Invalid argument"))).write("x")
+        with self.assertRaises(PermissionError):
+            _PipeGuard(Stream(PermissionError(errno.EACCES, "Permission denied"))).write("x")
+        guarded = _PipeGuard(io.StringIO())
+        guarded.write("kept")
+        self.assertEqual(guarded.getvalue(), "kept")  # everything else is passed through
+        # An EINVAL raised anywhere else (a subprocess, a file operation) is a real error, with or without a name.
+        for error in (OSError(errno.EINVAL, "Invalid argument"), OSError(errno.EINVAL, "Invalid argument", "x.json")):
+            with (
+                self.subTest(error=str(error)),
+                mock.patch("pharaohs.cli._dispatch", side_effect=error),
+                self.assertRaises(OSError),
+            ):
+                main(["skills", "."])
 
 
 class OutputEncodingTests(unittest.TestCase):

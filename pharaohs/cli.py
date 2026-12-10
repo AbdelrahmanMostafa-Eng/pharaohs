@@ -759,30 +759,51 @@ def _utf8_output() -> None:
             stream.reconfigure(encoding="utf-8")
 
 
-def _is_closed_pipe(error: OSError, *, windows: bool) -> bool:
-    """Whether ``error`` means the reader of our output went away.
+class _PipeGuard:
+    """Stand-in for stdout on Windows: a write that fails with EINVAL becomes ``BrokenPipeError``.
 
-    POSIX reports EPIPE (BrokenPipeError). A Windows pipe reports EINVAL, which file operations can also
-    raise; those carry the file name, a failed write to a standard stream does not.
+    A Windows pipe whose reader went away reports EINVAL instead of EPIPE. Translating it here, at the one
+    place our own output is written, keeps every other EINVAL (a subprocess, a file operation) a real error.
     """
-    if isinstance(error, BrokenPipeError):
-        return True
-    return windows and error.errno == errno.EINVAL and error.filename is None
+
+    def __init__(self, stream: Any) -> None:
+        self._stream = stream
+
+    def _call(self, name: str, *args: Any) -> Any:
+        try:
+            return getattr(self._stream, name)(*args)
+        except OSError as error:
+            if error.errno == errno.EINVAL and not isinstance(error, BrokenPipeError):
+                raise BrokenPipeError(errno.EPIPE, "the reader closed the pipe") from error
+            raise
+
+    def write(self, text: str) -> int:
+        return int(self._call("write", text))
+
+    def flush(self) -> None:
+        self._call("flush")
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._stream, name)
 
 
 def main(argv: list[str] | None = None) -> int:
     _utf8_output()
     args = build_parser().parse_args(argv)
+    original = sys.stdout
+    if os.name == "nt" and isinstance(original, io.TextIOWrapper):
+        sys.stdout = _PipeGuard(original)
     try:
         return _dispatch(args)
-    except OSError as error:
-        if not _is_closed_pipe(error, windows=os.name == "nt"):
-            raise
+    except BrokenPipeError:
         # The reader went away (for example `| head`). Send what is left of stdout to the null device so the
         # interpreter's final flush cannot fail again, and exit without a traceback.
         devnull = os.open(os.devnull, os.O_WRONLY)
-        os.dup2(devnull, sys.stdout.fileno())
+        os.dup2(devnull, original.fileno())
         return 1
+    finally:
+        if isinstance(sys.stdout, _PipeGuard):
+            sys.stdout = original
 
 
 def _dispatch(args: argparse.Namespace) -> int:
