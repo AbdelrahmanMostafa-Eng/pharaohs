@@ -80,6 +80,12 @@ class ReviewFindingTests(unittest.TestCase):
         metadata, _ = parse_front_matter('---\nsummary: "a", "b"\n---\n')
         self.assertIsInstance(metadata["summary"], str)
 
+    def test_adjacent_double_quoted_strings_are_not_joined(self) -> None:
+        """Second Gate 1 review, finding 9 nit: Python joins "a" "b" into "ab"; YAML does not."""
+        metadata, _ = parse_front_matter('---\nsummary: "a" "b"\nok: "say \\"hi\\""\n---\n')
+        self.assertEqual(metadata["summary"], 'a" "b')
+        self.assertEqual(metadata["ok"], 'say "hi"')
+
     def test_inline_comment_is_removed(self) -> None:
         metadata, _ = parse_front_matter(
             "---\nstatus: stable # reviewed\nkeywords: [a, b]  # two\nrisk:\n  level: low # nested\n"

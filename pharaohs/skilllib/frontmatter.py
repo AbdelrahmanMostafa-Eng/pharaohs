@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 _KEY_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
+_DOUBLE_QUOTED = re.compile(r'"(?:[^"\\\n]|\\.)*+"')
 
 
 class FrontMatterError(ValueError):
@@ -50,10 +51,13 @@ def _scalar(value: str) -> Any:
     if len(value) >= 2 and value.startswith("'") and value.endswith("'"):
         return value[1:-1].replace("''", "'")  # YAML single quotes: '' is an escaped quote, nothing else is
     if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
-        try:
-            decoded = ast.literal_eval(value)
-        except (ValueError, SyntaxError):
-            decoded = None
+        decoded = None
+        # Only one quoted string: Python would also accept '"a", "b"' (a tuple) and '"a" "b"' (joined to "ab").
+        if _DOUBLE_QUOTED.fullmatch(value):
+            try:
+                decoded = ast.literal_eval(value)
+            except (ValueError, SyntaxError):
+                decoded = None
         # literal_eval accepts more than one string: '"a", "b"' would become a tuple.
         return decoded if isinstance(decoded, str) else value[1:-1]
     if value.startswith("[") and value.endswith("]"):
