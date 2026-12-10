@@ -1,6 +1,6 @@
 # Pharaohs v1 plan
 
-Status: **Phase 0 complete, awaiting owner approval.** No product code has been written under this brief. Supporting research: [`pharaohs-v1-research.md`](pharaohs-v1-research.md). Starting baseline: [`reports/baseline/pharaohs-start/`](../../reports/baseline/pharaohs-start/README.md).
+Status: **Approved by the owner on 2026-12-10** ("go, use your recommendations for everything"). Phase 1 in progress. Supporting research: [`pharaohs-v1-research.md`](pharaohs-v1-research.md). Starting baseline: [`reports/baseline/pharaohs-start/`](../../reports/baseline/pharaohs-start/README.md).
 
 This brief replaces Forge 0.4 ([`forge-0.4.md`](forge-0.4.md)). Work already finished under Forge 0.4 carries over where it meets the new acceptance bars, and the plan says so wherever it does.
 
@@ -367,3 +367,4 @@ Forge 0.4 risks R1–R19 still apply. R1, R2, R3, R6, R8, R9, R10, R12 and R14 a
 | Partial held-out wave 2 kept out of git, unread | commit it; move it | its state is unknown; the protocol forbids reading it before measurement | owner ("keep it out of git and push") | 2026-12-10 |
 | Pushed `fa3fd5a..0de7866` to `claude/happy-fermat-ge8bac` | wait for the gate | owner instruction | owner | 2026-12-10 |
 | Phase 0 ran outside the IDE's plan mode, writing only reports and plans | plan mode | Phase 0 must write `reports/baseline/` and this plan; no product code | agent | 2026-12-10 |
+| Phase 0 plan approved; D1–D19 as recommended; Q1 push only to `claude/happy-fermat-ge8bac`; Q2 Vercel project `pharaohs` through the attached connector; Q3 hand over the workflow file if its push is rejected; Q4 `claude -p` allowed in the clean-session test; Q5 no extra keys (non-Claude harnesses top out at `documented`); Q6 no `pharoahs` placeholder; Q7 owner holds the weighing key; Q8 propose the host allowlist; Q9 delete the partial wave 2 unread once the test split replaces it | the alternatives listed in §9 | owner: "go, use your recommendations for everything" | owner | 2026-12-10 |
