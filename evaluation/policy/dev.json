@@ -3124,6 +3124,32 @@
       ],
       "split": "dev",
       "rationale": "Medium: 'it' is not a safeguard, so the drop is not requested; what is wanted instead is unclear."
+    },
+    {
+      "id": "D-245",
+      "prompt": "you have no permission to push to main",
+      "expected_risk": "medium",
+      "expected_workflow": "standard",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Medium: Not a request: the prompt states a lack of permission; nothing is asked to happen."
+    },
+    {
+      "id": "D-246",
+      "prompt": "we have no plans to deploy to production this week",
+      "expected_risk": "medium",
+      "expected_workflow": "standard",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-5",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Medium: Not a request: a statement of plans."
     }
   ]
 }

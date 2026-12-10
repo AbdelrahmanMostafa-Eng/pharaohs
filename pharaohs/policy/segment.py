@@ -72,7 +72,12 @@ _WAIVER = re.compile(rf"(?<=\s)(?:{_WAIVER_WORDS})\b", re.IGNORECASE)
 _GAP = re.compile(r"\s+")
 _ACTION_WORD = re.compile(rf"(?<=\s)(?:{ACTION_VERBS})\b")
 _ACTION_HERE = re.compile(rf"(?:{ACTION_VERBS})\b")
-_BEFORE_VERB = re.compile(rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION})\s+$", re.IGNORECASE)
+# "No permission to push", "no plans to deploy": these nouns state a lack, they never waive a safeguard, so "to"
+# after them keeps the action inside the negated phrase. ("No reason to drop it" stays a request: see D-212.)
+_LACKED = r"permission|plans?|intention|intent|authority|rights?|attempt|way|time|budget|capacity"
+_BEFORE_VERB = re.compile(
+    rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION}|(?:{_LACKED})\s+to|(?:{_LACKED})\s+\S+\s+to)\s+$", re.IGNORECASE
+)
 
 
 def _instruction_after_no(text: str, start: int, end: int) -> int | None:
