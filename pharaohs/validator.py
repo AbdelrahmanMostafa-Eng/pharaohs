@@ -9,6 +9,7 @@ from pathlib import Path
 from .policy import assess
 from .schema import load_schema, validate_payload, validate_schema_document
 from .skilllib.registry import discover, registry_is_fresh
+from .skilllib.riskcheck import understates_risk
 from .intelligence import relationship_report
 from .packs import validate_packs
 
@@ -20,6 +21,9 @@ class Finding:
     message: str
     code: str = "invalid"
 
+
+# A warning until the catalog is re-tiered (plan task 1.7), then an error.
+UNDERSTATED_RISK_SEVERITY = "warning"
 
 _REQUIRED_FILES = (
     "README.md", "AGENTS.md", "LICENSE", "CONTRIBUTING.md", "pyproject.toml",
@@ -37,6 +41,14 @@ def validate_repo(root: Path) -> list[Finding]:
 
     records, issues = discover(root)
     findings.extend(Finding(issue.path, issue.severity, issue.message, issue.code) for issue in issues)
+
+    for record in records:
+        implied = understates_risk(record)
+        if implied is not None:
+            findings.append(Finding(record.path, UNDERSTATED_RISK_SEVERITY,
+                                    f"declares low risk with confirmation never, but its name, summary, keywords "
+                                    f"or ID imply {implied.level} risk ({', '.join(implied.reasons)}); declare the "
+                                    "risk or require confirmation", "understated-risk"))
 
     relationships = relationship_report(records)
     for broken in relationships["broken"]:

@@ -29,6 +29,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - `route` couples to risk: it reports `task_risk`, `effective_risk` (the strictest of task and selected skills), `risk_mismatch` warnings and `required_controls`, and says `no confident match` when nothing clears the threshold.
 - `search` and `route` hide generated scaffolds when an authored skill matches; `--include-scaffolds` shows them, labeled with `tier` and `nearest_specialized`.
+- `validate` warns when a skill declares low risk with confirmation `never` but its name, summary, keywords or ID imply a sensitive area (migrations, deploys, infrastructure, production, payments, identity, secrets, deletion, outbound sending). It becomes an error once the catalog is re-tiered.
 - `docs/evaluation/routing.md` and `tools/routing_curve.py`: method, threshold curve, known failures and limits of the router.
 
 ### Fixed
