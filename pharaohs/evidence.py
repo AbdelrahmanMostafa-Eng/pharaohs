@@ -31,12 +31,18 @@ _INVISIBLE_RANGES = (
     (0x1D159, 0x1D159),  # musical symbol null notehead
     (0xE0000, 0xE0FFF),  # tags and variation selectors supplement
 )
-# Format, unassigned, private-use and surrogate code points: none of them is a visible, agreed character.
-_INVISIBLE_CATEGORIES = frozenset({"Cf", "Cn", "Co", "Cs"})
-_DASHES = frozenset({"\u2212", "\u2043"})  # minus sign and hyphen bullet look like "-" too
+# Control, format, unassigned, private-use and surrogate code points: none of them is a visible, agreed character.
+# (Control characters that are whitespace, such as a tab, still separate words.)
+_INVISIBLE_CATEGORIES = frozenset({"Cc", "Cf", "Cn", "Co", "Cs"})
+# Characters outside the dash category that look like "-": minus sign, hyphen bullet, modifier letter minus sign,
+# heavy minus sign.
+_DASHES = frozenset({"\u2212", "\u2043", "\u02d7", "\u2796"})
+_MARKS = frozenset({"Mn", "Me", "Mc"})
 
 
 def _invisible(char: str) -> bool:
+    if char.isspace():
+        return False
     if unicodedata.category(char) in _INVISIBLE_CATEGORIES:
         return True
     point = ord(char)
@@ -48,9 +54,10 @@ def identity(name: str | None) -> str:
 
     Invisible characters are dropped first, so they cannot block composition ("jose" + zero-width joiner + an
     accent is "josé"). Then NFKC folds look-alike forms, case is folded (and NFKC applied again, as case folding
-    can undo it), every dash becomes "-", a combining mark left on an ASCII letter or digit is dropped (an overlay
-    cannot make "agent-1" a second name) and runs of whitespace become one space. A name with no letter or digit
-    left is no name.
+    can undo it), every dash becomes "-", every decimal digit becomes its ASCII digit, a combining mark at the
+    start or left on an ASCII character is dropped (an overlay cannot make "agent-1" a second name) and runs of
+    whitespace become one space. Control characters are invisible, except whitespace ones, which separate words
+    like a space. A name with no letter or digit left is no name.
 
     Look-alike letters from other scripts (Cyrillic U+0430 for Latin "a") still make a different name: names are
     labels, not authenticated identities (see docs/governance/governance.md).
@@ -62,8 +69,10 @@ def identity(name: str | None) -> str:
         category = unicodedata.category(char)
         if category == "Pd" or char in _DASHES:
             kept.append("-")
-        elif category in {"Mn", "Me"} and kept and kept[-1].isascii():
-            continue
+        elif category == "Nd":
+            kept.append(str(unicodedata.decimal(char)))  # a digit has one value in every script
+        elif category in _MARKS and (not kept or kept[-1].isascii()):
+            continue  # a mark with nothing to sit on, or on an ASCII character, changes no name
         else:
             kept.append(char)
     normalized = " ".join("".join(kept).split())

@@ -307,6 +307,22 @@ class FailClosedTests(unittest.TestCase):
             "agent\u20111",  # non-breaking hyphen
             "agent\u22121",  # minus sign
             "agent-\ue0001",  # private use
+            # Sixth Gate 1 review, M1: control characters, a leading mark, a spacing mark, and minus look-alikes.
+            "agent-1\x00",
+            "agent-1\x07",
+            "agent-1\x1b",
+            "agent-1\x7f",
+            "agent-1\x80",
+            "agent-1\x9b",
+            "\u0301agent-1",  # combining acute accent with nothing before it
+            "\u302aagent-1",
+            "\u20ddagent-1",  # enclosing circle
+            "agent-1\u0903",  # Devanagari visarga, a spacing mark, on an ASCII digit
+            "agent\u02d71",  # modifier letter minus sign
+            "agent\u27961",  # heavy minus sign
+            "agent-1\u2028",  # line separator, whitespace
+            "agent-\u0661",  # Arabic-Indic digit one
+            "agent-\u0967",  # Devanagari digit one
         ):
             with self.subTest(verifier=repr(verifier)):
                 record = _at("critical", WorkState.EXECUTED)
@@ -551,6 +567,19 @@ class IdentityTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(identity(name))
         self.assertNotEqual(identity("\u0930\u093e\u092e"), identity("\u0930\u092e"))
+
+    def test_control_characters_are_invisible_and_control_whitespace_is_a_space(self) -> None:
+        """Sixth Gate 1 review, M1: a NUL or an escape character made a second name."""
+        from pharaohs.evidence import identity
+
+        for control in ("\x00", "\x07", "\x1b", "\x7f", "\x80", "\x9b"):
+            with self.subTest(control=repr(control)):
+                self.assertEqual(identity("bob" + control), "bob")
+                self.assertEqual(identity("b" + control + "ob"), "bob")
+        for space in ("\t", "\n", "\r", "\x0b", "\x0c", "\x85", "\u2028"):
+            with self.subTest(space=repr(space)):
+                self.assertEqual(identity("bob" + space + "smith"), "bob smith")
+        self.assertEqual(identity("\x00\x07"), "")
 
 
 if __name__ == "__main__":
