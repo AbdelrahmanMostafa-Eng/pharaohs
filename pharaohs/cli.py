@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import io
 import json
 import os
@@ -722,9 +723,12 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         return _dispatch(args)
-    except BrokenPipeError:
-        # The reader went away (for example `| head`). Send what is left of stdout to the null device so
-        # the interpreter's final flush cannot fail again, and exit without a traceback.
+    except OSError as error:
+        # The reader went away (for example `| head`): EPIPE on POSIX, EINVAL on a Windows pipe. Send what is
+        # left of stdout to the null device so the interpreter's final flush cannot fail again, and exit
+        # without a traceback.
+        if not isinstance(error, BrokenPipeError) and not (os.name == "nt" and error.errno == errno.EINVAL):
+            raise
         devnull = os.open(os.devnull, os.O_WRONLY)
         os.dup2(devnull, sys.stdout.fileno())
         return 1
