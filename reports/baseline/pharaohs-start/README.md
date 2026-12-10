@@ -14,6 +14,7 @@ Measured on 2026-12-10 at commit `b6991e7` (branch `forge/pharaohs-v1`), Python 
 | `ruff check aegisforge tools tests` | 40 | **58** (42 auto-fixable) | ruff 0.16.9 | `ruff.txt` |
 | `mypy --strict aegisforge` | 18 errors / 4 files | **20 errors / 7 files** | mypy 2.3.1 | `mypy-strict.txt` |
 | Quality scores | 75 ×2,905, 69 ×21, 71 ×6, 79 ×1 | **unchanged** (still inverted) | `aegisforge quality . --json` | `quality-summary.json` |
+| Near-duplicate pairs | capped at 5,000 (71 exact, 4,929 high overlap) | **unchanged**: capped at 5,000 (71 exact, 4,929 high overlap), minimum similarity 0.964 | `aegisforge duplicates . --json` | `duplicates-summary.json` |
 | Catalog | 2,933 skills; `registry/skills.json` 3.0 MB; `skills/` 24 MB | unchanged (3.1 MB; 24 MB) | `du -sh` | — |
 | Core size | ~1,850 lines | 3,976 lines in `aegisforge/` | `wc -l` | — |
 | CI | template only | **still template only** (no `.github/workflows/`) | `ls .github` | — |
