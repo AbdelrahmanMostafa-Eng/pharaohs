@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/approval-event.schema.json",
+  "title": "Pharaohs approval event",
+  "description": "One governance transition and who made it. pharaohs.governance.validate_approval_event adds the checks a schema cannot express: the step must be one of the five forward transitions, the action must name the target state, and an agent cannot authorize, approve or release high or critical work.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "action",
+    "from_state",
+    "to_state",
+    "actor",
+    "timestamp",
+    "risk_level"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "authorize",
+        "execute",
+        "verify",
+        "approve",
+        "release"
+      ]
+    },
+    "from_state": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "authorized",
+        "executed",
+        "verified",
+        "approved",
+        "released"
+      ]
+    },
+    "to_state": {
+      "type": "string",
+      "enum": [
+        "planned",
+        "authorized",
+        "executed",
+        "verified",
+        "approved",
+        "released"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "human",
+            "agent"
+          ]
+        }
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "description": "RFC 3339 date-time with a time zone.",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+    },
+    "risk_level": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "task": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "ledger_head": {
+      "type": "string",
+      "description": "Hash of the evidence ledger's head entry at this step.",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 2000
+    }
+  }
+}
