@@ -10,6 +10,7 @@ rubric leaves two levels open, it picks the higher one.
 
 from __future__ import annotations
 
+import bisect
 import re
 from dataclasses import dataclass
 
@@ -100,18 +101,35 @@ def _mask_commit_messages(text: str) -> str:
     return _COMMIT_MESSAGE.sub(blank, text)
 
 
-def _sentence_for(sentences: list[Sentence], position: int) -> Sentence:
-    for sentence in sentences:
-        if sentence.start <= position < sentence.end:
-            return sentence
-    following = [s for s in sentences if s.start >= position]
-    return following[0] if following else sentences[-1]
+def _sentence_for(sentences: list[Sentence], starts: list[int], position: int) -> Sentence:
+    """The sentence holding ``position``, else the next one, else the last. ``starts`` is sorted."""
+    index = bisect.bisect_right(starts, position) - 1
+    if index >= 0 and position < sentences[index].end:
+        return sentences[index]
+    return sentences[index + 1] if index + 1 < len(sentences) else sentences[-1]
 
 
-def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Sentence) -> bool:
+class _SentenceChecks:
+    """Sentence-wide guard results, computed once per rule and sentence. Searching the whole sentence again for
+    every hit made long sentences quadratic."""
+
+    def __init__(self) -> None:
+        self._cache: dict[tuple[int, int, str], bool] = {}
+
+    def search(self, pattern: re.Pattern[str], sentence: Sentence, kind: str) -> bool:
+        key = (id(pattern), id(sentence), kind)
+        found = self._cache.get(key)
+        if found is None:
+            found = self._cache[key] = pattern.search(sentence.text) is not None
+        return found
+
+
+def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Sentence, checks: _SentenceChecks) -> bool:
     if rule.requires is not None:
-        haystack = text[start:end] if rule.scope == "text" else sentence.text
-        if not rule.requires.search(haystack):
+        if rule.scope == "text":
+            if not rule.requires.search(text, start, end):
+                return False
+        elif not checks.search(rule.requires, sentence, "requires"):
             return False
     lower = sentence.start if rule.scope == "sentence" else 0
     upper = sentence.end if rule.scope == "sentence" else len(text)
@@ -119,7 +137,7 @@ def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Senten
         return False
     if rule.not_after is not None and rule.not_after.match(text[end : min(upper, end + 48)]):
         return False
-    return not (rule.not_in_sentence is not None and rule.not_in_sentence.search(sentence.text))
+    return not (rule.not_in_sentence is not None and checks.search(rule.not_in_sentence, sentence, "not_in"))
 
 
 def _topic_start(sentence: Sentence) -> int | None:
@@ -143,7 +161,10 @@ def _topic_start(sentence: Sentence) -> int | None:
 def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     hits: list[_Hit] = []
     topics = {id(sentence): _topic_start(sentence) for sentence in sentences}
+    starts = [sentence.start for sentence in sentences]
+    checks = _SentenceChecks()
     for rule in RULES:
+        last: _Hit | None = None  # matches of one rule arrive in order, so only the last can overlap
         if rule.scope == "text":
             spans = [(m.start(), m.end(), _trigger(m, 0)) for m in rule.pattern.finditer(text) if m.end() > m.start()]
         else:
@@ -157,17 +178,18 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
             # Mood and negation come from the deciding words: in "query the users table, then upload it to a
             # public gist" that is "upload", not the start of the match.
             anchor = trigger[0] if trigger else start
-            sentence = _sentence_for(sentences, anchor)
-            if not _passes_guards(rule, text, start, end, sentence):
+            sentence = _sentence_for(sentences, starts, anchor)
+            if not _passes_guards(rule, text, start, end, sentence, checks):
                 continue
             negated = rule.negatable and (sentence.is_negated(anchor) or sentence.locally_negated(anchor))
             topic = topics.get(id(sentence))
             mentioned = rule.kind in {"action", "context"} and (
                 sentence.mood != "act" or (topic is not None and anchor >= topic)
             )
-            if any(h.rule.id == rule.id and h.start < end and start < h.end for h in hits):
+            if last is not None and last.start < end and start < last.end:
                 continue
-            hits.append(_Hit(rule, start, end, sentence, negated, mentioned, trigger))
+            last = _Hit(rule, start, end, sentence, negated, mentioned, trigger)
+            hits.append(last)
     return hits
 
 
