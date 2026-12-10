@@ -13,7 +13,7 @@ checks fail closed, so leaving an identity out never opens a path:
 - critical release needs a passing ``release`` item in the evidence ledger.
 
 Identities are compared after Unicode NFKC normalization, case folding and
-whitespace collapsing, so ``Bob``, ``bob `` and a full-width ``ｂｏｂ`` are one person.
+whitespace collapsing, so ``Bob``, ``bob `` and the full-width form of ``bob`` are one person.
 
 Every event (``schemas/approval-event.schema.json``) is validated when it is used,
 even one built directly, and it must describe exactly the step being taken.
@@ -231,11 +231,10 @@ class WorkRecord:
             if approver != _identity(ledger.approved_by):
                 return reject("the evidence ledger names a different approver than the approval event")
 
-        if target == WorkState.RELEASED:
-            if self.assessment.risk_level == "critical":
-                assert ledger is not None
-                if not any(item.kind == "release" and item.outcome == "pass" for item in ledger.items):
-                    return reject("critical release requires passing release evidence (an item of kind 'release')")
+        if target == WorkState.RELEASED and self.assessment.risk_level == "critical":
+            assert ledger is not None
+            if not any(item.kind == "release" and item.outcome == "pass" for item in ledger.items):
+                return reject("critical release requires passing release evidence (an item of kind 'release')")
 
         if ledger is not None and target in {WorkState.VERIFIED, WorkState.APPROVED, WorkState.RELEASED}:
             self.evidence = ledger

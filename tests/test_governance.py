@@ -258,7 +258,8 @@ class FailClosedTests(unittest.TestCase):
                 self.assert_rejected(_at(risk, WorkState.AUTHORIZED), WorkState.EXECUTED, "executor", actor="  ")
 
     def test_identities_are_compared_after_normalization(self) -> None:
-        for executor_alias in ("Agent-1", "agent-1 ", " AGENT-1", "ａｇｅｎｔ-1"):
+        full_width = "\uff41\uff47\uff45\uff4e\uff54-1"  # "agent-1" in full-width letters
+        for executor_alias in ("Agent-1", "agent-1 ", " AGENT-1", full_width):
             with self.subTest(alias=executor_alias):
                 record = _at("high", WorkState.EXECUTED)
                 self.assert_rejected(

@@ -27,7 +27,7 @@ Pharaohs is designed for **bounded autonomy**. The agent may explore, draft, tes
 - Approval is given at approval time (an earlier authorization does not count) by a human who is not the executor and who is the approver the ledger records.
 - Critical work needs a passing evidence item of kind `release` before it is released.
 
-Names are compared after Unicode NFKC normalization, case folding and whitespace collapsing, so `Bob`, `bob ` and a full-width `ｂｏｂ` count as one person.
+Names are compared after Unicode NFKC normalization, case folding and whitespace collapsing, so `Bob`, `bob ` and the full-width form of `bob` count as one person.
 
 An approval event (`schemas/approval-event.schema.json`) holds the action, the from and to states, the actor (`id`, `kind`: `human` or `agent`), an RFC 3339 timestamp, the risk level and optionally the ledger head hash. `validate_approval_event` checks the schema and the rules a schema cannot express. `WorkRecord.transition` validates every event it receives, even one built directly in code, and rejects an event that does not describe the step being taken.
 
