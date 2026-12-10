@@ -732,17 +732,27 @@ def _utf8_output() -> None:
             stream.reconfigure(encoding="utf-8")
 
 
+def _is_closed_pipe(error: OSError, *, windows: bool) -> bool:
+    """Whether ``error`` means the reader of our output went away.
+
+    POSIX reports EPIPE (BrokenPipeError). A Windows pipe reports EINVAL, which file operations can also
+    raise; those carry the file name, a failed write to a standard stream does not.
+    """
+    if isinstance(error, BrokenPipeError):
+        return True
+    return windows and error.errno == errno.EINVAL and error.filename is None
+
+
 def main(argv: list[str] | None = None) -> int:
     _utf8_output()
     args = build_parser().parse_args(argv)
     try:
         return _dispatch(args)
     except OSError as error:
-        # The reader went away (for example `| head`): EPIPE on POSIX, EINVAL on a Windows pipe. Send what is
-        # left of stdout to the null device so the interpreter's final flush cannot fail again, and exit
-        # without a traceback.
-        if not isinstance(error, BrokenPipeError) and not (os.name == "nt" and error.errno == errno.EINVAL):
+        if not _is_closed_pipe(error, windows=os.name == "nt"):
             raise
+        # The reader went away (for example `| head`). Send what is left of stdout to the null device so the
+        # interpreter's final flush cannot fail again, and exit without a traceback.
         devnull = os.open(os.devnull, os.O_WRONLY)
         os.dup2(devnull, sys.stdout.fileno())
         return 1
