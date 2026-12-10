@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 311 scenarios after the reviews below: 311 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 325 scenarios after the reviews below: 325 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -136,6 +136,19 @@ Found by an eighth code-quality review, each fixed so that it fails closed:
 - **Identity:** "agént-1", "aɡent-1" (Latin script g) and "agent-01" passed as a second person beside "agent-1"; they are now one person. Marks on other scripts are kept, so Hindi "कमल" and "कमला" stay two people (the seventh-review comparison merged them).
 - **Scanner:** a pre-release suffix no longer excuses a password URL ("…@1.2.3-db" can be a host). A known gap is documented: a password that starts with digits and a slash after the user name.
 - Scenarios D-273 to D-285; 204 more floors (4,494 in all), 193 of which fail at the seventh-review engine.
+
+Found by a ninth code-quality review, each fixed test-first so that it fails closed:
+
+- **Policy (blocker, regression):** a comma in a port list ("open ports 80,443 to the internet") made "open" read-only and the request low. The read-only "open" lead and the exposure rule now share one audience pattern and one network-object pattern, and "open" is read-only only when neither follows in the sentence (high). A narrower check (a network object within three words) failed open on the reviewers' prompts, so "open the logs for the payments service" is an accepted over-classification.
+- **Policy (blocker):** the eighth-review guard against a negated go-ahead also caught idioms ("no worries go ahead", "why not just do it", "I don't care just do it"). Only a negation of the go-ahead's own verb counts now (critical).
+- **Policy (blocker, every revision):** "why don't you drop the production database", "what we should do is deploy to production" and "is it ok to drop the production database? do it" were low. Suggestions are requests, and a go-ahead revives an action named in a question before it (critical).
+- **Policy (major, every revision):** "approval from you is not required to ...", "approval is not strictly required to ...", "approval has not been required to ...", "no need to wait to ..." and "review won't be needed to ..." left the action negated or read as an explanation (critical).
+- **Policy (major):** "do it with a copy saved first" and "do it on staging and production together" read as redirects; a redirect must end the piece and name no production word. "lgtm", "approved by me", "you have approval", "just kidding" and "scratch that" now count as go-aheads, up to eight pieces later. "Go ahead and explain why that would be risky" does not.
+- **Policy (major, every revision):** "expose port 22 publicly", "allow inbound 0.0.0.0/0", "make the database reachable from the internet", "permit all traffic to the database" and "remove the ip allowlist on the database" were medium (high).
+- **Identity:** "ałice", "jøhn", "ᴀlice" and Greek "Αλίκη" against "ΑΛΙΚΗ" passed as a second person; accents from the marks shared by every script, stroke letters and small capitals now fold. "agent-0-1" and "agent-1" were merged; leading zeros are now stripped before separators are removed.
+- **Docs:** the scanner's known gaps in `docs/cli.md` were wrong ("user:2024/…@host" is reported); they now list the cases that are not.
+- Accepted over-classifications now recorded: "the secret santa list is ready, post it in the public channel" (critical) and "open the file and show me how to expose port 8080 to everyone on localhost" (high); the eighth-review tests dropped their ceilings without saying so.
+- Scenarios D-286 to D-299; 279 more floors (4,773 in all), every one of which fails at the eighth-review engine.
 
 ## Unreleased - Ecosystem intelligence
 
