@@ -125,6 +125,24 @@ class RetierTests(unittest.TestCase):
             before = _snapshot(root)
             self.assertEqual(_run("--root", str(root), "--report", str(root / "out"), "--apply"), 1)
             self.assertEqual(_snapshot(root), before)
+            # A refused apply changed nothing, so it must not leave a record saying it did.
+            self.assertFalse((root / "out" / "applied.json").exists())
+            self.assertFalse((root / "out" / "applied.md").exists())
+
+    def test_apply_keeps_crlf_line_endings(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = _repo(directory)
+            path = root / "skills" / "operations" / "deploy-service" / "SKILL.md"
+            original = path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            path.write_bytes(original)
+            self.assertEqual(_run("--root", str(root), "--report", str(root / "out"), "--apply"), 0)
+            after = path.read_bytes()
+        changed = [
+            (old, new) for old, new in zip(original.split(b"\r\n"), after.split(b"\r\n"), strict=True) if old != new
+        ]
+        self.assertNotIn(b"\n", after.replace(b"\r\n", b""))
+        self.assertEqual(len(changed), 2)
+        self.assertTrue(all(new.startswith((b"  level:", b"  confirmation:")) for _, new in changed))
 
 
 if __name__ == "__main__":

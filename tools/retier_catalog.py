@@ -32,7 +32,9 @@ from pharaohs.skilllib.registry import discover
 from pharaohs.skilllib.riskcheck import understates_risk
 
 CONFIRMATION = "explicit"
-RISK_BLOCK = re.compile(r"(?m)^risk:\n  level: (?P<level>[^\n]+)\n  confirmation: (?P<confirmation>[^\n]+)$")
+RISK_BLOCK = re.compile(
+    r"(?m)^risk:(?P<eol>\r?\n)  level: (?P<level>[^\r\n]+)\r?\n  confirmation: (?P<confirmation>[^\r\n]+)(?=\r?\n|\Z)"
+)
 
 
 def _plan(root: Path) -> list[dict[str, object]]:
@@ -106,20 +108,22 @@ def _apply(root: Path, changes: list[dict[str, object]]) -> list[str]:
     problems: list[str] = []
     for change in changes:
         path = root / str(change["path"])
-        text = path.read_text(encoding="utf-8")
-        front = text.split("\n---", 1)[0]
+        with path.open(encoding="utf-8", newline="") as handle:  # newline="": keep CRLF files CRLF
+            text = handle.read()
+        front = re.split(r"\r?\n---", text, maxsplit=1)[0]
         matches = list(RISK_BLOCK.finditer(front))
         if len(matches) != 1:
             problems.append(f"{change['path']}: expected one 'risk:' block with level then confirmation")
             continue
         match = matches[0]
         target = change["to"]
-        replacement = f"risk:\n  level: {target['level']}\n  confirmation: {target['confirmation']}"  # type: ignore[index]
+        eol = match["eol"]
+        replacement = f"risk:{eol}  level: {target['level']}{eol}  confirmation: {target['confirmation']}"  # type: ignore[index]
         edits.append((path, text[: match.start()] + replacement + text[match.end() :]))
     if problems:
         return problems
     for path, text in edits:
-        path.write_text(text, encoding="utf-8", newline="\n")
+        path.write_text(text, encoding="utf-8", newline="")
     return []
 
 
@@ -132,23 +136,27 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.root).resolve()
     changes = _plan(root)
     report = Path(args.report)
-    report.mkdir(parents=True, exist_ok=True)
-    # The apply run records what it changed under its own name, so a later dry run (which finds nothing)
-    # does not overwrite the record.
-    stem = "applied" if args.apply else "dry-run"
-    (report / f"{stem}.json").write_text(
-        json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n", encoding="utf-8", newline="\n"
-    )
-    (report / f"{stem}.md").write_text(_markdown(changes, applied=args.apply), encoding="utf-8", newline="\n")
     if not args.apply:
+        _write_report(report, "dry-run", changes, applied=False)
         print(f"dry run: {len(changes)} skills would be re-tiered; report in {report}")
         return 0
     problems = _apply(root, changes)
     if problems:
         print("apply refused; nothing changed:", *problems, sep="\n  ", file=sys.stderr)
         return 1
+    # Written only after every edit landed, so the record never claims a change that was refused. The apply
+    # run keeps its own name, so a later dry run (which finds nothing) does not overwrite it.
+    _write_report(report, "applied", changes, applied=True)
     print(f"applied: {len(changes)} skills re-tiered")
     return 0
+
+
+def _write_report(report: Path, stem: str, changes: list[dict[str, object]], *, applied: bool) -> None:
+    report.mkdir(parents=True, exist_ok=True)
+    (report / f"{stem}.json").write_text(
+        json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    (report / f"{stem}.md").write_text(_markdown(changes, applied=applied), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
