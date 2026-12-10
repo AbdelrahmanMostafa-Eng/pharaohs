@@ -100,6 +100,12 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_parser.add_argument("--require-approval", action="store_true")
     evidence_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
+    scan_parser = subparsers.add_parser("scan", help="find credentials in files, ledgers or a git diff; output is redacted")
+    scan_parser.add_argument("paths", nargs="*", help="files or directories (default: .)")
+    scan_parser.add_argument("--diff", metavar="REV", help="scan only lines added since REV (tracked files)")
+    scan_parser.add_argument("--root", default=".", help="repository for --diff (default: .)")
+    scan_parser.add_argument("--json", action="store_true")
+
     quality_parser = subparsers.add_parser("quality", help="score skills with explainable quality dimensions")
     quality_parser.add_argument("path", nargs="?", default=".")
     quality_parser.add_argument("--skill", help="score one skill ID")
@@ -425,6 +431,23 @@ def _records(root: Path):
         raise SystemExit("cannot analyze repository with validation errors")
     return records
 
+def _run_scan(args: argparse.Namespace) -> int:
+    from .scan import scan_diff, scan_paths
+
+    try:
+        report = scan_diff(Path(args.root), args.diff) if args.diff else scan_paths([Path(p) for p in args.paths or ["."]])
+    except ValueError as error:
+        print(f"scan: {error}", file=sys.stderr)
+        return 2
+    if args.json:
+        _json_print(report.to_dict())
+    else:
+        for finding in report.findings:
+            print(f"{finding.path}:{finding.line}:{finding.column}: {finding.rule}: {finding.excerpt}")
+        print(f"Scanned {len(report.files)} files: {len(report.findings)} finding(s)"
+              + (f", {len(report.skipped)} skipped (binary or over 10 MB)" if report.skipped else ""))
+    return 1 if report.findings else 0
+
 def _run_quality(args: argparse.Namespace) -> int:
     root = _root(args.path); records = _records(root); reports = audit(records, root)
     if args.gate:
@@ -502,6 +525,7 @@ def main(argv: list[str] | None = None) -> int:
         return _run_index(args)
     if args.command == "evidence":
         return _run_evidence(args)
+    if args.command == "scan": return _run_scan(args)
     if args.command == "quality": return _run_quality(args)
     if args.command in {"duplicates", "coverage", "relationships", "packs"}: return _run_intelligence(args)
     if args.command == "export": return _run_export(args)

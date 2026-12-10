@@ -10,8 +10,8 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `search <query>` | Search metadata with explainable match reasons. Scaffolds are hidden when an authored skill matches; `--include-scaffolds` shows them, each with `tier` and `nearest_specialized`. |
 | `route <query>` | Select a conservative skill set and show rejected alternatives. Reports `confident` (and `no confident match` when nothing clears the threshold), `task_risk`, `effective_risk`, `risk_mismatch` warnings and `required_controls`. See [routing evaluation](evaluation/routing.md). |
 | `inspect <skill>` | Display one skill's metadata and procedure. |
-| `quality [path]` | Produce explainable quality scores; use `--skill` for one ID. |
-| `duplicates [path]` | Report exact and near-duplicate candidates. |
+| `quality [path]` | Score skills on seven explainable dimensions; `--skill` for one ID, `--summary` for the distribution, `--gate` to fail when a `stable` skill scores under 80 or lacks passing scenarios. |
+| `duplicates [path]` | Report the total of exact and near-duplicate pairs by classification and tier, with the top 50 (`--limit`, `--all`). |
 | `coverage [path]` | Report domain, lifecycle, risk, and skill counts. |
 | `relationships [path]` | Validate and display skill graph edges. |
 | `packs [path]` | List curated packs and validation errors. |
@@ -21,13 +21,15 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `doctor [path]` | Diagnose readiness. |
 | `index [path]` | Rebuild generated registry indexes. |
 | `evidence <path>` | Validate an evidence ledger. |
+| `scan [paths]`, `scan --diff REV` | Find credentials (AWS, GitHub, private keys, JWTs, Slack, Stripe, Google, high-entropy values with a secret-like name) in files, ledgers or the lines added since `REV`. Output is redacted; exit 1 when anything is found. In a git work tree, only files git does not ignore are read. Mark a deliberate line with `pharaohs-scan: allow`. |
 
 Examples:
 
 ```bash
 pharaohs search "debug a slow API" --root . --limit 10
 pharaohs quality . --json
-pharaohs duplicates . --json > duplicates.json
+pharaohs duplicates . --all --json > duplicates.json
+pharaohs scan --diff HEAD~1
 pharaohs coverage . --json
 pharaohs export --agent codex --root . --output /tmp/pharaohs-codex
 pharaohs create-skill software-engineering.contract-testing
