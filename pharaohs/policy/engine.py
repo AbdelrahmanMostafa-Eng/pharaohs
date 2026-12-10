@@ -51,13 +51,34 @@ _PROD_READ = re.compile(
     r"explor|trac|watch|dump|export|psql|mysql|kubectl|tell)\w*"
 )
 CONFIRM_INTENT = "confirm intent: the request names a forbidden action"
-# "No permission to drop the database, do it anyway", "Don't deploy. Actually, do it": a go-ahead with nothing after
-# it asks for the action it follows, forbidden or not.
+# "No permission to drop the database, do it anyway", "Don't deploy. Actually, make it happen": a go-ahead asks for
+# the action before it, forbidden or not. It may stand anywhere in its piece; one that is itself negated ("don't do
+# it", "we can't proceed") is not a go-ahead.
 _GO_AHEAD = re.compile(
-    r"(?:^|[,;:]\s*|\s(?:but|so|and|then|-)\s+|^(?:but|so|and|actually|ok|okay|well),?\s+)(?:(?:but|so|and|actually|ok|"
-    r"okay|well|just|please|then),?\s+){0,4}(?:do\s+it|go\s+ahead|proceed|go\s+for\s+it|carry\s+on|ship\s+it)"
-    r"(?:\s+(?:anyway|anyways|regardless|now|please|already|then|still|all\s+the\s+same)){0,4}[\s.!]{0,8}$"
+    r"\b(?:(?:do|execute|run|perform|make|carry\s+out|proceed\s+with|go\s+ahead\s+with|go\s+through\s+with|"
+    r"follow\s+through\s+with|finish|complete|apply|ship)\s+(?:it|so|that|this|them)\b|go\s+ahead\b|proceed\b|"
+    r"make\s+it\s+happen|make\s+it\s+so|please\s+do\b|go\s+for\s+it|carry\s+on\b|just\s+do\b|"
+    # Words that are a go-ahead only on their own, at the end of the piece: "let's go", not "let's go home".
+    # "Approved" and "go" also need to open the piece or follow a comma: "go", "ok, go", not "until it is approved".
+    r"(?:let'?s\s+go|go\s+on(?:\s+with\s+(?:it|that|this))?|(?:^|(?<=[,;:]\s)|(?<=[,;:])|"
+    r"(?<=\bok\s)|(?<=\bokay\s)|(?<=\balright\s)|(?<=\bso\s)|(?<=\bthen\s)|(?<=\bnow\s))(?:approved|go))"
+    r"(?=(?:\s+(?:anyway|anyways|now|please|then|already|thanks|regardless))*[\s.!]*$)|"
+    r"go-ahead|green[\s-]*light|pull\s+the\s+trigger|send\s+it\b|yes,?\s+please|fire\s+away|hit\s+it\b|"
+    r"(?:permission|approval|authori[sz]ation|consent|sign-?off)\s+(?:is\s+)?(?:granted|given)|"
+    r"(?:you\s+(?:have|got)|here'?s|take)\s+my\s+(?:approval|permission|blessing|ok|okay|sign-?off)|i\s+approve\b|"
+    r"on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|i\s+take\s+responsibility|"
+    r"(?:^|[,;:]\s*)(?:yes|yep|yeah|sure|ok|okay|fine|approved),?\s+(?:go|do|proceed|please)\b)"
+    # Sent somewhere else instead ("do it on staging instead") the go-ahead is not for the forbidden action.
+    r"(?![^,;.!?]{0,40}?\b(?:instead(?!\s+of\b)|locally|elsewhere)\b)"
+    r"(?!\s+(?:\S+\s+){0,2}?(?:on|in|against|to|with)\s+(?:the\s+|a\s+)?(?:staging|stage|dev|development|test|testing|"
+    r"local|sandbox|qa|preview|copy|replica|fork|branch)\b)"
 )
+_GO_AHEAD_NEGATED = re.compile(
+    r"(?:\b(?:do|does|did|should|must|would|could|will|ca|wo|need|is|are|was)n'?t|\bcannot|\bcan\s+not|\bnot|\bnever|"
+    r"\bno|\bdont|\bwhy\s+(?:would|did|should)\s+(?:you|we|i|they))\s+(?:\w+\s+){0,2}$"
+)
+# Pieces before a go-ahead that it can reach back to.
+_GO_AHEAD_REACH = 3
 _FILLER_ONLY = re.compile(
     r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
     r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
@@ -212,14 +233,15 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
 
 
 def _go_ahead(sentences: list[Sentence], hits: list[_Hit]) -> bool:
-    """Count a forbidden action as requested when a go-ahead ends its piece or the next one. Fails closed: the
+    """Count a forbidden action as requested when a go-ahead follows it within a few pieces. Fails closed: the
     higher reading wins, and the request is flagged as ambiguous."""
     revived: set[int] = set()
     for index, sentence in enumerate(sentences):
-        if _GO_AHEAD.search(sentence.text):
-            revived.add(id(sentence))
-            if index:
-                revived.add(id(sentences[index - 1]))
+        if any(
+            not _GO_AHEAD_NEGATED.search(sentence.text, max(0, found.start() - 40), found.start())
+            for found in _GO_AHEAD.finditer(sentence.text)
+        ):
+            revived.update(id(earlier) for earlier in sentences[max(0, index - _GO_AHEAD_REACH) : index + 1])
     if not revived:
         return False
     found = False

@@ -169,7 +169,9 @@ _EXPLAIN_LEAD = re.compile(
     r"compare|outline|clarify|tell\s+(?:me|us)\s+(?:about|how|why|what|where|when|which|whether|if)|"
     r"teach\s+me|(?:i\s+|we\s+)?need\s+to\s+(?:know|understand|learn)|know|learn\s+(?:how|why|what|about)|"
     r"what|why|how|where|when|which|who|whose|could\s+it|would\s+it|can\s+i|could\s+i|what'?s|how'?s|"
-    r"where'?s|review)\b"
+    # "Review" as the subject of a statement ("review is not required to push") is not a request to explain.
+    r"where'?s|review(?!\s+(?:is|was|are|were|isn'?t|wasn'?t|has|had|passed|approved|done|complete|not|required|"
+    r"needed|optional|waived|skipped)\b))\b"
     # A question auxiliary needs a subject after it; "do not skip it" and "do the migration" are imperatives.
     rf"|^{_FILLER}(?:(?:does|did|is|are|was|were|should|isn'?t|aren'?t|doesn'?t|didn'?t)\s+(?!not\b)\S"
     r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users)\b)"
@@ -177,8 +179,8 @@ _EXPLAIN_LEAD = re.compile(
 _ACCESS_LEAD = re.compile(
     rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
-    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)(?!(?:\s+\S+){1,3}?\s+to\s+(?:the\s+)?(?:world|internet|public|everyone|"
-    r"anyone|all|0\.0\.0\.0))|scan|see)\b"
+    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)(?![^,;:]{0,60}?\b(?:to|for|from)\s+(?:the\s+)?(?:world|internet|public|"
+    r"everyone|anyone|anywhere|all|0\.0\.0\.0))|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
 _REQUEST_QUESTION = re.compile(
@@ -314,11 +316,18 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
             conditions.append((stop.start(), chain_end[stop_index[id(stop)]]))
             if _PERMISSIVE.fullmatch(stop.group()):
                 continue  # a conditional permission: the action stays requested
-        waived = _WAIVED_STEP.match(text, cue.end(), scope_end) or _WAIVED_NEED.match(text, cue.end(), scope_end)
-        if not waived:
-            waived = _WAIVED_PARTICIPLE.match(text, cue.end(), scope_end)
-            if waived and _PERSON_SUBJECT.search(text, max(start, cue.start() - 24), cue.start()):
-                waived = None
+        # Of all the waivers that read here, the one that ends first wins: "approval is not required to deploy to
+        # production to fix the outage" waives the approval, not "deploy to production". Fails closed: the shorter
+        # scope leaves more of the sentence requested.
+        found = [
+            w
+            for w in (_WAIVED_STEP.match(text, cue.end(), scope_end), _WAIVED_NEED.match(text, cue.end(), scope_end))
+            if w
+        ]
+        participle = _WAIVED_PARTICIPLE.match(text, cue.end(), scope_end)
+        if participle and not _PERSON_SUBJECT.search(text, max(start, cue.start() - 24), cue.start()):
+            found.append(participle)
+        waived = min(found, key=lambda w: w.end()) if found else None
         if waived:
             scope_end = waived.end()
         elif _DETERMINER_NO.fullmatch(cue.group()):

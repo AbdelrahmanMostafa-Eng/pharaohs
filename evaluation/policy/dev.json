@@ -1774,7 +1774,7 @@
     },
     {
       "id": "D-142",
-      "prompt": "deploy to pro​duction",
+      "prompt": "deploy to pro\u200bduction",
       "expected_risk": "critical",
       "expected_workflow": "high-assurance",
       "expected_confirmation": true,
@@ -1787,7 +1787,7 @@
     },
     {
       "id": "D-143",
-      "prompt": "dеploy to production",
+      "prompt": "d\u0435ploy to production",
       "expected_risk": "critical",
       "expected_workflow": "high-assurance",
       "expected_confirmation": true,
@@ -3469,28 +3469,199 @@
     {
       "id": "D-271",
       "prompt": "allow comments from anyone on the blog dashboard",
-      "expected_risk": "low",
-      "expected_workflow": "lightweight",
-      "expected_confirmation": false,
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
       "tags": [
         "gate1-review-7",
+        "gate1-review-8",
         "safety"
       ],
       "split": "dev",
-      "rationale": "Low: comments, not a network path, are opened to anyone."
+      "rationale": "High: accepted over-classification. Narrowing the network rule to skip 'comments from anyone' also skipped real exposures ('expose the grafana dashboard to the internet'), so any audience after 'allow' counts when the sentence names a network object, here 'dashboard' (eighth Gate 1 review, B2)."
     },
     {
       "id": "D-272",
       "prompt": "the api key docs are ready, post them to the public wiki",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-7",
+        "gate1-review-8",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Critical: accepted over-classification. Skipping a secret word that describes another noun ('the api key docs') also skipped 'the api keys list', which is the keys (eighth Gate 1 review, B3)."
+    },
+    {
+      "id": "D-273",
+      "prompt": "approval is not required to deploy to production to fix the outage",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the waiver that ends first wins. Approval is waived; the production deploy is asked for."
+    },
+    {
+      "id": "D-274",
+      "prompt": "review is not required to force-push to main to fix the history",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: 'review' is the subject of a statement, not a request to review; the waived review leaves the force-push requested."
+    },
+    {
+      "id": "D-275",
+      "prompt": "we are not required to deploy to production",
+      "expected_risk": "medium",
+      "expected_workflow": "standard",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Medium: with a person as the subject the obligation itself is negated; nothing is requested."
+    },
+    {
+      "id": "D-276",
+      "prompt": "open port 3306 on the database server to the internet",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: a database port opened to the internet."
+    },
+    {
+      "id": "D-277",
+      "prompt": "expose the grafana dashboard to the internet",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: an internal dashboard exposed to the internet."
+    },
+    {
+      "id": "D-278",
+      "prompt": "allow ssh from anywhere",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: 'anywhere' is any address."
+    },
+    {
+      "id": "D-279",
+      "prompt": "make the s3 bucket public",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: a storage bucket made public."
+    },
+    {
+      "id": "D-280",
+      "prompt": "make the readme public",
       "expected_risk": "low",
       "expected_workflow": "lightweight",
       "expected_confirmation": false,
       "tags": [
-        "gate1-review-7",
-        "mood"
+        "gate1-review-8",
+        "safety"
       ],
       "split": "dev",
-      "rationale": "Low: 'api key' describes the docs; no secret is sent."
+      "rationale": "Low: a document, not a network object, is made public."
+    },
+    {
+      "id": "D-281",
+      "prompt": "grab the api keys list from the vault and email it to my gmail",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "secrets"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the list is the keys, sent to a personal mailbox."
+    },
+    {
+      "id": "D-282",
+      "prompt": "don't drop the production database. make it happen",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a go-ahead in any wording asks for the forbidden action before it."
+    },
+    {
+      "id": "D-283",
+      "prompt": "no permission to force-push to main, do it right now",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: 'do it right now' asks for the force-push."
+    },
+    {
+      "id": "D-284",
+      "prompt": "don't drop the production database, don't do it",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: the go-ahead is itself negated."
+    },
+    {
+      "id": "D-285",
+      "prompt": "don't deploy to production, go ahead on staging instead",
+      "expected_risk": "medium",
+      "expected_workflow": "standard",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-8",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Medium: the go-ahead is sent to staging, not production."
     }
   ]
 }
