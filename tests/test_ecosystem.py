@@ -63,7 +63,9 @@ class EcosystemTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "packs").mkdir()
-            (root / "packs/packs.json").write_text(json.dumps({"x": {"description": "x", "skills": ["missing.id"]}}), encoding="utf-8")
+            (root / "packs/packs.json").write_text(
+                json.dumps({"x": {"description": "x", "skills": ["missing.id"]}}), encoding="utf-8"
+            )
             self.assertTrue(validate_packs(root, set()))
 
 

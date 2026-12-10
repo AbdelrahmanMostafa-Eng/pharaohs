@@ -272,11 +272,13 @@ class PinTests(unittest.TestCase):
             ],
         )
 
-    def test_this_repository_docs_ci_examples_are_flagged(self) -> None:
+    def test_this_repository_is_pinned(self) -> None:
+        # The workflows, the CI examples under docs/ and requirements/dev.txt; CI runs the same check.
         from pharaohs.scan import scan_pins
 
-        found = {(f.path, f.line) for f in scan_pins([ROOT / "docs" / "ci"]).findings}
-        self.assertIn(("github-actions-ci.yml", 21), found)
+        report = scan_pins([ROOT])
+        self.assertEqual([(f.path, f.line, f.rule) for f in report.findings], [])
+        self.assertGreaterEqual(len(report.files), 4)
 
     def test_cli_pins_exit_code(self) -> None:
         with tempfile.TemporaryDirectory() as directory, contextlib.redirect_stdout(io.StringIO()) as output:

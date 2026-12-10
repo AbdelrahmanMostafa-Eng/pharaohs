@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install the package and pinned development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements/dev.txt
+          python -m pip install -e .
+
+      - name: Lint (ruff)
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+
+      - name: Type check (mypy --strict)
+        run: python -m mypy --strict pharaohs
+
+      - name: Tests with the coverage gate (EncodingWarning is an error)
+        run: |
+          python -X warn_default_encoding -W error::EncodingWarning -m coverage run -m unittest discover -s tests
+          python -m coverage report
+
+      - name: Validate the repository
+        run: pharaohs validate .
+
+      - name: Policy evaluation (make evaluate)
+        run: pharaohs evaluate evaluation/scenarios.json evaluation/policy/dev.json evaluation/policy/probes.json --min-agreement 0.95 --max-under 0
+
+      - name: Routing evaluation (dev set)
+        run: pharaohs evaluate --routing evaluation/routing/dev.json --root . --min-recall 0.9 --min-no-match 0.9
+
+      - name: Quality gate for stable skills
+        run: pharaohs quality . --gate
+
+      - name: Diagnostics
+        run: pharaohs doctor .
+
+      - name: Registry is fresh
+        run: |
+          pharaohs index .
+          git diff --exit-code -- registry/
+
+      - name: Secret scan and dependency pins
+        run: |
+          pharaohs scan .
+          pharaohs scan --pins .
+
+      - name: Build the wheel and install it in a clean environment
+        run: |
+          python -m pip wheel --no-deps . -w dist
+          python tools/install_smoke.py "dist/pharaohs-*.whl"

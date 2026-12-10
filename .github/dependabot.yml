@@ -1,0 +1,18 @@
+# Proposes updates for the pinned GitHub Actions (commit SHAs) and development tools (==).
+# The runtime has no dependencies.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /requirements
+    schedule:
+      interval: weekly
+    groups:
+      dev-tools:
+        patterns: ["*"]
