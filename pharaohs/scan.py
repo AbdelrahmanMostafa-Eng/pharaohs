@@ -174,12 +174,14 @@ RULES: tuple[Rule, ...] = (
     Rule(
         "connection-string-password",
         "password in a connection string",
-        # A host, a port and a path ("cdn.example.net:443/npm/pkg@1.2", "localhost:3000/a@b") is not
-        # user:password@host. Only a host-like name (a dot, or localhost) before the port is excluded, so
-        # "user:12345/..." and ":443/..." are still read as passwords.
+        # A host, a port and a path ("cdn.example.net:443/npm/pkg@1.2", "registry:5000/team/node@sha256:...") is
+        # not user:password@host. It is excluded when the name before the port looks like a host (a dot, or
+        # localhost) or the path has a second "/" before the "@"; "user:12345/..." and ":443/..." are still read
+        # as passwords.
         re.compile(
             r"(?i)\b[a-z][a-z0-9+.-]{1,20}://"
             r"(?!(?:[^\s:/@'\".]{0,64}+\.[^\s:/@'\"]{0,64}+|localhost):\d{1,5}/)"
+            r"(?![^\s:/@'\"]{0,64}+:\d{1,5}/[^\s/@'\"]{0,128}+/)"
             r"[^\s:/@'\"]{0,64}:([^\s@'\"]{6,128})@[^\s/'\"]"
         ),
         group=1,
@@ -502,6 +504,12 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
         raise ValueError(
             "scan --diff compares one revision with the working tree; a range such as A..B is not supported"
         )
+    # Resolve to one commit: forms such as "HEAD^!" or "HEAD^-" name a range without "..", and git refuses them here.
+    try:
+        commit = _git_output(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{revision}^{{commit}}")
+    except ValueError:
+        raise ValueError(f"scan --diff needs one commit, and {revision!r} does not name one") from None
+    revision = commit.decode("ascii").strip()
     # The top level as a path relative to ``root``: Git for Windows can print --show-toplevel as /c/...
     cdup = os.fsdecode(_git_output(root, "rev-parse", "--show-cdup").rstrip(b"\r\n"))
     top = root / cdup if cdup else root

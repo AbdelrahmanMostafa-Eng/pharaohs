@@ -625,9 +625,14 @@ class ThirdReviewTests(unittest.TestCase):
 
     def test_a_failed_git_command_is_named_in_the_error(self) -> None:
         """N8: the message said "git -c failed" for a diff error."""
+        from pharaohs.scan import _git_output
+
         with tempfile.TemporaryDirectory() as directory:
             root = _git_repo(directory)
             with self.assertRaisesRegex(ValueError, r"^git diff failed"):
+                _git_output(root, "-c", "core.quotePath=false", "diff", "--no-such-option")
+            # A revision that names no commit is reported as such before any diff runs.
+            with self.assertRaisesRegex(ValueError, "does not name one"):
                 scan_diff(root, "no-such-revision")
 
     def test_excerpts_cannot_forge_output_lines(self) -> None:
@@ -731,6 +736,37 @@ class FourthReviewTests(unittest.TestCase):
             _git(root, "config", "diff.interHunkContext", "10")
             report = scan_diff(root, "HEAD")
         self.assertEqual([(f.path, f.line) for f in report.findings], [("app.txt", 5)])
+
+
+class FifthReviewTests(unittest.TestCase):
+    """Findings of the fifth Gate 1 review. Each one failed before its fix."""
+
+    def test_a_single_label_host_with_a_port_and_path_is_not_a_password(self) -> None:
+        """N4: only dotted hosts and localhost were excluded, so internal hosts were flagged."""
+        for url in (
+            "http://verdaccio:4873/npm/left-pad@1.3.0",
+            "docker://registry:5000/team/node@sha256:0f3c",
+            "pip install git+https://gitea:3000/org/repo.git@v1.2.3",
+            "curl http://api:8080/users/jane@example.com",
+            "go get https://goproxy:8080/mod/pkg@v1.2.3",
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(scan_text(url + "\n", "x"), [])
+        tail = "".join(_RNG.choice(_ALNUM) for _ in range(14))
+        self.assertEqual(len(scan_text("url = redis://:" + "443/" + tail + "@cache:6379\n", "x")), 1)
+
+    def test_revision_forms_that_name_a_range_are_refused(self) -> None:
+        """N5: "HEAD^!" and "HEAD^-" are ranges without "..", and binary files were read from the working tree."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            for number in (1, 2):
+                (root / "f.txt").write_text(f"{number}\n", encoding="utf-8", newline="\n")
+                _git(root, "add", ".")
+                _git(root, "commit", "-q", "-m", str(number))
+            for revision in ("HEAD^!", "HEAD^-", "HEAD^-1", "HEAD^@"):
+                with self.subTest(revision=revision), self.assertRaises(ValueError):
+                    scan_diff(root, revision)
+            self.assertEqual(scan_diff(root, "HEAD~1").findings, [])
 
 
 if __name__ == "__main__":
