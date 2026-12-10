@@ -27,6 +27,7 @@ ALLOWED_PATHS = (
 # Lines where the old name is data with a meaning of its own.
 ALLOWED_LINES = (
     re.compile(r"migration_source\W{0,4}aegisforge-v0\.1"),
+    re.compile(r"^LEGACY_NAME = \"aegisforge\"$"),  # the single constant that holds the old name
     re.compile(r"^aegisforge = \"pharaohs\._legacy:main\"$"),
     re.compile(r"^include = \[\"pharaohs\*\", \"aegisforge\*\"\]$"),
 )
@@ -136,7 +137,7 @@ class LegacyFormatTests(unittest.TestCase):
 class StrayNameTests(unittest.TestCase):
     def test_old_name_appears_only_where_allowed(self) -> None:
         tracked = subprocess.run(
-            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True
         ).stdout.split("\0")
         offenders: list[str] = []
         for relative in filter(None, tracked):
