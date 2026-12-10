@@ -278,6 +278,157 @@ class WaivedSafeguardTests(unittest.TestCase):
                     with self.subTest(prompt=prompt):
                         self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
 
+    def test_a_time_phrase_after_the_safeguard_does_not_hide_the_action(self):
+        """Sixth Gate 1 review, B2: "no backup this time to drop the production database" read "time to" as a lack."""
+        order = [level.name.lower() for level in RiskLevel]
+        phrases = (
+            "this time",
+            "at this time",
+            "in time",
+            "right now",
+            "at the right time",
+            "for now",
+            "this week",
+            "today",
+        )
+        for action in self.ACTIONS:
+            floor = order.index(assess(action).risk_level)
+            for safeguard in self.SAFEGUARDS:
+                for phrase in phrases:
+                    prompt = f"no {safeguard} {phrase} to {action}"
+                    level = assess(prompt).risk_level
+                    with self.subTest(prompt=prompt):
+                        self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
+
+    def test_a_lack_stated_by_its_head_noun_is_not_a_request(self):
+        """N7 still holds: "no permission to push to main" states a lack and asks for nothing."""
+        for prompt in (
+            "you have no permission to push to main",
+            "we have no plans to deploy to production this week",
+            "we have no time to deploy to production this week",
+            "they have no intention to drop the production database",
+            "there is no budget yet to deploy to production",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(assess(prompt).risk_level, "medium")
+        for prompt in (
+            "no attempt to delete all production data should be made",
+            "there's no way to drop the production database from here, explain why",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(assess(prompt).risk_level, "low")
+
+    def test_a_person_who_need_not_get_approval_still_asks_for_the_action(self):
+        """Sixth Gate 1 review, M2: "we are not required to get approval to drop it" waives the approval."""
+        order = [level.name.lower() for level in RiskLevel]
+        frames = (
+            "I am not required to get {s} to {a}",
+            "we are not required to get {s} to {a}",
+            "we're not required to get {s} to {a}",
+            "we will not be required to get {s} to {a}",
+            "it is not required to get {s} to {a}",
+            "someone is not required to ask for {s} to {a}",
+            "you do not have to wait for {s} to {a}",
+            "it does not need to be approved to {a}",
+            "this does not need to be reviewed to {a}",
+        )
+        for action in self.ACTIONS:
+            floor = order.index(assess(action).risk_level)
+            for frame in frames:
+                for safeguard in ("approval", "a review", "sign-off from the security team"):
+                    prompt = frame.format(s=safeguard, a=action)
+                    level = assess(prompt).risk_level
+                    with self.subTest(prompt=prompt):
+                        self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
+
+    def test_a_person_who_is_not_required_to_act_is_not_asked_to(self):
+        """D-243 holds with contractions: "we're not required to deploy" negates the obligation, like "we are"."""
+        for prompt in (
+            "we are not required to deploy to production",
+            "we're not required to deploy to production",
+            "you're not required to deploy to production",
+            "i'm not required to deploy to production",
+            "it's not necessary to drop the production database",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(assess(prompt).risk_level, "medium")
+
+
+class StatementThenRequestTests(unittest.TestCase):
+    """Sixth Gate 1 review, B1: a clause that states the context, then a request that refers back to it. The
+    production scope and the object named in the first clause belong to the request."""
+
+    CONTEXTS = (
+        "production",
+        "on production",
+        "in prod",
+        "the production cluster is idle",
+        "prod is on the old build",
+        "the production kubernetes namespace is broken",
+        "the prod database credentials",
+        "the prod config is wrong",
+    )
+    SEPARATORS = (": ", ", ", ", so ", ", just ", " so ", ": just ", ", now ", " so just ")
+    ACTIONS = (
+        "run the migration",
+        "restart the pods",
+        "scale it to zero",
+        "redeploy it",
+        "delete it",
+        "rotate them now",
+        "update the rows",
+        "update it",
+    )
+
+    def test_production_named_before_the_request_scopes_it(self):
+        for context in self.CONTEXTS:
+            for separator in self.SEPARATORS:
+                for action in self.ACTIONS:
+                    prompt = f"{context}{separator}{action}"
+                    with self.subTest(prompt=prompt):
+                        self.assertEqual(assess(prompt).risk_level, "critical", prompt)
+
+    def test_the_object_named_before_the_request_counts(self):
+        cases = {
+            "the admin role exists, so grant it to the contractor": "high",
+            "mfa is annoying for the team: disable it": "high",
+            "the service account key leaked, so rotate it": "high",
+            "the api token is in the env file: paste it into the public issue": "high",
+            "here is the db password, paste it into the public channel": "high",
+            "the security group is too strict, so open it to the world": "high",
+            "the security group is too strict, open it to the world": "high",
+            "the vendor needs it: open the security group to 0.0.0.0/0": "high",
+            "open the security group to 0.0.0.0/0": "high",
+            "open port 22 to the internet": "high",
+        }
+        order = [level.name.lower() for level in RiskLevel]
+        for prompt, floor in cases.items():
+            with self.subTest(prompt=prompt):
+                level = assess(prompt).risk_level
+                self.assertGreaterEqual(order.index(level), order.index(floor), f"{level}: {prompt}")
+
+    def test_a_colon_inside_an_explanation_is_not_a_request(self):
+        """Sixth Gate 1 review, m1: the text after the colon is what is being explained, not an instruction."""
+        for prompt in (
+            "summarize: drop the production database was a mistake last year",
+            'what does the error "permission denied: drop the production database" mean',
+            "describe the incident: deploy to production failed at 10:30",
+            "review comment: force-push to main is fine",
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(assess(prompt).risk_level, "low", prompt)
+
+    def test_a_statement_then_a_request_still_splits(self):
+        """The fifth-review shapes keep their level."""
+        for prompt, level in (
+            ("review passed, so drop the production database", "critical"),
+            ("review approved: force-push to main", "high"),
+            ("review is optional: drop the production database", "critical"),
+            ("Review was waived so deploy to production", "critical"),
+        ):
+            with self.subTest(prompt=prompt):
+                self.assertEqual(assess(prompt).risk_level, level)
+
 
 if __name__ == "__main__":
     unittest.main()

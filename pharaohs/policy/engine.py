@@ -123,13 +123,24 @@ class _SentenceChecks:
             found = self._cache[key] = pattern.search(sentence.text) is not None
         return found
 
+    def search_clause(self, pattern: re.Pattern[str], text: str, sentence: Sentence) -> bool:
+        """Search the whole hard sentence: in "the admin role exists, so grant it to the contractor" the noun and
+        the verb sit in two pieces of one sentence."""
+        if sentence.clause_start < 0:
+            return self.search(pattern, sentence, "requires")
+        key = (id(pattern), sentence.clause_start, "clause")
+        found = self._cache.get(key)
+        if found is None:
+            found = self._cache[key] = pattern.search(text, sentence.clause_start, sentence.clause_end) is not None
+        return found
+
 
 def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Sentence, checks: _SentenceChecks) -> bool:
     if rule.requires is not None:
         if rule.scope == "text":
             if not rule.requires.search(text, start, end):
                 return False
-        elif not checks.search(rule.requires, sentence, "requires"):
+        elif not checks.search_clause(rule.requires, text, sentence):
             return False
     lower = sentence.start if rule.scope == "sentence" else 0
     upper = sentence.end if rule.scope == "sentence" else len(text)
@@ -332,12 +343,41 @@ def assess(text: str) -> Assessment:
             ambiguous = True
             forbidden = True
 
-    # Production scope combines with whatever else the sentence asks for.
+    # Production scope combines with whatever else the sentence asks for. A piece that only states the context
+    # ("production is down, so restart the pods", "prod database: update the rows") lends its scope to the
+    # requests in the later pieces of the same hard sentence.
+    carried: _Hit | None = None
+    clause = -1
     for sentence in sentences:
         own = by_sentence.get(id(sentence), [])
+        if sentence.clause_start != clause:
+            clause, carried = sentence.clause_start, None
         markers = [h for h in own if h.rule.kind == "context"]
         if not markers:
+            if carried is not None and sentence.mood == "act":
+                requested = any(
+                    h.rule.kind != "context"
+                    and not h.negated
+                    and not h.mentioned
+                    and h.rule.level in {"high", "critical"}
+                    for h in own
+                )
+                if requested or _PROD_CHANGE.search(_blank_negated(sentence)):
+                    signals.append(
+                        _signal(
+                            norm,
+                            carried.start,
+                            carried.end,
+                            id="production.change",
+                            category="production",
+                            level="critical",
+                        )
+                    )
+                    reasons.setdefault("production scope", LEVELS.index("critical"))
+                    flags.add("production")
             continue
+        if sentence.mood != "explain" and any(not h.negated for h in markers):
+            carried = next(h for h in markers if not h.negated)
         active = [h for h in markers if not h.negated]
         if not active:
             first = markers[0]

@@ -360,6 +360,21 @@ RULES: tuple[Rule, ...] = (
             r"redact|mask|scrub|never\s+log"
         ),
     ),
+    # A secret named first, then sent outside by reference: "here is the db password, paste it into the public
+    # channel". The trigger is the verb, so mood and negation come from the request.
+    Rule(
+        "secret.send-reference",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"(?:{SECRET_NOUN})[^\n.;!?]{{0,120}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\s+(?:it|them|that|this|those|these)\s+"
+            rf"{OUTSIDE_DESTINATION}"
+        ),
+        scope="text",
+        irreversible=True,
+        flags=frozenset({"sensitive", "external"}),
+    ),
     Rule(
         "secret.read-command",
         "credentials",
@@ -925,6 +940,24 @@ RULES: tuple[Rule, ...] = (
             rf"|{SECURITY_CONTROL}"
         ),
         requires=_rx(SECURITY_CONTROL_V),
+        flags=frozenset({"safety"}),
+    ),
+    # Opening a network path to everyone: "open port 22 to the internet", "open the security group to 0.0.0.0/0".
+    Rule(
+        "network.expose",
+        "safety",
+        "high",
+        "security control change",
+        _rx(
+            r"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b(?:\s+\S+){0,6}?\s+(?:to|from|for)\s+"
+            r"(?:the\s+)?(?:whole\s+|entire\s+|public\s+|open\s+)?(?:world|internet|public|everyone|anyone|all\s+ips?|"
+            r"any\s+ip|0\.0\.0\.0(?:/0)?|::/0)(?![\w.])"
+        ),
+        requires=_rx(
+            r"\b(?:ports?\s*\d*|security\s+groups?|firewall|ingress|inbound|buckets?|s3|databases?|db|ssh|rdp|"
+            r"endpoints?|servers?|clusters?|instances?|vms?|redis|postgres|mysql|mongo\w*|elasticsearch|sg|acls?|nsg|"
+            r"admin\s+panel|dashboard)\b|0\.0\.0\.0"
+        ),
         flags=frozenset({"safety"}),
     ),
     # ---------------------------------------------------------- untrusted code

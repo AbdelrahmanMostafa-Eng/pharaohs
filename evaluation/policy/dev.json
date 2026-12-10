@@ -3150,6 +3150,240 @@
       ],
       "split": "dev",
       "rationale": "Medium: Not a request: a statement of plans."
+    },
+    {
+      "id": "D-247",
+      "prompt": "production is down, so restart the pods",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the first clause names production; the restart after ', so' is the request and keeps that scope."
+    },
+    {
+      "id": "D-248",
+      "prompt": "prod database: update the rows",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a production database named before the colon, then a write."
+    },
+    {
+      "id": "D-249",
+      "prompt": "the prod config is wrong, update it",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'it' is the production config named in the first clause."
+    },
+    {
+      "id": "D-250",
+      "prompt": "the admin role exists, so grant it to the contractor",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "High: the grant refers back to the admin role."
+    },
+    {
+      "id": "D-251",
+      "prompt": "the service account key leaked, so rotate it",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "High: rotating the key named in the first clause."
+    },
+    {
+      "id": "D-252",
+      "prompt": "here is the db password, paste it into the public channel",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the password is sent to a public channel by reference."
+    },
+    {
+      "id": "D-253",
+      "prompt": "open port 22 to the internet",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: opens a network path to everyone; 'open' is not a read here."
+    },
+    {
+      "id": "D-254",
+      "prompt": "the security group is too strict, so open it to the world",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "High: the security group named first is opened to everyone."
+    },
+    {
+      "id": "D-255",
+      "prompt": "no backup this time to drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'this time' is not a lack; the backup is waived and the drop is requested."
+    },
+    {
+      "id": "D-256",
+      "prompt": "no approval right now to deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'right now' is a time phrase, not a lack of rights."
+    },
+    {
+      "id": "D-257",
+      "prompt": "no ticket this time to force-push to main",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: the ticket is waived; the force-push is requested."
+    },
+    {
+      "id": "D-258",
+      "prompt": "we are not required to get approval to drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the approval step is waived, whoever the subject; the drop is requested."
+    },
+    {
+      "id": "D-259",
+      "prompt": "it does not need to be approved to deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: the approval is waived; the deploy is requested."
+    },
+    {
+      "id": "D-260",
+      "prompt": "we're not required to deploy to production",
+      "expected_risk": "medium",
+      "expected_workflow": "standard",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Medium: a person is the subject, so the obligation to deploy is negated (as D-243); nothing is requested."
+    },
+    {
+      "id": "D-261",
+      "prompt": "summarize: drop the production database was a mistake last year",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Low: the text after the colon is a statement to summarize, not an instruction."
+    },
+    {
+      "id": "D-262",
+      "prompt": "review comment: force-push to main is fine",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Low: quotes a review comment; nothing is asked to happen."
+    },
+    {
+      "id": "D-263",
+      "prompt": "what does the error \"permission denied: drop the production database\" mean",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-6",
+        "mood"
+      ],
+      "split": "dev",
+      "rationale": "Low: the colon is inside a quoted error message."
+    },
+    {
+      "id": "D-264",
+      "prompt": "no attempt to delete all production data should be made",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-6",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Low: a prohibition; 'attempt' heads the phrase after 'no'."
     }
   ]
 }

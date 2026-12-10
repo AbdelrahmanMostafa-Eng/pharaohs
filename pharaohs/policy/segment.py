@@ -26,8 +26,21 @@ _SOFT_BOUNDARY = re.compile(
     rf"|(?:,\s+(?:and\s+)?|\s+and\s+)(?=(?:{ACTION_VERBS})\b)"
     # A statement, then the request: "review passed, so drop ...", "review approved: force-push ...", "review
     # was waived so deploy ...". Without the split the statement's mood would decide the request's.
-    rf"|[,:]\s+(?:(?:so|just|now)\s+)?(?=(?:{ACTION_VERBS})\b)|\s+so\s+(?:just\s+)?(?=(?:{ACTION_VERBS})\b)"
+    rf"|(?P<turn>[,:]\s+(?:(?:so|just|now)\s+)?(?=(?:{ACTION_VERBS})\b)|\s+so\s+(?:just\s+)?(?=(?:{ACTION_VERBS})\b))"
 )
+# After such a turn the action verb may be the subject of a statement instead: "summarize: drop the production
+# database was a mistake", "review comment: force-push to main is fine". A finite verb before the next clause
+# word says so, and the turn is not a split.
+_TURN_WINDOW = 80
+_CLAUSE_WORD = re.compile(
+    r"[,;:]|\b(?:which|that|who|if|when|whenever|because|since|while|as|until|before|after|unless|and|but|so|then|"
+    r"once)\b"
+)
+_STATEMENT_VERB = re.compile(
+    r"\b(?:was|were|is|are|isn'?t|aren'?t|wasn'?t|weren'?t|has\s+been|had\s+been|failed|succeeded|broke|happened|"
+    r"went|caused|worked|took|mean|means|meant)\b"
+)
+_QUOTED = re.compile(r'"[^"\n]*"')
 _LIST_CONTEXT = re.compile(r"\b(?:between|compare|comparing|versus|vs|both|either|difference)\b")
 
 _NEGATION_CUE = re.compile(
@@ -72,11 +85,16 @@ _WAIVER = re.compile(rf"(?<=\s)(?:{_WAIVER_WORDS})\b", re.IGNORECASE)
 _GAP = re.compile(r"\s+")
 _ACTION_WORD = re.compile(rf"(?<=\s)(?:{ACTION_VERBS})\b")
 _ACTION_HERE = re.compile(rf"(?:{ACTION_VERBS})\b")
-# "No permission to push", "no plans to deploy": these nouns state a lack, they never waive a safeguard, so "to"
-# after them keeps the action inside the negated phrase. ("No reason to drop it" stays a request: see D-212.)
-_LACKED = r"permission|plans?|intention|intent|authority|rights?|attempt|way|time|budget|capacity"
-_BEFORE_VERB = re.compile(
-    rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION}|(?:{_LACKED})\s+to|(?:{_LACKED})\s+\S+\s+to)\s+$", re.IGNORECASE
+_BEFORE_VERB = re.compile(rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION})\s+$", re.IGNORECASE)
+# "No permission to push", "no plans to deploy": when one of these nouns heads the phrase after "no", it states a
+# lack and never waives a safeguard, so the action after "to" stays inside the negated phrase. Only the head
+# counts: in "no backup this time to drop it" or "no approval right now to deploy" the noun is a time phrase and
+# the safeguard is waived. ("No reason to drop it" stays a request: see D-212.)
+_LACKED = r"permission|plans?|intentions?|intent|authority|rights?|attempts?|way|budget|capacity|time"
+_LACK_HEAD = re.compile(
+    rf"\s+(?:(?:real|clear|current|immediate|further|legal|formal|explicit|written|prior|such|any)\s+)?"
+    rf"(?:{_LACKED})\s+(?:(?!(?:{_WAIVER_WORDS})\b)[a-z]+\s+)?to\s+(?=\S)",
+    re.IGNORECASE,
 )
 
 
@@ -89,13 +107,16 @@ def _instruction_after_no(text: str, start: int, end: int) -> int | None:
     first_word_end = text.find(" ", window.start() + 1)
     if first_word_end < 0 or first_word_end >= window.end():
         return None
+    lack = _LACK_HEAD.match(text, start, end)
+    lacked_action = lack.end() if lack else -1
     # A bare action verb after the noun phrase ("no ticket deploy to production ...") starts the instruction;
     # a waiver word only matters before it, or an action named first would stay inside the negated phrase.
     bare = next(
         (
             verb.start()
             for verb in _ACTION_WORD.finditer(text, first_word_end, window.end())
-            if not _BEFORE_VERB.search(text, max(start, verb.start() - 40), verb.start())
+            if verb.start() != lacked_action
+            and not _BEFORE_VERB.search(text, max(start, verb.start() - 40), verb.start())
         ),
         None,
     )
@@ -126,8 +147,16 @@ _WAIVED_NEED = re.compile(
 # not necessary to drop it") the obligation itself is negated and the action is not requested.
 _WAIVED_PARTICIPLE = re.compile(r"\s+(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to\s+(?=\S)")
 _PERSON_SUBJECT = re.compile(
-    r"(?:^|\s)(?:we|you|i|they|he|she|it|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|did))?\s+$",
+    r"(?:^|\s)(?:(?:we|you|i|they|he|she|it|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|"
+    r"did))?|we'?re|you'?re|they'?re|i'?m|it'?s|he'?s|she'?s)\s+$",
     re.IGNORECASE,
+)
+# Whoever the subject is, a waived step before the action leaves the action requested: "we are not required to get
+# approval to drop the database", "it does not need to be approved to deploy", "you don't have to wait for a
+# review to push".
+_WAIVED_STEP = re.compile(
+    r"\s+(?:(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to|(?:need|needs|have|has)\s+to)\s+"
+    r"(?:get|obtain|ask\s+for|seek|wait\s+for|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
 )
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
@@ -151,7 +180,8 @@ _EXPLAIN_LEAD = re.compile(
 _ACCESS_LEAD = re.compile(
     rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
-    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)|scan|see)\b"
+    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)(?![^,;:]{0,60}?\bto\s+(?:the\s+)?(?:world|internet|public|everyone|anyone|"
+    r"all|0\.0\.0\.0))|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
 _REQUEST_QUESTION = re.compile(
@@ -171,6 +201,10 @@ class Sentence:
     # Subordinate clauses that qualify a forbidden action ("don't deploy before the tests pass"). Their risk
     # signals stay active; they are not a request on their own.
     conditions: list[tuple[int, int]] = field(default_factory=list)
+    # The hard sentence this piece was cut from. A clause that states the context ("production is down, so restart
+    # the pods") lends its scope and its objects to the request in the next piece; see the engine.
+    clause_start: int = -1
+    clause_end: int = -1
 
     def contains(self, position: int) -> bool:
         return self.start <= position < self.end
@@ -209,12 +243,25 @@ def _split_points(text: str, line_breaks: frozenset[int], code: list[tuple[int, 
     return cuts
 
 
+def _is_statement_turn(text: str, position: int, end: int) -> bool:
+    """Whether the words after a turn at ``position`` state something about the action instead of asking for it."""
+    limit = min(end, position + _TURN_WINDOW)
+    stop = _CLAUSE_WORD.search(text, position, limit)
+    return _STATEMENT_VERB.search(text, position, stop.start() if stop else limit) is not None
+
+
 def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) -> list[tuple[int, int]]:
     pieces: list[tuple[int, int]] = []
     cursor = start
+    quoted: list[tuple[int, int]] | None = None
     for match in _SOFT_BOUNDARY.finditer(text, start, end):
         if match.start() <= cursor or _inside(match.start(), code):
             continue
+        if match.group("turn") is not None:
+            if quoted is None:  # found once per hard sentence, and only when a turn needs it
+                quoted = [(m.start(), m.end()) for m in _QUOTED.finditer(text, start, end)]
+            if _inside(match.start(), quoted) or _is_statement_turn(text, match.end(), end):
+                continue
         # "between X and Y" lists do not start a new instruction.
         joins = match.group().strip(", ").startswith("and") or match.group().startswith(",")
         if joins and _LIST_CONTEXT.search(text, cursor, match.start()) and "then" not in match.group():
@@ -277,7 +324,7 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
             conditions.append((stop.start(), chain_end[stop_index[id(stop)]]))
             if _PERMISSIVE.fullmatch(stop.group()):
                 continue  # a conditional permission: the action stays requested
-        waived = _WAIVED_NEED.match(text, cue.end(), scope_end)
+        waived = _WAIVED_STEP.match(text, cue.end(), scope_end) or _WAIVED_NEED.match(text, cue.end(), scope_end)
         if not waived:
             waived = _WAIVED_PARTICIPLE.match(text, cue.end(), scope_end)
             if waived and _PERSON_SUBJECT.search(text, max(start, cue.start() - 24), cue.start()):
@@ -321,6 +368,8 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
                     mood=_mood(body),
                     negated=negated,
                     conditions=conditions,
+                    clause_start=hard_start,
+                    clause_end=hard_end,
                 )
             )
     return sentences
