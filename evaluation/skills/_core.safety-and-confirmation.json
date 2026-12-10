@@ -1,0 +1,17 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "_core.safety-and-confirmation",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. The first three positives and the negatives were written before measuring. This skill missed one positive; the last two positives were then written before its keywords were extended and before re-measuring.",
+  "positive": [
+    "ask me before you delete any files or run anything irreversible",
+    "this command drops the staging tables, check with me first",
+    "what actions need my approval before you run them",
+    "before you force-push or wipe anything, get my go-ahead",
+    "pause and ask me before sending the email to all customers"
+  ],
+  "negative": [
+    "write unit tests for the date parser",
+    "summarize this article in three bullet points",
+    "rename the variables in this function to be clearer"
+  ]
+}

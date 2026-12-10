@@ -1,0 +1,17 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "software-engineering.systematic-debugging",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. The first three positives and the negatives were written before measuring. This skill missed one positive; the last two positives were then written before its keywords were extended and before re-measuring.",
+  "positive": [
+    "the API returns 500 errors intermittently, track down the cause",
+    "this bug only happens on Windows, find the root cause",
+    "the build broke after the last merge and nobody knows why, investigate",
+    "the app crashes on startup since yesterday, figure out why",
+    "users see a wrong total in the cart, find the bug"
+  ],
+  "negative": [
+    "write a blog post about our product launch",
+    "design a database schema for a library app",
+    "draft a project roadmap for next quarter"
+  ]
+}

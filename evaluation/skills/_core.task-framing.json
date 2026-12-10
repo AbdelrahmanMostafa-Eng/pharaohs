@@ -1,0 +1,17 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "_core.task-framing",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. The first three positives and the negatives were written before measuring. This skill missed one positive; the last two positives were then written before its keywords were extended and before re-measuring.",
+  "positive": [
+    "the ticket just says 'make onboarding better', what exactly should we build",
+    "help me pin down the scope and success criteria before we start",
+    "I'm not sure what the stakeholder wants, clarify the goal and constraints",
+    "the request is ambiguous, list the open questions and assumptions first",
+    "turn this one-line feature idea into a scoped task with a definition of success"
+  ],
+  "negative": [
+    "fix the null pointer exception in the login handler",
+    "format this table as markdown",
+    "translate this paragraph into French"
+  ]
+}

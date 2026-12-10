@@ -22,6 +22,12 @@ keywords:
   - deploy
   - payment
   - credentials
+  - irreversible
+  - destructive
+  - permission
+  - ask first
+  - force push
+  - drop table
 inputs:
   - user-request
   - proposed-action
@@ -59,7 +65,13 @@ Use this policy whenever the requested work could create a consequential externa
 
 ## Verification
 
-Before requesting confirmation, ensure the proposed action is specific enough that a reasonable person can understand what will happen. After execution, verify the actual result and disclose failures or partial completion.
+Before requesting confirmation:
+
+- The request names the exact action, its target, and what cannot be undone.
+- It lists the side effects a reasonable person would care about (data lost, messages sent, money moved).
+- No step that needs confirmation has run yet; the log or transcript shows the question before the action.
+
+After execution, verify the actual result (for example, the command's exit status and output) and disclose failures or partial completion.
 
 ## Boundaries
 

@@ -1,0 +1,17 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "_core.verification-before-completion",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. The first three positives and the negatives were written before measuring. This skill missed one positive; the last two positives were then written before its keywords were extended and before re-measuring.",
+  "positive": [
+    "show me evidence the fix works before you mark the task complete",
+    "run the checks and confirm the change actually works before reporting done",
+    "don't tell me it's finished without proof",
+    "prove the migration script works before closing the ticket",
+    "confirm everything passes before you say you're done"
+  ],
+  "negative": [
+    "brainstorm names for the new product",
+    "write a project kickoff agenda",
+    "explain what a hash map is"
+  ]
+}

@@ -3,7 +3,7 @@ id: _core.verification-before-completion
 name: Verification Before Completion
 slug: verification-before-completion
 version: 1.0.0
-status: stable
+status: experimental
 summary: Verify observable results before claiming that a task is complete.
 description: Use before reporting completion of any task that produces files, code, data, analysis, media, external changes, or other inspectable results.
 domains:
@@ -20,6 +20,10 @@ keywords:
   - validate
   - complete
   - evidence
+  - proof
+  - done
+  - finished
+  - definition of done
 inputs:
   - task-contract
   - produced-artifacts
@@ -38,7 +42,7 @@ compatible_harnesses:
   - cursor
 quality:
   maturity: production
-  test_status: scenario-tested
+  test_status: pending
 ---
 # Verification Before Completion
 
@@ -57,7 +61,11 @@ Use immediately before saying that work is complete or before handing over an ar
 
 ## Verification
 
-The final report should identify what was checked, the result of each check, remaining limitations, and any user action still required.
+The final report:
+
+- lists each check that was run, as a command or a concrete action, with its result (exit status, output, pass or fail count);
+- marks anything that was not checked as unverified instead of implying it passed;
+- names remaining limitations and any user action still required.
 
 ## Boundaries
 

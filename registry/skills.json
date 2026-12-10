@@ -1587,7 +1587,13 @@
         "delete",
         "deploy",
         "payment",
-        "credentials"
+        "credentials",
+        "irreversible",
+        "destructive",
+        "permission",
+        "ask first",
+        "force push",
+        "drop table"
       ],
       "name": "Safety And Confirmation",
       "outputs": [
@@ -1632,7 +1638,12 @@
         "scope",
         "goal",
         "constraints",
-        "acceptance criteria"
+        "acceptance criteria",
+        "vague",
+        "ambiguous",
+        "unclear request",
+        "problem statement",
+        "definition of done"
       ],
       "name": "Task Framing",
       "outputs": [
@@ -1644,7 +1655,7 @@
       "risk_level": "low",
       "skill_type": "procedure",
       "slug": "task-framing",
-      "status": "stable",
+      "status": "experimental",
       "summary": "Convert an ambiguous request into a precise, actionable task contract.",
       "tier": "authored",
       "version": "1.0.0"
@@ -1678,7 +1689,11 @@
         "test",
         "validate",
         "complete",
-        "evidence"
+        "evidence",
+        "proof",
+        "done",
+        "finished",
+        "definition of done"
       ],
       "name": "Verification Before Completion",
       "outputs": [
@@ -1690,7 +1705,7 @@
       "risk_level": "low",
       "skill_type": "policy",
       "slug": "verification-before-completion",
-      "status": "stable",
+      "status": "experimental",
       "summary": "Verify observable results before claiming that a task is complete.",
       "tier": "authored",
       "version": "1.0.0"
@@ -92643,7 +92658,12 @@
         "failure",
         "stack trace",
         "flaky test",
-        "regression"
+        "regression",
+        "broken",
+        "crash",
+        "root cause",
+        "investigate",
+        "error"
       ],
       "name": "Systematic Debugging",
       "outputs": [
