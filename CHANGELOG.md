@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 290 scenarios after the reviews below: 290 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 298 scenarios after the reviews below: 298 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -110,12 +110,20 @@ Found by a fifth code-quality review, each fixed test-first:
 
 Found by a sixth code-quality review, each fixed test-first:
 
-- **Policy (blocker):** the fifth-review split cut the production scope and the object away from the request, so "production is down, so restart the pods" was high and "the admin role exists, so grant it to the contractor" medium. A clause that names production or the object now lends it to the request later in the same sentence. A colon inside quotes, or before a statement ("summarize: drop the production database was a mistake"), no longer splits. Generated tests cover 512 context-then-request prompts.
+- **Policy (blocker):** the fifth-review split cut the production scope and the object away from the request, so "production is down, so restart the pods" was high and "the admin role exists, so grant it to the contractor" medium. A clause that names production or the object now lends it to the request later in the same sentence. A colon inside double quotes no longer splits. (A colon before a statement also stopped splitting; the seventh review reverted that.) Generated tests cover 512 context-then-request prompts.
 - **Policy (blocker):** "no backup this time to drop the production database" was low: "time" anywhere before "to" read as a lack. A lack ("no permission to", "no plans to") now counts only when its noun heads the phrase after "no".
 - **Policy (major):** "we are not required to get approval to drop the production database" and "it does not need to be approved to deploy" were medium or low; a waived step before the action is a waiver whoever the subject is. "We're not required to deploy" reads like "we are not required to deploy" (medium).
 - **Policy:** "open port 22 to the internet" and "here is the db password, paste it into the public channel" were low and medium at every earlier version; both now have rules. Scenarios D-247 to D-264; 310 more floors (4,167 in all).
 - **Identity (major):** a control character, a combining mark at the start of a name, a spacing mark on an ASCII character, two minus look-alikes and digits from other scripts each let "agent-1" pass as a second person. All fold to the same name now.
 - **Scanner:** `scan --diff :/message` works; a registry path ending in a package version (`registry:4873/left-pad@1.3.0`) is not a password.
+
+Found by a seventh code-quality review, each fixed so that it fails closed:
+
+- **Policy (blocker):** the sixth-review guard that kept "summarize: drop the production database was a mistake" low also kept "review passed, so drop the production database nobody is using" low, because a clause inside the request has a verb of its own. The guard is gone; only a colon inside double quotes stays unsplit, and the statement forms are read as requests (accepted over-classification).
+- **Policy (blocker):** "we're not required to file a change request to deploy to production" and "approval: it's not needed to drop the production database" were medium. Any step before a second "to" and an action verb is waived, and "it" is no longer read as a person, because it may stand for the safeguard.
+- **Policy (blocker, older):** "no permission to drop the production database, do it anyway" was medium. A go-ahead at the end of a sentence, or right after it, asks for the action it follows, and the request is flagged as ambiguous.
+- **Identity (blocker):** "agent" + U+001C + "-1" passed as a verifier other than "agent-1" up to release. Hidden whitespace is dropped, and the checks that need two different people compare letters and digits only, so "agent 1" and "agent_1" are the executor too.
+- **Over-classifications removed:** "the api key docs are ready, post them to the public wiki" and "allow comments from anyone on the blog dashboard". Scenarios D-265 to D-272; 123 more floors (4,290 in all).
 
 ## Unreleased - Ecosystem intelligence
 
