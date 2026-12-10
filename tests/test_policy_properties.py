@@ -86,8 +86,8 @@ class BoundedTimeTests(unittest.TestCase):
                 self._assert_fast(text, f"seed {seed}")
 
     def test_long_negation_runs_are_linear(self):
-        """Gate 1 reviews 2 and 3: overlapping negation scopes, chained subordinate clauses and repeated rule hits
-        each made assess quadratic (30 KB took 17.6 s; 126 KB of "no tests drop the db " took 53 s).
+        """Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
+        many sentences each made assess quadratic (30 KB took 17.6 s; 126 KB of "no tests drop the db " took 53 s).
 
         120 KB takes about 0.5 s once linear; the budget leaves room for coverage tracing and slow CI machines,
         and every quadratic version missed it by a wide margin (6 s to 53 s).
@@ -101,6 +101,8 @@ class BoundedTimeTests(unittest.TestCase):
             "never deploy before ",
             "no approval deploy ",
             "no tests drop the db ",
+            "deploy. ",
+            "no approval and deploy ",
         )
         for unit in units:
             text = unit * (120_000 // len(unit))

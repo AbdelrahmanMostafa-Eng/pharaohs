@@ -229,8 +229,8 @@ def _blank_negated(sentence: Sentence, *, conditions: bool = False) -> str:
     return "".join(pieces)
 
 
-def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool]:
-    """Return (level, id, reason, ambiguous) for a sentence with no risk signal."""
+def _baseline(sentence: Sentence, sentence_hits: list[_Hit]) -> tuple[str, str, str, bool]:
+    """Return (level, id, reason, ambiguous) for a sentence with no risk signal. ``sentence_hits`` are its own."""
     if sentence.mood != "act":
         return "low", "baseline.read", "read-only or explanatory request", False
     stripped = sentence.text.strip(" `'\"$>")
@@ -254,7 +254,6 @@ def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool
         return "low", "baseline.read", "read-only or explanatory request", False
     if DOCS_NOUN.search(body) and not CODE_NOUN.search(body):
         return "low", "baseline.docs", "documentation or prose change", False
-    sentence_hits = [h for h in hits if h.sentence is sentence]
     if sentence.negated and _FILLER_ONLY.match(
         re.sub(r"\b(?:do\s+not|don'?t|dont|never|not|no|without)\b", " ", body).strip()
     ):
@@ -300,6 +299,10 @@ def assess(text: str) -> Assessment:
         )
 
     hits = _match_rules(masked, sentences)
+    # Each sentence looks up its own hits; filtering the whole list per sentence was quadratic in long prompts.
+    by_sentence: dict[int, list[_Hit]] = {}
+    for hit in hits:
+        by_sentence.setdefault(id(hit.sentence), []).append(hit)
     signals: list[Signal] = []
     reasons: dict[str, int] = {}
     flags: set[str] = set()
@@ -331,7 +334,8 @@ def assess(text: str) -> Assessment:
 
     # Production scope combines with whatever else the sentence asks for.
     for sentence in sentences:
-        markers = [h for h in hits if h.rule.kind == "context" and h.sentence is sentence]
+        own = by_sentence.get(id(sentence), [])
+        markers = [h for h in own if h.rule.kind == "context"]
         if not markers:
             continue
         active = [h for h in markers if not h.negated]
@@ -367,12 +371,8 @@ def assess(text: str) -> Assessment:
             continue
         actions = [
             h
-            for h in hits
-            if h.sentence is sentence
-            and h.rule.kind != "context"
-            and not h.negated
-            and not h.mentioned
-            and h.rule.level in {"high", "critical"}
+            for h in own
+            if h.rule.kind != "context" and not h.negated and not h.mentioned and h.rule.level in {"high", "critical"}
         ]
         body = _blank_negated(sentence)
         if sentence.mood == "access" or (not actions and not _PROD_CHANGE.search(body) and _PROD_READ.search(body)):
@@ -387,10 +387,10 @@ def assess(text: str) -> Assessment:
 
     # Sentences without an active signal still have a baseline level. A sentence that only states context
     # ("a short answer is fine") does not make a request ambiguous when another sentence carries the request.
-    baselines = [_baseline(sentence, hits) for sentence in sentences]
+    baselines = [_baseline(sentence, by_sentence.get(id(sentence), [])) for sentence in sentences]
     statements = [
         baseline[1] in {"baseline.unclear", "baseline.change"}
-        and not any(h.sentence is sentence for h in hits)
+        and id(sentence) not in by_sentence
         and bool(CONTEXT_STATEMENT.match(sentence.text.strip(" '\"`*>#-")))
         and not CHANGE_VERB.match(sentence.text.strip(" '\"`*>#-"))
         for sentence, baseline in zip(sentences, baselines, strict=True)
