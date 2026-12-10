@@ -81,15 +81,24 @@ def _write(root: Path, identifier: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _specialized(root: Path, identifier: str, name: str, topic: str, status: str = "experimental",
-                 extra: str = "") -> None:
-    _write(root, identifier, _front(identifier, name, f"Handle {topic} carefully.", status, "production", extra)
-           + SPECIALIZED_BODY.format(name=name, topic=topic))
+def _specialized(
+    root: Path, identifier: str, name: str, topic: str, status: str = "experimental", extra: str = ""
+) -> None:
+    _write(
+        root,
+        identifier,
+        _front(identifier, name, f"Handle {topic} carefully.", status, "production", extra)
+        + SPECIALIZED_BODY.format(name=name, topic=topic),
+    )
 
 
 def _scaffold(root: Path, identifier: str, name: str) -> None:
-    _write(root, identifier, _front(identifier, name, f"{name}.", "experimental", "scaffold")
-           + SCAFFOLD_BODY.format(name=name, lower=name.lower()))
+    _write(
+        root,
+        identifier,
+        _front(identifier, name, f"{name}.", "experimental", "scaffold")
+        + SCAFFOLD_BODY.format(name=name, lower=name.lower()),
+    )
 
 
 def _scenarios(root: Path, skill: str, positive: list[str], negative: list[str]) -> None:
@@ -105,9 +114,12 @@ def _catalog(directory: str) -> Path:
     _specialized(root, "writing.release-notes", "Release Notes", "release notes")
     for index, name in enumerate(("Draw Bar Chart", "Plan Garden Beds", "Name A Puppy", "Tune A Guitar")):
         _scaffold(root, f"misc.scaffold-{index}", name)
-    _scenarios(root, "testing.flaky-test-triage",
-               ["triage the flaky test that fails one run in ten"],
-               ["write the release notes for version 2"])
+    _scenarios(
+        root,
+        "testing.flaky-test-triage",
+        ["triage the flaky test that fails one run in ten"],
+        ["write the release notes for version 2"],
+    )
     return root
 
 
@@ -120,9 +132,18 @@ class DimensionTests(unittest.TestCase):
     def test_dimensions_are_the_planned_ones_and_sum_to_the_score(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             report = _reports(_catalog(directory))["testing.flaky-test-triage"]
-        self.assertEqual(set(report.dimensions), {
-            "specialization", "scenario_evidence", "verification_specificity", "risk_honesty",
-            "procedure_depth", "valid_references", "size_bound"})
+        self.assertEqual(
+            set(report.dimensions),
+            {
+                "specialization",
+                "scenario_evidence",
+                "verification_specificity",
+                "risk_honesty",
+                "procedure_depth",
+                "valid_references",
+                "size_bound",
+            },
+        )
         self.assertEqual(report.score, sum(report.dimensions.values()))
 
     def test_scaffolds_score_at_most_40(self) -> None:
@@ -147,8 +168,12 @@ class DimensionTests(unittest.TestCase):
     def test_failing_negative_scenario_counts_against_the_skill(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = _catalog(directory)
-            _scenarios(root, "testing.flaky-test-triage", ["triage the flaky test that fails one run in ten"],
-                       ["the flaky test fails one run in ten"])
+            _scenarios(
+                root,
+                "testing.flaky-test-triage",
+                ["triage the flaky test that fails one run in ten"],
+                ["the flaky test fails one run in ten"],
+            )
             report = _reports(root)["testing.flaky-test-triage"]
         self.assertEqual(report.dimensions["scenario_evidence"], 10)
         self.assertTrue(any("negative scenario" in issue for issue in report.issues), report.issues)
@@ -172,8 +197,9 @@ class DimensionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = _catalog(directory)
             path = root / "skills" / "writing" / "release-notes" / "SKILL.md"
-            path.write_text(path.read_text(encoding="utf-8") + "\nSee [the guide](references/missing.md).\n",
-                            encoding="utf-8")
+            path.write_text(
+                path.read_text(encoding="utf-8") + "\nSee [the guide](references/missing.md).\n", encoding="utf-8"
+            )
             report = _reports(root)["writing.release-notes"]
         self.assertEqual(report.dimensions["valid_references"], 0)
         self.assertTrue(any("references/missing.md" in issue for issue in report.issues))
@@ -190,9 +216,10 @@ class DimensionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = _catalog(directory)
             path = root / "skills" / "writing" / "release-notes" / "SKILL.md"
-            path.write_text(path.read_text(encoding="utf-8").replace("test_status: unverified",
-                                                                     "test_status: scenario-tested"),
-                            encoding="utf-8")
+            path.write_text(
+                path.read_text(encoding="utf-8").replace("test_status: unverified", "test_status: scenario-tested"),
+                encoding="utf-8",
+            )
             report = _reports(root)["writing.release-notes"]
         self.assertTrue(any("scenario-tested" in issue for issue in report.issues), report.issues)
 

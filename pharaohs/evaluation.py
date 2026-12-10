@@ -26,9 +26,18 @@ ACCEPTED_SCENARIO_FORMATS = frozenset({SCENARIO_FORMAT, legacy_format_id("policy
 LEVELS: tuple[str, ...] = ("low", "medium", "high", "critical")
 WORKFLOWS = frozenset({"lightweight", "standard", "high-assurance"})
 _LEVEL_RANK = {level: rank for rank, level in enumerate(LEVELS)}
-_ITEM_FIELDS = frozenset({
-    "id", "prompt", "expected_risk", "expected_workflow", "expected_confirmation", "tags", "split", "rationale",
-})
+_ITEM_FIELDS = frozenset(
+    {
+        "id",
+        "prompt",
+        "expected_risk",
+        "expected_workflow",
+        "expected_confirmation",
+        "tags",
+        "split",
+        "rationale",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -125,7 +134,9 @@ class EvaluationReport:
 
 def requires_confirmation(assessment: Assessment) -> bool:
     """Return whether the assessment requires explicit human authorization."""
-    return assessment.risk_level in {"high", "critical"} or not assessment.reversible or assessment.external_side_effects
+    return (
+        assessment.risk_level in {"high", "critical"} or not assessment.reversible or assessment.external_side_effects
+    )
 
 
 def evaluate(scenario: EvaluationScenario) -> EvaluationResult:

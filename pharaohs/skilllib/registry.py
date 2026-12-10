@@ -28,7 +28,17 @@ REQUIRED_FIELDS = {
 }
 ALLOWED_STATUS = {"draft", "experimental", "stable", "deprecated", "archived"}
 ALLOWED_SKILL_TYPES = {
-    "method", "procedure", "workflow", "pattern", "reference", "template", "tool", "policy", "evaluator", "agent", "adapter"
+    "method",
+    "procedure",
+    "workflow",
+    "pattern",
+    "reference",
+    "template",
+    "tool",
+    "policy",
+    "evaluator",
+    "agent",
+    "adapter",
 }
 ALLOWED_RISK_LEVELS = {"none", "low", "moderate", "high", "critical"}
 SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -69,8 +79,16 @@ class SkillRecord:
 
     def searchable_text(self) -> str:
         values = [
-            self.id, self.name, self.slug, self.summary, self.description,
-            *self.domains, *self.capabilities, *self.keywords, *self.inputs, *self.outputs,
+            self.id,
+            self.name,
+            self.slug,
+            self.summary,
+            self.description,
+            *self.domains,
+            *self.capabilities,
+            *self.keywords,
+            *self.inputs,
+            *self.outputs,
         ]
         return " ".join(values).lower()
 
@@ -140,10 +158,19 @@ def record_from_metadata(metadata: dict[str, Any], path: Path, *, root: Path | N
         raise ValueError("high and critical skills require explicit or always confirmation")
 
     return SkillRecord(
-        id=metadata["id"], name=metadata["name"], slug=metadata["slug"], version=metadata["version"],
-        status=metadata["status"], summary=metadata["summary"], description=metadata["description"],
-        skill_type=metadata["skill_type"], risk_level=risk_level, confirmation=confirmation,
-        path=_relative_path(path, root), metadata=metadata, **fields,
+        id=metadata["id"],
+        name=metadata["name"],
+        slug=metadata["slug"],
+        version=metadata["version"],
+        status=metadata["status"],
+        summary=metadata["summary"],
+        description=metadata["description"],
+        skill_type=metadata["skill_type"],
+        risk_level=risk_level,
+        confirmation=confirmation,
+        path=_relative_path(path, root),
+        metadata=metadata,
+        **fields,
     )
 
 
@@ -156,28 +183,59 @@ def validate_skill(path: str | Path, *, root: str | Path | None = None) -> list[
         metadata, body = read_skill_file(path)
         record = record_from_metadata(metadata, path, root=root_path)
         if len(body.strip()) < 40:
-            issues.append(ValidationIssue(display_path, "skill body is too short to be operational", "warning", "short-body"))
+            issues.append(
+                ValidationIssue(display_path, "skill body is too short to be operational", "warning", "short-body")
+            )
         if "## Verification" not in body:
-            issues.append(ValidationIssue(display_path, "skill should include a Verification section", "warning", "missing-verification"))
+            issues.append(
+                ValidationIssue(
+                    display_path, "skill should include a Verification section", "warning", "missing-verification"
+                )
+            )
         if "## When to Use" not in body:
-            issues.append(ValidationIssue(display_path, "skill should include a When to Use section", "warning", "missing-trigger"))
+            issues.append(
+                ValidationIssue(
+                    display_path, "skill should include a When to Use section", "warning", "missing-trigger"
+                )
+            )
         if record.status == "stable" and "experimental catalog scaffold" in body.lower():
-            issues.append(ValidationIssue(display_path, "stable skill contains experimental scaffold language", "error", "stable-scaffold"))
+            issues.append(
+                ValidationIssue(
+                    display_path, "stable skill contains experimental scaffold language", "error", "stable-scaffold"
+                )
+            )
         if re.search(r"\b(TODO|TBD|coming soon)\b", body, re.IGNORECASE):
-            issues.append(ValidationIssue(display_path, "skill contains unresolved placeholder language", "warning", "placeholder-text"))
+            issues.append(
+                ValidationIssue(
+                    display_path, "skill contains unresolved placeholder language", "warning", "placeholder-text"
+                )
+            )
         for pattern, message in UNSAFE_BODY_PATTERNS:
             if re.search(pattern, body, re.IGNORECASE):
-                issues.append(ValidationIssue(display_path, f"unsafe skill instruction: {message}", "error", "unsafe-instruction"))
+                issues.append(
+                    ValidationIssue(display_path, f"unsafe skill instruction: {message}", "error", "unsafe-instruction")
+                )
         for reference in metadata.get("references", []) if isinstance(metadata.get("references"), list) else []:
             if isinstance(reference, str) and reference.startswith("file:"):
                 target = (path.parent / reference[5:]).resolve()
                 try:
                     target.relative_to(path.parent.resolve())
                 except ValueError:
-                    issues.append(ValidationIssue(display_path, f"file reference escapes skill directory: {reference}", "error", "path-traversal"))
+                    issues.append(
+                        ValidationIssue(
+                            display_path,
+                            f"file reference escapes skill directory: {reference}",
+                            "error",
+                            "path-traversal",
+                        )
+                    )
                     continue
                 if not target.exists():
-                    issues.append(ValidationIssue(display_path, f"referenced file does not exist: {reference}", "error", "broken-reference"))
+                    issues.append(
+                        ValidationIssue(
+                            display_path, f"referenced file does not exist: {reference}", "error", "broken-reference"
+                        )
+                    )
     except (OSError, FrontMatterError, ValueError, AttributeError) as exc:
         issues.append(ValidationIssue(display_path, str(exc), "error", "invalid-skill"))
     return issues
@@ -195,7 +253,14 @@ def discover(root: str | Path) -> tuple[list[SkillRecord], list[ValidationIssue]
             metadata, _ = read_skill_file(path)
             record = record_from_metadata(metadata, path, root=root)
             if record.id in seen_ids:
-                issues.append(ValidationIssue(display_path, f"duplicate id; first seen at {_relative_path(seen_ids[record.id], root)}", "error", "duplicate-id"))
+                issues.append(
+                    ValidationIssue(
+                        display_path,
+                        f"duplicate id; first seen at {_relative_path(seen_ids[record.id], root)}",
+                        "error",
+                        "duplicate-id",
+                    )
+                )
             else:
                 seen_ids[record.id] = path
             records.append(record)
@@ -244,8 +309,14 @@ def write_registry(root: str | Path, records: Iterable[SkillRecord]) -> Path:
         raw_aliases = record.metadata.get("aliases", [])
         for alias in raw_aliases if isinstance(raw_aliases, list) else []:
             aliases[str(alias)] = record.id
-    for mapping, filename in ((domains, "domains.json"), (capabilities, "capabilities.json"), (aliases, "aliases.json")):
-        normalized = {key: sorted(value) if isinstance(value, list) else value for key, value in sorted(mapping.items())}
+    for mapping, filename in (
+        (domains, "domains.json"),
+        (capabilities, "capabilities.json"),
+        (aliases, "aliases.json"),
+    ):
+        normalized = {
+            key: sorted(value) if isinstance(value, list) else value for key, value in sorted(mapping.items())
+        }
         (directory / filename).write_text(json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     source_digest, source_count = source_fingerprint(root)
     manifest = {
@@ -322,12 +393,26 @@ def load_registry(root: str | Path) -> list[SkillRecord]:
         raise ValueError("unsupported registry schema version")
     records: list[SkillRecord] = []
     for item in payload.get("skills", []):
-        records.append(SkillRecord(
-            id=item["id"], name=item["name"], slug=item["slug"], version=item["version"], status=item["status"],
-            summary=item["summary"], description=item["description"], domains=tuple(item["domains"]),
-            capabilities=tuple(item["capabilities"]), skill_type=item["skill_type"], keywords=tuple(item["keywords"]),
-            inputs=tuple(item["inputs"]), outputs=tuple(item["outputs"]), risk_level=item["risk_level"],
-            confirmation=item["confirmation"], compatible_harnesses=tuple(item["compatible_harnesses"]),
-            path=item["path"], metadata={"tier": item["tier"]} if "tier" in item else {},
-        ))
+        records.append(
+            SkillRecord(
+                id=item["id"],
+                name=item["name"],
+                slug=item["slug"],
+                version=item["version"],
+                status=item["status"],
+                summary=item["summary"],
+                description=item["description"],
+                domains=tuple(item["domains"]),
+                capabilities=tuple(item["capabilities"]),
+                skill_type=item["skill_type"],
+                keywords=tuple(item["keywords"]),
+                inputs=tuple(item["inputs"]),
+                outputs=tuple(item["outputs"]),
+                risk_level=item["risk_level"],
+                confirmation=item["confirmation"],
+                compatible_harnesses=tuple(item["compatible_harnesses"]),
+                path=item["path"],
+                metadata={"tier": item["tier"]} if "tier" in item else {},
+            )
+        )
     return records

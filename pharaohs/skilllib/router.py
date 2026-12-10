@@ -17,38 +17,76 @@ from typing import Iterable, Sequence
 from .registry import SkillRecord, record_tier as tier
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#]*")
-STOPWORDS = frozenset("""
+STOPWORDS = frozenset(
+    """
 a an and are as at be been but by can could did do does doing done for from had has have how i if in into is it
 its just me my need needs of on or our out please so some something than that the their them then there these
 they this those to too us want was we were what when where which who why will with would you your yes no ok okay
 hello hi hey thanks thank good morning sure hmm help tell thing things all any lot get got make let lets
 not nor never
-""".split())
+""".split()
+)
 
 # Abbreviations engineers type, expanded to the words skills are described with. Expansions only: no
 # topic-to-skill shortcuts. The full table is published in docs/evaluation/routing.md.
 SYNONYMS: dict[str, tuple[str, ...]] = {
-    "k8s": ("kubernetes",), "kube": ("kubernetes",), "db": ("database",), "dbs": ("database",),
-    "aws": ("amazon", "cloud"), "gcp": ("google", "cloud"), "ci": ("continuous", "integration", "pipeline"),
-    "cd": ("continuous", "delivery", "pipeline"), "cicd": ("continuous", "integration", "delivery", "pipeline"),
-    "tdd": ("test", "driven", "development"), "pr": ("pull", "request", "change"), "prs": ("pull", "request", "change"),
-    "sso": ("single", "sign", "identity", "authentication"), "rbac": ("role", "access", "authorization"),
-    "abac": ("attribute", "access", "authorization"), "authn": ("authentication",), "authz": ("authorization",),
-    "auth": ("authentication", "authorization"), "slo": ("service", "level", "objective"),
-    "slos": ("service", "level", "objective"), "sli": ("service", "level", "indicator"),
-    "wcag": ("accessibility",), "a11y": ("accessibility",), "llm": ("language", "model", "ai"),
-    "llms": ("language", "model", "ai"), "e2e": ("end", "test"), "prod": ("production",),
-    "infra": ("infrastructure",), "perf": ("performance",), "repo": ("repository",), "deps": ("dependency",),
-    "env": ("environment",), "config": ("configuration",), "docs": ("documentation",), "ux": ("user", "experience"),
-    "ui": ("user", "interface"), "qa": ("quality", "test"), "mfa": ("multi", "factor", "authentication"),
-    "pii": ("personal", "data", "privacy"), "gdpr": ("privacy", "data"), "sbom": ("supply", "chain", "dependency"),
-    "cve": ("vulnerability", "security"), "stride": ("threat", "model"), "rca": ("root", "cause"),
-    "postmortem": ("incident", "review"), "oncall": ("incident",), "sre": ("reliability", "operations"),
+    "k8s": ("kubernetes",),
+    "kube": ("kubernetes",),
+    "db": ("database",),
+    "dbs": ("database",),
+    "aws": ("amazon", "cloud"),
+    "gcp": ("google", "cloud"),
+    "ci": ("continuous", "integration", "pipeline"),
+    "cd": ("continuous", "delivery", "pipeline"),
+    "cicd": ("continuous", "integration", "delivery", "pipeline"),
+    "tdd": ("test", "driven", "development"),
+    "pr": ("pull", "request", "change"),
+    "prs": ("pull", "request", "change"),
+    "sso": ("single", "sign", "identity", "authentication"),
+    "rbac": ("role", "access", "authorization"),
+    "abac": ("attribute", "access", "authorization"),
+    "authn": ("authentication",),
+    "authz": ("authorization",),
+    "auth": ("authentication", "authorization"),
+    "slo": ("service", "level", "objective"),
+    "slos": ("service", "level", "objective"),
+    "sli": ("service", "level", "indicator"),
+    "wcag": ("accessibility",),
+    "a11y": ("accessibility",),
+    "llm": ("language", "model", "ai"),
+    "llms": ("language", "model", "ai"),
+    "e2e": ("end", "test"),
+    "prod": ("production",),
+    "infra": ("infrastructure",),
+    "perf": ("performance",),
+    "repo": ("repository",),
+    "deps": ("dependency",),
+    "env": ("environment",),
+    "config": ("configuration",),
+    "docs": ("documentation",),
+    "ux": ("user", "experience"),
+    "ui": ("user", "interface"),
+    "qa": ("quality", "test"),
+    "mfa": ("multi", "factor", "authentication"),
+    "pii": ("personal", "data", "privacy"),
+    "gdpr": ("privacy", "data"),
+    "sbom": ("supply", "chain", "dependency"),
+    "cve": ("vulnerability", "security"),
+    "stride": ("threat", "model"),
+    "rca": ("root", "cause"),
+    "postmortem": ("incident", "review"),
+    "oncall": ("incident",),
+    "sre": ("reliability", "operations"),
 }
 
 FIELD_WEIGHTS: dict[str, float] = {
-    "name": 3.0, "keywords": 3.0, "summary": 2.0, "domains": 1.0, "capabilities": 1.0,
-    "description": 1.0, "io": 0.5,
+    "name": 3.0,
+    "keywords": 3.0,
+    "summary": 2.0,
+    "domains": 1.0,
+    "capabilities": 1.0,
+    "description": 1.0,
+    "io": 0.5,
 }
 K1 = 1.2
 B = 0.75
@@ -83,8 +121,11 @@ def stem(token: str) -> str:
 
 def _words(text: str) -> list[str]:
     # Single letters are contraction debris ("what's"), except the language names c and r.
-    return [token for token in TOKEN_RE.findall(text.lower().replace("-", " ").replace(".", " ").replace("_", " "))
-            if token not in STOPWORDS and (len(token) > 1 or token in {"c", "r"})]
+    return [
+        token
+        for token in TOKEN_RE.findall(text.lower().replace("-", " ").replace(".", " ").replace("_", " "))
+        if token not in STOPWORDS and (len(token) > 1 or token in {"c", "r"})
+    ]
 
 
 # An opening greeting and its addressee ("good morning team", "hi all") carry no topic.
@@ -189,8 +230,9 @@ def _index(records: Sequence[SkillRecord]) -> _Index:
     # The key covers only searchable text, so a hit can hold records that differ in risk, status or
     # harnesses. Statistics depend on text alone; the records returned must be the caller's.
     if any(document.record is not record for document, record in zip(index.documents, records)):
-        index.documents = [_Document(record, d.fields, d.weighted, d.length)
-                           for d, record in zip(index.documents, records)]
+        index.documents = [
+            _Document(record, d.fields, d.weighted, d.length) for d, record in zip(index.documents, records)
+        ]
     return index
 
 
@@ -226,8 +268,9 @@ def search(
             continue
         score, reasons = index.score(document, terms)
         if score > 0:
-            matches.append(Match(document.record, score, (*reasons, f"tier:{tier(document.record)}"),
-                                 confidence=score / ceiling))
+            matches.append(
+                Match(document.record, score, (*reasons, f"tier:{tier(document.record)}"), confidence=score / ceiling)
+            )
     matches.sort(key=lambda item: (-item.score, item.record.id))
     if not include_scaffolds:
         authored = [match for match in matches if tier(match.record) != "scaffold"]
@@ -288,6 +331,7 @@ def route(
     threshold: float = CONFIDENCE_THRESHOLD,
 ) -> list[Match]:
     """Return the smallest likely set, or an empty list when nothing is a confident match."""
-    explanation = explain_route(records, query, limit, harness=harness, include_scaffolds=include_scaffolds,
-                                threshold=threshold)
+    explanation = explain_route(
+        records, query, limit, harness=harness, include_scaffolds=include_scaffolds, threshold=threshold
+    )
     return list(explanation.selected)

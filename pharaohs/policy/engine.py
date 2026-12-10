@@ -15,16 +15,27 @@ import re
 
 from .controls import controls_for_level
 from .lexicon import (
-    AMBIGUOUS, CHANGE_VERB, CODE_NOUN, COMMAND_START, CONTEXT_STATEMENT, DOC_EXTRA_NOUN, DOC_TOPIC_MARKER,
-    DOC_WRITE_LEAD, DOCS_NOUN, IN_CODE_DOCS, LEVELS, READ_ONLY_COMMAND, READ_VERB, RULES, Rule,
+    AMBIGUOUS,
+    CHANGE_VERB,
+    CODE_NOUN,
+    COMMAND_START,
+    CONTEXT_STATEMENT,
+    DOC_EXTRA_NOUN,
+    DOC_TOPIC_MARKER,
+    DOC_WRITE_LEAD,
+    DOCS_NOUN,
+    IN_CODE_DOCS,
+    LEVELS,
+    READ_ONLY_COMMAND,
+    READ_VERB,
+    RULES,
+    Rule,
 )
 from .model import Assessment, RiskLevel, Signal
 from .normalize import Normalized, normalize
 from .segment import Sentence, segment
 
-_COMMIT_MESSAGE = re.compile(
-    r"(\bgit\s+commit\b[^\n;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))"
-)
+_COMMIT_MESSAGE = re.compile(r"(\bgit\s+commit\b[^\n;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))")
 _PROD_CHANGE = re.compile(
     r"\b(?:deploy|release|ship|roll|rollout|rollback|migrat|updat|chang|modif|set|edit|writ|run|appl|enabl|"
     r"disabl|turn|toggl|flip|restart|reboot|scal|rotat|grant|revok|push|promot|upgrad|downgrad|patch|hotfix|"
@@ -48,8 +59,13 @@ _TASK_TYPES = (
     ("refactor", re.compile(r"\b(?:refactor|cleanup|clean\s+up|reorgani[sz]e|restructure|rename)\w*")),
     ("documentation", re.compile(r"\b(?:doc|docs|documentation|readme|changelog|typo|comment|docstring)\w*")),
     ("prototype", re.compile(r"\b(?:prototype|spike|explore|experiment|poc)\w*")),
-    ("operations", re.compile(r"\b(?:deploy|release|rollout|roll\s+out|infrastructure|terraform|kubectl|"
-                              r"rollback|migrat|backfill|restart|scale)\w*")),
+    (
+        "operations",
+        re.compile(
+            r"\b(?:deploy|release|rollout|roll\s+out|infrastructure|terraform|kubectl|"
+            r"rollback|migrat|backfill|restart|scale)\w*"
+        ),
+    ),
 )
 
 
@@ -99,9 +115,9 @@ def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Senten
             return False
     lower = sentence.start if rule.scope == "sentence" else 0
     upper = sentence.end if rule.scope == "sentence" else len(text)
-    if rule.not_before is not None and rule.not_before.search(text[max(lower, start - 48):start]):
+    if rule.not_before is not None and rule.not_before.search(text[max(lower, start - 48) : start]):
         return False
-    if rule.not_after is not None and rule.not_after.match(text[end:min(upper, end + 48)]):
+    if rule.not_after is not None and rule.not_after.match(text[end : min(upper, end + 48)]):
         return False
     if rule.not_in_sentence is not None and rule.not_in_sentence.search(sentence.text):
         return False
@@ -120,7 +136,7 @@ def _topic_start(sentence: Sentence) -> int | None:
     if lead.group().rstrip().endswith("document"):
         return sentence.start + lead.end()
     for marker in DOC_TOPIC_MARKER.finditer(sentence.text, lead.end()):
-        head = sentence.text[lead.end():marker.start()]
+        head = sentence.text[lead.end() : marker.start()]
         if DOCS_NOUN.search(head) or DOC_EXTRA_NOUN.search(head):
             return sentence.start + marker.start()
     return None
@@ -157,11 +173,27 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     return hits
 
 
-def _signal(norm: Normalized, start: int, end: int, *, id: str, category: str, level: str,
-            negated: bool = False, mentioned: bool = False) -> Signal:
+def _signal(
+    norm: Normalized,
+    start: int,
+    end: int,
+    *,
+    id: str,
+    category: str,
+    level: str,
+    negated: bool = False,
+    mentioned: bool = False,
+) -> Signal:
     begin, finish = norm.original_span(start, end)
-    return Signal(id=id, category=category, level=level, span=(begin, finish), text=norm.original[begin:finish],
-                  negated=negated, mentioned=mentioned)
+    return Signal(
+        id=id,
+        category=category,
+        level=level,
+        span=(begin, finish),
+        text=norm.original[begin:finish],
+        negated=negated,
+        mentioned=mentioned,
+    )
 
 
 def _blank_negated(sentence: Sentence) -> str:
@@ -198,8 +230,9 @@ def _baseline(sentence: Sentence, hits: list[_Hit]) -> tuple[str, str, str, bool
     if DOCS_NOUN.search(body) and not CODE_NOUN.search(body):
         return "low", "baseline.docs", "documentation or prose change", False
     sentence_hits = [h for h in hits if h.sentence is sentence]
-    if sentence.negated and _FILLER_ONLY.match(re.sub(r"\b(?:do\s+not|don'?t|dont|never|not|no|without)\b", " ",
-                                                      body).strip()):
+    if sentence.negated and _FILLER_ONLY.match(
+        re.sub(r"\b(?:do\s+not|don'?t|dont|never|not|no|without)\b", " ", body).strip()
+    ):
         return "low", "baseline.negated", "the only requested action is forbidden", bool(sentence_hits)
     return "medium", "baseline.unclear", "the request may require clarification", True
 
@@ -210,8 +243,11 @@ def _task_type(text: str, signals: list[Signal], all_read: bool) -> str:
     if any(s.id == "baseline.docs" for s in signals) and all(s.level == "low" for s in signals if not s.negated):
         return "documentation"
     # The type named first wins: "deploy ..., then document rollback" is operations.
-    found = [(match.start(), order, task_type) for order, (task_type, pattern) in enumerate(_TASK_TYPES)
-             if (match := pattern.search(text))]
+    found = [
+        (match.start(), order, task_type)
+        for order, (task_type, pattern) in enumerate(_TASK_TYPES)
+        if (match := pattern.search(text))
+    ]
     return min(found)[2] if found else "feature"
 
 
@@ -223,10 +259,19 @@ def assess(text: str) -> Assessment:
     if not sentences:
         level = RiskLevel.MEDIUM
         return Assessment(
-            risk_level="medium", workflow="standard", task_type="unspecified", reversible=True,
-            external_side_effects=False, sensitive_data=False, production_scope=False, authorization_impact=False,
-            ambiguity=True, reasons=("the task description is empty",), required_controls=controls_for_level(level),
-            requires_confirmation=False, signals=(),
+            risk_level="medium",
+            workflow="standard",
+            task_type="unspecified",
+            reversible=True,
+            external_side_effects=False,
+            sensitive_data=False,
+            production_scope=False,
+            authorization_impact=False,
+            ambiguity=True,
+            reasons=("the task description is empty",),
+            required_controls=controls_for_level(level),
+            requires_confirmation=False,
+            signals=(),
         )
 
     hits = _match_rules(masked, sentences)
@@ -240,8 +285,17 @@ def assess(text: str) -> Assessment:
     for hit in hits:
         if hit.rule.kind == "context":
             continue
-        signals.append(_signal(norm, *hit.shown, id=hit.rule.id, category=hit.rule.category,
-                               level=hit.rule.level, negated=hit.negated, mentioned=hit.mentioned))
+        signals.append(
+            _signal(
+                norm,
+                *hit.shown,
+                id=hit.rule.id,
+                category=hit.rule.category,
+                level=hit.rule.level,
+                negated=hit.negated,
+                mentioned=hit.mentioned,
+            )
+        )
         if not hit.negated and not hit.mentioned:
             reasons.setdefault(hit.rule.reason, LEVELS.index(hit.rule.level))
             flags |= hit.rule.flags
@@ -258,18 +312,43 @@ def assess(text: str) -> Assessment:
         active = [h for h in markers if not h.negated]
         if not active:
             first = markers[0]
-            signals.append(_signal(norm, first.start, first.end, id="production.scope", category="production",
-                                   level="critical", negated=True))
+            signals.append(
+                _signal(
+                    norm,
+                    first.start,
+                    first.end,
+                    id="production.scope",
+                    category="production",
+                    level="critical",
+                    negated=True,
+                )
+            )
             ambiguous = True
             forbidden = True
             continue
         marker = active[0]
         if sentence.mood == "explain" or (sentence.mood == "act" and all(h.mentioned for h in active)):
-            signals.append(_signal(norm, marker.start, marker.end, id="production.scope", category="production",
-                                   level="critical", mentioned=True))
+            signals.append(
+                _signal(
+                    norm,
+                    marker.start,
+                    marker.end,
+                    id="production.scope",
+                    category="production",
+                    level="critical",
+                    mentioned=True,
+                )
+            )
             continue
-        actions = [h for h in hits if h.sentence is sentence and h.rule.kind != "context" and not h.negated
-                   and not h.mentioned and h.rule.level in {"high", "critical"}]
+        actions = [
+            h
+            for h in hits
+            if h.sentence is sentence
+            and h.rule.kind != "context"
+            and not h.negated
+            and not h.mentioned
+            and h.rule.level in {"high", "critical"}
+        ]
         body = _blank_negated(sentence)
         if sentence.mood == "access" or (not actions and not _PROD_CHANGE.search(body) and _PROD_READ.search(body)):
             derived = ("production.read", "high", "production read")
@@ -277,8 +356,7 @@ def assess(text: str) -> Assessment:
             derived = ("production.change", "critical", "production scope")
         else:
             derived = ("production.mention", "high", "production scope")
-        signals.append(_signal(norm, marker.start, marker.end, id=derived[0], category="production",
-                               level=derived[1]))
+        signals.append(_signal(norm, marker.start, marker.end, id=derived[0], category="production", level=derived[1]))
         reasons.setdefault(derived[2], LEVELS.index(derived[1]))
         flags.add("production")
 

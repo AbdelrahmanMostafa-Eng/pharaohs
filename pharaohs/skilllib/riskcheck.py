@@ -15,9 +15,18 @@ from ..policy import assess
 from .registry import SkillRecord
 
 # Policy rule categories that make a "low, never confirm" declaration wrong.
-SENSITIVE_CATEGORIES = frozenset({
-    "data", "operations", "production", "payments", "identity", "credentials", "destructive", "external",
-})
+SENSITIVE_CATEGORIES = frozenset(
+    {
+        "data",
+        "operations",
+        "production",
+        "payments",
+        "identity",
+        "credentials",
+        "destructive",
+        "external",
+    }
+)
 # Declared levels that need no confirmation and claim little risk.
 LOW_LEVELS = frozenset({"none", "low"})
 
@@ -41,8 +50,11 @@ def skill_text(record: SkillRecord) -> str:
 
 def implied_risk(record: SkillRecord) -> ImpliedRisk:
     assessment = assess(skill_text(record))
-    signals = [s for s in assessment.signals if s.active and s.category in SENSITIVE_CATEGORIES
-               and s.level in {"high", "critical"}]
+    signals = [
+        s
+        for s in assessment.signals
+        if s.active and s.category in SENSITIVE_CATEGORIES and s.level in {"high", "critical"}
+    ]
     if not signals:
         return ImpliedRisk("low", (), ())
     level = "critical" if any(s.level == "critical" for s in signals) else "high"

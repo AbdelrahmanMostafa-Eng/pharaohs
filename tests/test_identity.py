@@ -63,7 +63,9 @@ class LegacyAliasTests(unittest.TestCase):
         # The same wrapper pip writes for a console script, run as __main__ with default warning filters.
         scripts = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
         module, function = scripts[LEGACY_COMMAND].split(":")
-        wrapper = f"import sys\nfrom {module} import {function}\nif __name__ == '__main__':\n    sys.exit({function}())\n"
+        wrapper = (
+            f"import sys\nfrom {module} import {function}\nif __name__ == '__main__':\n    sys.exit({function}())\n"
+        )
         with tempfile.TemporaryDirectory() as directory:
             script = Path(directory) / LEGACY_COMMAND
             script.write_text(wrapper, encoding="utf-8")
@@ -110,23 +112,34 @@ class LegacyFormatTests(unittest.TestCase):
     def test_routing_scenarios_accept_both_names_and_reject_others(self) -> None:
         item = {"id": "R-1", "query": "write a unit test", "expected": []}
         for fmt in ("pharaohs.routing-scenarios/v1", "aegisforge.routing-scenarios/v1"):
-            loaded = self._load("pharaohs.skilllib.routing_eval", "load_routing_scenarios", {"format": fmt, "scenarios": [item]})
+            loaded = self._load(
+                "pharaohs.skilllib.routing_eval", "load_routing_scenarios", {"format": fmt, "scenarios": [item]}
+            )
             self.assertEqual(len(loaded), 1, fmt)
         with self.assertRaisesRegex(ValueError, "format"):
-            self._load("pharaohs.skilllib.routing_eval", "load_routing_scenarios", {"format": "other/v1", "scenarios": [item]})
+            self._load(
+                "pharaohs.skilllib.routing_eval", "load_routing_scenarios", {"format": "other/v1", "scenarios": [item]}
+            )
 
 
 class StrayNameTests(unittest.TestCase):
     def test_no_file_or_folder_carries_the_old_name(self) -> None:
         listed = subprocess.run(
             ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-            cwd=ROOT, capture_output=True, text=True, check=True,
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.split("\0")
         self.assertEqual([path for path in listed if OLD_NAME.search(path)], [])
 
     def test_old_name_appears_only_where_allowed(self) -> None:
         tracked = subprocess.run(
-            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout.split("\0")
         offenders: list[str] = []
         for relative in filter(None, tracked):

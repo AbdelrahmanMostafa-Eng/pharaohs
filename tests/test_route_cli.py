@@ -48,8 +48,9 @@ def _run(*argv: str) -> tuple[int, str]:
 
 MIGRATION_LOW = _skill("data.database-migration", "Database Migration", ["database", "migration", "schema"], "low")
 MIGRATION_HIGH = _skill("data.database-migration", "Database Migration", ["database", "migration", "schema"], "high")
-MIGRATION_SCAFFOLD = _skill("data.migration-scaffold", "Migration Helper", ["database", "migration"], "low",
-                            scaffold=True)
+MIGRATION_SCAFFOLD = _skill(
+    "data.migration-scaffold", "Migration Helper", ["database", "migration"], "low", scaffold=True
+)
 
 
 class NoConfidentMatchTests(unittest.TestCase):
@@ -126,8 +127,9 @@ class IndexCacheTests(unittest.TestCase):
 class ScaffoldTests(unittest.TestCase):
     def test_route_hides_scaffolds_when_an_authored_skill_matches(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            root = _repo(directory, {"data.database-migration": MIGRATION_LOW,
-                                     "data.migration-scaffold": MIGRATION_SCAFFOLD})
+            root = _repo(
+                directory, {"data.database-migration": MIGRATION_LOW, "data.migration-scaffold": MIGRATION_SCAFFOLD}
+            )
             _, hidden = _run("route", "write a database migration", "--root", str(root))
             _, shown = _run("route", "write a database migration", "--root", str(root), "--include-scaffolds")
         self.assertEqual([item["id"] for item in json.loads(hidden)["selected"]], ["data.database-migration"])
@@ -139,13 +141,15 @@ class ScaffoldTests(unittest.TestCase):
 
     def test_search_hides_scaffolds_unless_asked(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            root = _repo(directory, {"data.database-migration": MIGRATION_LOW,
-                                     "data.migration-scaffold": MIGRATION_SCAFFOLD})
+            root = _repo(
+                directory, {"data.database-migration": MIGRATION_LOW, "data.migration-scaffold": MIGRATION_SCAFFOLD}
+            )
             _, hidden = _run("search", "database migration", "--root", str(root))
             _, shown = _run("search", "database migration", "--root", str(root), "--include-scaffolds")
         self.assertEqual([item["id"] for item in json.loads(hidden)], ["data.database-migration"])
-        self.assertEqual({item["id"] for item in json.loads(shown)},
-                         {"data.database-migration", "data.migration-scaffold"})
+        self.assertEqual(
+            {item["id"] for item in json.loads(shown)}, {"data.database-migration", "data.migration-scaffold"}
+        )
 
     def test_scaffold_fallback_is_labeled(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

@@ -5,6 +5,7 @@ front matter is deliberately conservative: mappings, scalar values, and lists
 of scalar values. Complex YAML can be introduced later behind an optional
 adapter without changing the skill contract.
 """
+
 from __future__ import annotations
 
 import ast

@@ -29,10 +29,15 @@ class EvidenceTests(unittest.TestCase):
     def test_not_run_evidence_blocks_release(self):
         ledger = EvidenceLedger("Change", "Reason", approved_by="reviewer")
         ledger.add("test", "Production test was skipped", outcome="not-run")
-        self.assertIn("all evidence items must pass before work can be verified or released", ledger.validate(require_approval=True))
+        self.assertIn(
+            "all evidence items must pass before work can be verified or released",
+            ledger.validate(require_approval=True),
+        )
 
     def test_ledger_round_trips_and_passes(self):
-        ledger = EvidenceLedger("Change", "Reason", approved_by="reviewer", independently_verified=True, verifier="independent")
+        ledger = EvidenceLedger(
+            "Change", "Reason", approved_by="reviewer", independently_verified=True, verifier="independent"
+        )
         ledger.add("test", "Unit tests passed", outcome="pass", command="python -m unittest")
         ledger.add("verification", "CLI output inspected", outcome="pass")
         with tempfile.TemporaryDirectory() as directory:

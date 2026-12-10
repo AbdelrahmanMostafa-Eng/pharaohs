@@ -26,25 +26,46 @@ def _skill(identifier: str, name: str, summary: str, keywords: list[str], risk: 
 
 
 SKILLS = {
-    "data.run-database-migration": ("Run Database Migration", "Run a schema migration against the database.",
-                                    ["migration", "schema"]),
-    "operations.deploy-service": ("Deploy Service", "Deploy the service to the target environment.",
-                                  ["deploy", "release"]),
+    "data.run-database-migration": (
+        "Run Database Migration",
+        "Run a schema migration against the database.",
+        ["migration", "schema"],
+    ),
+    "operations.deploy-service": (
+        "Deploy Service",
+        "Deploy the service to the target environment.",
+        ["deploy", "release"],
+    ),
     "payments.build-checkout": ("Build Checkout", "Build a Stripe checkout and billing flow.", ["stripe", "billing"]),
-    "security.rotate-api-keys": ("Rotate API Keys", "Rotate the API keys and update where they are stored.",
-                                 ["secrets", "rotation"]),
+    "security.rotate-api-keys": (
+        "Rotate API Keys",
+        "Rotate the API keys and update where they are stored.",
+        ["secrets", "rotation"],
+    ),
     "identity.add-oauth-login": ("Add OAuth Login", "Add OAuth login and session handling.", ["oauth", "login"]),
-    "communication.send-email-campaign": ("Send Email Campaign", "Send an email campaign to subscribers.",
-                                          ["email", "campaign"]),
-    "operations.delete-old-backups": ("Delete Old Backups", "Delete backups older than the retention window.",
-                                      ["backups", "retention"]),
+    "communication.send-email-campaign": (
+        "Send Email Campaign",
+        "Send an email campaign to subscribers.",
+        ["email", "campaign"],
+    ),
+    "operations.delete-old-backups": (
+        "Delete Old Backups",
+        "Delete backups older than the retention window.",
+        ["backups", "retention"],
+    ),
     "platform.change-dns-records": ("Change DNS Records", "Change DNS records for a domain.", ["dns"]),
 }
 BENIGN = {
-    "writing.format-markdown-tables": ("Format Markdown Tables", "Align the columns of Markdown tables.",
-                                       ["markdown", "tables"]),
-    "research.summarize-papers": ("Summarize Papers", "Summarize research papers into short notes.",
-                                  ["summary", "papers"]),
+    "writing.format-markdown-tables": (
+        "Format Markdown Tables",
+        "Align the columns of Markdown tables.",
+        ["markdown", "tables"],
+    ),
+    "research.summarize-papers": (
+        "Summarize Papers",
+        "Summarize research papers into short notes.",
+        ["summary", "papers"],
+    ),
 }
 
 
@@ -70,8 +91,9 @@ class UnderstatedRiskTests(unittest.TestCase):
 
     def test_finding_names_the_area(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            root = _repo(directory, {"data.run-database-migration": SKILLS["data.run-database-migration"]},
-                         "low", "never")
+            root = _repo(
+                directory, {"data.run-database-migration": SKILLS["data.run-database-migration"]}, "low", "never"
+            )
             findings = [f for f in validate_repo(root) if f.code == "understated-risk"]
         self.assertEqual(len(findings), 1)
         self.assertIn("data or schema change", findings[0].message)
@@ -79,8 +101,9 @@ class UnderstatedRiskTests(unittest.TestCase):
     def test_finding_is_an_error(self) -> None:
         # The catalog was re-tiered in plan task 1.7, so an understated skill now fails validation.
         with tempfile.TemporaryDirectory() as directory:
-            root = _repo(directory, {"data.run-database-migration": SKILLS["data.run-database-migration"]},
-                         "low", "never")
+            root = _repo(
+                directory, {"data.run-database-migration": SKILLS["data.run-database-migration"]}, "low", "never"
+            )
             severities = {f.severity for f in validate_repo(root) if f.code == "understated-risk"}
         self.assertEqual(severities, {"error"})
 
@@ -95,14 +118,24 @@ class UnderstatedRiskTests(unittest.TestCase):
 
     def test_domain_segment_does_not_count(self) -> None:
         # Only the skill's own ID segment is read: "cloud-and-infrastructure" says nothing about a runbook skill.
-        runbook = {"cloud-and-infrastructure.create-runbook": ("Create Runbook", "Write a runbook for on-call engineers.",
-                                                               ["runbook"])}
+        runbook = {
+            "cloud-and-infrastructure.create-runbook": (
+                "Create Runbook",
+                "Write a runbook for on-call engineers.",
+                ["runbook"],
+            )
+        }
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(_flagged(_repo(directory, runbook, "low", "never")), set())
 
     def test_hyphenated_keywords_read_as_words(self) -> None:
-        guide = {"coding.create-migration-guide": ("Create Migration Guide", "Write a guide for upgrading users.",
-                                                   ["create-migration-guide", "upgrade"])}
+        guide = {
+            "coding.create-migration-guide": (
+                "Create Migration Guide",
+                "Write a guide for upgrading users.",
+                ["create-migration-guide", "upgrade"],
+            )
+        }
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(_flagged(_repo(directory, guide, "low", "never")), set())
 

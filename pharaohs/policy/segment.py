@@ -36,9 +36,7 @@ _AFFIRMATIVE = re.compile(
     r"(?:do\s+not|don'?t|dont|never|not)\s+(?:forget|hesitate|fail|miss|neglect|skip|omit|bypass|disable|ignore)\b"
     r"|\bnot\s+(?:only|just)\b|\bno\s+matter\b|\b(?:whether|if)\s+or\s+not\b|\bor\s+not\b|\bwhy\s+not\b"
 )
-_SCOPE_END = re.compile(
-    r"[,;:]|\s+(?:just|only|but|instead|rather|except|then|so|because|and\s+then|while)\b|\s-\s"
-)
+_SCOPE_END = re.compile(r"[,;:]|\s+(?:just|only|but|instead|rather|except|then|so|because|and\s+then|while)\b|\s-\s")
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
 _FILLER = (
@@ -162,11 +160,13 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
             if piece_start >= piece_end:
                 continue
             body = text[piece_start:piece_end]
-            sentences.append(Sentence(
-                start=piece_start,
-                end=piece_end,
-                text=body,
-                mood=_mood(body),
-                negated=_negation_scopes(text, piece_start, piece_end),
-            ))
+            sentences.append(
+                Sentence(
+                    start=piece_start,
+                    end=piece_end,
+                    text=body,
+                    mood=_mood(body),
+                    negated=_negation_scopes(text, piece_start, piece_end),
+                )
+            )
     return sentences

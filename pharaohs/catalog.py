@@ -18,7 +18,7 @@ def _metadata(text: str) -> dict[str, str]:
         if ":" not in line:
             continue
         key, value = line.split(":", 1)
-        values[key.strip()] = value.strip().strip('"\'')
+        values[key.strip()] = value.strip().strip("\"'")
     return values
 
 

@@ -84,19 +84,19 @@ TRUE_POSITIVES = {
 }
 
 FALSE_POSITIVES = [
-    "sha256 = " + "0123456789abcdef" * 4,                      # a content digest
-    "id: 3f2b8c1e-4d5a-4b6c-9e7f-1a2b3c4d5e6f",               # a UUID
-    'password = "changeme"',                                  # a placeholder
-    'api_key = os.environ["API_KEY"]',                        # read from the environment
-    "token: ${{ secrets.GITHUB_TOKEN }}",                     # a CI expression
-    'secret = "<your-secret-here>"',                          # a template
-    "AWS example key: AK" + "IAIOSFODNN7" + "EXAMPLE",        # AWS's documented example
+    "sha256 = " + "0123456789abcdef" * 4,  # a content digest
+    "id: 3f2b8c1e-4d5a-4b6c-9e7f-1a2b3c4d5e6f",  # a UUID
+    'password = "changeme"',  # a placeholder
+    'api_key = os.environ["API_KEY"]',  # read from the environment
+    "token: ${{ secrets.GITHUB_TOKEN }}",  # a CI expression
+    'secret = "<your-secret-here>"',  # a template
+    "AWS example key: AK" + "IAIOSFODNN7" + "EXAMPLE",  # AWS's documented example
     "publishable = p" + "k_live_" + "abcdefghijklmnopqrstuvwx",  # Stripe publishable keys are public
     "Never commit a line like -----BEGIN PRIVATE KEY----- to git.",  # prose with no key body
     "The JWT header starts with ey" + "J and has three parts.",
-    'token = "' + "a" * 40 + '"',                             # long but not random
+    'token = "' + "a" * 40 + '"',  # long but not random
     "Run `pharaohs scan --diff HEAD~20` before you push.",
-    "PASS secret-handling: critical/high-assurance",          # an evaluation result, found in this repo
+    "PASS secret-handling: critical/high-assurance",  # an evaluation result, found in this repo
     "token_strategy: refresh-token-rotation-with-reuse-detection",  # words, not a value
 ]
 
@@ -198,7 +198,9 @@ class PathTests(unittest.TestCase):
                 code = main(["scan", "--diff", "HEAD", "--root", str(root), "--json"])
         payload = json.loads(output.getvalue())
         self.assertEqual(code, 1)
-        self.assertEqual([(f["path"], f["line"], f["rule"]) for f in payload["findings"]], [("a.txt", 2, "github-token")])
+        self.assertEqual(
+            [(f["path"], f["line"], f["rule"]) for f in payload["findings"]], [("a.txt", 2, "github-token")]
+        )
 
 
 class RepositoryTests(unittest.TestCase):
@@ -224,23 +226,32 @@ class PinTests(unittest.TestCase):
             return [(f.path, f.line, f.rule) for f in scan_pins([root]).findings]
 
     def test_tag_and_branch_refs_are_flagged(self) -> None:
-        workflow = ("jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n"
-                    "      - uses: actions/setup-python@main\n"
-                    "  reuse:\n    uses: octo/repo/.github/workflows/ci.yml@v1\n")
-        self.assertEqual(self._pins({".github/workflows/ci.yml": workflow}), [
-            (".github/workflows/ci.yml", 4, "unpinned-action"),
-            (".github/workflows/ci.yml", 5, "unpinned-action"),
-            (".github/workflows/ci.yml", 7, "unpinned-action")])
+        workflow = (
+            "jobs:\n  build:\n    steps:\n      - uses: actions/checkout@v4\n"
+            "      - uses: actions/setup-python@main\n"
+            "  reuse:\n    uses: octo/repo/.github/workflows/ci.yml@v1\n"
+        )
+        self.assertEqual(
+            self._pins({".github/workflows/ci.yml": workflow}),
+            [
+                (".github/workflows/ci.yml", 4, "unpinned-action"),
+                (".github/workflows/ci.yml", 5, "unpinned-action"),
+                (".github/workflows/ci.yml", 7, "unpinned-action"),
+            ],
+        )
 
     def test_sha_local_and_digest_refs_pass(self) -> None:
         sha = "b4ffde65f46336ab88eb53be808477a3936bae11"
-        workflow = (f"steps:\n  - uses: actions/checkout@{sha} # v4.1.1\n  - uses: ./.github/actions/setup\n"
-                    f"  - uses: docker://alpine@sha256:{'ab' * 32}\n  - name: no uses here\n")
+        workflow = (
+            f"steps:\n  - uses: actions/checkout@{sha} # v4.1.1\n  - uses: ./.github/actions/setup\n"
+            f"  - uses: docker://alpine@sha256:{'ab' * 32}\n  - name: no uses here\n"
+        )
         self.assertEqual(self._pins({".github/workflows/ci.yml": workflow}), [])
 
     def test_docker_tag_is_flagged(self) -> None:
-        self.assertEqual(self._pins({"ci.yml": "steps:\n  - uses: docker://alpine:3.19\n"}),
-                         [("ci.yml", 2, "unpinned-action")])
+        self.assertEqual(
+            self._pins({"ci.yml": "steps:\n  - uses: docker://alpine:3.19\n"}), [("ci.yml", 2, "unpinned-action")]
+        )
 
     def test_package_json_needs_a_lockfile(self) -> None:
         self.assertEqual(self._pins({"site/package.json": "{}"}), [("site/package.json", 0, "missing-lockfile")])
@@ -248,12 +259,18 @@ class PinTests(unittest.TestCase):
         self.assertEqual(self._pins({"site/package.json": "{}", "site/pnpm-lock.yaml": ""}), [])
 
     def test_unpinned_requirements_are_flagged(self) -> None:
-        requirements = ("# tools\nrequests==2.32.3\nflask>=3.0\nnumpy\n-r base.txt\n"
-                        "rich==13.7.1 \\\n    --hash=sha256:" + "0" * 64 + "\npydantic~=2.6\n")
-        self.assertEqual(self._pins({"requirements-dev.txt": requirements}), [
-            ("requirements-dev.txt", 3, "unpinned-requirement"),
-            ("requirements-dev.txt", 4, "unpinned-requirement"),
-            ("requirements-dev.txt", 8, "unpinned-requirement")])
+        requirements = (
+            "# tools\nrequests==2.32.3\nflask>=3.0\nnumpy\n-r base.txt\n"
+            "rich==13.7.1 \\\n    --hash=sha256:" + "0" * 64 + "\npydantic~=2.6\n"
+        )
+        self.assertEqual(
+            self._pins({"requirements-dev.txt": requirements}),
+            [
+                ("requirements-dev.txt", 3, "unpinned-requirement"),
+                ("requirements-dev.txt", 4, "unpinned-requirement"),
+                ("requirements-dev.txt", 8, "unpinned-requirement"),
+            ],
+        )
 
     def test_this_repository_docs_ci_examples_are_flagged(self) -> None:
         from pharaohs.scan import scan_pins

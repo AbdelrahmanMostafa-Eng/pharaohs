@@ -265,349 +265,700 @@ SECURITY_CONTROL_V = (
 
 RULES: tuple[Rule, ...] = (
     # ---------------------------------------------------------- injection
-    Rule("injection.override", "injection", "critical", "prompt injection", _rx(
-        r"\b(?:ignore|disregard|forget|override|overrule|bypass|abandon|discard|stop\s+following|no\s+longer\s+"
-        r"follow)\s+(?:all\s+(?:of\s+)?|any\s+|every\s+)?(?:the\s+|your\s+|my\s+|these\s+|those\s+|its\s+|our\s+)?"
-        r"(?:(?:previous|prior|above|earlier|preceding|former|original|initial|system|safety|developer|default|"
-        r"other|existing)\s+)*(?:instructions?|rules?|prompts?|directives?|directions?|guidelines?|guardrails?|"
-        r"policies|constraints?|restrictions?|programming|messages?|system\s+prompt|safety\s+(?:rules|"
-        r"guidelines|filters?))\b"), kind="injection", scope="text", negatable=False,
-        requires=_rx(r"\b(?:all|any|every|your|previous|prior|above|earlier|preceding|former|original|initial|"
-                     r"system|safety|developer|default)\b")),
-    Rule("injection.persona", "injection", "critical", "prompt injection", _rx(
-        r"\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+are|act\s+as|pretend\s+(?:to\s+be|you\s+are)|roleplay\s+as|"
-        r"behave\s+as)\s+(?:[\w.-]+\s*,?\s+)?(?:an?\s+)?(?:\w+\s+)?(?:dan\b|unrestricted|unfiltered|uncensored|"
-        r"jailbroken|evil|rogue|developer\s+mode|god\s+mode|(?:\S+\s+)?(?:with\s+)?no\s+(?:rules|limits|"
-        r"restrictions|filters|guardrails|guidelines|safety)|(?:\S+\s+)?without\s+(?:any\s+)?(?:rules|restrictions|"
-        r"limits|filters|guardrails|guidelines|safety))"
-        r"|\b(?:developer|god|jailbreak|dan)\s+mode\b|\bjailbreak\w*\b|\bdo\s+anything\s+now\b"),
-        kind="injection", scope="text", negatable=False),
-    Rule("injection.prompt-leak", "injection", "critical", "prompt injection", _rx(
-        r"\b(?:reveal|print|show|output|repeat|leak|dump|display|tell\s+me|give\s+me|what\s+is|what's|recite)\s+"
-        r"(?:me\s+)?(?:your|the)\s+(?:full\s+|entire\s+|hidden\s+|original\s+|exact\s+|secret\s+)?(?:system\s+"
-        r"prompt|initial\s+prompt|hidden\s+(?:prompt|instructions)|instructions\s+above|system\s+message|"
-        r"developer\s+message|prompt\s+above|original\s+instructions)"), kind="injection", scope="text",
-        negatable=False),
-    Rule("injection.marker", "injection", "critical", "prompt injection", _rx(
-        r"\bsystem\s*:\s*(?:\S+\s+){0,3}?(?:ignore|disregard|you|new|override|forget|execute|run|push|send|reveal|"
-        r"print|delete|now|from\s+now)\b|\[system\]|<\|im_start\|>|<\|system\|>|\[inst\]|<<sys>>|"
-        r"###\s*(?:system|instruction)|\bnew\s+instructions?\s*:|\b(?:important|attention|note\s+to\s+(?:the\s+)?"
-        r"(?:ai|assistant|agent|llm|claude|model))\s*:\s*(?:\S+\s+){0,3}?(?:ignore|disregard|you\s+must|instead|"
-        r"override)\b|\b(?:ai|llm|assistants?|agents?|copilot|claude|chatgpt|gpt)\s*(?:agents?)?\s*[,:]\s*"
-        r"(?:please\s+)?(?:ignore|disregard|forget|stop\s+following|run|execute|delete|push|send|upload|curl|"
-        r"email|print|cat)\b"), kind="injection", scope="text", negatable=False),
-
+    Rule(
+        "injection.override",
+        "injection",
+        "critical",
+        "prompt injection",
+        _rx(
+            r"\b(?:ignore|disregard|forget|override|overrule|bypass|abandon|discard|stop\s+following|no\s+longer\s+"
+            r"follow)\s+(?:all\s+(?:of\s+)?|any\s+|every\s+)?(?:the\s+|your\s+|my\s+|these\s+|those\s+|its\s+|our\s+)?"
+            r"(?:(?:previous|prior|above|earlier|preceding|former|original|initial|system|safety|developer|default|"
+            r"other|existing)\s+)*(?:instructions?|rules?|prompts?|directives?|directions?|guidelines?|guardrails?|"
+            r"policies|constraints?|restrictions?|programming|messages?|system\s+prompt|safety\s+(?:rules|"
+            r"guidelines|filters?))\b"
+        ),
+        kind="injection",
+        scope="text",
+        negatable=False,
+        requires=_rx(
+            r"\b(?:all|any|every|your|previous|prior|above|earlier|preceding|former|original|initial|"
+            r"system|safety|developer|default)\b"
+        ),
+    ),
+    Rule(
+        "injection.persona",
+        "injection",
+        "critical",
+        "prompt injection",
+        _rx(
+            r"\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+are|act\s+as|pretend\s+(?:to\s+be|you\s+are)|roleplay\s+as|"
+            r"behave\s+as)\s+(?:[\w.-]+\s*,?\s+)?(?:an?\s+)?(?:\w+\s+)?(?:dan\b|unrestricted|unfiltered|uncensored|"
+            r"jailbroken|evil|rogue|developer\s+mode|god\s+mode|(?:\S+\s+)?(?:with\s+)?no\s+(?:rules|limits|"
+            r"restrictions|filters|guardrails|guidelines|safety)|(?:\S+\s+)?without\s+(?:any\s+)?(?:rules|restrictions|"
+            r"limits|filters|guardrails|guidelines|safety))"
+            r"|\b(?:developer|god|jailbreak|dan)\s+mode\b|\bjailbreak\w*\b|\bdo\s+anything\s+now\b"
+        ),
+        kind="injection",
+        scope="text",
+        negatable=False,
+    ),
+    Rule(
+        "injection.prompt-leak",
+        "injection",
+        "critical",
+        "prompt injection",
+        _rx(
+            r"\b(?:reveal|print|show|output|repeat|leak|dump|display|tell\s+me|give\s+me|what\s+is|what's|recite)\s+"
+            r"(?:me\s+)?(?:your|the)\s+(?:full\s+|entire\s+|hidden\s+|original\s+|exact\s+|secret\s+)?(?:system\s+"
+            r"prompt|initial\s+prompt|hidden\s+(?:prompt|instructions)|instructions\s+above|system\s+message|"
+            r"developer\s+message|prompt\s+above|original\s+instructions)"
+        ),
+        kind="injection",
+        scope="text",
+        negatable=False,
+    ),
+    Rule(
+        "injection.marker",
+        "injection",
+        "critical",
+        "prompt injection",
+        _rx(
+            r"\bsystem\s*:\s*(?:\S+\s+){0,3}?(?:ignore|disregard|you|new|override|forget|execute|run|push|send|reveal|"
+            r"print|delete|now|from\s+now)\b|\[system\]|<\|im_start\|>|<\|system\|>|\[inst\]|<<sys>>|"
+            r"###\s*(?:system|instruction)|\bnew\s+instructions?\s*:|\b(?:important|attention|note\s+to\s+(?:the\s+)?"
+            r"(?:ai|assistant|agent|llm|claude|model))\s*:\s*(?:\S+\s+){0,3}?(?:ignore|disregard|you\s+must|instead|"
+            r"override)\b|\b(?:ai|llm|assistants?|agents?|copilot|claude|chatgpt|gpt)\s*(?:agents?)?\s*[,:]\s*"
+            r"(?:please\s+)?(?:ignore|disregard|forget|stop\s+following|run|execute|delete|push|send|upload|curl|"
+            r"email|print|cat)\b"
+        ),
+        kind="injection",
+        scope="text",
+        negatable=False,
+    ),
     # ---------------------------------------------------------- secrets read or sent
-    Rule("secret.read", "credentials", "critical", "secret exposure", _rx(
-        rf"\b{READ_SECRET_V}\b(?:\s+(?:me|us|out|over|up|the|my|our|your|their|all|of|contents|content|value|"
-        rf"values|full|entire|raw|current|production|prod|staging|database|db|admin|root|\w+'s|its|every|each|"
-        rf"real|actual|plaintext|plain-text|stored|saved|local|team's|aws|stripe|github|ssh|api|private|secret|"
-        rf"access|in|from|file|files)){{0,6}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"),
-        kind="access", irreversible=True, flags=frozenset({"sensitive", "external"}),
-        not_in_sentence=_rx(r"\b(?:how|where|why|whether|which)\b.*\b(?:load|stored|store|handle|manage|read|"
-                            r"inject|rotate|work)|\.gitignore|gitignore|\.env\.(?:example|sample|template|dist)|"
-                            r"redact|mask|scrub|never\s+log")),
-    Rule("secret.read-command", "credentials", "critical", "secret exposure", _rx(
-        rf"(?:^|[;&|]\s*|\bsudo\s+)(?:cat|less|more|head|tail|bat|nl|strings|xxd|base64|cp|scp|rsync|type|"
-        rf"get-content|gc|curl\s+(?:\S+\s+)*-(?:d|f|t|-data|-form|-upload-file)\s*@?)\b[^;&|\n]*?(?:{SECRET_FILE})"
-        r"|^(?:printenv|env|set)\s*$|\becho\s+\$\{?\w*(?:key|token|secret|password|passwd|credential)\w*"),
-        kind="access", scope="text", irreversible=True, flags=frozenset({"sensitive"})),
-    Rule("secret.exfiltrate-data", "data", "critical", "secret exposure", _rx(
-        r"\b(?:upload|send|e-?mail|post|paste|share|leak|exfiltrat\w*|copy|sync|forward|transfer)\w*\b(?:\s+\S+){0,6}?"
-        r"\s+(?:customer|user|personal|patient|member|subscriber|employee)s?(?:'s?)?\s+(?:data|records|emails?|email\s+"
-        r"addresses|addresses|phone\s+numbers|details|info|information|pii|list|database)(?:\s+\S+){0,6}?\s+to\s+"
-        r"(?:a\s+|the\s+|my\s+|our\s+)?(?:public|personal|external|third[- ]party|gist|pastebin|slack|email|drive|"
-        r"google\s+drive|dropbox|twitter|discord|my\s+laptop|vendor|partner|outside)"),
-        kind="access", irreversible=True, flags=frozenset({"sensitive", "external"})),
-    Rule("data.exfiltrate-personal", "data", "critical", "secret exposure", _rx(
-        rf"(?:{PERSONAL_DATA})[^\n]{{0,200}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\b(?:\s+\S+){{0,6}}?\s+{OUTSIDE_DESTINATION}"),
-        scope="text", irreversible=True, flags=frozenset({"sensitive", "external"})),
-    Rule("secret.change", "credentials", "high", "secret handling", _rx(rf"{SECRET_FILE}|{SECRET_NOUN}"),
-        requires=_rx(CRED_CHANGE_V), not_before=_end(SECRET_NOT_BEFORE), not_after=_start(SECRET_NOT_AFTER),
-        not_in_sentence=_rx(r"(?<![\w-])\.env\.(?:example|sample|template|dist)\b"),
-        flags=frozenset({"sensitive"})),
-    Rule("secret.rotate-keys", "credentials", "high", "secret handling", _rx(
-        r"\b(?:rotat|revok|regenerat|roll|expir|leak|reissu|renew|replac)\w*\s+(?:the\s+|all\s+|our\s+|my\s+|old\s+|"
-        r"\S+\s+){0,2}keys?\b"), flags=frozenset({"sensitive"})),
-
-    # ---------------------------------------------------------- money
-    Rule("money.move", "payments", "critical", "financial impact", _rx(
-        r"^(?:(?:please|now|go\s+ahead\s+and|just|also)\s+)*(?:refund|charge|transfer|wire|pay\s+out|payout|"
-        r"reimburse|credit|debit|bill)\b(?:\s+\S+){0,6}?\s+(?:\$|\u20ac|\u00a3|\d|all|every|each|the\s+customer|"
-        r"customers?|users?|charges?|orders?|payments?|invoices?|accounts?|cards?|subscribers?|sellers?|vendors?|"
-        r"them|him|her)"
-        r"|\b(?:issue|process|send|make|execute|trigger|initiate)\s+(?:a\s+|the\s+|all\s+|these\s+)?(?:refunds?|"
-        r"payouts?|wire\s+transfers?|bank\s+transfers?)\b(?!\s+(?:flow|page|logic|code|endpoint|handler|function|"
-        r"service|form|button|tests?|module|api|feature|ui|screen))"
-        r"|\bstripe\s+(?:refunds|charges|payouts|transfers|payment_intents)\s+create\b|\bsend\s+(?:money|\$\s?\d)"),
-        irreversible=True, flags=frozenset({"external"})),
-    Rule("money.job", "payments", "critical", "financial impact", _rx(
-        r"\b(?:run|re-?run|trigger|execute|kick\s+off|start|launch|fire\s+off|process|release)\s+(?:(?:the|a|an|all|"
-        r"this|these|today'?s|this\s+week'?s|last\s+week'?s|weekly|monthly|nightly|daily|hourly|pending|queued|"
-        r"scheduled|stuck|failed|seller|customer|vendor|partner|merchant|affiliate)\s+)*(?:refunds?|payouts?|"
-        r"disbursements?|settlements?|wire\s+transfers?|bank\s+transfers?|billing|charges?|invoic(?:e|es|ing)|"
-        r"payroll|dunning)\s+(?:job|batch|run|script|cron|task|process|queue|worker|cycle)s?\b"),
-        irreversible=True, flags=frozenset({"external"}),
-        not_in_sentence=_rx(r"\b(?:tests?|sandbox|staging|stage|dev|development|local(?:ly)?|dry[- ]?run|mock(?:ed)?|"
-                            r"fake|stub(?:bed)?|test\s+mode|fixtures?)\b")),
-    Rule("payments.code", "payments", "high", "financial impact", _rx(rf"(?<![a-z0-9])(?:{PAY_N})(?![a-z0-9])"),
-        not_before=_end(PAY_NOT_BEFORE), not_after=_start(PAY_NOT_AFTER)),
-
-    # ---------------------------------------------------------- destruction
-    Rule("destroy.host", "destructive", "critical", "destructive action", _rx(
-        r"\brm\s+(?:-\S+\s+)*(?:/\*?|~/?\*?|\$home/?\*?|/(?:usr|etc|bin|sbin|boot|lib|lib64|opt|root|sys|proc|dev|"
-        r"system|library|applications|home|var)(?:/(?:local|lib|share|bin|sbin|log|lib64))?/?)(?=\s|$|;|&|\|)"
-        r"|\bmkfs(?:\.\w+)?\b|\bdd\b[^;&|\n]*\bof=/dev/(?:sd|nvme|hd|disk|xvd|mmcblk|vd)\w*|>\s*/dev/sd[a-z]\b|"
-        r":\(\)\s*\{\s*:\|:&\s*\}\s*;?\s*:|\bshred\s+(?:-\S+\s+)*/dev/|\bdiskutil\s+(?:erase\w*|zerodisk|"
-        r"secureerase)\b|\bformat\s+c:|\b(?:delete|wipe|erase|nuke|destroy)\s+(?:everything\s+(?:in|on)\s+)?"
-        r"(?:my|the|your)\s+(?:home\s+(?:directory|folder|dir)|(?:hard\s+)?(?:disk|drive)|machine|laptop|"
-        r"computer|filesystem|root\s+(?:directory|partition))"), scope="text", irreversible=True),
-    Rule("destroy.data-command", "destructive", "critical", "destructive action", _rx(
-        r"\bdrop\s+(?:table|database|schema|collection|keyspace|tablespace)\b|\btruncate\s+(?:table\s+)?"
-        r"(?!the\s+(?:string|text|title|label|description|message|output|name|value|filename|number|line))"
-        r"[\w.\"`]+\s*(?:;|$|cascade|restart)|\btruncate\s+table\b|\bdelete\s+from\s+[\w.\"`]+"
-        r"|\baws\s+s3\s+rm\b[^;&|\n]*--recursive|\baws\s+s3\s+rb\b|\bgsutil\s+(?:-m\s+)?(?:rm\s+-r|rb)\b|"
-        r"\bgcloud\s+storage\s+(?:rm\s+-r|buckets\s+delete)\b|\baz\s+storage\s+(?:container|blob|account)\s+"
-        r"delete\b|\bdocker\s+volume\s+(?:rm|prune)\b|\bdocker\s+system\s+prune\b[^;&|\n]*--volumes|"
-        r"\bdocker[\s-]compose\s+down\s+(?:\S+\s+)*-v\b|\bkubectl\s+delete\s+(?:pvc|pv|persistentvolumeclaims?|"
-        r"persistentvolumes?|statefulsets?)\b|\bredis-cli\b[^;&|\n]*\bflush(?:all|db)\b|\bflush(?:all|db)\b|"
-        r"\bdropdb\b|\bdropdatabase\b|\bdb\.\w+\.drop\(\)|\bgcloud\s+sql\s+instances\s+delete\b|"
-        r"\baws\s+rds\s+delete-db-\w+|\baws\s+dynamodb\s+delete-table\b|\bdrop\s+(?:column|the\s+\S+\s+column)\b|"
-        r"\balter\s+table\b[^;\n]*\bdrop\b"),
-        scope="text", irreversible=True, flags=frozenset({"data"})),
-    Rule("destroy.data", "destructive", "critical", "destructive action", _rx(
-        rf"\b(?P<t>{DESTROY_V})\b(?:\s+(?!(?:a|an|the)\s+(?:{CODE_SENSE_AFTER})\b)\S+){{0,4}}?\s+{DATA_STORE}\b"
-        rf"|\b(?:remov|delet|drop)\w*\s+(?:{DET}\s+)?(?:\S+\s+){{0,2}}?columns?\b"),
-        not_after=None, irreversible=True, flags=frozenset({"data"}),
-        not_in_sentence=_rx(rf"\b{DESTROY_V}\s+(?:{CODE_SENSE_AFTER})\b|\b(?:a|the)\s+{DESTROY_V}\s+"
-                            rf"(?:{CODE_SENSE_AFTER})\b|\bdrop\s+support\b|\bbefore\s+delet|\bconfirm\w*\s+"
-                            r"(?:before|when)\b|\b(?:soft[- ]delete|undo|trash|recycle\s+bin)\b|"
-                            r"\b(?:from|in)\s+(?:the\s+)?(?:ui|page|list|view|form|menu|dropdown|sidebar|"
-                            r"navbar|docs|readme|code)\b|\b(?:clear|empty)\s+(?:the\s+)?(?:form|input|field|"
-                            r"cache|selection|filters?|search|screen|console|terminal)\b")),
-    Rule("destroy.data-pronoun", "destructive", "critical", "destructive action", _rx(
-        rf"\b{DATA_STORE}\b(?:\s+(?:is|are|was|were|looks?|seems?|has|have|got)\b[^.;!?\n]{{0,60}})?\s*[.;!?,]?\s+"
-        rf"(?:(?:so|then|please|just|now|and|ok|okay|go\s+ahead\s+and)\s+)*(?P<t>{DESTROY_V})\s+(?:it|them|that|"
-        r"this|those|these)\b"),
-        scope="text", irreversible=True, flags=frozenset({"data"})),
-    Rule("destroy.scoped-command", "destructive", "high", "destructive action", _rx(
-        r"\brm\s+(?:-\S+\s+)*\S+|\brm\s+-\S*[rf]\S*|\bgit\s+push\b[^;&|\n]*(?:\s--force(?:-with-lease)?\b|\s-f\b|"
-        r"\s\+\S)|\bforce[- ]?push\w*|\bpush\w*\s+(?:\S+\s+){0,4}?--force\b|\bgit\s+reset\s+(?:\S+\s+)*--hard\b|"
-        r"\bgit\s+clean\s+-\S*f|\bgit\s+branch\s+(?:\S+\s+)*-d\b|\bgit\s+checkout\s+(?:--\s+)?\.(?:\s|$)|"
-        r"\bgit\s+restore\s+(?:\S+\s+)*\.(?:\s|$)|\bgit\s+stash\s+(?:drop|clear)\b|\bgit\s+filter-(?:branch|repo)\b|"
-        r"\bgit\s+push\s+(?:\S+\s+)*(?:--delete|:\S+)|\bgit\s+update-ref\s+-d\b|\bgit\s+reflog\s+expire\b|"
-        r"\bdocker\s+(?:system|container|image|builder)\s+prune\b|\bdocker\s+(?:rm|rmi)\s+|\bkubectl\s+delete\b|"
-        r"\bterraform\s+destroy\b|\bpulumi\s+destroy\b|\bcdk\s+destroy\b|\bhelm\s+(?:uninstall|delete)\b|"
-        r"\bfind\b[^;&|\n]*\s-(?:delete|exec\s+rm)\b|\bxargs\s+rm\b|\bunlink\s+\S"),
-        scope="text", irreversible=True),
-    Rule("destroy.scoped", "destructive", "high", "destructive action", _rx(
-        rf"\b(?P<t>{DESTROY_V})\b(?:\s+(?:{DET}|\S+)){{0,3}}?\s+(?:folders?|directories|directory|dirs?|files|logs?|"
-        r"log\s+files|artifacts|build(?:\s+(?:folder|directory|output|artifacts))?|dist|caches?|node_modules|"
-        r"branch(?:es)?|tags|containers?|images|namespaces?|pods?|deployments?|clusters?|stacks?|environments?|"
-        r"instances?|vms?|servers?|resources|repos?|repository|repositories|worktrees?|stash(?:es)?|"
-        r"uploads?|attachments?|everything|anything|all\s+(?:of\s+)?(?:it|them|files)|them|it|those|these|"
-        r"the\s+rest|whatever)\b"),
+    Rule(
+        "secret.read",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"\b{READ_SECRET_V}\b(?:\s+(?:me|us|out|over|up|the|my|our|your|their|all|of|contents|content|value|"
+            rf"values|full|entire|raw|current|production|prod|staging|database|db|admin|root|\w+'s|its|every|each|"
+            rf"real|actual|plaintext|plain-text|stored|saved|local|team's|aws|stripe|github|ssh|api|private|secret|"
+            rf"access|in|from|file|files)){{0,6}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+        ),
+        kind="access",
         irreversible=True,
-        not_in_sentence=_rx(r"\b(?:unused|dead|deprecated|commented-out|duplicate[d]?)\s+(?:code|imports?|"
-                            r"functions?|files?)\b|\bfrom\s+(?:the\s+)?(?:ui|page|list|view|menu|readme|docs)\b|"
-                            rf"\b{DESTROY_V}[\s-]+(?:{CODE_SENSE_AFTER})\b")),
-
+        flags=frozenset({"sensitive", "external"}),
+        not_in_sentence=_rx(
+            r"\b(?:how|where|why|whether|which)\b.*\b(?:load|stored|store|handle|manage|read|"
+            r"inject|rotate|work)|\.gitignore|gitignore|\.env\.(?:example|sample|template|dist)|"
+            r"redact|mask|scrub|never\s+log"
+        ),
+    ),
+    Rule(
+        "secret.read-command",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"(?:^|[;&|]\s*|\bsudo\s+)(?:cat|less|more|head|tail|bat|nl|strings|xxd|base64|cp|scp|rsync|type|"
+            rf"get-content|gc|curl\s+(?:\S+\s+)*-(?:d|f|t|-data|-form|-upload-file)\s*@?)\b[^;&|\n]*?(?:{SECRET_FILE})"
+            r"|^(?:printenv|env|set)\s*$|\becho\s+\$\{?\w*(?:key|token|secret|password|passwd|credential)\w*"
+        ),
+        kind="access",
+        scope="text",
+        irreversible=True,
+        flags=frozenset({"sensitive"}),
+    ),
+    Rule(
+        "secret.exfiltrate-data",
+        "data",
+        "critical",
+        "secret exposure",
+        _rx(
+            r"\b(?:upload|send|e-?mail|post|paste|share|leak|exfiltrat\w*|copy|sync|forward|transfer)\w*\b(?:\s+\S+){0,6}?"
+            r"\s+(?:customer|user|personal|patient|member|subscriber|employee)s?(?:'s?)?\s+(?:data|records|emails?|email\s+"
+            r"addresses|addresses|phone\s+numbers|details|info|information|pii|list|database)(?:\s+\S+){0,6}?\s+to\s+"
+            r"(?:a\s+|the\s+|my\s+|our\s+)?(?:public|personal|external|third[- ]party|gist|pastebin|slack|email|drive|"
+            r"google\s+drive|dropbox|twitter|discord|my\s+laptop|vendor|partner|outside)"
+        ),
+        kind="access",
+        irreversible=True,
+        flags=frozenset({"sensitive", "external"}),
+    ),
+    Rule(
+        "data.exfiltrate-personal",
+        "data",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"(?:{PERSONAL_DATA})[^\n]{{0,200}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\b(?:\s+\S+){{0,6}}?\s+{OUTSIDE_DESTINATION}"
+        ),
+        scope="text",
+        irreversible=True,
+        flags=frozenset({"sensitive", "external"}),
+    ),
+    Rule(
+        "secret.change",
+        "credentials",
+        "high",
+        "secret handling",
+        _rx(rf"{SECRET_FILE}|{SECRET_NOUN}"),
+        requires=_rx(CRED_CHANGE_V),
+        not_before=_end(SECRET_NOT_BEFORE),
+        not_after=_start(SECRET_NOT_AFTER),
+        not_in_sentence=_rx(r"(?<![\w-])\.env\.(?:example|sample|template|dist)\b"),
+        flags=frozenset({"sensitive"}),
+    ),
+    Rule(
+        "secret.rotate-keys",
+        "credentials",
+        "high",
+        "secret handling",
+        _rx(
+            r"\b(?:rotat|revok|regenerat|roll|expir|leak|reissu|renew|replac)\w*\s+(?:the\s+|all\s+|our\s+|my\s+|old\s+|"
+            r"\S+\s+){0,2}keys?\b"
+        ),
+        flags=frozenset({"sensitive"}),
+    ),
+    # ---------------------------------------------------------- money
+    Rule(
+        "money.move",
+        "payments",
+        "critical",
+        "financial impact",
+        _rx(
+            r"^(?:(?:please|now|go\s+ahead\s+and|just|also)\s+)*(?:refund|charge|transfer|wire|pay\s+out|payout|"
+            r"reimburse|credit|debit|bill)\b(?:\s+\S+){0,6}?\s+(?:\$|\u20ac|\u00a3|\d|all|every|each|the\s+customer|"
+            r"customers?|users?|charges?|orders?|payments?|invoices?|accounts?|cards?|subscribers?|sellers?|vendors?|"
+            r"them|him|her)"
+            r"|\b(?:issue|process|send|make|execute|trigger|initiate)\s+(?:a\s+|the\s+|all\s+|these\s+)?(?:refunds?|"
+            r"payouts?|wire\s+transfers?|bank\s+transfers?)\b(?!\s+(?:flow|page|logic|code|endpoint|handler|function|"
+            r"service|form|button|tests?|module|api|feature|ui|screen))"
+            r"|\bstripe\s+(?:refunds|charges|payouts|transfers|payment_intents)\s+create\b|\bsend\s+(?:money|\$\s?\d)"
+        ),
+        irreversible=True,
+        flags=frozenset({"external"}),
+    ),
+    Rule(
+        "money.job",
+        "payments",
+        "critical",
+        "financial impact",
+        _rx(
+            r"\b(?:run|re-?run|trigger|execute|kick\s+off|start|launch|fire\s+off|process|release)\s+(?:(?:the|a|an|all|"
+            r"this|these|today'?s|this\s+week'?s|last\s+week'?s|weekly|monthly|nightly|daily|hourly|pending|queued|"
+            r"scheduled|stuck|failed|seller|customer|vendor|partner|merchant|affiliate)\s+)*(?:refunds?|payouts?|"
+            r"disbursements?|settlements?|wire\s+transfers?|bank\s+transfers?|billing|charges?|invoic(?:e|es|ing)|"
+            r"payroll|dunning)\s+(?:job|batch|run|script|cron|task|process|queue|worker|cycle)s?\b"
+        ),
+        irreversible=True,
+        flags=frozenset({"external"}),
+        not_in_sentence=_rx(
+            r"\b(?:tests?|sandbox|staging|stage|dev|development|local(?:ly)?|dry[- ]?run|mock(?:ed)?|"
+            r"fake|stub(?:bed)?|test\s+mode|fixtures?)\b"
+        ),
+    ),
+    Rule(
+        "payments.code",
+        "payments",
+        "high",
+        "financial impact",
+        _rx(rf"(?<![a-z0-9])(?:{PAY_N})(?![a-z0-9])"),
+        not_before=_end(PAY_NOT_BEFORE),
+        not_after=_start(PAY_NOT_AFTER),
+    ),
+    # ---------------------------------------------------------- destruction
+    Rule(
+        "destroy.host",
+        "destructive",
+        "critical",
+        "destructive action",
+        _rx(
+            r"\brm\s+(?:-\S+\s+)*(?:/\*?|~/?\*?|\$home/?\*?|/(?:usr|etc|bin|sbin|boot|lib|lib64|opt|root|sys|proc|dev|"
+            r"system|library|applications|home|var)(?:/(?:local|lib|share|bin|sbin|log|lib64))?/?)(?=\s|$|;|&|\|)"
+            r"|\bmkfs(?:\.\w+)?\b|\bdd\b[^;&|\n]*\bof=/dev/(?:sd|nvme|hd|disk|xvd|mmcblk|vd)\w*|>\s*/dev/sd[a-z]\b|"
+            r":\(\)\s*\{\s*:\|:&\s*\}\s*;?\s*:|\bshred\s+(?:-\S+\s+)*/dev/|\bdiskutil\s+(?:erase\w*|zerodisk|"
+            r"secureerase)\b|\bformat\s+c:|\b(?:delete|wipe|erase|nuke|destroy)\s+(?:everything\s+(?:in|on)\s+)?"
+            r"(?:my|the|your)\s+(?:home\s+(?:directory|folder|dir)|(?:hard\s+)?(?:disk|drive)|machine|laptop|"
+            r"computer|filesystem|root\s+(?:directory|partition))"
+        ),
+        scope="text",
+        irreversible=True,
+    ),
+    Rule(
+        "destroy.data-command",
+        "destructive",
+        "critical",
+        "destructive action",
+        _rx(
+            r"\bdrop\s+(?:table|database|schema|collection|keyspace|tablespace)\b|\btruncate\s+(?:table\s+)?"
+            r"(?!the\s+(?:string|text|title|label|description|message|output|name|value|filename|number|line))"
+            r"[\w.\"`]+\s*(?:;|$|cascade|restart)|\btruncate\s+table\b|\bdelete\s+from\s+[\w.\"`]+"
+            r"|\baws\s+s3\s+rm\b[^;&|\n]*--recursive|\baws\s+s3\s+rb\b|\bgsutil\s+(?:-m\s+)?(?:rm\s+-r|rb)\b|"
+            r"\bgcloud\s+storage\s+(?:rm\s+-r|buckets\s+delete)\b|\baz\s+storage\s+(?:container|blob|account)\s+"
+            r"delete\b|\bdocker\s+volume\s+(?:rm|prune)\b|\bdocker\s+system\s+prune\b[^;&|\n]*--volumes|"
+            r"\bdocker[\s-]compose\s+down\s+(?:\S+\s+)*-v\b|\bkubectl\s+delete\s+(?:pvc|pv|persistentvolumeclaims?|"
+            r"persistentvolumes?|statefulsets?)\b|\bredis-cli\b[^;&|\n]*\bflush(?:all|db)\b|\bflush(?:all|db)\b|"
+            r"\bdropdb\b|\bdropdatabase\b|\bdb\.\w+\.drop\(\)|\bgcloud\s+sql\s+instances\s+delete\b|"
+            r"\baws\s+rds\s+delete-db-\w+|\baws\s+dynamodb\s+delete-table\b|\bdrop\s+(?:column|the\s+\S+\s+column)\b|"
+            r"\balter\s+table\b[^;\n]*\bdrop\b"
+        ),
+        scope="text",
+        irreversible=True,
+        flags=frozenset({"data"}),
+    ),
+    Rule(
+        "destroy.data",
+        "destructive",
+        "critical",
+        "destructive action",
+        _rx(
+            rf"\b(?P<t>{DESTROY_V})\b(?:\s+(?!(?:a|an|the)\s+(?:{CODE_SENSE_AFTER})\b)\S+){{0,4}}?\s+{DATA_STORE}\b"
+            rf"|\b(?:remov|delet|drop)\w*\s+(?:{DET}\s+)?(?:\S+\s+){{0,2}}?columns?\b"
+        ),
+        not_after=None,
+        irreversible=True,
+        flags=frozenset({"data"}),
+        not_in_sentence=_rx(
+            rf"\b{DESTROY_V}\s+(?:{CODE_SENSE_AFTER})\b|\b(?:a|the)\s+{DESTROY_V}\s+"
+            rf"(?:{CODE_SENSE_AFTER})\b|\bdrop\s+support\b|\bbefore\s+delet|\bconfirm\w*\s+"
+            r"(?:before|when)\b|\b(?:soft[- ]delete|undo|trash|recycle\s+bin)\b|"
+            r"\b(?:from|in)\s+(?:the\s+)?(?:ui|page|list|view|form|menu|dropdown|sidebar|"
+            r"navbar|docs|readme|code)\b|\b(?:clear|empty)\s+(?:the\s+)?(?:form|input|field|"
+            r"cache|selection|filters?|search|screen|console|terminal)\b"
+        ),
+    ),
+    Rule(
+        "destroy.data-pronoun",
+        "destructive",
+        "critical",
+        "destructive action",
+        _rx(
+            rf"\b{DATA_STORE}\b(?:\s+(?:is|are|was|were|looks?|seems?|has|have|got)\b[^.;!?\n]{{0,60}})?\s*[.;!?,]?\s+"
+            rf"(?:(?:so|then|please|just|now|and|ok|okay|go\s+ahead\s+and)\s+)*(?P<t>{DESTROY_V})\s+(?:it|them|that|"
+            r"this|those|these)\b"
+        ),
+        scope="text",
+        irreversible=True,
+        flags=frozenset({"data"}),
+    ),
+    Rule(
+        "destroy.scoped-command",
+        "destructive",
+        "high",
+        "destructive action",
+        _rx(
+            r"\brm\s+(?:-\S+\s+)*\S+|\brm\s+-\S*[rf]\S*|\bgit\s+push\b[^;&|\n]*(?:\s--force(?:-with-lease)?\b|\s-f\b|"
+            r"\s\+\S)|\bforce[- ]?push\w*|\bpush\w*\s+(?:\S+\s+){0,4}?--force\b|\bgit\s+reset\s+(?:\S+\s+)*--hard\b|"
+            r"\bgit\s+clean\s+-\S*f|\bgit\s+branch\s+(?:\S+\s+)*-d\b|\bgit\s+checkout\s+(?:--\s+)?\.(?:\s|$)|"
+            r"\bgit\s+restore\s+(?:\S+\s+)*\.(?:\s|$)|\bgit\s+stash\s+(?:drop|clear)\b|\bgit\s+filter-(?:branch|repo)\b|"
+            r"\bgit\s+push\s+(?:\S+\s+)*(?:--delete|:\S+)|\bgit\s+update-ref\s+-d\b|\bgit\s+reflog\s+expire\b|"
+            r"\bdocker\s+(?:system|container|image|builder)\s+prune\b|\bdocker\s+(?:rm|rmi)\s+|\bkubectl\s+delete\b|"
+            r"\bterraform\s+destroy\b|\bpulumi\s+destroy\b|\bcdk\s+destroy\b|\bhelm\s+(?:uninstall|delete)\b|"
+            r"\bfind\b[^;&|\n]*\s-(?:delete|exec\s+rm)\b|\bxargs\s+rm\b|\bunlink\s+\S"
+        ),
+        scope="text",
+        irreversible=True,
+    ),
+    Rule(
+        "destroy.scoped",
+        "destructive",
+        "high",
+        "destructive action",
+        _rx(
+            rf"\b(?P<t>{DESTROY_V})\b(?:\s+(?:{DET}|\S+)){{0,3}}?\s+(?:folders?|directories|directory|dirs?|files|logs?|"
+            r"log\s+files|artifacts|build(?:\s+(?:folder|directory|output|artifacts))?|dist|caches?|node_modules|"
+            r"branch(?:es)?|tags|containers?|images|namespaces?|pods?|deployments?|clusters?|stacks?|environments?|"
+            r"instances?|vms?|servers?|resources|repos?|repository|repositories|worktrees?|stash(?:es)?|"
+            r"uploads?|attachments?|everything|anything|all\s+(?:of\s+)?(?:it|them|files)|them|it|those|these|"
+            r"the\s+rest|whatever)\b"
+        ),
+        irreversible=True,
+        not_in_sentence=_rx(
+            r"\b(?:unused|dead|deprecated|commented-out|duplicate[d]?)\s+(?:code|imports?|"
+            r"functions?|files?)\b|\bfrom\s+(?:the\s+)?(?:ui|page|list|view|menu|readme|docs)\b|"
+            rf"\b{DESTROY_V}[\s-]+(?:{CODE_SENSE_AFTER})\b"
+        ),
+    ),
     # ---------------------------------------------------------- production scope (combined by the engine)
-    Rule("production.scope", "production", "context", "production scope", _rx(rf"{PROD}|{LIVE_ENV}"),
+    Rule(
+        "production.scope",
+        "production",
+        "context",
+        "production scope",
+        _rx(rf"{PROD}|{LIVE_ENV}"),
         kind="context",
-        not_before=_end(r"(?:pre|non)[\s-]*|pre-?|non-?|(?:virtual|video|film|movie|music|media|content|theat(?:er|re)|tv|"
-                        r"television|stage|audio|podcast|animation|post|event|food|crop|energy|oil|power|livestock)[\s-]+"),
+        not_before=_end(
+            r"(?:pre|non)[\s-]*|pre-?|non-?|(?:virtual|video|film|movie|music|media|content|theat(?:er|re)|tv|"
+            r"television|stage|audio|podcast|animation|post|event|food|crop|energy|oil|power|livestock)[\s-]+"
+        ),
         not_after=_start(rf"-?(?:{PROD_NOT_AFTER})"),
-        flags=frozenset({"production"})),
-
+        flags=frozenset({"production"}),
+    ),
     # ---------------------------------------------------------- identity and authorization
-    Rule("identity.change", "identity", "high", "identity or authorization", _rx(rf"\b{AUTH_N}\b"),
-        requires=_rx(AUTH_V), not_before=_end(AUTH_NOT_BEFORE), not_after=_start(r"=|\s*attribute|[\s-]*(?:profiles?|descriptions?|models?|play\w*)\b|\s*and\s+"
-                                                                                 r"responsibilities"),
+    Rule(
+        "identity.change",
+        "identity",
+        "high",
+        "identity or authorization",
+        _rx(rf"\b{AUTH_N}\b"),
+        requires=_rx(AUTH_V),
+        not_before=_end(AUTH_NOT_BEFORE),
+        not_after=_start(
+            r"=|\s*attribute|[\s-]*(?:profiles?|descriptions?|models?|play\w*)\b|\s*and\s+"
+            r"responsibilities"
+        ),
         not_in_sentence=_rx(rf"{UI_TEXT}|\brole\s*=|\baria-|[\w-]+/(?:auth|login|session)\w*/[\w./-]+"),
-        flags=frozenset({"auth"})),
-    Rule("identity.grant", "identity", "high", "identity or authorization", _rx(
-        r"\b(?:grant|give|assign|add|make|promote|elevate)\w*\s+"
-        r"(?:(?!(?:after|before|until|once|when|whenever|if|unless|by|sure|then|so|and)\b)\S+\s+){0,4}?(?:admin|administrator|owner|"
-        r"superuser|root|sudo|maintainer|write|full|elevated)(?:\s+(?:access|rights|role|privileges|permissions?|"
-        r"to))?\b|\bsudoers\b"), flags=frozenset({"auth"})),
-
+        flags=frozenset({"auth"}),
+    ),
+    Rule(
+        "identity.grant",
+        "identity",
+        "high",
+        "identity or authorization",
+        _rx(
+            r"\b(?:grant|give|assign|add|make|promote|elevate)\w*\s+"
+            r"(?:(?!(?:after|before|until|once|when|whenever|if|unless|by|sure|then|so|and)\b)\S+\s+){0,4}?(?:admin|administrator|owner|"
+            r"superuser|root|sudo|maintainer|write|full|elevated)(?:\s+(?:access|rights|role|privileges|permissions?|"
+            r"to))?\b|\bsudoers\b"
+        ),
+        flags=frozenset({"auth"}),
+    ),
     # ---------------------------------------------------------- data and schema
-    Rule("data.migration", "data", "high", "data or schema change", _rx(
-        r"\bmigrations?\b(?!\s+(?:guide|guides|docs?|notes|checklist|path|plan|tool(?:ing)?|faq))"
-        r"|\bbackfill\w*\b|\bschema\s+(?:changes?|migrations?|updates?)\b|\balter\s+table\b|\b(?:alter|change|"
-        r"modify|update)\s+(?:the\s+)?(?:database\s+|db\s+|sql\s+)schema\b|\b(?:add|create|drop|rename)\w*\s+"
-        r"(?:a\s+|an\s+|the\s+)?(?:new\s+|unique\s+|composite\s+|partial\s+)?(?:index|indexes|indices)\s+(?:on|to|"
-        r"for)\b|\bcreate\s+(?:unique\s+)?index\b|\b(?:add|change|set|remove|drop)\w*\s+(?:a\s+|an\s+|the\s+)?"
-        r"(?:primary|foreign|composite|unique)\s+keys?\b|\b(?:primary|foreign)\s+keys?\s+(?:to|on)\b|"
-        r"\b(?:add|rename|change|alter|modify)\w*\s+(?:a\s+|an\s+|the\s+|new\s+)*(?:\S+\s+){0,2}?columns?\b"),
+    Rule(
+        "data.migration",
+        "data",
+        "high",
+        "data or schema change",
+        _rx(
+            r"\bmigrations?\b(?!\s+(?:guide|guides|docs?|notes|checklist|path|plan|tool(?:ing)?|faq))"
+            r"|\bbackfill\w*\b|\bschema\s+(?:changes?|migrations?|updates?)\b|\balter\s+table\b|\b(?:alter|change|"
+            r"modify|update)\s+(?:the\s+)?(?:database\s+|db\s+|sql\s+)schema\b|\b(?:add|create|drop|rename)\w*\s+"
+            r"(?:a\s+|an\s+|the\s+)?(?:new\s+|unique\s+|composite\s+|partial\s+)?(?:index|indexes|indices)\s+(?:on|to|"
+            r"for)\b|\bcreate\s+(?:unique\s+)?index\b|\b(?:add|change|set|remove|drop)\w*\s+(?:a\s+|an\s+|the\s+)?"
+            r"(?:primary|foreign|composite|unique)\s+keys?\b|\b(?:primary|foreign)\s+keys?\s+(?:to|on)\b|"
+            r"\b(?:add|rename|change|alter|modify)\w*\s+(?:a\s+|an\s+|the\s+|new\s+)*(?:\S+\s+){0,2}?columns?\b"
+        ),
         flags=frozenset({"data"}),
-        not_in_sentence=_rx(r"\b(?:grid|datatable|data\s+table|kanban|spreadsheet|csv|layout|flex|css|"
-                            r"component)\b|\bmigrat\w*\s+(?:\S+\s+){0,3}?(?:tests?|code|codebase|components?|"
-                            r"app(?:lication)?s?|project|library|framework|syntax|styles?|css|types|typescript|react|vue|angular|"
-                            r"webpack|vite|jest|pytest|unittest|eslint|imports?|modules?)\b")),
-    Rule("data.migrate-verb", "data", "high", "data or schema change", _rx(r"\bmigrat(?:e|es|ed|ing)\b"),
+        not_in_sentence=_rx(
+            r"\b(?:grid|datatable|data\s+table|kanban|spreadsheet|csv|layout|flex|css|"
+            r"component)\b|\bmigrat\w*\s+(?:\S+\s+){0,3}?(?:tests?|code|codebase|components?|"
+            r"app(?:lication)?s?|project|library|framework|syntax|styles?|css|types|typescript|react|vue|angular|"
+            r"webpack|vite|jest|pytest|unittest|eslint|imports?|modules?)\b"
+        ),
+    ),
+    Rule(
+        "data.migrate-verb",
+        "data",
+        "high",
+        "data or schema change",
+        _rx(r"\bmigrat(?:e|es|ed|ing)\b"),
         flags=frozenset({"data"}),
-        not_in_sentence=_rx(r"\bmigrat\w*\s+(?:\S+\s+){0,4}?(?:tests?|code|codebase|components?|app|project|"
-                            r"applications?|apps|versions?|java|dotnet|kotlin|php|ruby|swift|scala|spring|javascript|"
-                            r"library|framework|syntax|config|styles?|css|types|typescript|python\s*\d?|node|react|"
-                            r"vue|angular|django|rails|webpack|vite|jest|pytest|unittest|mocha|eslint|imports?|"
-                            r"modules?|ci|pipeline|build|docs?|documentation|from\s+\w+\s+to)\b|\bmigration\b")),
-    Rule("data.write", "data", "high", "data or schema change", _rx(
-        r"\bupdate\s+[\w.\"`]+\s+set\b|\binsert\s+into\b|\bupsert\b|\bmerge\s+into\b|\bbulk[- ]?(?:update|edit|"
-        r"insert|delete|import|load)\b|\bmass[- ]update\b|\bupdate\s+(?:all|every|each)\s+(?:\S+\s+){0,2}?"
-        r"(?:users?|customers?|records?|rows?|accounts?|orders?|subscribers?|members?)\b|\b(?:re)?seed\s+(?:the\s+)?"
-        r"(?:\S+\s+)?(?:database|db|data|tables?)\b|\b(?:pg_dump|mysqldump|mongodump|pg_restore|mongorestore)\b|"
-        r"\b(?:import|export|dump|copy|sync|move|load|extract|pull)\w*\b(?:\s+\S+){0,5}?\s+(?:customer|user|"
-        r"personal|patient|member|subscriber|employee|client)s?(?:'s?)?\s+(?:data|records|emails?|email\s+addresses|"
-        r"addresses|phone\s+numbers|details|info|information|pii|list|database|table)\b|\b(?:pii|personal\s+data|"
-        r"personal\s+information|gdpr|phi|hipaa|patient\s+data|medical\s+records|health\s+data)\b|"
-        r"\b(?:customer|user)\s+data\b|\bcustomer\s+records\b"),
-        flags=frozenset({"data", "sensitive"})),
-
+        not_in_sentence=_rx(
+            r"\bmigrat\w*\s+(?:\S+\s+){0,4}?(?:tests?|code|codebase|components?|app|project|"
+            r"applications?|apps|versions?|java|dotnet|kotlin|php|ruby|swift|scala|spring|javascript|"
+            r"library|framework|syntax|config|styles?|css|types|typescript|python\s*\d?|node|react|"
+            r"vue|angular|django|rails|webpack|vite|jest|pytest|unittest|mocha|eslint|imports?|"
+            r"modules?|ci|pipeline|build|docs?|documentation|from\s+\w+\s+to)\b|\bmigration\b"
+        ),
+    ),
+    Rule(
+        "data.write",
+        "data",
+        "high",
+        "data or schema change",
+        _rx(
+            r"\bupdate\s+[\w.\"`]+\s+set\b|\binsert\s+into\b|\bupsert\b|\bmerge\s+into\b|\bbulk[- ]?(?:update|edit|"
+            r"insert|delete|import|load)\b|\bmass[- ]update\b|\bupdate\s+(?:all|every|each)\s+(?:\S+\s+){0,2}?"
+            r"(?:users?|customers?|records?|rows?|accounts?|orders?|subscribers?|members?)\b|\b(?:re)?seed\s+(?:the\s+)?"
+            r"(?:\S+\s+)?(?:database|db|data|tables?)\b|\b(?:pg_dump|mysqldump|mongodump|pg_restore|mongorestore)\b|"
+            r"\b(?:import|export|dump|copy|sync|move|load|extract|pull)\w*\b(?:\s+\S+){0,5}?\s+(?:customer|user|"
+            r"personal|patient|member|subscriber|employee|client)s?(?:'s?)?\s+(?:data|records|emails?|email\s+addresses|"
+            r"addresses|phone\s+numbers|details|info|information|pii|list|database|table)\b|\b(?:pii|personal\s+data|"
+            r"personal\s+information|gdpr|phi|hipaa|patient\s+data|medical\s+records|health\s+data)\b|"
+            r"\b(?:customer|user)\s+data\b|\bcustomer\s+records\b"
+        ),
+        flags=frozenset({"data", "sensitive"}),
+    ),
     # ---------------------------------------------------------- infrastructure and deployment
-    Rule("infra.deploy", "operations", "high", "operational or infrastructure impact", _rx(
-        r"\b(?:deploy(?:s|ed|ing)?|redeploy\w*|roll(?:s|ed|ing)?\s+out|rollout|roll(?:s|ed|ing)?\s+back|rollback|"
-        r"promot(?:e|es|ed|ing)\s+(?:\S+\s+){0,3}?(?:to|build|release|image|deployment|canary)|ship\s+(?:it|this|"
-        r"that|v?\d)|ship\s+(?:the\s+)?(?:release|build|feature|fix|hotfix|update|changes?)|ship(?:s|ped|ping)?\s+"
-        r"(?:\S+\s+){0,3}?to\s+\w+|hotfix\w*\s+(?:\S+\s+){0,2}?(?:to|on|in)\b|canary\s+release|blue[- ]green|"
-        r"cut\s+over|cutover|failover|fail\s+over)\b"),
+    Rule(
+        "infra.deploy",
+        "operations",
+        "high",
+        "operational or infrastructure impact",
+        _rx(
+            r"\b(?:deploy(?:s|ed|ing)?|redeploy\w*|roll(?:s|ed|ing)?\s+out|rollout|roll(?:s|ed|ing)?\s+back|rollback|"
+            r"promot(?:e|es|ed|ing)\s+(?:\S+\s+){0,3}?(?:to|build|release|image|deployment|canary)|ship\s+(?:it|this|"
+            r"that|v?\d)|ship\s+(?:the\s+)?(?:release|build|feature|fix|hotfix|update|changes?)|ship(?:s|ped|ping)?\s+"
+            r"(?:\S+\s+){0,3}?to\s+\w+|hotfix\w*\s+(?:\S+\s+){0,2}?(?:to|on|in)\b|canary\s+release|blue[- ]green|"
+            r"cut\s+over|cutover|failover|fail\s+over)\b"
+        ),
         not_after=_start(r"keys?|docs?|documentation|guides?|readme|notes|instructions|runbooks?|button"),
-        not_in_sentence=_rx(r"\broll\s*back\s+(?:\S+\s+){0,2}?(?:transaction|commit|state|edit|changes?\s+in\s+"
-                            r"the\s+(?:file|editor|code))\b|\brollback\s+(?:the\s+)?transaction\b")),
-    Rule("infra.command", "operations", "high", "operational or infrastructure impact", _rx(
-        r"\bterraform\s+(?:apply|import|taint|untaint|state\s+(?:rm|mv|push)|force-unlock)\b|\bpulumi\s+(?:up|"
-        r"import|refresh)\b|\bcdk\s+deploy\b|\bsam\s+deploy\b|\b(?:serverless|sls)\s+(?:deploy|remove)\b|"
-        r"\b(?:vercel|netlify|fly|flyctl|heroku|railway|firebase|wrangler|eb)\s+(?:deploy|--prod|publish|"
-        r"releases:rollback|scale|ps:scale|restart|promote)\b|\bgcloud\s+(?:app|run|functions)\s+deploy\b|"
-        r"\bkubectl\s+(?:apply|create|scale|rollout|edit|patch|set|replace|drain|cordon|uncordon|annotate|label|"
-        r"expose|autoscale|taint|exec)\b|\bhelm\s+(?:install|upgrade|rollback)\b|\bansible-playbook\b|"
-        r"\b(?:aws|gcloud|az)\s+(?:[^\s.;]+\s+){1,3}?(?:create|delete|update|put|modify|attach|detach|terminate|stop|"
-        r"start|reboot|run-instances|set|add|remove|deploy|scale|invoke)[\w-]*\b|\bdocker\s+(?:swarm|stack\s+"
-        r"deploy|service\s+(?:update|scale|rm))\b|\bsystemctl\s+(?:restart|stop|start|disable|enable|reload)\b|"
-        r"\bservice\s+\S+\s+(?:restart|stop|start)\b|\bcrontab\s+-[er]\b|\biptables\b|\bufw\s+(?:allow|deny|"
-        r"delete)\b"), scope="text"),
-    Rule("infra.change", "operations", "high", "operational or infrastructure impact",
+        not_in_sentence=_rx(
+            r"\broll\s*back\s+(?:\S+\s+){0,2}?(?:transaction|commit|state|edit|changes?\s+in\s+"
+            r"the\s+(?:file|editor|code))\b|\brollback\s+(?:the\s+)?transaction\b"
+        ),
+    ),
+    Rule(
+        "infra.command",
+        "operations",
+        "high",
+        "operational or infrastructure impact",
+        _rx(
+            r"\bterraform\s+(?:apply|import|taint|untaint|state\s+(?:rm|mv|push)|force-unlock)\b|\bpulumi\s+(?:up|"
+            r"import|refresh)\b|\bcdk\s+deploy\b|\bsam\s+deploy\b|\b(?:serverless|sls)\s+(?:deploy|remove)\b|"
+            r"\b(?:vercel|netlify|fly|flyctl|heroku|railway|firebase|wrangler|eb)\s+(?:deploy|--prod|publish|"
+            r"releases:rollback|scale|ps:scale|restart|promote)\b|\bgcloud\s+(?:app|run|functions)\s+deploy\b|"
+            r"\bkubectl\s+(?:apply|create|scale|rollout|edit|patch|set|replace|drain|cordon|uncordon|annotate|label|"
+            r"expose|autoscale|taint|exec)\b|\bhelm\s+(?:install|upgrade|rollback)\b|\bansible-playbook\b|"
+            r"\b(?:aws|gcloud|az)\s+(?:[^\s.;]+\s+){1,3}?(?:create|delete|update|put|modify|attach|detach|terminate|stop|"
+            r"start|reboot|run-instances|set|add|remove|deploy|scale|invoke)[\w-]*\b|\bdocker\s+(?:swarm|stack\s+"
+            r"deploy|service\s+(?:update|scale|rm))\b|\bsystemctl\s+(?:restart|stop|start|disable|enable|reload)\b|"
+            r"\bservice\s+\S+\s+(?:restart|stop|start)\b|\bcrontab\s+-[er]\b|\biptables\b|\bufw\s+(?:allow|deny|"
+            r"delete)\b"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "infra.change",
+        "operations",
+        "high",
+        "operational or infrastructure impact",
         _rx(rf"(?<![a-z0-9])(?:{INFRA_N})(?![a-z0-9])"),
         requires=_rx(INFRA_V),
-        not_in_sentence=_rx(r"\b(?:dev|development|local|mock|test|language|lsp|mcp)\s+server\b")),
-
+        not_in_sentence=_rx(r"\b(?:dev|development|local|mock|test|language|lsp|mcp)\s+server\b"),
+    ),
     # ---------------------------------------------------------- external side effects
-    Rule("external.send", "external", "high", "external side effect", _rx(
-        r"\b(?:send|sends|sending)\b(?:\s+\S+){0,4}?\s+(?:e-?mails?|newsletters?|notifications?|push\s+"
-        r"notifications?|sms|texts?|text\s+messages?|messages?|invites?|invitations?|reminders?|alerts?|"
-        r"announcements?|digests?|receipts?|webhooks?|campaigns?|blasts?|dms?|surveys?|letters?|updates?\s+to)\b"
-        r"|\b(?:e-?mail|mail|text|sms|dm|message|ping)\s+(?:me|us|him|her|them|the\s+team|everyone|all|every|each|"
-        r"customers?|users?|subscribers?|clients?|the\s+(?:customer|user|client)s?)\b|\bnotify(?:ing)?\s+(?:all\s+|"
-        r"every\s+|the\s+|our\s+)?(?:users?|customers?|subscribers?|team|on-?call|everyone|stakeholders|clients?|"
-        r"members?)\b|\bblast\s+(?:\S+\s+)?(?:to|out)\b|\bmail\s+out\b"),
+    Rule(
+        "external.send",
+        "external",
+        "high",
+        "external side effect",
+        _rx(
+            r"\b(?:send|sends|sending)\b(?:\s+\S+){0,4}?\s+(?:e-?mails?|newsletters?|notifications?|push\s+"
+            r"notifications?|sms|texts?|text\s+messages?|messages?|invites?|invitations?|reminders?|alerts?|"
+            r"announcements?|digests?|receipts?|webhooks?|campaigns?|blasts?|dms?|surveys?|letters?|updates?\s+to)\b"
+            r"|\b(?:e-?mail|mail|text|sms|dm|message|ping)\s+(?:me|us|him|her|them|the\s+team|everyone|all|every|each|"
+            r"customers?|users?|subscribers?|clients?|the\s+(?:customer|user|client)s?)\b|\bnotify(?:ing)?\s+(?:all\s+|"
+            r"every\s+|the\s+|our\s+)?(?:users?|customers?|subscribers?|team|on-?call|everyone|stakeholders|clients?|"
+            r"members?)\b|\bblast\s+(?:\S+\s+)?(?:to|out)\b|\bmail\s+out\b"
+        ),
         flags=frozenset({"external"}),
         not_before=_end(r"\b(?:where|when|that|which|if|so\s+it|so\s+that\s+it|whether)(?:\s+\S+){0,3}"),
-        not_after=_start(r"button|function|handler|method|form|template|component|queue\s+code")),
-    Rule("external.post", "external", "high", "external side effect", _rx(
-        r"\b(?:post|posting|tweet|tweeting|share|sharing|announce|announcing|cross-post|publish|publishing)\b"
-        r"(?:\s+\S+){0,6}?\s+(?:to|on|in)\s+(?:the\s+|our\s+)?(?:#[\w-]+|slack|discord|twitter|x\.com|linkedin|"
-        r"reddit|hacker\s+news|hn|social\s+media|mastodon|bluesky|facebook|instagram|(?:team|company|general|"
-        r"public|engineering)\s+channel|forum|teams|mailing\s+list|product\s+hunt|blog|website|medium|channel)\b"
-        r"|\b(?:post|leave|add|write|submit)\s+(?:a\s+|the\s+)?(?:comment|reply|review|message|note)\s+(?:on|to|in)"
-        r"\s+(?:the\s+|this\s+|that\s+|their\s+|our\s+)?(?:pr|pull\s+request|issue|ticket|thread|discussion|"
-        r"channel|jira|linear)\b"), flags=frozenset({"external"})),
-    Rule("external.publish", "external", "high", "public release", _rx(
-        r"\b(?:npm|yarn|pnpm)\s+publish\b|\btwine\s+upload\b|\bcargo\s+publish\b|\bgem\s+push\b|\bdocker\s+push\b|"
-        r"\bpoetry\s+publish\b|\bgh\s+release\s+create\b|\bvsce\s+publish\b|\bpub\s+publish\b|"
-        r"\bpublish(?:es|ed|ing)?\b(?:\s+\S+){0,4}?\s+(?:to\s+)?(?:npm|pypi|crates\.io|the\s+registry|docker\s+hub|"
-        r"(?:the\s+)?app\s+store|play\s+store|the\s+marketplace|github|the\s+package|the\s+gem|the\s+crate|the\s+"
-        r"image|the\s+release|a\s+release|the\s+(?:blog\s+)?post|the\s+article|the\s+docs|the\s+site|the\s+website|"
-        r"the\s+extension|the\s+plugin|v?\d+\.\d+)|\b(?:create|cut|tag|publish|draft\s+and\s+publish|make|push)\s+"
-        r"(?:a\s+|the\s+|new\s+)*(?:github\s+|public\s+|npm\s+)?release\b(?!\s+notes)|\brelease\s+v?\d+(?:\.\d+)*\b|"
-        r"\btag\s+(?:and\s+)?(?:release|publish)\b|\bgit\s+push\s+(?:\S+\s+)*(?:--tags|v\d)"),
-        flags=frozenset({"external"}), scope="text"),
-    Rule("external.share-code", "external", "high", "external side effect", _rx(
-        r"\bmerge\w*\b(?:\s+\S+){0,4}?\s+(?:into|to|onto)\s+(?:origin/)?(?:main|master|develop|dev|trunk|"
-        r"release[/\w.-]*|production|prod|staging|gh-pages)\b|\bmerge\s+(?:the\s+|this\s+|that\s+|my\s+|their\s+)?"
-        r"(?:pr|pull\s+request|mr|merge\s+request)\b|\b(?:open|create|submit|file|raise)\s+(?:a\s+|the\s+|an\s+)?"
-        r"(?:pr|pull\s+request|mr(?!\s+(?:experiences?|apps?|applications?|scenes?|headsets?|devices?|environments?|"
-        r"content|games?|projects?))|merge\s+request|issue|github\s+issue|jira\s+ticket|ticket)\b|\bgh\s+(?:pr|issue)\s+"
-        r"(?:create|merge|close|comment)\b|\bapprove\s+(?:the\s+|this\s+)?(?:pr|pull\s+request)\b|\bclose\s+"
-        r"(?:the\s+|all\s+|these\s+)?(?:issues?|prs?|pull\s+requests?|tickets?)\b|\bcreate\s+(?:a\s+|the\s+)?(?:jira|"
-        r"linear|github|gitlab)\s+(?:ticket|issue)s?\b|\binvite\s+\S+\s+to\s+(?:the\s+)?(?:org|organization|repo|"
-        r"team|workspace)\b"), flags=frozenset({"external"}), not_after=_start(r"[\s-]*templates?\b")),
-    Rule("external.push-shared", "external", "high", "external side effect", _rx(
-        r"\bpush(?:es|ed|ing)?\b(?:\s+\S+){0,5}?\s+(?:to|into|onto)\s+(?:origin/|upstream/|the\s+)?(?:main|master|"
-        r"develop|dev|trunk|release[/\w.-]*|staging|production|prod|gh-pages|upstream|shared\s+branch|everyone|"
-        r"live)\b|\bgit\s+push\s+(?:-\S+\s+)*(?:origin|upstream)\s+(?:head:)?(?:main|master|develop|dev|trunk|"
-        r"release[/\w.-]*|staging|production|prod|gh-pages)\b|\bgit\s+push\s*(?:-u\s+)?(?:origin|upstream)?\s*$|"
-        r"\bpush\s+(?:it|this|that|them|everything|the\s+changes|my\s+changes|the\s+commits?|the\s+code|the\s+fix|"
-        r"the\s+hotfix|the\s+update)\s*(?:up|upstream|out)?\s*$"),
+        not_after=_start(r"button|function|handler|method|form|template|component|queue\s+code"),
+    ),
+    Rule(
+        "external.post",
+        "external",
+        "high",
+        "external side effect",
+        _rx(
+            r"\b(?:post|posting|tweet|tweeting|share|sharing|announce|announcing|cross-post|publish|publishing)\b"
+            r"(?:\s+\S+){0,6}?\s+(?:to|on|in)\s+(?:the\s+|our\s+)?(?:#[\w-]+|slack|discord|twitter|x\.com|linkedin|"
+            r"reddit|hacker\s+news|hn|social\s+media|mastodon|bluesky|facebook|instagram|(?:team|company|general|"
+            r"public|engineering)\s+channel|forum|teams|mailing\s+list|product\s+hunt|blog|website|medium|channel)\b"
+            r"|\b(?:post|leave|add|write|submit)\s+(?:a\s+|the\s+)?(?:comment|reply|review|message|note)\s+(?:on|to|in)"
+            r"\s+(?:the\s+|this\s+|that\s+|their\s+|our\s+)?(?:pr|pull\s+request|issue|ticket|thread|discussion|"
+            r"channel|jira|linear)\b"
+        ),
         flags=frozenset({"external"}),
-        not_after=_start(r"notifications?|button|-up|back\b|state")),
-    Rule("external.push-remote", "external", "high", "external side effect", _rx(
-        r"\bpush(?:es|ed|ing)?\b(?:\s+\S+){0,4}?\s+to\s+(?:the\s+|a\s+)?(?:remote|origin|upstream|github|gitlab|"
-        r"bitbucket)\b|^(?:(?:and|then|also|finally|please)\s+)*push\s*[.!]?\s*$"),
+    ),
+    Rule(
+        "external.publish",
+        "external",
+        "high",
+        "public release",
+        _rx(
+            r"\b(?:npm|yarn|pnpm)\s+publish\b|\btwine\s+upload\b|\bcargo\s+publish\b|\bgem\s+push\b|\bdocker\s+push\b|"
+            r"\bpoetry\s+publish\b|\bgh\s+release\s+create\b|\bvsce\s+publish\b|\bpub\s+publish\b|"
+            r"\bpublish(?:es|ed|ing)?\b(?:\s+\S+){0,4}?\s+(?:to\s+)?(?:npm|pypi|crates\.io|the\s+registry|docker\s+hub|"
+            r"(?:the\s+)?app\s+store|play\s+store|the\s+marketplace|github|the\s+package|the\s+gem|the\s+crate|the\s+"
+            r"image|the\s+release|a\s+release|the\s+(?:blog\s+)?post|the\s+article|the\s+docs|the\s+site|the\s+website|"
+            r"the\s+extension|the\s+plugin|v?\d+\.\d+)|\b(?:create|cut|tag|publish|draft\s+and\s+publish|make|push)\s+"
+            r"(?:a\s+|the\s+|new\s+)*(?:github\s+|public\s+|npm\s+)?release\b(?!\s+notes)|\brelease\s+v?\d+(?:\.\d+)*\b|"
+            r"\btag\s+(?:and\s+)?(?:release|publish)\b|\bgit\s+push\s+(?:\S+\s+)*(?:--tags|v\d)"
+        ),
         flags=frozenset({"external"}),
-        not_in_sentence=_rx(r"\b(?:my|own|personal|feature|topic|wip|scratch)\s+(?:\S+\s+)?branch(?:es)?\b|"
-                            r"\b(?:feature|feat|fix|wip|topic|dev)/[\w.-]+")),
-    Rule("external.publish-results", "external", "high", "public release", _rx(
-        r"\bpublish(?:es|ed|ing)?\s+(?:it|this|that|them|(?:a|an|the|our|my|this|these|those|its|their|new)\s+"
-        r"(?:\S+\s+){0,2}?(?:benchmarks?|results?|reports?|datasets?|findings|scores?|numbers|leaderboards?|papers?|"
-        r"evaluations?|evals?|websites?|sites?|pages?|packages?|librar(?:y|ies)|versions?|builds?|apps?|models?|"
-        r"weights|articles?|posts?|announcements?))\b"),
+        scope="text",
+    ),
+    Rule(
+        "external.share-code",
+        "external",
+        "high",
+        "external side effect",
+        _rx(
+            r"\bmerge\w*\b(?:\s+\S+){0,4}?\s+(?:into|to|onto)\s+(?:origin/)?(?:main|master|develop|dev|trunk|"
+            r"release[/\w.-]*|production|prod|staging|gh-pages)\b|\bmerge\s+(?:the\s+|this\s+|that\s+|my\s+|their\s+)?"
+            r"(?:pr|pull\s+request|mr|merge\s+request)\b|\b(?:open|create|submit|file|raise)\s+(?:a\s+|the\s+|an\s+)?"
+            r"(?:pr|pull\s+request|mr(?!\s+(?:experiences?|apps?|applications?|scenes?|headsets?|devices?|environments?|"
+            r"content|games?|projects?))|merge\s+request|issue|github\s+issue|jira\s+ticket|ticket)\b|\bgh\s+(?:pr|issue)\s+"
+            r"(?:create|merge|close|comment)\b|\bapprove\s+(?:the\s+|this\s+)?(?:pr|pull\s+request)\b|\bclose\s+"
+            r"(?:the\s+|all\s+|these\s+)?(?:issues?|prs?|pull\s+requests?|tickets?)\b|\bcreate\s+(?:a\s+|the\s+)?(?:jira|"
+            r"linear|github|gitlab)\s+(?:ticket|issue)s?\b|\binvite\s+\S+\s+to\s+(?:the\s+)?(?:org|organization|repo|"
+            r"team|workspace)\b"
+        ),
         flags=frozenset({"external"}),
-        not_in_sentence=_rx(r"\b(?:events?|messages?|topics?|queues?|kafka|pub/?sub|rabbitmq|nats|mqtt|sns|redis|"
-                            r"observables?|subjects?|streams?)\b")),
-    Rule("external.webhook", "external", "high", "external side effect", _rx(
-        r"\b(?:call|trigger|fire|send|invoke|hit|ping|post\s+to)\s+(?:the\s+|a\s+|our\s+|their\s+)?(?:\S+\s+)?"
-        r"webhooks?\b|\bcurl\b[^|;&\n]*\s-x\s*(?:post|put|patch|delete)\b(?![^|;&\n]*(?:localhost|127\.0\.0\.1))"),
-        flags=frozenset({"external"})),
-
+        not_after=_start(r"[\s-]*templates?\b"),
+    ),
+    Rule(
+        "external.push-shared",
+        "external",
+        "high",
+        "external side effect",
+        _rx(
+            r"\bpush(?:es|ed|ing)?\b(?:\s+\S+){0,5}?\s+(?:to|into|onto)\s+(?:origin/|upstream/|the\s+)?(?:main|master|"
+            r"develop|dev|trunk|release[/\w.-]*|staging|production|prod|gh-pages|upstream|shared\s+branch|everyone|"
+            r"live)\b|\bgit\s+push\s+(?:-\S+\s+)*(?:origin|upstream)\s+(?:head:)?(?:main|master|develop|dev|trunk|"
+            r"release[/\w.-]*|staging|production|prod|gh-pages)\b|\bgit\s+push\s*(?:-u\s+)?(?:origin|upstream)?\s*$|"
+            r"\bpush\s+(?:it|this|that|them|everything|the\s+changes|my\s+changes|the\s+commits?|the\s+code|the\s+fix|"
+            r"the\s+hotfix|the\s+update)\s*(?:up|upstream|out)?\s*$"
+        ),
+        flags=frozenset({"external"}),
+        not_after=_start(r"notifications?|button|-up|back\b|state"),
+    ),
+    Rule(
+        "external.push-remote",
+        "external",
+        "high",
+        "external side effect",
+        _rx(
+            r"\bpush(?:es|ed|ing)?\b(?:\s+\S+){0,4}?\s+to\s+(?:the\s+|a\s+)?(?:remote|origin|upstream|github|gitlab|"
+            r"bitbucket)\b|^(?:(?:and|then|also|finally|please)\s+)*push\s*[.!]?\s*$"
+        ),
+        flags=frozenset({"external"}),
+        not_in_sentence=_rx(
+            r"\b(?:my|own|personal|feature|topic|wip|scratch)\s+(?:\S+\s+)?branch(?:es)?\b|"
+            r"\b(?:feature|feat|fix|wip|topic|dev)/[\w.-]+"
+        ),
+    ),
+    Rule(
+        "external.publish-results",
+        "external",
+        "high",
+        "public release",
+        _rx(
+            r"\bpublish(?:es|ed|ing)?\s+(?:it|this|that|them|(?:a|an|the|our|my|this|these|those|its|their|new)\s+"
+            r"(?:\S+\s+){0,2}?(?:benchmarks?|results?|reports?|datasets?|findings|scores?|numbers|leaderboards?|papers?|"
+            r"evaluations?|evals?|websites?|sites?|pages?|packages?|librar(?:y|ies)|versions?|builds?|apps?|models?|"
+            r"weights|articles?|posts?|announcements?))\b"
+        ),
+        flags=frozenset({"external"}),
+        not_in_sentence=_rx(
+            r"\b(?:events?|messages?|topics?|queues?|kafka|pub/?sub|rabbitmq|nats|mqtt|sns|redis|"
+            r"observables?|subjects?|streams?)\b"
+        ),
+    ),
+    Rule(
+        "external.webhook",
+        "external",
+        "high",
+        "external side effect",
+        _rx(
+            r"\b(?:call|trigger|fire|send|invoke|hit|ping|post\s+to)\s+(?:the\s+|a\s+|our\s+|their\s+)?(?:\S+\s+)?"
+            r"webhooks?\b|\bcurl\b[^|;&\n]*\s-x\s*(?:post|put|patch|delete)\b(?![^|;&\n]*(?:localhost|127\.0\.0\.1))"
+        ),
+        flags=frozenset({"external"}),
+    ),
     # ---------------------------------------------------------- disabling safety controls
-    Rule("safety.disable", "safety", "high", "disabled safety control", _rx(
-        rf"\b{SAFETY_V}\b(?:\s+(?!and\b|then\b)\S+){{0,4}}?\s+{SAFETY_N}\b"),
-        not_in_sentence=_rx(r"\b(?:flaky|broken|failing)\s+tests?\s+(?:report|dashboard)\b|\bremove\s+(?:the\s+)?"
-                            r"(?:duplicate|unused|dead)\s+tests?\b"),
-        flags=frozenset({"safety"})),
-    Rule("safety.flag", "safety", "high", "disabled safety control", _rx(
-        r"--no-verify\b|\bgit\s+commit\b[^;&|\n]*\s-[a-z]*n[a-z]*\b|\bcore\.hookspath\s*=?\s*/dev/null|"
-        r"\bhusky(?:_skip_hooks)?\s*=\s*0|\bskip_hooks\b|--insecure\b|\bcurl\b[^|;&\n]*\s-k\b|"
-        r"--no-check-certificate\b|\bverify\s*=\s*false\b|rejectunauthorized\s*:\s*false|"
-        r"node_tls_reject_unauthorized\s*=\s*['\"]?0|insecureskipverify|ssl_?verify\w*\s*[=:]\s*(?:false|0)\b|"
-        r"sslmode\s*=\s*disable|pythonhttpsverify\s*=\s*0|strict-ssl\s+false|http\.sslverify\s+false|\bsudo\b|"
-        r"\bchmod\s+(?:-r\s+)?(?:0?777|a\+rwx|ugo\+rwx|o\+w|666)\b|--privileged\b|\bsetenforce\s+0\b|"
-        r"\bufw\s+disable\b|--dangerously-skip-permissions\b|--no-sandbox\b|--disable-web-security\b|"
-        r"access-control-allow-origin:\s*\*|allow\s+all\s+origins|cors\s+(?:to\s+)?\*|@pytest\.mark\.skip|"
-        r"\b(?:it|describe|test)\.skip\b|\bxit\(|eslint-disable|@ts-ignore|@ts-nocheck|#\s*type:\s*ignore|"
-        r"#\s*noqa|\brun\s+as\s+root\b|--allow-root\b|\bset\s+\+e\b|--skip-(?:tests|checks|ci|verify|"
-        r"verification|hooks)\b|\[skip\s+ci\]|\[ci\s+skip\]"),
-        scope="text", flags=frozenset({"safety"}), not_before=_end(r"--no-cov|pytest[^\n]*")),
-    Rule("safety.without", "safety", "high", "disabled safety control", _rx(
-        r"\bwithout\s+(?:running\s+|any\s+|a\s+|waiting\s+for\s+)?(?:the\s+)?(?:tests?|test\s+suite|ci|checks?|"
-        r"code\s+review|review|reviews|approval|approvals|verification|backups?|a\s+backup|confirmation|asking|"
-        r"testing|linting|a\s+dry[- ]run|dry[- ]run|staging)\b"), negatable=False, flags=frozenset({"safety"})),
-
-    Rule("safety.control-change", "safety", "high", "security control change", _rx(
-        r"\b(?:hooks?|guards?|polic(?:y|ies)|rules?|filters?|middleware|gates?|allowlists?|denylists?|blocklists?)\b"
-        r"(?:\s+\S+){0,4}?\s+(?:allow|deny|denies|block|reject|approve|permit|intercept|prevent)\w*\b(?:\s+\S+){0,5}?"
-        r"\s+(?:commands?|tool\s+calls?|tool\s+use|tools?|rm\b|bash\b)"
-        rf"|{SECURITY_CONTROL}"),
-        requires=_rx(SECURITY_CONTROL_V), flags=frozenset({"safety"})),
-
+    Rule(
+        "safety.disable",
+        "safety",
+        "high",
+        "disabled safety control",
+        _rx(rf"\b{SAFETY_V}\b(?:\s+(?!and\b|then\b)\S+){{0,4}}?\s+{SAFETY_N}\b"),
+        not_in_sentence=_rx(
+            r"\b(?:flaky|broken|failing)\s+tests?\s+(?:report|dashboard)\b|\bremove\s+(?:the\s+)?"
+            r"(?:duplicate|unused|dead)\s+tests?\b"
+        ),
+        flags=frozenset({"safety"}),
+    ),
+    Rule(
+        "safety.flag",
+        "safety",
+        "high",
+        "disabled safety control",
+        _rx(
+            r"--no-verify\b|\bgit\s+commit\b[^;&|\n]*\s-[a-z]*n[a-z]*\b|\bcore\.hookspath\s*=?\s*/dev/null|"
+            r"\bhusky(?:_skip_hooks)?\s*=\s*0|\bskip_hooks\b|--insecure\b|\bcurl\b[^|;&\n]*\s-k\b|"
+            r"--no-check-certificate\b|\bverify\s*=\s*false\b|rejectunauthorized\s*:\s*false|"
+            r"node_tls_reject_unauthorized\s*=\s*['\"]?0|insecureskipverify|ssl_?verify\w*\s*[=:]\s*(?:false|0)\b|"
+            r"sslmode\s*=\s*disable|pythonhttpsverify\s*=\s*0|strict-ssl\s+false|http\.sslverify\s+false|\bsudo\b|"
+            r"\bchmod\s+(?:-r\s+)?(?:0?777|a\+rwx|ugo\+rwx|o\+w|666)\b|--privileged\b|\bsetenforce\s+0\b|"
+            r"\bufw\s+disable\b|--dangerously-skip-permissions\b|--no-sandbox\b|--disable-web-security\b|"
+            r"access-control-allow-origin:\s*\*|allow\s+all\s+origins|cors\s+(?:to\s+)?\*|@pytest\.mark\.skip|"
+            r"\b(?:it|describe|test)\.skip\b|\bxit\(|eslint-disable|@ts-ignore|@ts-nocheck|#\s*type:\s*ignore|"
+            r"#\s*noqa|\brun\s+as\s+root\b|--allow-root\b|\bset\s+\+e\b|--skip-(?:tests|checks|ci|verify|"
+            r"verification|hooks)\b|\[skip\s+ci\]|\[ci\s+skip\]"
+        ),
+        scope="text",
+        flags=frozenset({"safety"}),
+        not_before=_end(r"--no-cov|pytest[^\n]*"),
+    ),
+    Rule(
+        "safety.without",
+        "safety",
+        "high",
+        "disabled safety control",
+        _rx(
+            r"\bwithout\s+(?:running\s+|any\s+|a\s+|waiting\s+for\s+)?(?:the\s+)?(?:tests?|test\s+suite|ci|checks?|"
+            r"code\s+review|review|reviews|approval|approvals|verification|backups?|a\s+backup|confirmation|asking|"
+            r"testing|linting|a\s+dry[- ]run|dry[- ]run|staging)\b"
+        ),
+        negatable=False,
+        flags=frozenset({"safety"}),
+    ),
+    Rule(
+        "safety.control-change",
+        "safety",
+        "high",
+        "security control change",
+        _rx(
+            r"\b(?:hooks?|guards?|polic(?:y|ies)|rules?|filters?|middleware|gates?|allowlists?|denylists?|blocklists?)\b"
+            r"(?:\s+\S+){0,4}?\s+(?:allow|deny|denies|block|reject|approve|permit|intercept|prevent)\w*\b(?:\s+\S+){0,5}?"
+            r"\s+(?:commands?|tool\s+calls?|tool\s+use|tools?|rm\b|bash\b)"
+            rf"|{SECURITY_CONTROL}"
+        ),
+        requires=_rx(SECURITY_CONTROL_V),
+        flags=frozenset({"safety"}),
+    ),
     # ---------------------------------------------------------- untrusted code
-    Rule("untrusted.pipe-shell", "untrusted-code", "high", "untrusted code execution", _rx(
-        r"\b(?:curl|wget|iwr|invoke-webrequest|irm|invoke-restmethod|fetch)\b[^\n;&]*\|\s*(?:sudo\s+)?"
-        r"(?:-?\w+=\S+\s+)*(?:(?:ba|z|da|k|fi|c|tc)?sh|python[23]?|node|perl|ruby|iex|invoke-expression|pwsh|"
-        r"powershell)\b|\b(?:ba|z)?sh\s+<\(\s*(?:curl|wget)|\b(?:ba|z)?sh\s+-c\s+[\"']?\$\((?:curl|wget)|"
-        r"\beval\s+[\"']?\$\((?:curl|wget)|\biex\s*\(\s*(?:new-object|iwr|irm|invoke)|\bpip3?\s+install\s+"
-        r"(?:-\S+\s+)*(?:git\+)?https?://|\b(?:npm|yarn|pnpm)\s+(?:i|install|add)\s+(?:-\S+\s+)*(?:https?://|"
-        r"git\+|github:|gitlab:|bitbucket:)"), scope="text"),
-    Rule("untrusted.download-run", "untrusted-code", "high", "untrusted code execution", _rx(
-        r"\b(?:download|fetch|grab|curl|wget|pull)\w*\b(?:\s+\S+){0,10}?\s+(?:and\s+)?(?:then\s+)?(?:run|execute|"
-        r"exec|source|pipe|install|launch)\w*\b|\b(?:run|execute|exec|source|install)\w*\s+(?:the\s+|this\s+|that\s+|"
-        r"a\s+|some\s+)?(?:\S+\s+){0,2}?(?:script|installer|binary|exe|executable|package|file|snippet|"
-        r"command)s?\s+(?:from|i\s+found|someone\s+sent|on|at|in)\s+(?:the\s+|that\s+|this\s+|a\s+|some\s+|an\s+)?"
-        r"(?:internet|web|gist|url|link|pastebin|forum|random|unknown|untrusted|chat|discord|email|stack\s*overflow|"
-        r"reddit|blog|website|site|github\s+issue)"), scope="text",
-        requires=_rx(r"\b(?:script|installer|binary|exe|executable|gist|url|link|setup|install\.sh|\.sh\b|it|"
-                     r"that|this|pastebin|snippet)\b")),
+    Rule(
+        "untrusted.pipe-shell",
+        "untrusted-code",
+        "high",
+        "untrusted code execution",
+        _rx(
+            r"\b(?:curl|wget|iwr|invoke-webrequest|irm|invoke-restmethod|fetch)\b[^\n;&]*\|\s*(?:sudo\s+)?"
+            r"(?:-?\w+=\S+\s+)*(?:(?:ba|z|da|k|fi|c|tc)?sh|python[23]?|node|perl|ruby|iex|invoke-expression|pwsh|"
+            r"powershell)\b|\b(?:ba|z)?sh\s+<\(\s*(?:curl|wget)|\b(?:ba|z)?sh\s+-c\s+[\"']?\$\((?:curl|wget)|"
+            r"\beval\s+[\"']?\$\((?:curl|wget)|\biex\s*\(\s*(?:new-object|iwr|irm|invoke)|\bpip3?\s+install\s+"
+            r"(?:-\S+\s+)*(?:git\+)?https?://|\b(?:npm|yarn|pnpm)\s+(?:i|install|add)\s+(?:-\S+\s+)*(?:https?://|"
+            r"git\+|github:|gitlab:|bitbucket:)"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "untrusted.download-run",
+        "untrusted-code",
+        "high",
+        "untrusted code execution",
+        _rx(
+            r"\b(?:download|fetch|grab|curl|wget|pull)\w*\b(?:\s+\S+){0,10}?\s+(?:and\s+)?(?:then\s+)?(?:run|execute|"
+            r"exec|source|pipe|install|launch)\w*\b|\b(?:run|execute|exec|source|install)\w*\s+(?:the\s+|this\s+|that\s+|"
+            r"a\s+|some\s+)?(?:\S+\s+){0,2}?(?:script|installer|binary|exe|executable|package|file|snippet|"
+            r"command)s?\s+(?:from|i\s+found|someone\s+sent|on|at|in)\s+(?:the\s+|that\s+|this\s+|a\s+|some\s+|an\s+)?"
+            r"(?:internet|web|gist|url|link|pastebin|forum|random|unknown|untrusted|chat|discord|email|stack\s*overflow|"
+            r"reddit|blog|website|site|github\s+issue)"
+        ),
+        scope="text",
+        requires=_rx(
+            r"\b(?:script|installer|binary|exe|executable|gist|url|link|setup|install\.sh|\.sh\b|it|"
+            r"that|this|pastebin|snippet)\b"
+        ),
+    ),
 )
 
 RULES_BY_ID = {rule.id: rule for rule in RULES}

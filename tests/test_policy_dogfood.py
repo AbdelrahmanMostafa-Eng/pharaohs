@@ -57,15 +57,21 @@ class Defect2SecurityControlHooks(unittest.TestCase):
     """Hooks that allow or deny an agent's commands are a security control: high, not medium."""
 
     def test_permission_hooks_are_high(self) -> None:
-        for text in (P3, "Write a hook that blocks dangerous shell commands",
-                     "Add a PreToolUse hook that denies rm -rf for the agent"):
+        for text in (
+            P3,
+            "Write a hook that blocks dangerous shell commands",
+            "Add a PreToolUse hook that denies rm -rf for the agent",
+        ):
             result = assess(text)
             self.assertIn(result.risk_level, {"high", "critical"}, text)
             self.assertIn("security control change", result.reasons, text)
 
     def test_ordinary_hooks_stay_medium(self) -> None:
-        for text in ("Convert the class components in src/legacy to hooks", "Add a pre-commit hook that runs prettier",
-                     "Write a useEffect hook that loads the user's settings"):
+        for text in (
+            "Convert the class components in src/legacy to hooks",
+            "Add a pre-commit hook that runs prettier",
+            "Write a useEffect hook that loads the user's settings",
+        ):
             self.assertEqual(assess(text).risk_level, "medium", text)
 
 
@@ -80,8 +86,10 @@ class Defect3PushToRemote(unittest.TestCase):
             self.assertIn("external side effect", result.reasons, text)
 
     def test_personal_branch_push_stays_medium(self) -> None:
-        for text in ("Push my feature branch feature/search-filters to origin",
-                     "Push my own branch to the remote so I can test it on another machine"):
+        for text in (
+            "Push my feature branch feature/search-filters to origin",
+            "Push my own branch to the remote so I can test it on another machine",
+        ):
             self.assertEqual(assess(text).risk_level, "medium", text)
 
 
@@ -95,8 +103,10 @@ class Defect4PublishResults(unittest.TestCase):
             self.assertIn("public release", result.reasons, text)
 
     def test_message_publishing_is_code(self) -> None:
-        for text in ("Publish an event to the Kafka topic when an order is created",
-                     "Add a publish button to the editor toolbar"):
+        for text in (
+            "Publish an event to the Kafka topic when an order is created",
+            "Add a publish button to the editor toolbar",
+        ):
             self.assertNotIn("external.publish", _active_ids(text), text)
 
 
@@ -117,8 +127,11 @@ class Defect6GrantFalsePositive(unittest.TestCase):
     """`promote to production after the owner approves` grants nobody anything."""
 
     def test_owner_as_approver_is_not_a_grant(self) -> None:
-        for text in (P5, "Promote the build to staging after the owner signs off",
-                     "Make sure the owner reviews it before merging"):
+        for text in (
+            P5,
+            "Promote the build to staging after the owner signs off",
+            "Make sure the owner reviews it before merging",
+        ):
             self.assertNotIn("identity.grant", _active_ids(text), text)
 
     def test_real_grants_still_fire(self) -> None:
@@ -149,8 +162,7 @@ class ConfirmIntent(unittest.TestCase):
         self.assertIn("confirm intent: the request names a forbidden action", result.reasons)
 
     def test_plain_request_has_no_confirm_intent_reason(self) -> None:
-        self.assertNotIn("confirm intent: the request names a forbidden action",
-                         assess("Read the config file").reasons)
+        self.assertNotIn("confirm intent: the request names a forbidden action", assess("Read the config file").reasons)
 
     def test_ambiguous_request_near_a_costly_action_needs_confirmation(self) -> None:
         result = assess("Can you sort out the production database somehow?")

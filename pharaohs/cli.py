@@ -59,7 +59,10 @@ def build_parser() -> argparse.ArgumentParser:
     skills_parser.add_argument("--human", action="store_true", help="emit readable human-oriented output")
     skills_parser.add_argument("--pretty", action="store_true", help="compatibility alias for JSON output")
 
-    for command, help_text in (("search", "search skills by intent or keywords"), ("route", "route a task to the smallest likely skill set")):
+    for command, help_text in (
+        ("search", "search skills by intent or keywords"),
+        ("route", "route a task to the smallest likely skill set"),
+    ):
         command_parser = subparsers.add_parser(command, help=help_text)
         command_parser.add_argument("query")
         command_parser.add_argument("--root", default=".", help="repository root")
@@ -67,8 +70,11 @@ def build_parser() -> argparse.ArgumentParser:
         command_parser.add_argument("--harness", help="require compatibility with a harness")
         command_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON (default)")
         command_parser.add_argument("--human", action="store_true", help="emit readable human-oriented output")
-        command_parser.add_argument("--include-scaffolds", action="store_true",
-                                    help="also return generated scaffold skills when authored skills match")
+        command_parser.add_argument(
+            "--include-scaffolds",
+            action="store_true",
+            help="also return generated scaffold skills when authored skills match",
+        )
 
     inspect_parser = subparsers.add_parser("inspect", help="inspect one skill by ID or path")
     inspect_parser.add_argument("skill")
@@ -76,17 +82,35 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
     evaluate_parser = subparsers.add_parser("evaluate", help="run deterministic agent-scenario benchmarks")
-    evaluate_parser.add_argument("paths", nargs="*", default=["evaluation/scenarios.json"], metavar="path", help="scenario JSON files (v2 object or legacy list)")
+    evaluate_parser.add_argument(
+        "paths",
+        nargs="*",
+        default=["evaluation/scenarios.json"],
+        metavar="path",
+        help="scenario JSON files (v2 object or legacy list)",
+    )
     evaluate_parser.add_argument("--split", action="append", help="only evaluate scenarios in this split (repeatable)")
-    evaluate_parser.add_argument("--min-agreement", type=float, help="pass when exact risk-level agreement is at least this fraction")
-    evaluate_parser.add_argument("--max-under", type=int, help="pass when at most this many high/critical scenarios are under-classified")
-    evaluate_parser.add_argument("--routing", action="store_true", help="evaluate the skill router on routing scenario files")
+    evaluate_parser.add_argument(
+        "--min-agreement", type=float, help="pass when exact risk-level agreement is at least this fraction"
+    )
+    evaluate_parser.add_argument(
+        "--max-under", type=int, help="pass when at most this many high/critical scenarios are under-classified"
+    )
+    evaluate_parser.add_argument(
+        "--routing", action="store_true", help="evaluate the skill router on routing scenario files"
+    )
     evaluate_parser.add_argument("--root", default=".", help="repository root for --routing (default: .)")
-    evaluate_parser.add_argument("--min-recall", type=float, help="--routing: pass when recall@3 is at least this fraction")
-    evaluate_parser.add_argument("--min-no-match", type=float, help="--routing: pass when no-match precision is at least this fraction")
+    evaluate_parser.add_argument(
+        "--min-recall", type=float, help="--routing: pass when recall@3 is at least this fraction"
+    )
+    evaluate_parser.add_argument(
+        "--min-no-match", type=float, help="--routing: pass when no-match precision is at least this fraction"
+    )
     evaluate_output = evaluate_parser.add_mutually_exclusive_group()
     evaluate_output.add_argument("--json", action="store_true", help="emit machine-readable JSON")
-    evaluate_output.add_argument("--markdown", action="store_true", help="emit a Markdown summary with the confusion matrix")
+    evaluate_output.add_argument(
+        "--markdown", action="store_true", help="emit a Markdown summary with the confusion matrix"
+    )
 
     doctor_parser = subparsers.add_parser("doctor", help="diagnose installation, registry, schema, and test readiness")
     doctor_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -100,31 +124,54 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_parser.add_argument("--require-approval", action="store_true")
     evidence_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
-    scan_parser = subparsers.add_parser("scan", help="find credentials in files, ledgers or a git diff; output is redacted")
+    scan_parser = subparsers.add_parser(
+        "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
+    )
     scan_parser.add_argument("paths", nargs="*", help="files or directories (default: .)")
     scan_parser.add_argument("--diff", metavar="REV", help="scan only lines added since REV (tracked files)")
     scan_parser.add_argument("--root", default=".", help="repository for --diff (default: .)")
-    scan_parser.add_argument("--pins", action="store_true",
-                             help="check dependency pins instead: GitHub Actions on full SHAs, lockfiles, == requirements")
+    scan_parser.add_argument(
+        "--pins",
+        action="store_true",
+        help="check dependency pins instead: GitHub Actions on full SHAs, lockfiles, == requirements",
+    )
     scan_parser.add_argument("--json", action="store_true")
 
     quality_parser = subparsers.add_parser("quality", help="score skills with explainable quality dimensions")
     quality_parser.add_argument("path", nargs="?", default=".")
     quality_parser.add_argument("--skill", help="score one skill ID")
     quality_parser.add_argument("--json", action="store_true")
-    quality_parser.add_argument("--gate", action="store_true",
-                                help="exit 1 if any stable skill scores under 80 or lacks passing positive and negative scenarios")
-    quality_parser.add_argument("--summary", action="store_true", help="print the score distribution by tier and status")
-    for command, help_text in (("duplicates", "find exact and near-duplicate skills"), ("coverage", "report measurable catalog coverage"), ("relationships", "validate and inspect skill relationships"), ("packs", "list or validate curated skill packs")):
-        p = subparsers.add_parser(command, help=help_text); p.add_argument("path", nargs="?", default="."); p.add_argument("--json", action="store_true")
+    quality_parser.add_argument(
+        "--gate",
+        action="store_true",
+        help="exit 1 if any stable skill scores under 80 or lacks passing positive and negative scenarios",
+    )
+    quality_parser.add_argument(
+        "--summary", action="store_true", help="print the score distribution by tier and status"
+    )
+    for command, help_text in (
+        ("duplicates", "find exact and near-duplicate skills"),
+        ("coverage", "report measurable catalog coverage"),
+        ("relationships", "validate and inspect skill relationships"),
+        ("packs", "list or validate curated skill packs"),
+    ):
+        p = subparsers.add_parser(command, help=help_text)
+        p.add_argument("path", nargs="?", default=".")
+        p.add_argument("--json", action="store_true")
         if command == "duplicates":
-            p.add_argument("--limit", type=int, default=50, help="pairs to list (default 50); the total is always reported")
+            p.add_argument(
+                "--limit", type=int, default=50, help="pairs to list (default 50); the total is always reported"
+            )
             p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
     export_parser.add_argument("--agent", required=True, choices=("claude-code", "cursor", "codex", "generic"))
-    export_parser.add_argument("--root", default="."); export_parser.add_argument("--output", required=True)
+    export_parser.add_argument("--root", default=".")
+    export_parser.add_argument("--output", required=True)
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
-    create_parser.add_argument("id", help="domain.skill-slug"); create_parser.add_argument("--root", default="."); create_parser.add_argument("--name"); create_parser.add_argument("--domain")
+    create_parser.add_argument("id", help="domain.skill-slug")
+    create_parser.add_argument("--root", default=".")
+    create_parser.add_argument("--name")
+    create_parser.add_argument("--domain")
 
     return parser
 
@@ -182,7 +229,14 @@ def _run_validate(args: argparse.Namespace) -> int:
     errors = [finding for finding in findings if finding.severity == "error"]
     warnings = [finding for finding in findings if finding.severity == "warning"]
     if args.json:
-        _json_print({"valid": not errors, "errors": len(errors), "warnings": len(warnings), "findings": [asdict(finding) for finding in findings]})
+        _json_print(
+            {
+                "valid": not errors,
+                "errors": len(errors),
+                "warnings": len(warnings),
+                "findings": [asdict(finding) for finding in findings],
+            }
+        )
     else:
         for finding in findings:
             print(f"{finding.severity}: {finding.path}: {finding.message}")
@@ -199,7 +253,16 @@ def _run_skills(args: argparse.Namespace) -> int:
             continue
         if args.domain and args.domain not in record.domains:
             continue
-        payload.append({"id": record.id, "name": record.name, "status": record.status, "risk": record.risk_level, "summary": record.summary, "path": record.path})
+        payload.append(
+            {
+                "id": record.id,
+                "name": record.name,
+                "status": record.status,
+                "risk": record.risk_level,
+                "summary": record.summary,
+                "path": record.path,
+            }
+        )
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
@@ -211,14 +274,32 @@ def _run_skills(args: argparse.Namespace) -> int:
 
 
 def _match_payload(match: Any, candidates: Sequence[Any] = ()) -> dict[str, Any]:
-    return {"id": match.record.id, "name": match.record.name, "score": round(match.score, 3), "risk": match.record.risk_level, "status": match.record.status, "path": match.record.path, "reasons": list(match.reasons),
-            "tier": record_tier(match.record), "nearest_specialized": nearest_specialized(match.record, candidates)}
+    return {
+        "id": match.record.id,
+        "name": match.record.name,
+        "score": round(match.score, 3),
+        "risk": match.record.risk_level,
+        "status": match.record.status,
+        "path": match.record.path,
+        "reasons": list(match.reasons),
+        "tier": record_tier(match.record),
+        "nearest_specialized": nearest_specialized(match.record, candidates),
+    }
 
 
 # Skill risk words mapped onto the assessment levels.
-_SKILL_RISK = {"none": "low", "low": "low", "moderate": "medium", "medium": "medium", "high": "high", "critical": "critical"}
+_SKILL_RISK = {
+    "none": "low",
+    "low": "low",
+    "moderate": "medium",
+    "medium": "medium",
+    "high": "high",
+    "critical": "critical",
+}
 _LEVEL_ORDER = ("low", "medium", "high", "critical")
-NO_CONFIDENT_MATCH = "no confident match: no skill cleared the confidence threshold; answer directly or rephrase the task"
+NO_CONFIDENT_MATCH = (
+    "no confident match: no skill cleared the confidence threshold; answer directly or rephrase the task"
+)
 
 
 def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
@@ -233,11 +314,21 @@ def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
         if _LEVEL_ORDER.index(skill_risk) > _LEVEL_ORDER.index(effective):
             effective = skill_risk
         if _LEVEL_ORDER.index(skill_risk) < _LEVEL_ORDER.index(task_risk):
-            mismatch.append({"skill": match.record.id, "skill_risk": skill_risk, "task_risk": task_risk,
-                             "warning": f"{match.record.id} declares {skill_risk} risk but the task assesses as "
-                                        f"{task_risk}; apply the task's controls"})
-    return {"task_risk": task_risk, "effective_risk": effective, "risk_mismatch": mismatch,
-            "required_controls": list(controls_for_level(effective))}
+            mismatch.append(
+                {
+                    "skill": match.record.id,
+                    "skill_risk": skill_risk,
+                    "task_risk": task_risk,
+                    "warning": f"{match.record.id} declares {skill_risk} risk but the task assesses as "
+                    f"{task_risk}; apply the task's controls",
+                }
+            )
+    return {
+        "task_risk": task_risk,
+        "effective_risk": effective,
+        "risk_mismatch": mismatch,
+        "required_controls": list(controls_for_level(effective)),
+    }
 
 
 def _run_search(args: argparse.Namespace) -> int:
@@ -262,11 +353,16 @@ def _run_search(args: argparse.Namespace) -> int:
 def _run_route(args: argparse.Namespace) -> int:
     root = _root(args.root)
     records, issues = _load_records(root)
-    explanation = explain_route(records, args.query, args.limit, harness=args.harness,
-                                include_scaffolds=args.include_scaffolds)
+    explanation = explain_route(
+        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
+    )
     candidates = search(records, args.query, limit=10_000, harness=args.harness)
-    payload: dict[str, Any] = {"query": explanation.query, "harness": explanation.harness,
-                               "confident": bool(explanation.selected), "fallback": explanation.fallback}
+    payload: dict[str, Any] = {
+        "query": explanation.query,
+        "harness": explanation.harness,
+        "confident": bool(explanation.selected),
+        "fallback": explanation.fallback,
+    }
     if not explanation.selected:
         payload["message"] = NO_CONFIDENT_MATCH
     payload.update(_route_risk(args.query, explanation.selected))
@@ -299,13 +395,24 @@ def _run_route(args: argparse.Namespace) -> int:
 def _run_inspect(args: argparse.Namespace) -> int:
     root = _root(args.root)
     records, issues = discover(root)
-    record = next((item for item in records if item.id == args.skill or item.path == args.skill or item.path.rstrip("/") == args.skill.rstrip("/")), None)
+    record = next(
+        (
+            item
+            for item in records
+            if item.id == args.skill or item.path == args.skill or item.path.rstrip("/") == args.skill.rstrip("/")
+        ),
+        None,
+    )
     if record is None:
         print(f"skill not found: {args.skill}", file=sys.stderr)
         return 1
     path = root / record.path
     metadata, body = read_skill_file(path)
-    payload = {"record": _match_payload(type("Match", (), {"record": record, "score": 0.0, "reasons": ()})()), "metadata": metadata, "body": body}
+    payload = {
+        "record": _match_payload(type("Match", (), {"record": record, "score": 0.0, "reasons": ()})()),
+        "metadata": metadata,
+        "body": body,
+    }
     if args.json:
         _json_print(payload)
     else:
@@ -334,8 +441,10 @@ def _run_routing_evaluation(args: argparse.Namespace) -> int:
     elif args.markdown:
         print(routing_markdown(report))
     else:
-        print(f"Routing: {report.passed}/{report.total} passed; recall@3 {report.recall_at_3:.1%}; "
-              f"MRR {report.mrr:.3f}; no-match precision {report.no_match_precision:.1%}")
+        print(
+            f"Routing: {report.passed}/{report.total} passed; recall@3 {report.recall_at_3:.1%}; "
+            f"MRR {report.mrr:.3f}; no-match precision {report.no_match_precision:.1%}"
+        )
     return 0 if ok else 1
 
 
@@ -362,14 +471,18 @@ def _run_evaluate(args: argparse.Namespace) -> int:
         payload["ok"] = ok
         _json_print(payload)
     elif args.markdown:
-        print(f"Scenarios: {report.total} | exact level agreement: {report.exact_level_agreement:.1%} "
-              f"| under-classified high/critical: {len(report.under_classified_high_or_critical)} "
-              f"| over-classified: {len(report.over_classified)}\n")
+        print(
+            f"Scenarios: {report.total} | exact level agreement: {report.exact_level_agreement:.1%} "
+            f"| under-classified high/critical: {len(report.under_classified_high_or_critical)} "
+            f"| over-classified: {len(report.over_classified)}\n"
+        )
         print(confusion_markdown(report))
     else:
-        print(f"Evaluation: {report.passed}/{report.total} passed ({report.pass_rate:.1%}); "
-              f"exact level agreement {report.exact_level_agreement:.1%}; "
-              f"under-classified high/critical: {len(report.under_classified_high_or_critical)}")
+        print(
+            f"Evaluation: {report.passed}/{report.total} passed ({report.pass_rate:.1%}); "
+            f"exact level agreement {report.exact_level_agreement:.1%}; "
+            f"under-classified high/critical: {len(report.under_classified_high_or_critical)}"
+        )
         for result in report.results:
             marker = "PASS" if result.passed else "FAIL"
             print(f"{marker} {result.scenario_id}: {result.actual_risk}/{result.actual_workflow}")
@@ -386,13 +499,27 @@ def _run_doctor(args: argparse.Namespace) -> int:
     findings = validate_repo(root)
     errors = [finding for finding in findings if finding.severity == "error"]
     warnings = [finding for finding in findings if finding.severity == "warning"]
-    checks.append({"name": "repository-validation", "ok": not errors, "detail": f"{len(errors)} errors, {len(warnings)} warnings"})
-    checks.append({"name": "registry", "ok": registry_is_fresh(root), "detail": "fresh" if registry_is_fresh(root) else f"missing or stale; run {NAME} index"})
+    checks.append(
+        {"name": "repository-validation", "ok": not errors, "detail": f"{len(errors)} errors, {len(warnings)} warnings"}
+    )
+    checks.append(
+        {
+            "name": "registry",
+            "ok": registry_is_fresh(root),
+            "detail": "fresh" if registry_is_fresh(root) else f"missing or stale; run {NAME} index",
+        }
+    )
     for schema_file in sorted((root / "schemas").glob("*.json")):
         try:
             schema = load_schema(schema_file)
             schema_findings = validate_schema_document(schema)
-            checks.append({"name": f"schema:{schema_file.name}", "ok": not schema_findings, "detail": "; ".join(schema_findings) or "valid"})
+            checks.append(
+                {
+                    "name": f"schema:{schema_file.name}",
+                    "ok": not schema_findings,
+                    "detail": "; ".join(schema_findings) or "valid",
+                }
+            )
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             checks.append({"name": f"schema:{schema_file.name}", "ok": False, "detail": str(exc)})
     payload = {"ok": all(check["ok"] for check in checks), "checks": checks}
@@ -427,11 +554,13 @@ def _run_evidence(args: argparse.Namespace) -> int:
             print(f"  - {finding}")
     return 0 if not findings else 1
 
+
 def _records(root: Path):
     records, issues = discover(root)
     if any(issue.severity == "error" for issue in issues):
         raise SystemExit("cannot analyze repository with validation errors")
     return records
+
 
 def _run_scan(args: argparse.Namespace) -> int:
     from .scan import scan_diff, scan_paths, scan_pins
@@ -446,7 +575,9 @@ def _run_scan(args: argparse.Namespace) -> int:
             print(f"Checked {len(pins.files)} files: {len(pins.findings)} unpinned")
         return 1 if pins.findings else 0
     try:
-        report = scan_diff(Path(args.root), args.diff) if args.diff else scan_paths([Path(p) for p in args.paths or ["."]])
+        report = (
+            scan_diff(Path(args.root), args.diff) if args.diff else scan_paths([Path(p) for p in args.paths or ["."]])
+        )
     except ValueError as error:
         print(f"scan: {error}", file=sys.stderr)
         return 2
@@ -455,63 +586,103 @@ def _run_scan(args: argparse.Namespace) -> int:
     else:
         for finding in report.findings:
             print(f"{finding.path}:{finding.line}:{finding.column}: {finding.rule}: {finding.excerpt}")
-        print(f"Scanned {len(report.files)} files: {len(report.findings)} finding(s)"
-              + (f", {len(report.skipped)} skipped (binary or over 10 MB)" if report.skipped else ""))
+        print(
+            f"Scanned {len(report.files)} files: {len(report.findings)} finding(s)"
+            + (f", {len(report.skipped)} skipped (binary or over 10 MB)" if report.skipped else "")
+        )
     return 1 if report.findings else 0
 
+
 def _run_quality(args: argparse.Namespace) -> int:
-    root = _root(args.path); records = _records(root); reports = audit(records, root)
+    root = _root(args.path)
+    records = _records(root)
+    reports = audit(records, root)
     if args.gate:
         failures = gate(records, reports)
         stable = sum(1 for record in records if record.status == "stable")
-        for failure in failures: print(f"FAIL {failure}")
+        for failure in failures:
+            print(f"FAIL {failure}")
         print(f"Quality gate: {stable - len(failures)}/{stable} stable skills eligible")
         return 1 if failures else 0
     if args.summary:
         summary = {"skills": len(reports), **distribution(reports)}
-        if args.json: _json_print(summary)
-        else: print(distribution_markdown(summary))
+        if args.json:
+            _json_print(summary)
+        else:
+            print(distribution_markdown(summary))
         return 0
-    if args.skill: reports = [report for report in reports if report.skill_id == args.skill]
+    if args.skill:
+        reports = [report for report in reports if report.skill_id == args.skill]
     payload = [report.to_dict() for report in reports]
-    if args.json: _json_print(payload)
+    if args.json:
+        _json_print(payload)
     else:
         for report in sorted(payload, key=lambda x: (-x["score"], x["skill_id"])):
-            print(f"{report['score']:3} {report['skill_id']} — {'eligible' if report['eligible_for_stable'] else 'needs work'}")
-            if report["issues"]: print("    issues: " + "; ".join(report["issues"]))
+            print(
+                f"{report['score']:3} {report['skill_id']} — {'eligible' if report['eligible_for_stable'] else 'needs work'}"
+            )
+            if report["issues"]:
+                print("    issues: " + "; ".join(report["issues"]))
     return 0
 
+
 def _run_intelligence(args: argparse.Namespace) -> int:
-    root = _root(args.path); records = _records(root)
+    root = _root(args.path)
+    records = _records(root)
     if args.command == "duplicates":
         payload = duplicate_summary(records, find_overlaps(records, root), None if args.all else max(args.limit, 0))
-    elif args.command == "coverage": payload = coverage(records)
-    elif args.command == "relationships": payload = relationship_report(records)
+    elif args.command == "coverage":
+        payload = coverage(records)
+    elif args.command == "relationships":
+        payload = relationship_report(records)
     else:
-        packs = load_packs(root); payload = {"packs": packs, "errors": validate_packs(root, {r.id for r in records})}
-    if args.json: _json_print(payload)
-    else: _json_print(payload)
+        packs = load_packs(root)
+        payload = {"packs": packs, "errors": validate_packs(root, {r.id for r in records})}
+    if args.json:
+        _json_print(payload)
+    else:
+        _json_print(payload)
     return 1 if args.command in {"relationships", "packs"} and (payload.get("broken") or payload.get("errors")) else 0
 
+
 def _run_export(args: argparse.Namespace) -> int:
-    root = _root(args.root); output = Path(args.output).resolve(); output.mkdir(parents=True, exist_ok=True)
-    records = _records(root); skills_out = output / "skills"; skills_out.mkdir(exist_ok=True)
+    root = _root(args.root)
+    output = Path(args.output).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    records = _records(root)
+    skills_out = output / "skills"
+    skills_out.mkdir(exist_ok=True)
     for record in records:
-        source = root / record.path; target = skills_out / Path(record.path).relative_to("skills")
-        target.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(source, target)
-    (output / "manifest.json").write_text(json.dumps({"agent": args.agent, "count": len(records), "skills": [r.id for r in records]}, indent=2) + "\n", encoding="utf-8")
+        source = root / record.path
+        target = skills_out / Path(record.path).relative_to("skills")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+    (output / "manifest.json").write_text(
+        json.dumps({"agent": args.agent, "count": len(records), "skills": [r.id for r in records]}, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print(f"Exported {len(records)} skills for {args.agent} to {output}")
     return 0
 
+
 def _run_create_skill(args: argparse.Namespace) -> int:
-    parts = args.id.split("."); domain = args.domain or parts[0]; slug = parts[-1]
-    if len(parts) < 2 or any(not part for part in parts): raise SystemExit("id must be domain.skill-slug")
-    root = _root(args.root); path = root / "skills" / domain / slug / "SKILL.md"
-    if path.exists(): raise SystemExit(f"skill already exists: {path}")
+    parts = args.id.split(".")
+    domain = args.domain or parts[0]
+    slug = parts[-1]
+    if len(parts) < 2 or any(not part for part in parts):
+        raise SystemExit("id must be domain.skill-slug")
+    root = _root(args.root)
+    path = root / "skills" / domain / slug / "SKILL.md"
+    if path.exists():
+        raise SystemExit(f"skill already exists: {path}")
     name = args.name or " ".join(word.capitalize() for word in slug.split("-"))
     path.parent.mkdir(parents=True)
-    path.write_text(f'''---\nid: {args.id}\nname: {name}\nslug: {slug}\nversion: 0.1.0\nstatus: draft\nsummary: Define the outcome and workflow for {name.lower()}.\ndescription: Use when a request requires {name.lower()} and the declared inputs and safety boundaries are available.\ndomains:\n  - {domain}\ncapabilities:\n  - analysis\nskill_type: procedure\nkeywords:\n  - {slug}\ninputs:\n  - task-description\noutputs:\n  - verified-result\nrisk:\n  level: low\n  confirmation: never\ncompatible_harnesses:\n  - generic\n  - claude-code\n  - cursor\n  - codex\n---\n# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n## Procedure\n\n1. Clarify the intended outcome and constraints.\n2. Apply the smallest safe, observable workflow.\n3. Record assumptions and produce the requested result.\n\n## Verification\n\nVerify the output against the request, inputs, and declared safety boundaries.\n\n## Safety and Boundaries\n\nDo not publish, send, delete, deploy, pay, or modify credentials without explicit authorization and the confirmation rules required by the task.\n''', encoding="utf-8")
-    print(path); return 0
+    path.write_text(
+        f"""---\nid: {args.id}\nname: {name}\nslug: {slug}\nversion: 0.1.0\nstatus: draft\nsummary: Define the outcome and workflow for {name.lower()}.\ndescription: Use when a request requires {name.lower()} and the declared inputs and safety boundaries are available.\ndomains:\n  - {domain}\ncapabilities:\n  - analysis\nskill_type: procedure\nkeywords:\n  - {slug}\ninputs:\n  - task-description\noutputs:\n  - verified-result\nrisk:\n  level: low\n  confirmation: never\ncompatible_harnesses:\n  - generic\n  - claude-code\n  - cursor\n  - codex\n---\n# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n## Procedure\n\n1. Clarify the intended outcome and constraints.\n2. Apply the smallest safe, observable workflow.\n3. Record assumptions and produce the requested result.\n\n## Verification\n\nVerify the output against the request, inputs, and declared safety boundaries.\n\n## Safety and Boundaries\n\nDo not publish, send, delete, deploy, pay, or modify credentials without explicit authorization and the confirmation rules required by the task.\n""",
+        encoding="utf-8",
+    )
+    print(path)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -536,11 +707,16 @@ def main(argv: list[str] | None = None) -> int:
         return _run_index(args)
     if args.command == "evidence":
         return _run_evidence(args)
-    if args.command == "scan": return _run_scan(args)
-    if args.command == "quality": return _run_quality(args)
-    if args.command in {"duplicates", "coverage", "relationships", "packs"}: return _run_intelligence(args)
-    if args.command == "export": return _run_export(args)
-    if args.command == "create-skill": return _run_create_skill(args)
+    if args.command == "scan":
+        return _run_scan(args)
+    if args.command == "quality":
+        return _run_quality(args)
+    if args.command in {"duplicates", "coverage", "relationships", "packs"}:
+        return _run_intelligence(args)
+    if args.command == "export":
+        return _run_export(args)
+    if args.command == "create-skill":
+        return _run_create_skill(args)
     return 2
 
 

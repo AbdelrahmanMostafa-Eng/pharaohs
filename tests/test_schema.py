@@ -48,9 +48,23 @@ class ValidatePayloadTests(unittest.TestCase):
 
     def test_unsupported_keywords_are_not_used_by_contracts(self):
         supported = {
-            "$schema", "$id", "title", "description", "type", "required", "properties",
-            "additionalProperties", "items", "minItems", "maxItems", "enum", "const",
-            "minLength", "maxLength", "minimum", "pattern",
+            "$schema",
+            "$id",
+            "title",
+            "description",
+            "type",
+            "required",
+            "properties",
+            "additionalProperties",
+            "items",
+            "minItems",
+            "maxItems",
+            "enum",
+            "const",
+            "minLength",
+            "maxLength",
+            "minimum",
+            "pattern",
         }
 
         def walk(node):

@@ -42,14 +42,16 @@ def _plan(root: Path) -> list[dict[str, object]]:
         implied = understates_risk(record)
         if implied is None:
             continue
-        changes.append({
-            "id": record.id,
-            "path": record.path,
-            "from": {"level": record.risk_level, "confirmation": record.confirmation},
-            "to": {"level": implied.level, "confirmation": CONFIRMATION},
-            "reasons": list(implied.reasons),
-            "rules": list(implied.signal_ids),
-        })
+        changes.append(
+            {
+                "id": record.id,
+                "path": record.path,
+                "from": {"level": record.risk_level, "confirmation": record.confirmation},
+                "to": {"level": implied.level, "confirmation": CONFIRMATION},
+                "reasons": list(implied.reasons),
+                "rules": list(implied.signal_ids),
+            }
+        )
     return changes
 
 
@@ -81,7 +83,9 @@ def _markdown(changes: list[dict[str, object]], applied: bool) -> str:
         "| Reason | Skills |",
         "|---|---|",
     ]
-    lines += [f"| {reason} | {len(ids)} |" for reason, ids in sorted(by_reason.items(), key=lambda kv: (-len(kv[1]), kv[0]))]
+    lines += [
+        f"| {reason} | {len(ids)} |" for reason, ids in sorted(by_reason.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    ]
     lines += ["", "## By policy rule", "", "| Rule | Skills |", "|---|---|"]
     lines += [f"| `{rule}` | {count} |" for rule, count in sorted(by_rule.items(), key=lambda kv: (-kv[1], kv[0]))]
     lines += ["", "## Skills", ""]
@@ -107,7 +111,7 @@ def _apply(root: Path, changes: list[dict[str, object]]) -> list[str]:
         match = matches[0]
         target = change["to"]
         replacement = f"risk:\n  level: {target['level']}\n  confirmation: {target['confirmation']}"  # type: ignore[index]
-        edits.append((path, text[: match.start()] + replacement + text[match.end():]))
+        edits.append((path, text[: match.start()] + replacement + text[match.end() :]))
     if problems:
         return problems
     for path, text in edits:
@@ -128,8 +132,9 @@ def main(argv: list[str] | None = None) -> int:
     # The apply run records what it changed under its own name, so a later dry run (which finds nothing)
     # does not overwrite the record.
     stem = "applied" if args.apply else "dry-run"
-    (report / f"{stem}.json").write_text(json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n",
-                                         encoding="utf-8")
+    (report / f"{stem}.json").write_text(
+        json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n", encoding="utf-8"
+    )
     (report / f"{stem}.md").write_text(_markdown(changes, applied=args.apply), encoding="utf-8")
     if not args.apply:
         print(f"dry run: {len(changes)} skills would be re-tiered; report in {report}")

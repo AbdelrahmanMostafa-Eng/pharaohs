@@ -1,4 +1,5 @@
 """Command-line interface for the SKILL.md skill library."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,7 +16,9 @@ def _root(value: str | None) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="skill", description="Search and validate the SKILL.md universal skill library.")
+    parser = argparse.ArgumentParser(
+        prog="skill", description="Search and validate the SKILL.md universal skill library."
+    )
     parser.add_argument("--root", default=".", help="repository root (default: current directory)")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -56,7 +59,11 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command in {"search", "route"}:
-        matches = search(records, args.query, args.limit) if args.command == "search" else route(records, args.query, args.limit)
+        matches = (
+            search(records, args.query, args.limit)
+            if args.command == "search"
+            else route(records, args.query, args.limit)
+        )
         payload = [
             {
                 "id": match.record.id,

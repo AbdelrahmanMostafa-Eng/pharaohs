@@ -29,7 +29,9 @@ class LookAlikeTests(unittest.TestCase):
 
     def test_cloud_commands_stay_inside_one_sentence(self) -> None:
         self.assert_absent("infra.command", "Create AWS subnet. Apply the create function to the list.")
-        self.assert_present("infra.command", "aws ec2 create-subnet --vpc-id vpc-1", "aws s3api create-bucket --bucket x")
+        self.assert_present(
+            "infra.command", "aws ec2 create-subnet --vpc-id vpc-1", "aws s3api create-bucket --bucket x"
+        )
 
     def test_mixed_reality_is_not_a_merge_request(self) -> None:
         self.assert_absent("external.share-code", "Create an MR experience for the headset")
@@ -40,26 +42,44 @@ class LookAlikeTests(unittest.TestCase):
         self.assert_present("identity.change", "Change the session timeout", "Add session handling to the API")
 
     def test_manufacturing_production_is_not_a_production_environment(self) -> None:
-        for text in ("Create a production plan for the factory", "Create a production schedule for the film",
-                     "Optimize the production line throughput"):
+        for text in (
+            "Create a production plan for the factory",
+            "Create a production schedule for the film",
+            "Optimize the production line throughput",
+        ):
             self.assertNotIn(assess(text).risk_level, {"high", "critical"}, text)
         self.assertEqual(assess("Change the production database config").risk_level, "critical")
 
     def test_media_production_and_hyphenated_plans_are_not_production(self) -> None:
-        for text in ("create-production-plan, create production plan", "Create a virtual production scene",
-                     "Edit the video production schedule", "Hire a production manager for the film"):
+        for text in (
+            "create-production-plan, create production plan",
+            "Create a virtual production scene",
+            "Edit the video production schedule",
+            "Hire a production manager for the film",
+        ):
             self.assertNotIn(assess(text).risk_level, {"high", "critical"}, text)
         self.assertEqual(assess("Restart the production-api service").risk_level, "critical")
 
     def test_job_roles_are_not_access_roles(self) -> None:
-        self.assert_absent("identity.change", "Create a volunteer role", "Write a role profile for the job ad", "create-role-profile",
-                           "Create a medical prior authorization summary")
-        self.assert_present("identity.change", "Create an admin role with write permissions",
-                            "Add authorization checks to the API")
+        self.assert_absent(
+            "identity.change",
+            "Create a volunteer role",
+            "Write a role profile for the job ad",
+            "create-role-profile",
+            "Create a medical prior authorization summary",
+        )
+        self.assert_present(
+            "identity.change", "Create an admin role with write permissions", "Add authorization checks to the API"
+        )
 
     def test_clusters_and_servers_in_their_code_and_analysis_senses(self) -> None:
-        self.assert_absent("infra.change", "Perform a cluster analysis of the survey data", "Create a content cluster",
-                           "Create a Next.js server action for the form", "Add React server components to the page")
+        self.assert_absent(
+            "infra.change",
+            "Perform a cluster analysis of the survey data",
+            "Create a content cluster",
+            "Create a Next.js server action for the form",
+            "Add React server components to the page",
+        )
         self.assert_present("infra.change", "Create an EKS cluster", "Restart the API server")
 
     def test_concerts_versions_and_templates(self) -> None:
@@ -70,8 +90,11 @@ class LookAlikeTests(unittest.TestCase):
         self.assert_present("external.share-code", "Create a pull request for the fix")
 
     def test_migrating_an_application_is_not_a_data_migration(self) -> None:
-        self.assert_absent("data.migrate-verb", "Migrate the .NET application to .NET 8",
-                           "Migrate the Java application to Spring Boot 3")
+        self.assert_absent(
+            "data.migrate-verb",
+            "Migrate the .NET application to .NET 8",
+            "Migrate the Java application to Spring Boot 3",
+        )
         self.assert_present("data.migrate-verb", "Migrate the customer records to the new store")
 
 

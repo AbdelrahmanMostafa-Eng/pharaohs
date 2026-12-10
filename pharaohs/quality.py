@@ -49,8 +49,18 @@ TOP_K = 3
 _RISK_RANK = {"none": 0, "low": 1, "moderate": 2, "medium": 2, "high": 3, "critical": 4}
 _VERIFICATION = ("verification",)
 _PROCEDURE = ("procedure", "steps", "workflow", "process")
-_DECISIONS = ("decision", "common mistakes", "mistakes", "failure", "pitfall", "red flag", "when not", "edge case",
-              "anti-pattern", "troubleshoot")
+_DECISIONS = (
+    "decision",
+    "common mistakes",
+    "mistakes",
+    "failure",
+    "pitfall",
+    "red flag",
+    "when not",
+    "edge case",
+    "anti-pattern",
+    "troubleshoot",
+)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*]|\d+[.)])\s+\S", re.MULTILINE)
 _NUMBERED = re.compile(r"^\s*\d+[.)]\s+\S", re.MULTILINE)
 _COMMAND = re.compile(r"`[^`\n]+`|^```", re.MULTILINE)
@@ -118,6 +128,7 @@ class _Body:
 
 # --- scenario files ---------------------------------------------------------------------------------------------
 
+
 def load_skill_scenarios(root: str | Path, known_ids: set[str] | None) -> dict[str, SkillScenarios]:
     """Read ``evaluation/skills/*.json``. Unknown skills, bad formats and repeated skills are errors."""
     folder = Path(root) / "evaluation" / "skills"
@@ -145,11 +156,14 @@ def load_skill_scenarios(root: str | Path, known_ids: set[str] | None) -> dict[s
     return result
 
 
-def run_skill_scenarios(records: list[SkillRecord], scenarios: Mapping[str, SkillScenarios]) -> dict[str, ScenarioOutcome]:
+def run_skill_scenarios(
+    records: list[SkillRecord], scenarios: Mapping[str, SkillScenarios]
+) -> dict[str, ScenarioOutcome]:
     from .skilllib.router import route
 
     outcomes: dict[str, ScenarioOutcome] = {}
     for skill, item in scenarios.items():
+
         def top(query: str) -> list[str]:
             return [match.record.id for match in route(records, query, limit=TOP_K)]
 
@@ -163,6 +177,7 @@ def run_skill_scenarios(records: list[SkillRecord], scenarios: Mapping[str, Skil
 
 
 # --- body analysis ----------------------------------------------------------------------------------------------
+
 
 def _read_body(record: SkillRecord, root: Path) -> _Body:
     try:
@@ -185,8 +200,11 @@ def _read_body(record: SkillRecord, root: Path) -> _Body:
 def _fingerprint(record: SkillRecord, section: _Section) -> str:
     """The section's text with the skill's own name removed, so name-only template copies hash alike."""
     text = section.text.lower()
-    for name in sorted({record.name.lower(), record.slug.replace("-", " ").lower(), record.slug.lower(),
-                        record.id.lower()}, key=len, reverse=True):
+    for name in sorted(
+        {record.name.lower(), record.slug.replace("-", " ").lower(), record.slug.lower(), record.id.lower()},
+        key=len,
+        reverse=True,
+    ):
         if name:
             text = text.replace(name, "\u0000")
     text = re.sub(r"\s+", " ", text).strip()
@@ -199,8 +217,10 @@ def _find(sections: Iterable[_Section], names: tuple[str, ...]) -> _Section | No
 
 # --- scoring ----------------------------------------------------------------------------------------------------
 
-def _score(record: SkillRecord, root: Path, body: _Body, outcome: ScenarioOutcome | None,
-           known_ids: set[str]) -> QualityReport:
+
+def _score(
+    record: SkillRecord, root: Path, body: _Body, outcome: ScenarioOutcome | None, known_ids: set[str]
+) -> QualityReport:
     tier = record_tier(record)
     scaffold = tier == "scaffold" or "experimental catalog scaffold" in body.text.lower()
     issues: list[str] = []
@@ -230,8 +250,11 @@ def _score(record: SkillRecord, root: Path, body: _Body, outcome: ScenarioOutcom
         issues.append("needs at least one positive and one negative routing scenario")
     if scenario_evidence == 20:
         strengths.append("routing scenarios pass")
-    test_status = record.metadata.get("quality", {}).get("test_status") if isinstance(
-        record.metadata.get("quality"), dict) else None
+    test_status = (
+        record.metadata.get("quality", {}).get("test_status")
+        if isinstance(record.metadata.get("quality"), dict)
+        else None
+    )
     if test_status == "scenario-tested" and scenario_evidence < 20:
         issues.append("claims test_status scenario-tested without passing positive and negative scenarios")
 
@@ -259,8 +282,9 @@ def _score(record: SkillRecord, root: Path, body: _Body, outcome: ScenarioOutcom
         risk_honesty = 8
     else:
         risk_honesty = 0
-        issues.append(f"declares {record.risk_level} risk but its words imply {implied.level} "
-                      f"({', '.join(implied.reasons)})")
+        issues.append(
+            f"declares {record.risk_level} risk but its words imply {implied.level} ({', '.join(implied.reasons)})"
+        )
 
     # procedure depth
     procedure = _find(body.sections, _PROCEDURE)
@@ -273,8 +297,11 @@ def _score(record: SkillRecord, root: Path, body: _Body, outcome: ScenarioOutcom
             procedure_depth += 5
 
     # valid references
-    broken = [link for link in _LINK.findall(body.text) if _is_local(link)
-              and not (root / record.path).parent.joinpath(link.split("#", 1)[0]).exists()]
+    broken = [
+        link
+        for link in _LINK.findall(body.text)
+        if _is_local(link) and not (root / record.path).parent.joinpath(link.split("#", 1)[0]).exists()
+    ]
     for key in ("related_skills", "requires"):
         value = record.metadata.get(key)
         targets = list(value) if isinstance(value, (list, dict)) else []
@@ -299,16 +326,16 @@ def _score(record: SkillRecord, root: Path, body: _Body, outcome: ScenarioOutcom
     }
     score = sum(dimensions.values())
     eligible = score >= STABLE_MIN_SCORE and not issues
-    return QualityReport(record.id, score, dimensions, tuple(strengths), tuple(issues), eligible, tier,
-                         record.status)
+    return QualityReport(record.id, score, dimensions, tuple(strengths), tuple(issues), eligible, tier, record.status)
 
 
 def _is_local(link: str) -> bool:
     return not re.match(r"^(?:[a-z][a-z0-9+.-]*:|#|/)", link, re.IGNORECASE)
 
 
-def audit(records: list[SkillRecord], root: str | Path,
-          scenarios: Mapping[str, SkillScenarios] | None = None) -> list[QualityReport]:
+def audit(
+    records: list[SkillRecord], root: str | Path, scenarios: Mapping[str, SkillScenarios] | None = None
+) -> list[QualityReport]:
     """Score every skill. Template detection needs the whole catalog, so score them together."""
     root = Path(root)
     known = {record.id for record in records}
@@ -358,9 +385,13 @@ def distribution(reports: Iterable[QualityReport]) -> dict[str, Any]:
         band = min(report.score // 10 * 10, 90)
         by_tier.setdefault(report.tier, Counter())[band] += 1
         by_status.setdefault(report.status, Counter())[band] += 1
+
     def shape(groups: dict[str, Counter[int]]) -> dict[str, dict[str, int]]:
-        return {name: {f"{band}-{band + 9 if band < 90 else 100}": count for band, count in sorted(counter.items())}
-                for name, counter in sorted(groups.items())}
+        return {
+            name: {f"{band}-{band + 9 if band < 90 else 100}": count for band, count in sorted(counter.items())}
+            for name, counter in sorted(groups.items())
+        }
+
     return {"by_tier": shape(by_tier), "by_status": shape(by_status)}
 
 

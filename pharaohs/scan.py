@@ -27,10 +27,29 @@ from typing import Callable, Iterable, Sequence
 
 ALLOW_MARKER = "pharaohs-scan: allow"
 MAX_FILE_BYTES = 10 * 1024 * 1024
-SKIP_DIRS = frozenset({".git", "node_modules", "__pycache__", ".venv", "venv", ".tox", ".mypy_cache", ".ruff_cache",
-                       "dist", "build", ".next", ".astro", ".vercel", "vendor"})
-_PLACEHOLDER = re.compile(r"example|\$\{|\{\{|[<>]|x{4,}|\*{4,}|changeme|change_me|redacted|dummy|placeholder|"
-                          r"your[_-]?|fake|sample", re.IGNORECASE)
+SKIP_DIRS = frozenset(
+    {
+        ".git",
+        "node_modules",
+        "__pycache__",
+        ".venv",
+        "venv",
+        ".tox",
+        ".mypy_cache",
+        ".ruff_cache",
+        "dist",
+        "build",
+        ".next",
+        ".astro",
+        ".vercel",
+        "vendor",
+    }
+)
+_PLACEHOLDER = re.compile(
+    r"example|\$\{|\{\{|[<>]|x{4,}|\*{4,}|changeme|change_me|redacted|dummy|placeholder|"
+    r"your[_-]?|fake|sample",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -59,35 +78,67 @@ def _looks_generated(value: str) -> bool:
     return classes >= 2 and not re.fullmatch(r"[A-Za-z]+(?:[-_./][A-Za-z]+)+", value)
 
 
-_SECRET_NAME = (r"[A-Za-z0-9_.-]*(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|apikey|access[_-]?key|"
-                r"private[_-]?key|auth[_-]?key|credential)s?[A-Za-z0-9_.-]*")
+_SECRET_NAME = (
+    r"[A-Za-z0-9_.-]*(?:secret|token|passw(?:or)?d|pwd|api[_-]?key|apikey|access[_-]?key|"
+    r"private[_-]?key|auth[_-]?key|credential)s?[A-Za-z0-9_.-]*"
+)
 
 RULES: tuple[Rule, ...] = (
-    Rule("private-key", "private key block",
-         re.compile(r"-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY(?: BLOCK)?-----"
-                    r"(?:\s|\\[nr])+(?:[A-Za-z-]+: [^\n\\]*(?:\s|\\[nr])+)*([A-Za-z0-9+/=]{40,})")),
-    Rule("aws-access-key-id", "AWS access key ID",
-         re.compile(r"(?<![A-Z0-9])(?:AKIA|ASIA|ABIA|ACCA|AROA|AIDA)[A-Z0-9]{16}(?![A-Z0-9])")),
-    Rule("aws-secret-access-key", "AWS secret access key",
-         re.compile(r"(?i)aws_?secret_?access_?key\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])"),
-         group=1, min_entropy=3.5),
-    Rule("github-token", "GitHub token",
-         re.compile(r"(?<![A-Za-z0-9_])(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,255}(?![A-Za-z0-9])")),
-    Rule("github-fine-grained-token", "GitHub fine-grained personal access token",
-         re.compile(r"(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{60,255}(?![A-Za-z0-9_])")),
-    Rule("jwt", "JSON Web Token",
-         re.compile(r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
-    Rule("slack-token", "Slack token",
-         re.compile(r"(?<![A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}")),
-    Rule("slack-webhook", "Slack incoming webhook URL",
-         re.compile(r"https://hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{16,}")),
-    Rule("stripe-secret-key", "Stripe secret or restricted key",
-         re.compile(r"(?<![A-Za-z0-9])[sr]k_(?:live|test)_[A-Za-z0-9]{20,}(?![A-Za-z0-9])")),
-    Rule("google-api-key", "Google API key",
-         re.compile(r"(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])")),
-    Rule("high-entropy-secret", "high-entropy value assigned to a secret-like name",
-         re.compile(rf"(?i)(?<![A-Za-z0-9]){_SECRET_NAME}['\"]?\s*[:=]\s*['\"]?([^\s'\"`,;(){{}}\[\]]{{16,}})"),
-         group=1, min_entropy=3.5, check=_looks_generated),
+    Rule(
+        "private-key",
+        "private key block",
+        re.compile(
+            r"-----BEGIN (?:(?:RSA|EC|DSA|OPENSSH|PGP|ENCRYPTED) )?PRIVATE KEY(?: BLOCK)?-----"
+            r"(?:\s|\\[nr])+(?:[A-Za-z-]+: [^\n\\]*(?:\s|\\[nr])+)*([A-Za-z0-9+/=]{40,})"
+        ),
+    ),
+    Rule(
+        "aws-access-key-id",
+        "AWS access key ID",
+        re.compile(r"(?<![A-Z0-9])(?:AKIA|ASIA|ABIA|ACCA|AROA|AIDA)[A-Z0-9]{16}(?![A-Z0-9])"),
+    ),
+    Rule(
+        "aws-secret-access-key",
+        "AWS secret access key",
+        re.compile(r"(?i)aws_?secret_?access_?key\s*[:=]\s*['\"]?([A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])"),
+        group=1,
+        min_entropy=3.5,
+    ),
+    Rule(
+        "github-token",
+        "GitHub token",
+        re.compile(r"(?<![A-Za-z0-9_])(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{36,255}(?![A-Za-z0-9])"),
+    ),
+    Rule(
+        "github-fine-grained-token",
+        "GitHub fine-grained personal access token",
+        re.compile(r"(?<![A-Za-z0-9_])github_pat_[A-Za-z0-9_]{60,255}(?![A-Za-z0-9_])"),
+    ),
+    Rule(
+        "jwt",
+        "JSON Web Token",
+        re.compile(r"(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
+    ),
+    Rule("slack-token", "Slack token", re.compile(r"(?<![A-Za-z0-9])xox[abposr]-[A-Za-z0-9-]{10,}")),
+    Rule(
+        "slack-webhook",
+        "Slack incoming webhook URL",
+        re.compile(r"https://hooks\.slack\.com/services/T[A-Z0-9]+/B[A-Z0-9]+/[A-Za-z0-9]{16,}"),
+    ),
+    Rule(
+        "stripe-secret-key",
+        "Stripe secret or restricted key",
+        re.compile(r"(?<![A-Za-z0-9])[sr]k_(?:live|test)_[A-Za-z0-9]{20,}(?![A-Za-z0-9])"),
+    ),
+    Rule("google-api-key", "Google API key", re.compile(r"(?<![A-Za-z0-9_-])AIza[0-9A-Za-z_-]{35}(?![0-9A-Za-z_-])")),
+    Rule(
+        "high-entropy-secret",
+        "high-entropy value assigned to a secret-like name",
+        re.compile(rf"(?i)(?<![A-Za-z0-9]){_SECRET_NAME}['\"]?\s*[:=]\s*['\"]?([^\s'\"`,;(){{}}\[\]]{{16,}})"),
+        group=1,
+        min_entropy=3.5,
+        check=_looks_generated,
+    ),
 )
 
 
@@ -102,8 +153,14 @@ class Finding:
     _secret: str = field(default="", repr=False, compare=False)
 
     def to_dict(self) -> dict[str, object]:
-        return {"path": self.path, "line": self.line, "column": self.column, "rule": self.rule,
-                "description": self.description, "excerpt": self.excerpt}
+        return {
+            "path": self.path,
+            "line": self.line,
+            "column": self.column,
+            "rule": self.rule,
+            "description": self.description,
+            "excerpt": self.excerpt,
+        }
 
     def secret_for_tests(self) -> str:
         """The matched value. Never print it; tests use it to check that output omits it."""
@@ -117,8 +174,12 @@ class ScanReport:
     skipped: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
-        return {"clean": not self.findings, "files_scanned": len(self.files), "skipped": self.skipped,
-                "findings": [finding.to_dict() for finding in self.findings]}
+        return {
+            "clean": not self.findings,
+            "files_scanned": len(self.files),
+            "skipped": self.skipped,
+            "findings": [finding.to_dict() for finding in self.findings],
+        }
 
 
 @dataclass(frozen=True)
@@ -145,7 +206,7 @@ def _matches(text: str) -> list[_Match]:
                 continue  # a more specific rule already covers this text
             line_start = text.rfind("\n", 0, start) + 1
             line_end = text.find("\n", start)
-            if ALLOW_MARKER in text[line_start:line_end if line_end != -1 else len(text)]:
+            if ALLOW_MARKER in text[line_start : line_end if line_end != -1 else len(text)]:
                 continue
             found.append(_Match(start, end, rule, secret))
     return sorted(found, key=lambda m: m.start)
@@ -154,7 +215,7 @@ def _matches(text: str) -> list[_Match]:
 def _redact(text: str, matches: Sequence[_Match]) -> str:
     pieces, cursor = [], 0
     for match in matches:
-        pieces += [text[cursor:match.start], f"[REDACTED:{match.rule.id}]"]
+        pieces += [text[cursor : match.start], f"[REDACTED:{match.rule.id}]"]
         cursor = match.end
     return "".join(pieces) + text[cursor:]
 
@@ -177,23 +238,30 @@ def scan_text(text: str, path: str, line_numbers: Sequence[int] | None = None) -
         column = match.start - (text.rfind("\n", 0, match.start) + 1) + 1
         line = line_numbers[index] if line_numbers is not None and index < len(line_numbers) else index + 1
         # The redacted text has fewer characters but the same line breaks up to this match.
-        redacted_index = _redact(text[:match.start], [m for m in matches if m.end <= match.start]).count("\n")
+        redacted_index = _redact(text[: match.start], [m for m in matches if m.end <= match.start]).count("\n")
         excerpt = redacted_lines[redacted_index].strip() if redacted_index < len(redacted_lines) else ""
-        findings.append(Finding(path, line, column, match.rule.id, match.rule.description,
-                                excerpt[:200], match.secret))
+        findings.append(Finding(path, line, column, match.rule.id, match.rule.description, excerpt[:200], match.secret))
     return findings
 
 
 # --- files and directories ---------------------------------------------------------------------------------------
 
+
 def _git_files(directory: Path) -> list[str] | None:
     try:
-        inside = subprocess.run(["git", "-C", str(directory), "rev-parse", "--is-inside-work-tree"],
-                                capture_output=True, text=True, check=False)
+        inside = subprocess.run(
+            ["git", "-C", str(directory), "rev-parse", "--is-inside-work-tree"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         if inside.returncode != 0 or inside.stdout.strip() != "true":
             return None
-        listed = subprocess.run(["git", "-C", str(directory), "ls-files", "-z", "--cached", "--others",
-                                 "--exclude-standard"], capture_output=True, check=True)
+        listed = subprocess.run(
+            ["git", "-C", str(directory), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            capture_output=True,
+            check=True,
+        )
     except (OSError, subprocess.CalledProcessError):
         return None
     return sorted({name for name in listed.stdout.decode("utf-8", "replace").split("\0") if name})
@@ -254,8 +322,11 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
     """Scan the lines added between ``revision`` and the working tree (tracked files only)."""
     if revision.startswith("-"):
         raise ValueError("revision must not start with '-'")
-    result = subprocess.run(["git", "-C", str(root), "diff", "--no-color", "--no-ext-diff", "--unified=0",
-                             revision, "--"], capture_output=True, check=False)
+    result = subprocess.run(
+        ["git", "-C", str(root), "diff", "--no-color", "--no-ext-diff", "--unified=0", revision, "--"],
+        capture_output=True,
+        check=False,
+    )
     if result.returncode != 0:
         raise ValueError(f"git diff {revision} failed: {result.stderr.decode('utf-8', 'replace').strip()}")
     report = ScanReport()
@@ -313,8 +384,11 @@ class PinReport:
     files: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
-        return {"clean": not self.findings, "files_checked": len(self.files),
-                "findings": [finding.to_dict() for finding in self.findings]}
+        return {
+            "clean": not self.findings,
+            "files_checked": len(self.files),
+            "findings": [finding.to_dict() for finding in self.findings],
+        }
 
 
 def _action_ref_pinned(reference: str) -> bool:
@@ -332,8 +406,14 @@ def _check_workflow(text: str, label: str) -> list[PinFinding]:
     for number, line in enumerate(text.splitlines(), start=1):
         match = _USES.match(line)
         if match and not _action_ref_pinned(match.group(1)):
-            findings.append(PinFinding(label, number, "unpinned-action",
-                                       f"{match.group(1)} is not pinned to a full commit SHA (or an image digest)"))
+            findings.append(
+                PinFinding(
+                    label,
+                    number,
+                    "unpinned-action",
+                    f"{match.group(1)} is not pinned to a full commit SHA (or an image digest)",
+                )
+            )
     return findings
 
 
@@ -355,8 +435,9 @@ def _check_requirements(text: str, label: str) -> list[PinFinding]:
         if " @ " in requirement or re.match(r"^[a-z+]+://", requirement):
             continue  # a direct reference; out of scope
         if not re.search(r"===?\s*[^\s*,]+$", requirement) or "," in requirement:
-            findings.append(PinFinding(label, start, "unpinned-requirement",
-                                       f"{requirement} is not pinned with == to one version"))
+            findings.append(
+                PinFinding(label, start, "unpinned-requirement", f"{requirement} is not pinned with == to one version")
+            )
     return findings
 
 
@@ -379,9 +460,14 @@ def scan_pins(paths: Iterable[Path]) -> PinReport:
                 siblings = {(folder / lock).as_posix() for lock in LOCKFILES}
                 on_disk = any((path.parent / lock).is_file() for lock in LOCKFILES)
                 if not (siblings & names or on_disk):
-                    report.findings.append(PinFinding(label, 0, "missing-lockfile",
-                                                      "package.json has no lockfile next to it "
-                                                      f"({', '.join(LOCKFILES[:4])}, ...)"))
+                    report.findings.append(
+                        PinFinding(
+                            label,
+                            0,
+                            "missing-lockfile",
+                            f"package.json has no lockfile next to it ({', '.join(LOCKFILES[:4])}, ...)",
+                        )
+                    )
             elif _REQUIREMENT_FILE.match(name) or Path(label).parent.name == "requirements" and name.endswith(".txt"):
                 text = _read(path)
                 if text is not None:

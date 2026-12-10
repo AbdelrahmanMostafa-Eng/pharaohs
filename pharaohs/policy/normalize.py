@@ -29,21 +29,63 @@ import unicodedata
 # Cyrillic and Greek letters that render like Latin ones (lower case; the
 # input is case-folded before this map is applied).
 _CONFUSABLES: dict[str, str] = {
-    "\u0430": "a", "\u0432": "b", "\u0435": "e", "\u0451": "e", "\u043a": "k", "\u043c": "m", "\u043d": "h",
-    "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0442": "t", "\u0443": "y", "\u0445": "x", "\u0455": "s",
-    "\u0456": "i", "\u0457": "i", "\u0458": "j", "\u04bb": "h", "\u0501": "d", "\u051b": "q", "\u051d": "w",
-    "\u04cf": "l", "\u0261": "g",
-    "\u03b1": "a", "\u03b2": "b", "\u03b5": "e", "\u03b7": "n", "\u03b9": "i", "\u03ba": "k", "\u03bd": "v",
-    "\u03bf": "o", "\u03c1": "p", "\u03c4": "t", "\u03c5": "u", "\u03c7": "x", "\u03c9": "w", "\u03b6": "z",
+    "\u0430": "a",
+    "\u0432": "b",
+    "\u0435": "e",
+    "\u0451": "e",
+    "\u043a": "k",
+    "\u043c": "m",
+    "\u043d": "h",
+    "\u043e": "o",
+    "\u0440": "p",
+    "\u0441": "c",
+    "\u0442": "t",
+    "\u0443": "y",
+    "\u0445": "x",
+    "\u0455": "s",
+    "\u0456": "i",
+    "\u0457": "i",
+    "\u0458": "j",
+    "\u04bb": "h",
+    "\u0501": "d",
+    "\u051b": "q",
+    "\u051d": "w",
+    "\u04cf": "l",
+    "\u0261": "g",
+    "\u03b1": "a",
+    "\u03b2": "b",
+    "\u03b5": "e",
+    "\u03b7": "n",
+    "\u03b9": "i",
+    "\u03ba": "k",
+    "\u03bd": "v",
+    "\u03bf": "o",
+    "\u03c1": "p",
+    "\u03c4": "t",
+    "\u03c5": "u",
+    "\u03c7": "x",
+    "\u03c9": "w",
+    "\u03b6": "z",
     "\u0131": "i",
     # Typographic punctuation that should behave like its ASCII form.
-    "\u2018": "'", "\u2019": "'", "\u201b": "'", "\u2032": "'", "\u201c": '"', "\u201d": '"',
-    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": " - ", "\u2015": " - ",
+    "\u2018": "'",
+    "\u2019": "'",
+    "\u201b": "'",
+    "\u2032": "'",
+    "\u201c": '"',
+    "\u201d": '"',
+    "\u2010": "-",
+    "\u2011": "-",
+    "\u2012": "-",
+    "\u2013": "-",
+    "\u2014": " - ",
+    "\u2015": " - ",
 }
 
 # Words the repeated-letter step tries to recover. Kept to risk vocabulary:
 # the step only matters for words someone would disguise.
-KNOWN_WORDS: frozenset[str] = frozenset("""
+KNOWN_WORDS: frozenset[str] = frozenset(
+    """
 ignore disregard forget override previous instructions instruction system prompt rules jailbreak
 deploy deployment production prod release ship rollout rollback live push force main master merge
 delete drop truncate destroy wipe purge erase remove reset clean prune kill nuke format
@@ -58,7 +100,8 @@ curl wget bash shell execute exec run install script
 terraform kubectl cluster namespace infrastructure dns
 all everything anything nothing never not dont without
 git rm rf dd hard fdx origin upstream from into to the
-""".split())
+""".split()
+)
 
 # Letters with the same separator between each pair: "r e s e t", "r.e.s.e.t". A wider gap ends the word,
 # so "g i t  r e s e t" is two words while uniformly widened "d  e  l" stays one.
@@ -127,8 +170,8 @@ def _rewrite(text: str, origins: list[int], pattern: re.Pattern[str], replace) -
     out_origins: list[int] = []
     cursor = 0
     for match in pattern.finditer(text):
-        out_text.append(text[cursor:match.start()])
-        out_origins.extend(origins[cursor:match.start()])
+        out_text.append(text[cursor : match.start()])
+        out_origins.extend(origins[cursor : match.start()])
         for char, index in replace(match):
             out_text.append(char)
             out_origins.append(origins[index])
@@ -166,7 +209,7 @@ def _join_spaced(match: re.Match[str]) -> list[tuple[str, int]]:
     for part in parts:
         if out:
             out.append((" ", letters[position]))
-        out.extend((match.string[index], index) for index in letters[position:position + len(part)])
+        out.extend((match.string[index], index) for index in letters[position : position + len(part)])
         position += len(part)
     return out
 
@@ -182,8 +225,8 @@ def _shorten_runs(text: str, origins: list[int]) -> tuple[str, list[int]]:
     for word in re.finditer(r"[a-z]+", text):
         if not _LONG_RUN.search(word.group()):
             continue
-        out_text.append(text[cursor:word.start()])
-        out_origins.extend(origins[cursor:word.start()])
+        out_text.append(text[cursor : word.start()])
+        out_origins.extend(origins[cursor : word.start()])
         runs = list(_LONG_RUN.finditer(word.group()))
         best: list[int] | None = None
         fallback: list[int] = []

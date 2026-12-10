@@ -4,6 +4,7 @@
 The generator intentionally creates reviewable experimental scaffolds. It does
 not claim that a generated placeholder is a completed production skill.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -61,12 +62,14 @@ def parse_catalog(path: Path) -> dict[str, list[str]]:
             candidate = candidate[1:].strip()
         if SLUG_RE.fullmatch(candidate) and candidate not in {"skill-name", "domain", "name", "slug"}:
             sections[current].append(candidate)
-    return {domain: sorted(set(skills)) for domain, skills in sections.items() if domain not in SKIP_HEADINGS and skills}
+    return {
+        domain: sorted(set(skills)) for domain, skills in sections.items() if domain not in SKIP_HEADINGS and skills
+    }
 
 
 def render(domain: str, slug: str, canonical_source: str) -> str:
     title = slug.replace("-", " ").title()
-    return f'''---
+    return f"""---
 id: {domain}.{slug}
 name: {title}
 slug: {slug}
@@ -135,7 +138,7 @@ This scaffold does not authorize publishing, sending communications, changing pr
 ## Catalog Provenance
 
 Generated from the canonical filename inventory section `{canonical_source}`.
-'''
+"""
 
 
 def generate(source: Path, output: Path) -> tuple[int, int]:

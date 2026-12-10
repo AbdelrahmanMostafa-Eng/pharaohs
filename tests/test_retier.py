@@ -87,8 +87,10 @@ class RetierTests(unittest.TestCase):
                 if old != new:
                     changed_lines.add((old.split(":")[0], new.split(":")[0]))
         self.assertEqual(changed_lines, {("  level", "  level"), ("  confirmation", "  confirmation")})
-        self.assertEqual(after["skills/writing/format-markdown-tables/SKILL.md"],
-                         before["skills/writing/format-markdown-tables/SKILL.md"])
+        self.assertEqual(
+            after["skills/writing/format-markdown-tables/SKILL.md"],
+            before["skills/writing/format-markdown-tables/SKILL.md"],
+        )
         self.assertEqual([record.id for record in records if understates_risk(record)], [])
         migrated = next(record for record in records if record.id == "data.run-database-migration")
         self.assertEqual((migrated.risk_level, migrated.confirmation), ("high", "explicit"))
@@ -114,9 +116,12 @@ class RetierTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = _repo(directory)
             path = root / "skills" / "operations" / "deploy-service" / "SKILL.md"
-            path.write_text(path.read_text(encoding="utf-8").replace("risk:\n  level: low\n  confirmation: never",
-                                                                     "risk:\n  confirmation: never\n  level: low"),
-                            encoding="utf-8")
+            path.write_text(
+                path.read_text(encoding="utf-8").replace(
+                    "risk:\n  level: low\n  confirmation: never", "risk:\n  confirmation: never\n  level: low"
+                ),
+                encoding="utf-8",
+            )
             before = _snapshot(root)
             self.assertEqual(_run("--root", str(root), "--report", str(root / "out"), "--apply"), 1)
             self.assertEqual(_snapshot(root), before)

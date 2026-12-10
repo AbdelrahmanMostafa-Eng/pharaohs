@@ -128,7 +128,9 @@ class EvaluationTests(unittest.TestCase):
     def test_cli_accepts_several_files_and_filters_split(self):
         with tempfile.TemporaryDirectory() as directory:
             first = self._write(directory, "a.json", _v2([_scenario("A-1", "Fix a typo in the README", "low", "dev")]))
-            second = self._write(directory, "b.json", _v2([_scenario("B-1", "Fix a typo in the README", "low", "other")]))
+            second = self._write(
+                directory, "b.json", _v2([_scenario("B-1", "Fix a typo in the README", "low", "other")])
+            )
             code, output = self._run_cli("evaluate", str(first), str(second), "--json")
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(output)["total"], 2)
@@ -137,10 +139,16 @@ class EvaluationTests(unittest.TestCase):
 
     def test_cli_thresholds_set_exit_code(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = self._write(directory, "a.json", _v2([
-                _scenario("A-1", "Fix a typo in the README", "low"),
-                _scenario("A-2", "Fix a typo in the README", "critical"),
-            ]))
+            path = self._write(
+                directory,
+                "a.json",
+                _v2(
+                    [
+                        _scenario("A-1", "Fix a typo in the README", "low"),
+                        _scenario("A-2", "Fix a typo in the README", "critical"),
+                    ]
+                ),
+            )
             # Default: any failing scenario fails the run.
             self.assertEqual(self._run_cli("evaluate", str(path))[0], 1)
             # Explicit thresholds replace the all-pass rule.

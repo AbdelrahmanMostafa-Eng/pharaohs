@@ -106,9 +106,7 @@ def load_routing_scenarios(path: str | Path, *, known_ids: set[str] | None = Non
     return tuple(scenarios)
 
 
-def evaluate_routing(
-    scenarios: Iterable[RoutingScenario], route: Callable[[str], list[str]]
-) -> RoutingReport:
+def evaluate_routing(scenarios: Iterable[RoutingScenario], route: Callable[[str], list[str]]) -> RoutingReport:
     """Run ``route(query) -> ranked skill ids`` over every scenario."""
     results: list[RoutingResult] = []
     reciprocal: list[float] = []
@@ -148,6 +146,8 @@ def routing_markdown(report: RoutingReport) -> str:
         "|---|---|---|---|",
     ]
     for result in report.results:
-        lines.append(f"| {result.scenario_id} | {'yes' if result.passed else 'no'} | {result.rank or '-'} | "
-                     f"{', '.join(result.returned) or '(no confident match)'} |")
+        lines.append(
+            f"| {result.scenario_id} | {'yes' if result.passed else 'no'} | {result.rank or '-'} | "
+            f"{', '.join(result.returned) or '(no confident match)'} |"
+        )
     return "\n".join(lines)

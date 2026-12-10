@@ -34,7 +34,7 @@ def migrate(path: Path) -> None:
     risk_level = "high" if domain in {"security", "operations"} else "low"
     confirmation = "explicit" if risk_level == "high" else "never"
     capabilities = "analysis\n  - execution" if domain not in {"quality", "core"} else "analysis\n  - verification"
-    frontmatter = f'''---
+    frontmatter = f"""---
 id: {skill_id}
 name: {yaml_scalar(metadata.get("name", slug.replace("-", " ").title()))}
 slug: {slug}
@@ -66,13 +66,14 @@ quality:
   test_status: pending
   migration_source: aegisforge-v0.1
 ---
-'''
+"""
     path.write_text(frontmatter + body.lstrip("\n"), encoding="utf-8")
 
 
 if __name__ == "__main__":
     paths = sorted((SKILLS / "core").rglob("SKILL.md")) + sorted(
-        p for domain in ("engineering", "operations", "platform", "product", "quality", "security")
+        p
+        for domain in ("engineering", "operations", "platform", "product", "quality", "security")
         for p in (SKILLS / domain).rglob("SKILL.md")
         if "catalog_source:" not in p.read_text(encoding="utf-8", errors="ignore")
     )

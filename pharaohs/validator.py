@@ -26,8 +26,13 @@ class Finding:
 UNDERSTATED_RISK_SEVERITY = "error"
 
 _REQUIRED_FILES = (
-    "README.md", "AGENTS.md", "LICENSE", "CONTRIBUTING.md", "pyproject.toml",
-    "schemas/task-assessment.schema.json", "schemas/skill-manifest.schema.json",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "pyproject.toml",
+    "schemas/task-assessment.schema.json",
+    "schemas/skill-manifest.schema.json",
 )
 
 
@@ -45,20 +50,37 @@ def validate_repo(root: Path) -> list[Finding]:
     for record in records:
         implied = understates_risk(record)
         if implied is not None:
-            findings.append(Finding(record.path, UNDERSTATED_RISK_SEVERITY,
-                                    f"declares low risk with confirmation never, but its name, summary, keywords "
-                                    f"or ID imply {implied.level} risk ({', '.join(implied.reasons)}); declare the "
-                                    "risk or require confirmation", "understated-risk"))
+            findings.append(
+                Finding(
+                    record.path,
+                    UNDERSTATED_RISK_SEVERITY,
+                    f"declares low risk with confirmation never, but its name, summary, keywords "
+                    f"or ID imply {implied.level} risk ({', '.join(implied.reasons)}); declare the "
+                    "risk or require confirmation",
+                    "understated-risk",
+                )
+            )
 
     relationships = relationship_report(records)
     for broken in relationships["broken"]:
-        findings.append(Finding("skills", "error", f"{broken['source']} references missing {broken['target']}", "broken-relationship"))
+        findings.append(
+            Finding(
+                "skills", "error", f"{broken['source']} references missing {broken['target']}", "broken-relationship"
+            )
+        )
     for message in validate_packs(root, {record.id for record in records}):
         findings.append(Finding("packs/packs.json", "error", message, "invalid-pack"))
 
     registry_path = root / "registry" / "skills.json"
     if registry_path.is_file() and not registry_is_fresh(root):
-        findings.append(Finding("registry/skills.json", "warning", "generated registry is older than a skill source; run `pharaohs index`", "stale-index"))
+        findings.append(
+            Finding(
+                "registry/skills.json",
+                "warning",
+                "generated registry is older than a skill source; run `pharaohs index`",
+                "stale-index",
+            )
+        )
 
     for schema_file in sorted((root / "schemas").glob("*.json")):
         relative = str(schema_file.relative_to(root))
@@ -69,7 +91,9 @@ def validate_repo(root: Path) -> list[Finding]:
             if schema_file.name == "task-assessment.schema.json":
                 payload = assess("Add OAuth login and deploy it to production").to_dict()
                 for message in validate_payload(payload, schema):
-                    findings.append(Finding(relative, "error", f"assessment payload contract failure: {message}", "schema-mismatch"))
+                    findings.append(
+                        Finding(relative, "error", f"assessment payload contract failure: {message}", "schema-mismatch")
+                    )
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             findings.append(Finding(relative, "error", str(exc), "invalid-schema"))
 

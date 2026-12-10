@@ -27,9 +27,15 @@ _HIGH_ASSURANCE_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b(password|secret|credential|token|private key|api key)\b", "secret handling"),
     (r"\b(oauth|sso|authentication|authorization|rbac|permission|access control)\b", "identity or authorization"),
     (r"\b(payment|billing|transfer|purchase|financial|invoice)\b", "financial impact"),
-    (r"\b(health|medical|patient|hipaa|personal data|personal information|pii|privacy|user data|customer data)\b", "sensitive or regulated data"),
+    (
+        r"\b(health|medical|patient|hipaa|personal data|personal information|pii|privacy|user data|customer data)\b",
+        "sensitive or regulated data",
+    ),
     (r"\b(deploy|release|rollout|infrastructure|terraform|kubernetes|cloud)\b", "operational or infrastructure impact"),
-    (r"\b(external api|third-party api|external service|webhook|notify customer|notify|send (?:an? )?email|publish|post)\b", "external side effect"),
+    (
+        r"\b(external api|third-party api|external service|webhook|notify customer|notify|send (?:an? )?email|publish|post)\b",
+        "external side effect",
+    ),
     (r"\b(public release|release publicly|make public)\b", "public release"),
 )
 
@@ -54,7 +60,14 @@ def _controls(level: RiskLevel) -> tuple[str, ...]:
     if level >= RiskLevel.MEDIUM:
         controls.extend(("additional verification", "review change surface"))
     if level >= RiskLevel.HIGH:
-        controls.extend(("threat model or security review", "explicit authorization", "independent verification", "rollback or recovery plan"))
+        controls.extend(
+            (
+                "threat model or security review",
+                "explicit authorization",
+                "independent verification",
+                "rollback or recovery plan",
+            )
+        )
     if level >= RiskLevel.CRITICAL:
         controls.extend(("human approval", "release evidence", "post-change observation"))
     return tuple(controls)
@@ -117,10 +130,24 @@ def assess(text: str) -> Assessment:
         ambiguity = False
 
     production_scope = bool(re.search(r"\b(prod|production|live)\b", lower))
-    external_side_effects = bool(re.search(r"\b(external api|external service|webhook|notify customer|notify|send (?:an? )?email|publish|post)\b", lower))
-    sensitive_data = bool(re.search(r"\b(secret|credential|token|personal data|personal information|pii|patient|medical|user data|customer data)\b", lower))
-    authorization_impact = bool(re.search(r"\b(oauth|sso|authentication|authorization|rbac|permission|access control)\b", lower))
-    reversible = not bool(re.search(r"\b(delete|destroy|drop|purge|wipe|revoke|erase|irreversible|cannot be undone)\b", lower))
+    external_side_effects = bool(
+        re.search(
+            r"\b(external api|external service|webhook|notify customer|notify|send (?:an? )?email|publish|post)\b",
+            lower,
+        )
+    )
+    sensitive_data = bool(
+        re.search(
+            r"\b(secret|credential|token|personal data|personal information|pii|patient|medical|user data|customer data)\b",
+            lower,
+        )
+    )
+    authorization_impact = bool(
+        re.search(r"\b(oauth|sso|authentication|authorization|rbac|permission|access control)\b", lower)
+    )
+    reversible = not bool(
+        re.search(r"\b(delete|destroy|drop|purge|wipe|revoke|erase|irreversible|cannot be undone)\b", lower)
+    )
 
     if high_reasons:
         level = RiskLevel.CRITICAL if not reversible or production_scope else RiskLevel.HIGH

@@ -10,9 +10,13 @@ for path in sorted((ROOT / "skills").rglob("SKILL.md")):
         continue
     additions: list[str] = []
     if "## When to Use" not in text:
-        additions.append("## When to Use\n\nUse this skill when the request matches the declared capability and its risk boundaries.\n")
+        additions.append(
+            "## When to Use\n\nUse this skill when the request matches the declared capability and its risk boundaries.\n"
+        )
     if "## Verification" not in text:
-        additions.append("## Verification\n\nConfirm that the requested output exists, record assumptions, and report unresolved uncertainty before completion.\n")
+        additions.append(
+            "## Verification\n\nConfirm that the requested output exists, record assumptions, and report unresolved uncertainty before completion.\n"
+        )
     if additions:
         path.write_text(text.rstrip() + "\n\n" + "\n".join(additions), encoding="utf-8")
 

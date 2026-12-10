@@ -44,8 +44,11 @@ _ALLOWED_TRANSITIONS: dict[WorkState, frozenset[WorkState]] = {
     WorkState.RELEASED: frozenset(),
 }
 _ACTION_FOR = {
-    WorkState.AUTHORIZED: "authorize", WorkState.EXECUTED: "execute", WorkState.VERIFIED: "verify",
-    WorkState.APPROVED: "approve", WorkState.RELEASED: "release",
+    WorkState.AUTHORIZED: "authorize",
+    WorkState.EXECUTED: "execute",
+    WorkState.VERIFIED: "verify",
+    WorkState.APPROVED: "approve",
+    WorkState.RELEASED: "release",
 }
 _HUMAN_ONLY = frozenset({"authorize", "approve", "release"})
 _HIGH_ASSURANCE = frozenset({"high", "critical"})
@@ -67,8 +70,11 @@ def validate_approval_event(payload: Any) -> list[str]:
         findings.append(f"$.to_state: {source} -> {target} is not a legal step")
     elif payload["action"] != _ACTION_FOR[target]:
         findings.append(f"$.action must be {_ACTION_FOR[target]!r} for a step to {target}")
-    if (payload["risk_level"] in _HIGH_ASSURANCE and payload["action"] in _HUMAN_ONLY
-            and payload["actor"]["kind"] != "human"):
+    if (
+        payload["risk_level"] in _HIGH_ASSURANCE
+        and payload["action"] in _HUMAN_ONLY
+        and payload["actor"]["kind"] != "human"
+    ):
         findings.append(f"$.actor: an agent cannot {payload['action']} {payload['risk_level']} work; a human must")
     return findings
 
@@ -93,15 +99,29 @@ class ApprovalEvent:
         findings = validate_approval_event(payload)
         if findings:
             raise ValueError("invalid approval event: " + "; ".join(findings))
-        return cls(payload["action"], WorkState(payload["from_state"]), WorkState(payload["to_state"]),
-                   payload["actor"]["id"], payload["actor"]["kind"], payload["timestamp"], payload["risk_level"],
-                   payload.get("task"), payload.get("ledger_head"), payload.get("reason"), payload["schema_version"])
+        return cls(
+            payload["action"],
+            WorkState(payload["from_state"]),
+            WorkState(payload["to_state"]),
+            payload["actor"]["id"],
+            payload["actor"]["kind"],
+            payload["timestamp"],
+            payload["risk_level"],
+            payload.get("task"),
+            payload.get("ledger_head"),
+            payload.get("reason"),
+            payload["schema_version"],
+        )
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
-            "schema_version": self.schema_version, "action": self.action, "from_state": self.from_state.value,
-            "to_state": self.to_state.value, "actor": {"id": self.actor_id, "kind": self.actor_kind},
-            "timestamp": self.timestamp, "risk_level": self.risk_level,
+            "schema_version": self.schema_version,
+            "action": self.action,
+            "from_state": self.from_state.value,
+            "to_state": self.to_state.value,
+            "actor": {"id": self.actor_id, "kind": self.actor_kind},
+            "timestamp": self.timestamp,
+            "risk_level": self.risk_level,
         }
         for key in ("task", "ledger_head", "reason"):
             if getattr(self, key) is not None:
@@ -142,10 +162,12 @@ class WorkRecord:
         high = self.assessment.risk_level in _HIGH_ASSURANCE
         actor_kind: str | None = None
         if event is not None:
-            for field, expected, actual in (("action", _ACTION_FOR[target], event.action),
-                                            ("from_state", self.state, event.from_state),
-                                            ("to_state", target, event.to_state),
-                                            ("risk_level", self.assessment.risk_level, event.risk_level)):
+            for field, expected, actual in (
+                ("action", _ACTION_FOR[target], event.action),
+                ("from_state", self.state, event.from_state),
+                ("to_state", target, event.to_state),
+                ("risk_level", self.assessment.risk_level, event.risk_level),
+            ):
                 if actual != expected:
                     return reject(f"approval event {field} is {actual!r}; this step needs {expected!r}")
             if actor is not None and actor != event.actor_id:
@@ -169,7 +191,9 @@ class WorkRecord:
         if target == WorkState.VERIFIED and high:
             assert ledger is not None
             if not ledger.independently_verified or not ledger.verifier or ledger.verifier == self.executor:
-                return reject("high-assurance work requires independent verification by someone other than the executor")
+                return reject(
+                    "high-assurance work requires independent verification by someone other than the executor"
+                )
             if actor is not None and self.executor is not None and actor == self.executor:
                 return reject("the executor cannot verify their own work")
 
