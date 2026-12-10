@@ -552,7 +552,11 @@ def _run_index(args: argparse.Namespace) -> int:
 
 
 def _run_evidence(args: argparse.Namespace) -> int:
-    ledger = EvidenceLedger.load(args.path)
+    try:
+        ledger = EvidenceLedger.load(args.path)
+    except (OSError, ValueError) as error:
+        print(f"evidence: {error}", file=sys.stderr)
+        return 2
     findings = ledger.validate(require_approval=args.require_approval)
     payload = {"valid": not findings, "passed": ledger.passed, "findings": findings, "ledger": ledger.to_dict()}
     if args.json:

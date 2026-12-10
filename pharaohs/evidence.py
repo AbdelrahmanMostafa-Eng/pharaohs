@@ -28,6 +28,44 @@ class EvidenceItem:
     notes: str | None = None
 
 
+_ITEM_FIELDS = frozenset({"kind", "description", "outcome", "command", "artifact", "notes"})
+_LEDGER_FIELDS = frozenset(
+    {
+        "change_summary",
+        "rationale",
+        "approved_by",
+        "items",
+        "uncertainties",
+        "independently_verified",
+        "verifier",
+        "created_at",
+    }
+)
+
+
+def _check_fields(payload: dict[str, Any], allowed: frozenset[str], *, required: set[str], what: str) -> None:
+    unknown = sorted(set(payload) - allowed)
+    if unknown:
+        raise ValueError(f"unknown {what} field: {', '.join(unknown)}")
+    missing = sorted(required - set(payload))
+    if missing:
+        raise ValueError(f"missing {what} field: {', '.join(missing)}")
+
+
+def _item_from_dict(payload: dict[str, Any]) -> EvidenceItem:
+    _check_fields(payload, _ITEM_FIELDS, required={"kind", "description"}, what="evidence item")
+    for name in ("kind", "description"):
+        if not isinstance(payload[name], str) or not payload[name].strip():
+            raise ValueError(f"evidence item {name} must be a non-empty string")
+    for name in ("command", "artifact", "notes"):
+        if payload.get(name) is not None and not isinstance(payload[name], str):
+            raise ValueError(f"evidence item {name} must be a string or null")
+    outcome = payload.get("outcome", "unknown")
+    if not isinstance(outcome, str) or outcome not in VALID_OUTCOMES:
+        raise ValueError(f"evidence outcome must be one of {sorted(VALID_OUTCOMES)}")
+    return EvidenceItem(**payload)
+
+
 @dataclass
 class EvidenceLedger:
     """A reviewable record of what changed and how completion was verified."""
@@ -117,13 +155,27 @@ class EvidenceLedger:
 
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> EvidenceLedger:
+        """Build a ledger from parsed JSON, rejecting wrong types instead of coercing them.
+
+        A loose loader would let ``"independently_verified": "false"`` count as true, so every field is
+        checked against its declared type and unknown or missing fields are errors.
+        """
+        _check_fields(payload, _LEDGER_FIELDS, required={"change_summary", "rationale"}, what="evidence ledger")
         raw_items = payload.get("items", [])
         if not isinstance(raw_items, list) or not all(isinstance(item, dict) for item in raw_items):
             raise ValueError("evidence items must be a list of objects")
-        items = [EvidenceItem(**item) for item in raw_items]
-        for item in items:
-            if item.outcome not in VALID_OUTCOMES:
-                raise ValueError(f"evidence outcome must be one of {sorted(VALID_OUTCOMES)}")
+        items = [_item_from_dict(item) for item in raw_items]
+        for name in ("change_summary", "rationale", "created_at"):
+            if name in payload and not isinstance(payload[name], str):
+                raise ValueError(f"{name} must be a string")
+        for name in ("approved_by", "verifier"):
+            if payload.get(name) is not None and not isinstance(payload[name], str):
+                raise ValueError(f"{name} must be a string or null")
+        if not isinstance(payload.get("independently_verified", False), bool):
+            raise ValueError("independently_verified must be a boolean")
+        uncertainties = payload.get("uncertainties", [])
+        if not isinstance(uncertainties, list) or not all(isinstance(entry, str) for entry in uncertainties):
+            raise ValueError("uncertainties must be a list of strings")
         values = {key: value for key, value in payload.items() if key != "items"}
         return cls(items=items, **values)
 
