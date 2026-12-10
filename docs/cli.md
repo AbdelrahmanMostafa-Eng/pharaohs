@@ -21,7 +21,7 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `doctor [path]` | Diagnose readiness. |
 | `index [path]` | Rebuild generated registry indexes. |
 | `evidence <path>` | Validate an evidence ledger. |
-| `scan [paths]`, `scan --diff REV` | Find credentials (AWS, GitHub, private keys, JWTs, Slack, Stripe, Google, high-entropy values with a secret-like name) in files, ledgers or the lines added since `REV`. Output is redacted; exit 1 when anything is found. In a git work tree, only files git does not ignore are read. Mark a deliberate line with `pharaohs-scan: allow`. |
+| `scan [paths]`, `scan --diff REV` | Find credentials (AWS, GitHub, private keys, JWTs, Slack, Stripe, Google, high-entropy values with a secret-like name) in files, ledgers or the lines added since `REV`. Output is redacted; exit 1 when anything is found. In a git work tree, only files git does not ignore are read. Mark a deliberate line with `pharaohs-scan: allow`. `--diff REV` compares one revision with the working tree (a range such as `A..B` is refused), reads the working tree, not the index, so content that is staged and then removed is not seen, and scans a file git shows as binary whole. An unreadable or missing file exits 2. A file in UTF-16 or UTF-32 with no byte-order mark is listed as skipped. |
 | `scan --pins [paths]` | Report GitHub Actions not pinned to a full commit SHA (or a Docker image digest), `package.json` files with no lockfile, and requirements not pinned with `==`. Exit 1 when anything is unpinned. |
 
 Examples:
