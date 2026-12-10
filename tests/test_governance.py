@@ -218,21 +218,70 @@ class FailClosedTests(unittest.TestCase):
         self.assertEqual(record.state, before)
 
     def test_one_identity_cannot_take_critical_work_to_release(self) -> None:
-        # Each step is tried on its own from a legal starting state, so a regression in a later step cannot hide
-        # behind the first step's refusal.
+        # Each step is tried on its own from a legal starting state with a well-formed event, so the refusal
+        # comes from the identity rule of that step, not from a missing event (third Gate 1 review).
         ledger = _ledger(verifier="agent-bot")
         ledger.approved_by = "agent-bot"
-        path = [WorkState.AUTHORIZED, WorkState.EXECUTED, WorkState.VERIFIED, WorkState.APPROVED, WorkState.RELEASED]
-        for source, target in zip([WorkState.PLANNED, *path], path, strict=False):
-            if target == WorkState.EXECUTED:
-                continue  # executing is the agent's own step
+        steps = {
+            WorkState.AUTHORIZED: (WorkState.PLANNED, "agent", "an agent cannot authorize"),
+            WorkState.VERIFIED: (WorkState.EXECUTED, "human", "independent verification"),
+            WorkState.APPROVED: (WorkState.VERIFIED, "human", "independent verification"),
+            WorkState.RELEASED: (WorkState.APPROVED, "human", "independent verification"),
+        }
+        for target, (source, kind, reason) in steps.items():
             with self.subTest(step=target.value):
                 record = _at("critical", source)
                 record.executor = "agent-bot"
-                before = record.state
-                decision = record.transition(target, actor="agent-bot", evidence=ledger)
-                self.assertFalse(decision.allowed, f"{target} was allowed")
-                self.assertEqual(record.state, before)
+                self.assert_rejected(
+                    record,
+                    target,
+                    reason,
+                    actor="agent-bot",
+                    evidence=ledger,
+                    event=_event(record, target, ("agent-bot", kind)),
+                )
+        with self.subTest(step="approved, independently verified"):
+            record = _at("critical", WorkState.VERIFIED)
+            record.executor = "agent-bot"
+            honest = _ledger()
+            honest.approved_by = "agent-bot"
+            self.assert_rejected(
+                record,
+                WorkState.APPROVED,
+                "cannot approve their own work",
+                actor="agent-bot",
+                evidence=honest,
+                event=_event(record, WorkState.APPROVED, ("agent-bot", "human")),
+            )
+
+    def test_invisible_characters_are_no_identity(self) -> None:
+        """Third Gate 1 review, N6: a zero-width space was a name, and a soft hyphen made a new one."""
+        for risk in ("high", "critical"):
+            with self.subTest(risk=risk, name="zero-width space"):
+                record = _at(risk, WorkState.VERIFIED)
+                ledger = _ledger()
+                ledger.approved_by = "\u200b"
+                self.assert_rejected(
+                    record,
+                    WorkState.APPROVED,
+                    "actor.id",
+                    evidence=ledger,
+                    event=_event(record, WorkState.APPROVED, ("\u200b", "human")),
+                )
+            with self.subTest(risk=risk, name="soft hyphen"):
+                record = _at(risk, WorkState.EXECUTED)
+                self.assert_rejected(
+                    record,
+                    WorkState.VERIFIED,
+                    "independent verification",
+                    evidence=_ledger(verifier="agent-1\u00ad"),
+                    event=_event(record, WorkState.VERIFIED, ("agent-1\u00ad", "agent")),
+                )
+        ledger = _ledger(verifier="\u200b\u2060")
+        ledger.approved_by = "\ufeff"
+        findings = ledger.validate(require_approval=True)
+        self.assertIn("explicit approval is required for this risk level", findings)
+        self.assertIn("verifier is required when independently_verified is true", findings)
 
     def test_a_blank_identity_is_no_identity(self) -> None:
         """Second Gate 1 review, finding A: whitespace names normalized to the same empty string and matched."""

@@ -7,6 +7,7 @@ can be checked into review artifacts or consumed by automation.
 from __future__ import annotations
 
 import json
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -14,6 +15,17 @@ from typing import Any, Literal
 
 Outcome = Literal["pass", "fail", "not-run", "unknown"]
 VALID_OUTCOMES = {"pass", "fail", "not-run", "unknown"}
+
+
+def identity(name: str | None) -> str:
+    """A person or agent name, normalized for comparison. Empty means no identity.
+
+    NFKC folds look-alike forms, format characters (zero-width space, soft hyphen, byte-order mark) are dropped
+    because they are invisible, case is folded and runs of whitespace become one space.
+    """
+    folded = unicodedata.normalize("NFKC", name or "")
+    visible = "".join(char for char in folded if unicodedata.category(char) != "Cf")
+    return " ".join(visible.casefold().split())
 
 
 @dataclass(frozen=True)
@@ -128,9 +140,9 @@ class EvidenceLedger:
             findings.append("all evidence items must pass before work can be verified or released")
         if any(item.outcome == "fail" for item in self.items) and not self.uncertainties:
             findings.append("failed evidence requires an uncertainty or remediation note")
-        if require_approval and not (self.approved_by or "").strip():
+        if require_approval and not identity(self.approved_by):
             findings.append("explicit approval is required for this risk level")
-        if self.independently_verified and not (self.verifier or "").strip():
+        if self.independently_verified and not identity(self.verifier):
             findings.append("verifier is required when independently_verified is true")
         return findings
 

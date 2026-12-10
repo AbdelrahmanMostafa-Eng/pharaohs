@@ -22,14 +22,13 @@ even one built directly, and it must describe exactly the step being taken.
 from __future__ import annotations
 
 import json
-import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from .evidence import EvidenceLedger
+from .evidence import EvidenceLedger, identity
 from .policy import Assessment, controls_for_level
 from .schema import validate_payload
 
@@ -65,7 +64,7 @@ _SCHEMA_PATH = Path(__file__).parent / "resources" / "schemas" / "approval-event
 
 def _identity(name: str | None) -> str:
     """Normalize a person or agent name for comparison. Empty means no identity."""
-    return " ".join(unicodedata.normalize("NFKC", name or "").casefold().split())
+    return identity(name)
 
 
 def _schema() -> dict[str, Any]:
