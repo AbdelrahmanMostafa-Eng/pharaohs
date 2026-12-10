@@ -253,6 +253,22 @@ class SkillLibraryTests(unittest.TestCase):
                     self.assertEqual(route(records, "example testing", limit=limit), [])
                     self.assertEqual(search(records, "example testing", limit=limit), [])
 
+    def test_query_terms_is_linear_in_distinct_words(self):
+        """Gate 1 quality review, finding 14: the seen-check scanned a list, so long queries were quadratic."""
+        import itertools
+        import string
+        import time
+
+        from pharaohs.skilllib.router import query_terms
+
+        words = ["".join(p) for p in itertools.islice(itertools.product(string.ascii_lowercase, repeat=4), 40_000)]
+        started = time.perf_counter()
+        terms = query_terms(" ".join(words))
+        elapsed = time.perf_counter() - started
+        self.assertGreaterEqual(len(terms), 40_000)
+        self.assertLess(elapsed, 1.5)
+        self.assertEqual(query_terms("deploy the deploys deploying db"), query_terms("deploy db"))
+
     def test_cli_rejects_a_limit_below_one(self):
         import contextlib
         import io

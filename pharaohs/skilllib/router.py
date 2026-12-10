@@ -139,12 +139,11 @@ _GREETING = re.compile(
 
 def query_terms(query: str) -> tuple[str, ...]:
     """Distinct stemmed query terms, abbreviations expanded, in first-seen order."""
-    terms: list[str] = []
+    terms: dict[str, None] = {}  # insertion-ordered set: an O(1) seen-check keeps long queries linear
     for word in _words(_GREETING.sub("", query, count=1)):
         for item in (word, *SYNONYMS.get(word, ())):
-            stemmed = stem(item)
-            if stemmed not in terms and item not in STOPWORDS:
-                terms.append(stemmed)
+            if item not in STOPWORDS:
+                terms.setdefault(stem(item))
     return tuple(terms)
 
 
