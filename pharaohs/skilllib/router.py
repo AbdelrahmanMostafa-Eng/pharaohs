@@ -317,7 +317,7 @@ def explain_route(
         pool = authored
     else:
         pool, fallback = scaffolds, bool(scaffolds)
-    selected = tuple(pool[:limit])
+    selected = tuple(pool[: max(limit, 0)])  # pool[:-1] would keep all but one
     chosen = {match.record.id for match in selected}
     rejected = tuple(match for match in candidates[: max(limit * 4, 20)] if match.record.id not in chosen)
     return RouteExplanation(selected, rejected, query, harness, fallback)

@@ -234,6 +234,44 @@ class SkillLibraryTests(unittest.TestCase):
             matches = route(records, "example testing", limit=2)
             self.assertEqual(matches[0].record.status, "stable")
 
+    def test_zero_or_negative_limit_selects_nothing(self):
+        """Gate 1 quality review, finding 13: a negative slice used to drop only the last match."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for slug in ("first-skill", "second-skill", "third-skill"):
+                path = root / "skills" / "testing" / slug / "SKILL.md"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(
+                    VALID_SKILL.replace("test.example-skill", f"testing.{slug}").replace("example-skill", slug),
+                    encoding="utf-8",
+                    newline="\n",
+                )
+            records, _ = discover(root)
+            self.assertEqual(len(route(records, "example testing", limit=3)), 3)
+            for limit in (0, -1):
+                with self.subTest(limit=limit):
+                    self.assertEqual(route(records, "example testing", limit=limit), [])
+                    self.assertEqual(search(records, "example testing", limit=limit), [])
+
+    def test_cli_rejects_a_limit_below_one(self):
+        import contextlib
+        import io
+
+        from pharaohs.cli import main
+
+        for command in ("search", "route"):
+            stderr = io.StringIO()
+            with self.subTest(command=command), contextlib.redirect_stderr(stderr):
+                with self.assertRaises(SystemExit) as raised:
+                    main([command, "example", "--limit", "0"])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("must be at least 1", stderr.getvalue())
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
+            main(["duplicates", ".", "--limit", "-1"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("must be at least 0", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

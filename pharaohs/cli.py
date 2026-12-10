@@ -8,7 +8,7 @@ import os
 import platform
 import shutil
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -34,6 +34,22 @@ from .skilllib.registry import (
 )
 from .skilllib.router import explain_route, nearest_specialized, search
 from .validator import validate_repo
+
+
+def _int_at_least(minimum: int) -> Callable[[str], int]:
+    def parse(text: str) -> int:
+        try:
+            value = int(text)
+        except ValueError:
+            raise argparse.ArgumentTypeError(f"invalid integer: {text!r}") from None
+        if value < minimum:
+            raise argparse.ArgumentTypeError(f"must be at least {minimum}, got {value}")
+        return value
+
+    return parse
+
+
+_positive_int = _int_at_least(1)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -75,7 +91,7 @@ def build_parser() -> argparse.ArgumentParser:
         command_parser = subparsers.add_parser(command, help=help_text)
         command_parser.add_argument("query")
         command_parser.add_argument("--root", default=".", help="repository root")
-        command_parser.add_argument("--limit", type=int, default=10 if command == "search" else 5)
+        command_parser.add_argument("--limit", type=_positive_int, default=10 if command == "search" else 5)
         command_parser.add_argument("--harness", help="require compatibility with a harness")
         command_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON (default)")
         command_parser.add_argument("--human", action="store_true", help="emit readable human-oriented output")
@@ -169,7 +185,10 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--json", action="store_true")
         if command == "duplicates":
             p.add_argument(
-                "--limit", type=int, default=50, help="pairs to list (default 50); the total is always reported"
+                "--limit",
+                type=_int_at_least(0),
+                default=50,
+                help="pairs to list (default 50; 0 lists none); the total is always reported",
             )
             p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
@@ -650,7 +669,7 @@ def _run_intelligence(args: argparse.Namespace) -> int:
     root = _root(args.path)
     records = _records(root)
     if args.command == "duplicates":
-        payload = duplicate_summary(records, find_overlaps(records, root), None if args.all else max(args.limit, 0))
+        payload = duplicate_summary(records, find_overlaps(records, root), None if args.all else args.limit)
     elif args.command == "coverage":
         payload = coverage(records)
     elif args.command == "relationships":
