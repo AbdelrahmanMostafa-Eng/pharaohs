@@ -769,5 +769,32 @@ class FifthReviewTests(unittest.TestCase):
             self.assertEqual(scan_diff(root, "HEAD~1").findings, [])
 
 
+class SixthReviewTests(unittest.TestCase):
+    """Minor findings of the sixth Gate 1 review (m2). Each one failed before its fix."""
+
+    def test_a_revision_named_by_its_message_is_resolved(self) -> None:
+        """ ":/message" was read together with "^{commit}" as one search pattern and always refused."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = _git_repo(directory)
+            for message in ("first", "second"):
+                (root / "f.txt").write_text(f"{message}\n", encoding="utf-8", newline="\n")
+                _git(root, "add", ".")
+                _git(root, "commit", "-q", "-m", message)
+            self.assertEqual(scan_diff(root, ":/first").findings, [])
+            self.assertEqual(scan_diff(root, "HEAD^{/first}").findings, [])
+            with self.assertRaises(ValueError):
+                scan_diff(root, ":/no commit says this")
+
+    def test_a_package_and_its_version_after_a_port_is_not_a_password(self) -> None:
+        """A one-segment registry path ending in "@x.y.z" is a package version, not user:password@host."""
+        for url in ("http://verdaccio:4873/left-pad@1.3.0", "https://registry:5000/react@18.2.0-rc.1"):
+            with self.subTest(url=url):
+                self.assertEqual(scan_text(url + "\n", "x"), [])
+        tail = "".join(_RNG.choice(_ALNUM) for _ in range(14))
+        for host in ("10.0.0.5:6379", "cache:6379", "db.internal"):
+            with self.subTest(host=host):
+                self.assertEqual(len(scan_text("url = redis://:" + "443/" + tail + "@" + host + "\n", "x")), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

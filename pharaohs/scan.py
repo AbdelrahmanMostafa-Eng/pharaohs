@@ -176,12 +176,14 @@ RULES: tuple[Rule, ...] = (
         "password in a connection string",
         # A host, a port and a path ("cdn.example.net:443/npm/pkg@1.2", "registry:5000/team/node@sha256:...") is
         # not user:password@host. It is excluded when the name before the port looks like a host (a dot, or
-        # localhost) or the path has a second "/" before the "@"; "user:12345/..." and ":443/..." are still read
-        # as passwords.
+        # localhost), the path has a second "/" before the "@", or the "@" is followed by a package version
+        # ("registry:4873/left-pad@1.3.0"); "user:12345/...@host" and ":443/...@10.0.0.5" are still read as
+        # passwords.
         re.compile(
             r"(?i)\b[a-z][a-z0-9+.-]{1,20}://"
             r"(?!(?:[^\s:/@'\".]{0,64}+\.[^\s:/@'\"]{0,64}+|localhost):\d{1,5}/)"
             r"(?![^\s:/@'\"]{0,64}+:\d{1,5}/[^\s/@'\"]{0,128}+/)"
+            r"(?![^\s:/@'\"]{0,64}+:\d{1,5}/[^\s/@'\"]{1,128}+@v?\d++\.\d++\.\d++(?![\d.]))"
             r"[^\s:/@'\"]{0,64}:([^\s@'\"]{6,128})@[^\s/'\"]"
         ),
         group=1,
@@ -505,8 +507,12 @@ def scan_diff(root: Path, revision: str) -> ScanReport:
             "scan --diff compares one revision with the working tree; a range such as A..B is not supported"
         )
     # Resolve to one commit: forms such as "HEAD^!" or "HEAD^-" name a range without "..", and git refuses them here.
+    # The object is found first and peeled after, because a suffix on ":/message" would join the search pattern.
     try:
-        commit = _git_output(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{revision}^{{commit}}")
+        found = _git_output(root, "rev-parse", "--verify", "--quiet", "--end-of-options", revision)
+        commit = _git_output(
+            root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{found.decode('ascii').strip()}^{{commit}}"
+        )
     except ValueError:
         raise ValueError(f"scan --diff needs one commit, and {revision!r} does not name one") from None
     revision = commit.decode("ascii").strip()
