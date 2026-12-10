@@ -1,0 +1,2588 @@
+{
+  "total": 142,
+  "changes": [
+    {
+      "id": "amazon-web-services.create-aws-account-setup",
+      "path": "skills/amazon-web-services/create-aws-account-setup/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-api-gateway",
+      "path": "skills/amazon-web-services/create-aws-api-gateway/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-budget-alert",
+      "path": "skills/amazon-web-services/create-aws-budget-alert/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-cdk-application",
+      "path": "skills/amazon-web-services/create-aws-cdk-application/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-cloudformation-stack",
+      "path": "skills/amazon-web-services/create-aws-cloudformation-stack/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-cloudfront-distribution",
+      "path": "skills/amazon-web-services/create-aws-cloudfront-distribution/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-cloudwatch-monitor",
+      "path": "skills/amazon-web-services/create-aws-cloudwatch-monitor/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-dynamodb-table",
+      "path": "skills/amazon-web-services/create-aws-dynamodb-table/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-ec2-instance",
+      "path": "skills/amazon-web-services/create-aws-ec2-instance/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-ecs-service",
+      "path": "skills/amazon-web-services/create-aws-ecs-service/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-eks-cluster",
+      "path": "skills/amazon-web-services/create-aws-eks-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-iam-policy",
+      "path": "skills/amazon-web-services/create-aws-iam-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization",
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "identity.change",
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-lambda-function",
+      "path": "skills/amazon-web-services/create-aws-lambda-function/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-rds-database",
+      "path": "skills/amazon-web-services/create-aws-rds-database/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-s3-bucket",
+      "path": "skills/amazon-web-services/create-aws-s3-bucket/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-security-group",
+      "path": "skills/amazon-web-services/create-aws-security-group/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-subnet",
+      "path": "skills/amazon-web-services/create-aws-subnet/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.create-aws-vpc",
+      "path": "skills/amazon-web-services/create-aws-vpc/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.command",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "amazon-web-services.migrate-to-aws",
+      "path": "skills/amazon-web-services/migrate-to-aws/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migrate-verb"
+      ]
+    },
+    {
+      "id": "apache-kafka.monitor-kafka-cluster",
+      "path": "skills/apache-kafka/monitor-kafka-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "apache-spark.deploy-spark-job",
+      "path": "skills/apache-spark/deploy-spark-job/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "business-and-management.create-role-definition",
+      "path": "skills/business-and-management/create-role-definition/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.configure-cdn",
+      "path": "skills/cloud-and-infrastructure/configure-cdn/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.configure-dns",
+      "path": "skills/cloud-and-infrastructure/configure-dns/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.configure-domain-name",
+      "path": "skills/cloud-and-infrastructure/configure-domain-name/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.configure-firewall",
+      "path": "skills/cloud-and-infrastructure/configure-firewall/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.configure-load-balancer",
+      "path": "skills/cloud-and-infrastructure/configure-load-balancer/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.configure-reverse-proxy",
+      "path": "skills/cloud-and-infrastructure/configure-reverse-proxy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-cd-pipeline",
+      "path": "skills/cloud-and-infrastructure/create-cd-pipeline/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-ci-pipeline",
+      "path": "skills/cloud-and-infrastructure/create-ci-pipeline/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-cloud-function",
+      "path": "skills/cloud-and-infrastructure/create-cloud-function/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-infrastructure-as-code",
+      "path": "skills/cloud-and-infrastructure/create-infrastructure-as-code/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-kubernetes-helm-chart",
+      "path": "skills/cloud-and-infrastructure/create-kubernetes-helm-chart/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-kubernetes-manifest",
+      "path": "skills/cloud-and-infrastructure/create-kubernetes-manifest/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-kubernetes-operator",
+      "path": "skills/cloud-and-infrastructure/create-kubernetes-operator/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.create-release-pipeline",
+      "path": "skills/cloud-and-infrastructure/create-release-pipeline/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact",
+        "public release"
+      ],
+      "rules": [
+        "infra.change",
+        "external.publish"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.deploy-to-kubernetes",
+      "path": "skills/cloud-and-infrastructure/deploy-to-kubernetes/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.execute-cloud-migration",
+      "path": "skills/cloud-and-infrastructure/execute-cloud-migration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migration"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.manage-certificates",
+      "path": "skills/cloud-and-infrastructure/manage-certificates/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "secret handling"
+      ],
+      "rules": [
+        "secret.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.manage-kubernetes-cluster",
+      "path": "skills/cloud-and-infrastructure/manage-kubernetes-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.manage-secrets",
+      "path": "skills/cloud-and-infrastructure/manage-secrets/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "secret handling"
+      ],
+      "rules": [
+        "secret.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.perform-blue-green-deployment",
+      "path": "skills/cloud-and-infrastructure/perform-blue-green-deployment/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.plan-cloud-migration",
+      "path": "skills/cloud-and-infrastructure/plan-cloud-migration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migration"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.troubleshoot-kubernetes",
+      "path": "skills/cloud-and-infrastructure/troubleshoot-kubernetes/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.write-cloudformation-template",
+      "path": "skills/cloud-and-infrastructure/write-cloudformation-template/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.write-pulumi-configuration",
+      "path": "skills/cloud-and-infrastructure/write-pulumi-configuration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloud-and-infrastructure.write-terraform-configuration",
+      "path": "skills/cloud-and-infrastructure/write-terraform-configuration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.configure-cloudflare-cdn",
+      "path": "skills/cloudflare/configure-cloudflare-cdn/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-access-policy",
+      "path": "skills/cloudflare/create-cloudflare-access-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization",
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "identity.change",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-cache-rule",
+      "path": "skills/cloudflare/create-cloudflare-cache-rule/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-dns-record",
+      "path": "skills/cloudflare/create-cloudflare-dns-record/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-durable-object",
+      "path": "skills/cloudflare/create-cloudflare-durable-object/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-firewall-rule",
+      "path": "skills/cloudflare/create-cloudflare-firewall-rule/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-pages-site",
+      "path": "skills/cloudflare/create-cloudflare-pages-site/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-queue",
+      "path": "skills/cloudflare/create-cloudflare-queue/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-r2-bucket",
+      "path": "skills/cloudflare/create-cloudflare-r2-bucket/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-turnstile",
+      "path": "skills/cloudflare/create-cloudflare-turnstile/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-worker",
+      "path": "skills/cloudflare/create-cloudflare-worker/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.create-cloudflare-zone",
+      "path": "skills/cloudflare/create-cloudflare-zone/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cloudflare.secure-cloudflare-application",
+      "path": "skills/cloudflare/secure-cloudflare-application/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "coding-and-programming.write-api-server",
+      "path": "skills/coding-and-programming/write-api-server/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "coding-and-programming.write-cron-job",
+      "path": "skills/coding-and-programming/write-cron-job/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "coding-and-programming.write-database-migration",
+      "path": "skills/coding-and-programming/write-database-migration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migration"
+      ]
+    },
+    {
+      "id": "crm-and-business-platforms.create-stripe-invoice",
+      "path": "skills/crm-and-business-platforms/create-stripe-invoice/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "crm-and-business-platforms.create-stripe-payment-link",
+      "path": "skills/crm-and-business-platforms/create-stripe-payment-link/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "crm-and-business-platforms.create-stripe-price",
+      "path": "skills/crm-and-business-platforms/create-stripe-price/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "crm-and-business-platforms.create-stripe-product",
+      "path": "skills/crm-and-business-platforms/create-stripe-product/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "cross-domain.send-notification",
+      "path": "skills/cross-domain/send-notification/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "external side effect"
+      ],
+      "rules": [
+        "external.send"
+      ]
+    },
+    {
+      "id": "cybersecurity.configure-firewall-rule",
+      "path": "skills/cybersecurity/configure-firewall-rule/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cybersecurity.create-security-policy",
+      "path": "skills/cybersecurity/create-security-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "cybersecurity.harden-kubernetes",
+      "path": "skills/cybersecurity/harden-kubernetes/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "cybersecurity.implement-multi-factor-authentication",
+      "path": "skills/cybersecurity/implement-multi-factor-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "cybersecurity.implement-role-based-access",
+      "path": "skills/cybersecurity/implement-role-based-access/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "cybersecurity.manage-certificates",
+      "path": "skills/cybersecurity/manage-certificates/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "secret handling"
+      ],
+      "rules": [
+        "secret.change"
+      ]
+    },
+    {
+      "id": "django.create-django-authentication",
+      "path": "skills/django/create-django-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "documents-and-presentations.extract-invoice-data",
+      "path": "skills/documents-and-presentations/extract-invoice-data/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "dotnet.create-dotnet-authentication",
+      "path": "skills/dotnet/create-dotnet-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "engineering-and-manufacturing.analyze-production-data",
+      "path": "skills/engineering-and-manufacturing/analyze-production-data/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "critical",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "production scope"
+      ],
+      "rules": [
+        "production.read",
+        "production.change"
+      ]
+    },
+    {
+      "id": "fastapi.create-fastapi-authentication",
+      "path": "skills/fastapi/create-fastapi-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "fastapi.deploy-fastapi-application",
+      "path": "skills/fastapi/deploy-fastapi-application/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "finance-and-accounting.create-invoice",
+      "path": "skills/finance-and-accounting/create-invoice/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "finance-and-accounting.process-invoice",
+      "path": "skills/finance-and-accounting/process-invoice/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "flask.create-flask-authentication",
+      "path": "skills/flask/create-flask-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "flask.deploy-flask-application",
+      "path": "skills/flask/deploy-flask-application/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "flutter.create-flutter-authentication",
+      "path": "skills/flutter/create-flutter-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "github.create-github-action",
+      "path": "skills/github/create-github-action/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "github.create-github-issue",
+      "path": "skills/github/create-github-issue/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "external side effect"
+      ],
+      "rules": [
+        "external.share-code"
+      ]
+    },
+    {
+      "id": "github.create-github-release",
+      "path": "skills/github/create-github-release/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "public release"
+      ],
+      "rules": [
+        "external.publish"
+      ]
+    },
+    {
+      "id": "go.deploy-go-service",
+      "path": "skills/go/deploy-go-service/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "google-cloud.create-gcp-cloud-function",
+      "path": "skills/google-cloud/create-gcp-cloud-function/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "google-cloud.create-gcp-cloud-run-service",
+      "path": "skills/google-cloud/create-gcp-cloud-run-service/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "google-cloud.create-gcp-compute-instance",
+      "path": "skills/google-cloud/create-gcp-compute-instance/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "google-cloud.create-gcp-gke-cluster",
+      "path": "skills/google-cloud/create-gcp-gke-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "google-cloud.create-gcp-iam-policy",
+      "path": "skills/google-cloud/create-gcp-iam-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization",
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "identity.change",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "google-cloud.create-gcp-vpc",
+      "path": "skills/google-cloud/create-gcp-vpc/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "google-cloud.migrate-to-gcp",
+      "path": "skills/google-cloud/migrate-to-gcp/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migrate-verb"
+      ]
+    },
+    {
+      "id": "healthcare-and-wellness.analyze-population-health-data",
+      "path": "skills/healthcare-and-wellness/analyze-population-health-data/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.write"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-configmap",
+      "path": "skills/kubernetes/create-kubernetes-configmap/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-cronjob",
+      "path": "skills/kubernetes/create-kubernetes-cronjob/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-daemonset",
+      "path": "skills/kubernetes/create-kubernetes-daemonset/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-deployment",
+      "path": "skills/kubernetes/create-kubernetes-deployment/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-hpa",
+      "path": "skills/kubernetes/create-kubernetes-hpa/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-ingress",
+      "path": "skills/kubernetes/create-kubernetes-ingress/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-job",
+      "path": "skills/kubernetes/create-kubernetes-job/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-namespace",
+      "path": "skills/kubernetes/create-kubernetes-namespace/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-network-policy",
+      "path": "skills/kubernetes/create-kubernetes-network-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-persistent-volume",
+      "path": "skills/kubernetes/create-kubernetes-persistent-volume/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-rbac",
+      "path": "skills/kubernetes/create-kubernetes-rbac/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization",
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "identity.change",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-secret",
+      "path": "skills/kubernetes/create-kubernetes-secret/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "secret handling",
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "secret.change",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-service",
+      "path": "skills/kubernetes/create-kubernetes-service/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.create-kubernetes-statefulset",
+      "path": "skills/kubernetes/create-kubernetes-statefulset/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.monitor-kubernetes-cluster",
+      "path": "skills/kubernetes/monitor-kubernetes-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.secure-kubernetes-cluster",
+      "path": "skills/kubernetes/secure-kubernetes-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.troubleshoot-kubernetes-pod",
+      "path": "skills/kubernetes/troubleshoot-kubernetes-pod/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "kubernetes.upgrade-kubernetes-cluster",
+      "path": "skills/kubernetes/upgrade-kubernetes-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "microsoft-azure.create-azure-aks-cluster",
+      "path": "skills/microsoft-azure/create-azure-aks-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "microsoft-azure.create-azure-iam-policy",
+      "path": "skills/microsoft-azure/create-azure-iam-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization",
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "identity.change",
+        "infra.change"
+      ]
+    },
+    {
+      "id": "microsoft-azure.create-azure-virtual-machine",
+      "path": "skills/microsoft-azure/create-azure-virtual-machine/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "microsoft-azure.migrate-to-azure",
+      "path": "skills/microsoft-azure/migrate-to-azure/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migrate-verb"
+      ]
+    },
+    {
+      "id": "mongodb.migrate-mongodb-data",
+      "path": "skills/mongodb/migrate-mongodb-data/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migrate-verb"
+      ]
+    },
+    {
+      "id": "mysql.create-mysql-migration",
+      "path": "skills/mysql/create-mysql-migration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migration"
+      ]
+    },
+    {
+      "id": "next-js.create-next-js-authentication",
+      "path": "skills/next-js/create-next-js-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "next-js.deploy-next-js-application",
+      "path": "skills/next-js/deploy-next-js-application/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "node-js.create-node-js-authentication",
+      "path": "skills/node-js/create-node-js-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "postgresql.create-postgresql-migration",
+      "path": "skills/postgresql/create-postgresql-migration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migration"
+      ]
+    },
+    {
+      "id": "python.deploy-python-application",
+      "path": "skills/python/deploy-python-application/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "react-native.create-react-native-authentication",
+      "path": "skills/react-native/create-react-native-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "react.create-react-authentication",
+      "path": "skills/react/create-react-authentication/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "redis.configure-redis-cluster",
+      "path": "skills/redis/configure-redis-cluster/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.change"
+      ]
+    },
+    {
+      "id": "repository-and-community-operations.create-security-policy",
+      "path": "skills/repository-and-community-operations/create-security-policy/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "identity or authorization"
+      ],
+      "rules": [
+        "identity.change"
+      ]
+    },
+    {
+      "id": "retail-and-ecommerce.create-checkout-flow",
+      "path": "skills/retail-and-ecommerce/create-checkout-flow/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "retail-and-ecommerce.create-coupon",
+      "path": "skills/retail-and-ecommerce/create-coupon/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "retail-and-ecommerce.create-post-purchase-flow",
+      "path": "skills/retail-and-ecommerce/create-post-purchase-flow/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "retail-and-ecommerce.create-pricing-plan",
+      "path": "skills/retail-and-ecommerce/create-pricing-plan/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "retail-and-ecommerce.create-subscription-offer",
+      "path": "skills/retail-and-ecommerce/create-subscription-offer/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "retail-and-ecommerce.optimize-checkout",
+      "path": "skills/retail-and-ecommerce/optimize-checkout/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "sql.write-sql-migration",
+      "path": "skills/sql/write-sql-migration/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migration"
+      ]
+    },
+    {
+      "id": "supply-chain-and-logistics.create-purchase-order",
+      "path": "skills/supply-chain-and-logistics/create-purchase-order/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "vector-databases.migrate-vector-data",
+      "path": "skills/vector-databases/migrate-vector-data/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "data or schema change"
+      ],
+      "rules": [
+        "data.migrate-verb"
+      ]
+    },
+    {
+      "id": "vercel.deploy-to-vercel",
+      "path": "skills/vercel/deploy-to-vercel/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "rules": [
+        "infra.deploy"
+      ]
+    },
+    {
+      "id": "web-and-product.create-checkout-flow",
+      "path": "skills/web-and-product/create-checkout-flow/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    },
+    {
+      "id": "web-and-product.optimize-checkout",
+      "path": "skills/web-and-product/optimize-checkout/SKILL.md",
+      "from": {
+        "level": "low",
+        "confirmation": "never"
+      },
+      "to": {
+        "level": "high",
+        "confirmation": "explicit"
+      },
+      "reasons": [
+        "financial impact"
+      ],
+      "rules": [
+        "payments.code"
+      ]
+    }
+  ]
+}
