@@ -8,9 +8,10 @@ nothing, that is, when it reports no confident match.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any
 
 from .._identity import format_id, legacy_format_id
 
@@ -139,8 +140,10 @@ def evaluate_routing(scenarios: Iterable[RoutingScenario], route: Callable[[str]
 
 def routing_markdown(report: RoutingReport) -> str:
     lines = [
-        f"Queries: {report.total} | recall@3: {report.recall_at_3:.1%} | MRR: {report.mrr:.3f} | "
-        f"no-match precision: {report.no_match_precision:.1%} | false no-match: {len(report.false_no_match)}",
+        (
+            f"Queries: {report.total} | recall@3: {report.recall_at_3:.1%} | MRR: {report.mrr:.3f} | "
+            f"no-match precision: {report.no_match_precision:.1%} | false no-match: {len(report.false_no_match)}"
+        ),
         "",
         "| id | passed | rank | top 3 returned |",
         "|---|---|---|---|",

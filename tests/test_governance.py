@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import itertools
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from pharaohs.evidence import EvidenceLedger
 from pharaohs.governance import (

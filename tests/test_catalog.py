@@ -3,7 +3,6 @@ from pathlib import Path
 
 from pharaohs.catalog import discover_skills
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

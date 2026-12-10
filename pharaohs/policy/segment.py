@@ -5,8 +5,8 @@ All offsets refer to the normalized text produced by :mod:`.normalize`.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import re
+from dataclasses import dataclass, field
 
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (
@@ -109,10 +109,10 @@ def _soft_split(text: str, start: int, end: int) -> list[tuple[int, int]]:
     for match in _SOFT_BOUNDARY.finditer(text, start, end):
         if match.start() <= cursor or _inside(match.start(), code):
             continue
-        if match.group().strip(", ").startswith("and") or match.group().startswith(","):
-            # "between X and Y" lists do not start a new instruction.
-            if _LIST_CONTEXT.search(text, cursor, match.start()) and "then" not in match.group():
-                continue
+        # "between X and Y" lists do not start a new instruction.
+        joins = match.group().strip(", ").startswith("and") or match.group().startswith(",")
+        if joins and _LIST_CONTEXT.search(text, cursor, match.start()) and "then" not in match.group():
+            continue
         pieces.append((cursor, match.start()))
         cursor = match.end()
     pieces.append((cursor, end))
@@ -146,7 +146,7 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
     sentences: list[Sentence] = []
     cursor = 0
     bounds: list[tuple[int, int]] = []
-    for cut_start, cut_end in _split_points(text, line_breaks) + [(len(text), len(text))]:
+    for cut_start, cut_end in [*_split_points(text, line_breaks), (len(text), len(text))]:
         if cut_start < cursor:
             continue
         bounds.append((cursor, cut_start))

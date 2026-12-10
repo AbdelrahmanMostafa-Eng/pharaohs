@@ -1,30 +1,28 @@
 from __future__ import annotations
 
 import argparse
-from contextlib import redirect_stdout
-from dataclasses import asdict
-import io
 import json
-from pathlib import Path
 import platform
+import shutil
 import sys
-from typing import Any, Sequence
+from collections.abc import Sequence
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
 
 from . import __version__
 from ._identity import NAME
-from .catalog import discover_skills
 from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
+from .intelligence import coverage, duplicate_summary, find_overlaps, relationship_report
+from .packs import load_packs, validate_packs
 from .policy import assess
+from .quality import audit, distribution, distribution_markdown, gate
 from .schema import load_schema, validate_schema_document
 from .skilllib.frontmatter import read_skill_file
 from .skilllib.registry import discover, load_registry, record_tier, registry_is_fresh, write_registry
 from .skilllib.router import explain_route, nearest_specialized, search
 from .validator import validate_repo
-from .quality import audit, distribution, distribution_markdown, gate
-from .intelligence import coverage, duplicate_summary, find_overlaps, relationship_report
-from .packs import load_packs, validate_packs
-import shutil
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -352,7 +350,7 @@ def _run_search(args: argparse.Namespace) -> int:
 
 def _run_route(args: argparse.Namespace) -> int:
     root = _root(args.root)
-    records, issues = _load_records(root)
+    records, _issues = _load_records(root)
     explanation = explain_route(
         records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
     )
@@ -394,7 +392,7 @@ def _run_route(args: argparse.Namespace) -> int:
 
 def _run_inspect(args: argparse.Namespace) -> int:
     root = _root(args.root)
-    records, issues = discover(root)
+    records, _issues = discover(root)
     record = next(
         (
             item
@@ -618,9 +616,8 @@ def _run_quality(args: argparse.Namespace) -> int:
         _json_print(payload)
     else:
         for report in sorted(payload, key=lambda x: (-x["score"], x["skill_id"])):
-            print(
-                f"{report['score']:3} {report['skill_id']} — {'eligible' if report['eligible_for_stable'] else 'needs work'}"
-            )
+            verdict = "eligible" if report["eligible_for_stable"] else "needs work"
+            print(f"{report['score']:3} {report['skill_id']} — {verdict}")
             if report["issues"]:
                 print("    issues: " + "; ".join(report["issues"]))
     return 0
@@ -678,7 +675,23 @@ def _run_create_skill(args: argparse.Namespace) -> int:
     name = args.name or " ".join(word.capitalize() for word in slug.split("-"))
     path.parent.mkdir(parents=True)
     path.write_text(
-        f"""---\nid: {args.id}\nname: {name}\nslug: {slug}\nversion: 0.1.0\nstatus: draft\nsummary: Define the outcome and workflow for {name.lower()}.\ndescription: Use when a request requires {name.lower()} and the declared inputs and safety boundaries are available.\ndomains:\n  - {domain}\ncapabilities:\n  - analysis\nskill_type: procedure\nkeywords:\n  - {slug}\ninputs:\n  - task-description\noutputs:\n  - verified-result\nrisk:\n  level: low\n  confirmation: never\ncompatible_harnesses:\n  - generic\n  - claude-code\n  - cursor\n  - codex\n---\n# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n## Procedure\n\n1. Clarify the intended outcome and constraints.\n2. Apply the smallest safe, observable workflow.\n3. Record assumptions and produce the requested result.\n\n## Verification\n\nVerify the output against the request, inputs, and declared safety boundaries.\n\n## Safety and Boundaries\n\nDo not publish, send, delete, deploy, pay, or modify credentials without explicit authorization and the confirmation rules required by the task.\n""",
+        (
+            f"---\nid: {args.id}\nname: {name}\nslug: {slug}\nversion: 0.1.0\nstatus: draft\n"
+            f"summary: Define the outcome and workflow for {name.lower()}.\n"
+            f"description: Use when a request requires {name.lower()} and the declared inputs and safety boundaries "
+            "are available.\n"
+            f"domains:\n  - {domain}\ncapabilities:\n  - analysis\nskill_type: procedure\nkeywords:\n  - {slug}\n"
+            "inputs:\n  - task-description\noutputs:\n  - verified-result\nrisk:\n  level: low\n"
+            "  confirmation: never\ncompatible_harnesses:\n  - generic\n  - claude-code\n  - cursor\n  - codex\n"
+            f"---\n# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n"
+            "## Procedure\n\n1. Clarify the intended outcome and constraints.\n"
+            "2. Apply the smallest safe, observable workflow.\n"
+            "3. Record assumptions and produce the requested result.\n\n## Verification\n\n"
+            "Verify the output against the request, inputs, and declared safety boundaries.\n\n"
+            "## Safety and Boundaries\n\n"
+            "Do not publish, send, delete, deploy, pay, or modify credentials"
+            " without explicit authorization and the confirmation rules required by the task.\n"
+        ),
         encoding="utf-8",
     )
     print(path)

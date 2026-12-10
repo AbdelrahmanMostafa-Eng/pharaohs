@@ -9,11 +9,11 @@ from __future__ import annotations
 import contextlib
 import io
 import json
-from pathlib import Path
 import random
 import subprocess
 import tempfile
 import unittest
+from pathlib import Path
 
 from pharaohs.cli import main
 from pharaohs.scan import redact_text, scan_paths, scan_text

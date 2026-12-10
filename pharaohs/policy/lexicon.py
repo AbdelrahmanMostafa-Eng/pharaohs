@@ -18,8 +18,8 @@ Rule kinds decide how the request mood affects a rule:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import re
+from dataclasses import dataclass, field
 
 LEVELS = ("low", "medium", "high", "critical")
 
@@ -59,7 +59,10 @@ def _start(pattern: str) -> re.Pattern[str]:
 # ---------------------------------------------------------------- vocabulary
 
 GAP = r"(?:\s+\S+){0,%d}?\s+"
-DET = r"(?:the|a|an|this|that|these|those|my|our|your|their|all|every|each|any|some|its|old|new|existing|current|whole|entire)"
+DET = (
+    r"(?:the|a|an|this|that|these|those|my|our|your|their|all|every|each|any|some|its|old|new|existing|current|"
+    r"whole|entire)"
+)
 
 DESTROY_V = (
     r"(?:delet(?:e|es|ed|ing)|drop(?:s|ped|ping)?|truncat(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|purg(?:e|es|ed|ing)|"
@@ -1069,7 +1072,10 @@ _TOOL = (
 )
 # Commands that are also English words ("find the bug", "make it faster"): they
 # count only when the next token is shell-shaped or the request marks them.
-_WORD_COMMAND = r"cat|find|echo|export|source|touch|kill|head|tail|less|more|tree|black|node|fly|service|env|sh|zip|tar|dd|prettier|la"
+_WORD_COMMAND = (
+    r"cat|find|echo|export|source|touch|kill|head|tail|less|more|tree|black|node|fly|service|env|sh|zip|tar|dd|"
+    r"prettier|la"
+)
 _SHELL_ARGUMENT = r"(?=\s*$|\s+(?:[-./~$`'\"\d]|[\w.-]*[/=.:*]))"
 # SQL statements need SQL syntax: "update the docs" is prose, "update users set" is SQL.
 _SQL = (

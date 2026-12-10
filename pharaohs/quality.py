@@ -28,13 +28,14 @@ A skill is eligible for ``stable`` with a score of 80 or more and no issues.
 
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import asdict, dataclass, field
 import hashlib
 import json
-from pathlib import Path
 import re
-from typing import Any, Iterable, Mapping
+from collections import Counter
+from collections.abc import Iterable, Mapping
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any
 
 from ._identity import format_id
 from .skilllib.frontmatter import read_skill_file
@@ -346,7 +347,7 @@ def audit(
     prints = {record.id: [_fingerprint(record, s) for s in bodies[record.id].sections] for record in records}
     copies = Counter(fp for fps in prints.values() for fp in set(fps))
     for record in records:
-        for section, fp in zip(bodies[record.id].sections, prints[record.id]):
+        for section, fp in zip(bodies[record.id].sections, prints[record.id], strict=True):
             section.templated = copies[fp] >= TEMPLATE_MIN_COPIES
     return [_score(record, root, bodies[record.id], outcomes.get(record.id), known) for record in records]
 

@@ -9,7 +9,6 @@ from pathlib import Path
 
 from pharaohs.cli import main
 
-
 VALID_SKILL = """---
 id: testing.example-skill
 name: Example Skill

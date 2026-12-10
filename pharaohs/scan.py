@@ -17,13 +17,13 @@ untracked files.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import math
 import os
-from pathlib import Path
 import re
 import subprocess
-from typing import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
 
 ALLOW_MARKER = "pharaohs-scan: allow"
 MAX_FILE_BYTES = 10 * 1024 * 1024
@@ -392,7 +392,7 @@ class PinReport:
 
 
 def _action_ref_pinned(reference: str) -> bool:
-    if reference.startswith("./") or reference.startswith("../"):
+    if reference.startswith(("./", "../")):
         return True  # an action in this repository
     if reference.startswith("docker://"):
         return "@sha256:" in reference
@@ -420,7 +420,7 @@ def _check_workflow(text: str, label: str) -> list[PinFinding]:
 def _check_requirements(text: str, label: str) -> list[PinFinding]:
     findings = []
     logical, start = "", 0
-    for number, line in enumerate(text.splitlines() + [""], start=1):
+    for number, line in enumerate([*text.splitlines(), ""], start=1):
         if not logical:
             start = number
         if line.rstrip().endswith("\\"):
@@ -468,7 +468,7 @@ def scan_pins(paths: Iterable[Path]) -> PinReport:
                             f"package.json has no lockfile next to it ({', '.join(LOCKFILES[:4])}, ...)",
                         )
                     )
-            elif _REQUIREMENT_FILE.match(name) or Path(label).parent.name == "requirements" and name.endswith(".txt"):
+            elif _REQUIREMENT_FILE.match(name) or (Path(label).parent.name == "requirements" and name.endswith(".txt")):
                 text = _read(path)
                 if text is not None:
                     report.files.append(label)

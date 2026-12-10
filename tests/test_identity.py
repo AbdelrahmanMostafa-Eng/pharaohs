@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import importlib
-from pathlib import Path
-import re
 import json
+import re
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
-import warnings
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 

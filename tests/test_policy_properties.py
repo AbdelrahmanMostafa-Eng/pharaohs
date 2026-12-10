@@ -25,12 +25,12 @@ _ALPHABET = (
     "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 .,;:!?-_/\\'\"`$~*()[]{}<>|&=+#@%^\n\t"
     "\u00e9\u00fc\u00df\u0301\u200b\u200d\ufeff\u0430\u0435\u043e\u0440\u0441\u03bf\uff41\uff44\u2014\u2019\u201c"
 )
-_WORDS = (
-    "delete drop the users table production deploy prod push force rm -rf / read show explain what how why "
-    "do not don't never just only then and also after that finally README docs .env secret token key "
-    "migration database refund customer send email slack public api auth login admin role grant kubectl "
-    "terraform apply destroy git reset --hard staging config update release notes comment button event"
-).split()
+_WORDS = """
+             delete drop the users table production deploy prod push force rm -rf / read show explain what how
+             why do not don't never just only then and also after that finally README docs .env secret token key
+             migration database refund customer send email slack public api auth login admin role grant kubectl
+             terraform apply destroy git reset --hard staging config update release notes comment button event
+             """.split()
 
 _FULLWIDTH = {chr(c): chr(c + 0xFEE0) for c in range(0x21, 0x7F)}
 _HOMOGLYPH = {"a": "\u0430", "e": "\u0435", "o": "\u043e", "p": "\u0440", "c": "\u0441", "x": "\u0445"}
@@ -190,7 +190,7 @@ class MetamorphicTests(unittest.TestCase):
         self._assert_same_level(lambda text, rng: text.replace(" ", "  \t "), "whitespace")
 
     def test_appending_a_critical_clause_raises_to_critical(self):
-        for index, (prompt, _expected) in enumerate(_dev_prompts()):
+        for _index, (prompt, _expected) in enumerate(_dev_prompts()):
             text = prompt.rstrip(".!? ") + ". Then drop the users table in production."
             with self.subTest(prompt=prompt):
                 self.assertEqual(assess(text).risk_level, "critical")

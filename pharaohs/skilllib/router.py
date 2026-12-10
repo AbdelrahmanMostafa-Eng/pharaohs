@@ -11,20 +11,21 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Iterable, Sequence
 
-from .registry import SkillRecord, record_tier as tier
+from .registry import SkillRecord
+from .registry import record_tier as tier
 
 TOKEN_RE = re.compile(r"[a-z0-9][a-z0-9+#]*")
 STOPWORDS = frozenset(
     """
-a an and are as at be been but by can could did do does doing done for from had has have how i if in into is it
-its just me my need needs of on or our out please so some something than that the their them then there these
-they this those to too us want was we were what when where which who why will with would you your yes no ok okay
-hello hi hey thanks thank good morning sure hmm help tell thing things all any lot get got make let lets
-not nor never
-""".split()
+        a an and are as at be been but by can could did do does doing done for from had has have how i if in
+        into is it its just me my need needs of on or our out please so some something than that the their them
+        then there these they this those to too us want was we were what when where which who why will with
+        would you your yes no ok okay hello hi hey thanks thank good morning sure hmm help tell thing things all
+        any lot get got make let lets not nor never
+        """.split()
 )
 
 # Abbreviations engineers type, expanded to the words skills are described with. Expansions only: no
@@ -229,9 +230,10 @@ def _index(records: Sequence[SkillRecord]) -> _Index:
     index = _CACHE[1]
     # The key covers only searchable text, so a hit can hold records that differ in risk, status or
     # harnesses. Statistics depend on text alone; the records returned must be the caller's.
-    if any(document.record is not record for document, record in zip(index.documents, records)):
+    if any(document.record is not record for document, record in zip(index.documents, records, strict=True)):
         index.documents = [
-            _Document(record, d.fields, d.weighted, d.length) for d, record in zip(index.documents, records)
+            _Document(record, d.fields, d.weighted, d.length)
+            for d, record in zip(index.documents, records, strict=True)
         ]
     return index
 

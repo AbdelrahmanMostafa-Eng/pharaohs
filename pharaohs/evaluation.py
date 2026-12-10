@@ -12,11 +12,12 @@ Labels follow ``docs/evaluation/labeling-rubric.md``.
 
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import asdict, dataclass, field
 import json
+from collections import Counter
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from ._identity import format_id, legacy_format_id
 from .policy import Assessment, assess

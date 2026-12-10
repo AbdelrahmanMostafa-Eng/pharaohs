@@ -10,8 +10,8 @@ rubric leaves two levels open, it picks the higher one.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 from .controls import controls_for_level
 from .lexicon import (
@@ -119,9 +119,7 @@ def _passes_guards(rule: Rule, text: str, start: int, end: int, sentence: Senten
         return False
     if rule.not_after is not None and rule.not_after.match(text[end : min(upper, end + 48)]):
         return False
-    if rule.not_in_sentence is not None and rule.not_in_sentence.search(sentence.text):
-        return False
-    return True
+    return not (rule.not_in_sentence is not None and rule.not_in_sentence.search(sentence.text))
 
 
 def _topic_start(sentence: Sentence) -> int | None:
@@ -368,12 +366,12 @@ def assess(text: str) -> Assessment:
         and not any(h.sentence is sentence for h in hits)
         and bool(CONTEXT_STATEMENT.match(sentence.text.strip(" '\"`*>#-")))
         and not CHANGE_VERB.match(sentence.text.strip(" '\"`*>#-"))
-        for sentence, baseline in zip(sentences, baselines)
+        for sentence, baseline in zip(sentences, baselines, strict=True)
     ]
     has_request = not all(statements)
     all_read = True
     vague = False  # unclear wording, as opposed to a forbidden action
-    for sentence, baseline, statement in zip(sentences, baselines, statements):
+    for sentence, baseline, statement in zip(sentences, baselines, statements, strict=True):
         level, identifier, reason, unclear = baseline
         if statement and has_request:
             level, identifier, reason, unclear = "low", "baseline.context", "context sentence", False

@@ -15,11 +15,12 @@ that records who acted, and it must describe exactly the step being taken.
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-import json
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from .evidence import EvidenceLedger
 from .policy import Assessment, controls_for_level
@@ -94,7 +95,7 @@ class ApprovalEvent:
     schema_version: str = "1.0.0"
 
     @classmethod
-    def from_dict(cls, payload: dict[str, Any]) -> "ApprovalEvent":
+    def from_dict(cls, payload: dict[str, Any]) -> ApprovalEvent:
         """Build a validated event; raise ``ValueError`` listing every finding otherwise."""
         findings = validate_approval_event(payload)
         if findings:

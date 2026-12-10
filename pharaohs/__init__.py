@@ -2,12 +2,11 @@
 
 __version__ = "1.0.0rc1"
 
-from .evidence import EvidenceLedger, EvidenceItem
+from .evidence import EvidenceItem, EvidenceLedger
 from .governance import ApprovalEvent, WorkRecord, WorkState, validate_approval_event
 from .policy import Assessment, RiskLevel, assess
 
 __all__ = [
-    "__version__",
     "ApprovalEvent",
     "Assessment",
     "EvidenceItem",
@@ -15,6 +14,7 @@ __all__ = [
     "RiskLevel",
     "WorkRecord",
     "WorkState",
+    "__version__",
     "assess",
     "validate_approval_event",
 ]

@@ -7,10 +7,10 @@ authority when context contradicts a keyword signal.
 
 from __future__ import annotations
 
+import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from enum import IntEnum
-import re
-from typing import Iterable
 
 
 class RiskLevel(IntEnum):
@@ -33,7 +33,10 @@ _HIGH_ASSURANCE_PATTERNS: tuple[tuple[str, str], ...] = (
     ),
     (r"\b(deploy|release|rollout|infrastructure|terraform|kubernetes|cloud)\b", "operational or infrastructure impact"),
     (
-        r"\b(external api|third-party api|external service|webhook|notify customer|notify|send (?:an? )?email|publish|post)\b",
+        (
+            r"\b(external api|third-party api|external service|webhook|notify customer|notify|"
+            r"send (?:an? )?email|publish|post)\b"
+        ),
         "external side effect",
     ),
     (r"\b(public release|release publicly|make public)\b", "public release"),
@@ -138,7 +141,8 @@ def assess(text: str) -> Assessment:
     )
     sensitive_data = bool(
         re.search(
-            r"\b(secret|credential|token|personal data|personal information|pii|patient|medical|user data|customer data)\b",
+            r"\b(secret|credential|token|personal data|personal information|pii|patient|medical|"
+            r"user data|customer data)\b",
             lower,
         )
     )

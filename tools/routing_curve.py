@@ -9,14 +9,14 @@ so the threshold in pharaohs/skilllib/router.py can be checked by anyone.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from pharaohs.skilllib.registry import discover  # noqa: E402
-from pharaohs.skilllib.router import CONFIDENCE_THRESHOLD, route  # noqa: E402
-from pharaohs.skilllib.routing_eval import evaluate_routing, load_routing_scenarios  # noqa: E402
+from pharaohs.skilllib.registry import discover
+from pharaohs.skilllib.router import CONFIDENCE_THRESHOLD, route
+from pharaohs.skilllib.routing_eval import evaluate_routing, load_routing_scenarios
 
 THRESHOLDS = (0.0, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.2, 0.25, 0.3)
 

@@ -86,9 +86,8 @@ class EvaluationTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as directory:
             for index, payload in enumerate(bad_cases):
-                with self.subTest(index=index):
-                    with self.assertRaises(ValueError):
-                        load_scenarios(self._write(directory, f"bad{index}.json", payload))
+                with self.subTest(index=index), self.assertRaises(ValueError):
+                    load_scenarios(self._write(directory, f"bad{index}.json", payload))
 
     def test_confusion_matrix_and_under_classification(self):
         scenarios = [

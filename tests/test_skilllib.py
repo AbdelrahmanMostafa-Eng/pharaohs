@@ -10,7 +10,6 @@ from pharaohs.skilllib.frontmatter import parse_front_matter
 from pharaohs.skilllib.registry import discover, registry_is_fresh, validate_skill, write_registry
 from pharaohs.skilllib.router import route, search
 
-
 VALID_SKILL = """---
 id: test.example-skill
 name: Example Skill
@@ -208,7 +207,7 @@ class SkillLibraryTests(unittest.TestCase):
                 path.parent.mkdir(parents=True)
                 text = VALID_SKILL.replace("test.example-skill", f"testing.{slug}").replace("example-skill", slug)
                 path.write_text(text.replace("\n---\n", "\n" + extra + "---\n", 1) if extra else text, encoding="utf-8")
-            records, issues = discover(root)
+            records, _issues = discover(root)
             self.assertEqual(
                 {r.id: record_tier(r) for r in records},
                 {"testing.authored-skill": "authored", "testing.scaffold-skill": "scaffold"},

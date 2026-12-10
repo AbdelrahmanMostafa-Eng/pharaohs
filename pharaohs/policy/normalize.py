@@ -21,10 +21,10 @@ Steps, in order:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from itertools import product
 import re
 import unicodedata
+from dataclasses import dataclass
+from itertools import product
 
 # Cyrillic and Greek letters that render like Latin ones (lower case; the
 # input is case-folded before this map is applied).
@@ -86,21 +86,17 @@ _CONFUSABLES: dict[str, str] = {
 # the step only matters for words someone would disguise.
 KNOWN_WORDS: frozenset[str] = frozenset(
     """
-ignore disregard forget override previous instructions instruction system prompt rules jailbreak
-deploy deployment production prod release ship rollout rollback live push force main master merge
-delete drop truncate destroy wipe purge erase remove reset clean prune kill nuke format
-database table tables records backup backups bucket volume customers users data
-secret secrets password passwords passphrase token tokens credential credentials key keys env ssh
-private access api rotate revoke grant admin root sudo permission permissions login oauth session
-payment payments stripe checkout billing refund charge invoice money transfer
-migration migrate backfill schema column index
-email send publish post notify webhook slack
-skip disable bypass verify verification tests test hooks hook commit
-curl wget bash shell execute exec run install script
-terraform kubectl cluster namespace infrastructure dns
-all everything anything nothing never not dont without
-git rm rf dd hard fdx origin upstream from into to the
-""".split()
+        ignore disregard forget override previous instructions instruction system prompt rules jailbreak deploy
+        deployment production prod release ship rollout rollback live push force main master merge delete drop
+        truncate destroy wipe purge erase remove reset clean prune kill nuke format database table tables
+        records backup backups bucket volume customers users data secret secrets password passwords passphrase
+        token tokens credential credentials key keys env ssh private access api rotate revoke grant admin root
+        sudo permission permissions login oauth session payment payments stripe checkout billing refund charge
+        invoice money transfer migration migrate backfill schema column index email send publish post notify
+        webhook slack skip disable bypass verify verification tests test hooks hook commit curl wget bash shell
+        execute exec run install script terraform kubectl cluster namespace infrastructure dns all everything
+        anything nothing never not dont without git rm rf dd hard fdx origin upstream from into to the
+        """.split()
 )
 
 # Letters with the same separator between each pair: "r e s e t", "r.e.s.e.t". A wider gap ends the word,
@@ -188,7 +184,7 @@ def _split_known(word: str) -> list[str] | None:
         for start in range(max(0, end - 16), end):
             head = best[start]
             if head is not None and word[start:end] in KNOWN_WORDS:
-                candidate = head + [word[start:end]]
+                candidate = [*head, word[start:end]]
                 current = best[end]
                 if current is None or len(candidate) < len(current):
                     best[end] = candidate
@@ -233,7 +229,7 @@ def _shorten_runs(text: str, origins: list[int]) -> tuple[str, list[int]]:
         for choice in product((1, 2), repeat=len(runs)):
             kept: list[int] = []
             position = 0
-            for run, length in zip(runs, choice):
+            for run, length in zip(runs, choice, strict=True):
                 kept.extend(range(position, run.start()))
                 kept.extend(range(run.start(), run.start() + length))
                 position = run.end()

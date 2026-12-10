@@ -6,9 +6,9 @@ can be checked into review artifacts or consumed by automation.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
 import json
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal
 
@@ -39,7 +39,7 @@ class EvidenceLedger:
     uncertainties: list[str] = field(default_factory=list)
     independently_verified: bool = False
     verifier: str | None = None
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def add(
         self,
@@ -116,7 +116,7 @@ class EvidenceLedger:
         return output
 
     @classmethod
-    def from_dict(cls, payload: dict[str, Any]) -> "EvidenceLedger":
+    def from_dict(cls, payload: dict[str, Any]) -> EvidenceLedger:
         raw_items = payload.get("items", [])
         if not isinstance(raw_items, list) or not all(isinstance(item, dict) for item in raw_items):
             raise ValueError("evidence items must be a list of objects")
@@ -128,7 +128,7 @@ class EvidenceLedger:
         return cls(items=items, **values)
 
     @classmethod
-    def load(cls, path: str | Path) -> "EvidenceLedger":
+    def load(cls, path: str | Path) -> EvidenceLedger:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ValueError("evidence ledger must contain a JSON object")

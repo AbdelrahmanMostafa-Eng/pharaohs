@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from pharaohs.cli import main
 from pharaohs.intelligence import coverage, find_overlaps, relationship_report
 from pharaohs.packs import validate_packs
@@ -38,7 +40,8 @@ class EcosystemTests(unittest.TestCase):
         self.assertTrue(all(item.recommendation in {"merge", "keep separate", "link as related"} for item in overlaps))
 
     def test_duplicates_command_reports_the_total(self):
-        import contextlib, io
+        import contextlib
+        import io
 
         root = Path(__file__).parents[1]
         output = io.StringIO()

@@ -1,12 +1,15 @@
 """Duplicate, relationship, and coverage intelligence for the skill ecosystem."""
 
 from __future__ import annotations
-from dataclasses import dataclass, asdict
-from pathlib import Path
+
+import contextlib
 import re
+from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
-from .skilllib.registry import SkillRecord
+
 from .skilllib.frontmatter import read_skill_file
+from .skilllib.registry import SkillRecord
 
 
 @dataclass(frozen=True)
@@ -24,10 +27,8 @@ class Overlap:
 
 def _terms(record: SkillRecord, root: Path) -> set[str]:
     text = record.searchable_text()
-    try:
+    with contextlib.suppress(OSError):
         text += " " + read_skill_file(root / record.path)[1]
-    except OSError:
-        pass
     return {
         x
         for x in re.findall(r"[a-z0-9][a-z0-9+#.-]{2,}", text.lower())

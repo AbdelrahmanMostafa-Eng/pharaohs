@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
+from .intelligence import relationship_report
+from .packs import validate_packs
 from .policy import assess
 from .schema import load_schema, validate_payload, validate_schema_document
 from .skilllib.registry import discover, registry_is_fresh
 from .skilllib.riskcheck import understates_risk
-from .intelligence import relationship_report
-from .packs import validate_packs
 
 
 @dataclass(frozen=True)

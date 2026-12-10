@@ -3,7 +3,6 @@ from pathlib import Path
 
 from pharaohs.validator import validate_repo
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 
