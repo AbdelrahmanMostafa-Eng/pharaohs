@@ -57,13 +57,13 @@ class EcosystemTests(unittest.TestCase):
             self.assertEqual(main(["create-skill", "testing.new-skill", "--root", directory]), 0)
             path = Path(directory) / "skills/testing/new-skill/SKILL.md"
             self.assertTrue(path.exists())
-            self.assertIn("status: draft", path.read_text())
+            self.assertIn("status: draft", path.read_text(encoding="utf-8"))
 
     def test_pack_validation_rejects_unknown_skill(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "packs").mkdir()
-            (root / "packs/packs.json").write_text(json.dumps({"x": {"description": "x", "skills": ["missing.id"]}}))
+            (root / "packs/packs.json").write_text(json.dumps({"x": {"description": "x", "skills": ["missing.id"]}}), encoding="utf-8")
             self.assertTrue(validate_packs(root, set()))
 
 

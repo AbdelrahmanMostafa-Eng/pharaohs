@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import platform
@@ -707,7 +708,17 @@ def _run_create_skill(args: argparse.Namespace) -> int:
     return 0
 
 
+def _utf8_output() -> None:
+    """Write UTF-8 whatever the locale says. Skill text is UTF-8, and a Windows pipe or redirect would
+    otherwise use the ANSI code page and fail on the first character outside it."""
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "").replace("_", "")
+        if encoding != "utf8" and isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _utf8_output()
     args = build_parser().parse_args(argv)
     try:
         return _dispatch(args)

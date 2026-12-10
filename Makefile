@@ -3,8 +3,9 @@
 validate:
 	PYTHONPATH=. python3 -m pharaohs validate .
 
+# Reading or writing text without an explicit encoding is an error: Windows would use its ANSI code page.
 test:
-	PYTHONPATH=. python3 -m unittest discover -s tests -v
+	PYTHONPATH=. python3 -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tests -v
 
 skills:
 	PYTHONPATH=. python3 -m pharaohs skills . --pretty

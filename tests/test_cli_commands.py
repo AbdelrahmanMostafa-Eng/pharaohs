@@ -209,5 +209,23 @@ class BrokenPipeTests(unittest.TestCase):
         self.assertNotIn("BrokenPipeError", stderr)
 
 
+class OutputEncodingTests(unittest.TestCase):
+    def test_text_outside_the_locale_code_page_survives_a_pipe(self) -> None:
+        # A Windows pipe defaults to the ANSI code page (cp1252 here), which has no arrow character.
+        with tempfile.TemporaryDirectory() as directory:
+            root = _repo(directory)
+            skill = root / "skills" / "data" / "query-optimizer" / "SKILL.md"
+            skill.write_text(skill.read_text(encoding="utf-8") + "\nPlan → index → measure.\n", encoding="utf-8")
+            env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "cp1252"}
+            done = subprocess.run(
+                [sys.executable, "-m", "pharaohs", "inspect", "data.query-optimizer", "--root", str(root)],
+                capture_output=True,
+                env=env,
+                check=False,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr.decode("utf-8", "replace"))
+            self.assertIn("Plan → index → measure.", done.stdout.decode("utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()

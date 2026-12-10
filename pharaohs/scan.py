@@ -253,6 +253,7 @@ def _git_files(directory: Path) -> list[str] | None:
             ["git", "-C", str(directory), "rev-parse", "--is-inside-work-tree"],
             capture_output=True,
             text=True,
+            encoding="utf-8",
             check=False,
         )
         if inside.returncode != 0 or inside.stdout.strip() != "true":
