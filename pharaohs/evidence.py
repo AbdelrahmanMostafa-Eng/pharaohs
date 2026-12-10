@@ -17,15 +17,42 @@ Outcome = Literal["pass", "fail", "not-run", "unknown"]
 VALID_OUTCOMES = {"pass", "fail", "not-run", "unknown"}
 
 
+# Unicode's Default_Ignorable_Code_Point ranges (DerivedCoreProperties.txt) that are not already in the format
+# category Cf, plus the braille blank, which renders as an empty cell. None of them is visible in a name.
+_INVISIBLE_RANGES = (
+    (0x034F, 0x034F),  # combining grapheme joiner
+    (0x115F, 0x1160),  # Hangul choseong and jungseong fillers
+    (0x17B4, 0x17B5),  # Khmer inherent vowels
+    (0x180B, 0x180F),  # Mongolian free variation selectors
+    (0x2800, 0x2800),  # braille pattern blank
+    (0x3164, 0x3164),  # Hangul filler
+    (0xFE00, 0xFE0F),  # variation selectors
+    (0xFFA0, 0xFFA0),  # halfwidth Hangul filler
+    (0xFFF0, 0xFFF8),  # unassigned specials
+    (0xE0000, 0xE0FFF),  # tags and variation selectors supplement
+)
+
+
+def _invisible(char: str) -> bool:
+    if unicodedata.category(char) == "Cf":
+        return True
+    point = ord(char)
+    return any(low <= point <= high for low, high in _INVISIBLE_RANGES)
+
+
 def identity(name: str | None) -> str:
     """A person or agent name, normalized for comparison. Empty means no identity.
 
-    NFKC folds look-alike forms, format characters (zero-width space, soft hyphen, byte-order mark) are dropped
-    because they are invisible, case is folded and runs of whitespace become one space.
+    NFKC folds look-alike forms, invisible characters (format characters such as a zero-width space or a soft
+    hyphen, fillers, variation selectors, the braille blank) are dropped, case is folded and runs of whitespace
+    become one space. A name with no letter or digit left is no name.
     """
     folded = unicodedata.normalize("NFKC", name or "")
-    visible = "".join(char for char in folded if unicodedata.category(char) != "Cf")
-    return " ".join(visible.casefold().split())
+    visible = "".join(char for char in folded if not _invisible(char))
+    normalized = " ".join(visible.casefold().split())
+    if not any(unicodedata.category(char)[0] in "LN" for char in normalized):
+        return ""
+    return normalized
 
 
 @dataclass(frozen=True)

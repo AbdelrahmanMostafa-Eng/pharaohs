@@ -277,6 +277,27 @@ class FailClosedTests(unittest.TestCase):
                     evidence=_ledger(verifier="agent-1\u00ad"),
                     event=_event(record, WorkState.VERIFIED, ("agent-1\u00ad", "agent")),
                 )
+        # Fourth Gate 1 review, M1: invisible characters outside Unicode's format category.
+        for invisible in ("\u3164", "\uffa0", "\u2800", "\u034f", "\ufe0f", "\u115f", "\U000e0101"):
+            with self.subTest(name=repr(invisible)):
+                record = _at("critical", WorkState.VERIFIED)
+                ledger = _ledger()
+                ledger.approved_by = invisible
+                self.assert_rejected(
+                    record,
+                    WorkState.APPROVED,
+                    "actor.id",
+                    evidence=ledger,
+                    event=_event(record, WorkState.APPROVED, (invisible, "human")),
+                )
+                record = _at("critical", WorkState.EXECUTED)
+                self.assert_rejected(
+                    record,
+                    WorkState.VERIFIED,
+                    "independent verification",
+                    evidence=_ledger(verifier="agent-1" + invisible),
+                    event=_event(record, WorkState.VERIFIED, ("agent-1" + invisible, "agent")),
+                )
         ledger = _ledger(verifier="\u200b\u2060")
         ledger.approved_by = "\ufeff"
         findings = ledger.validate(require_approval=True)
