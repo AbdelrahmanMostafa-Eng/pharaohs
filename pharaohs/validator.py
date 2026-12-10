@@ -83,7 +83,7 @@ def validate_repo(root: Path) -> list[Finding]:
         )
 
     for schema_file in sorted((root / "schemas").glob("*.json")):
-        relative = str(schema_file.relative_to(root))
+        relative = schema_file.relative_to(root).as_posix()
         try:
             schema = load_schema(schema_file)
             for message in validate_schema_document(schema):

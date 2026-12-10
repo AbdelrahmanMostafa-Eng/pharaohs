@@ -50,7 +50,7 @@ def _repo(directory: str) -> Path:
 
 
 def _snapshot(root: Path) -> dict[str, str]:
-    return {str(p.relative_to(root)): p.read_text(encoding="utf-8") for p in sorted(root.rglob("SKILL.md"))}
+    return {p.relative_to(root).as_posix(): p.read_text(encoding="utf-8") for p in sorted(root.rglob("SKILL.md"))}
 
 
 def _run(*argv: str) -> int:

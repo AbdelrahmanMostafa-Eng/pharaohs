@@ -153,7 +153,7 @@ def generate(source: Path, output: Path) -> tuple[int, int]:
                 skipped += 1
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(render(domain, slug, source_domain), encoding="utf-8")
+            target.write_text(render(domain, slug, source_domain), encoding="utf-8", newline="\n")
             created += 1
     return created, skipped
 

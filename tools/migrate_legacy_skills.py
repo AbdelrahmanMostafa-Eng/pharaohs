@@ -67,7 +67,7 @@ quality:
   migration_source: aegisforge-v0.1
 ---
 """
-    path.write_text(frontmatter + body.lstrip("\n"), encoding="utf-8")
+    path.write_text(frontmatter + body.lstrip("\n"), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

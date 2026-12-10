@@ -112,7 +112,7 @@ class EvidenceLedger:
     def save(self, path: str | Path) -> Path:
         output = Path(path)
         output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_text(self.to_json(), encoding="utf-8")
+        output.write_text(self.to_json(), encoding="utf-8", newline="\n")
         return output
 
     @classmethod

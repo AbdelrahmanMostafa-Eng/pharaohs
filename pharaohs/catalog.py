@@ -37,7 +37,7 @@ def discover_skills(root: Path) -> list[dict[str, str]]:
                 "name": data["name"],
                 "description": data.get("description", ""),
                 "family": family,
-                "path": str(relative.parent),
+                "path": relative.parent.as_posix(),
             }
         )
     result.sort(key=lambda item: item["path"])

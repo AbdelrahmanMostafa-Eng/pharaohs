@@ -119,7 +119,7 @@ def _apply(root: Path, changes: list[dict[str, object]]) -> list[str]:
     if problems:
         return problems
     for path, text in edits:
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
     return []
 
 
@@ -137,9 +137,9 @@ def main(argv: list[str] | None = None) -> int:
     # does not overwrite the record.
     stem = "applied" if args.apply else "dry-run"
     (report / f"{stem}.json").write_text(
-        json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n", encoding="utf-8"
+        json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n", encoding="utf-8", newline="\n"
     )
-    (report / f"{stem}.md").write_text(_markdown(changes, applied=args.apply), encoding="utf-8")
+    (report / f"{stem}.md").write_text(_markdown(changes, applied=args.apply), encoding="utf-8", newline="\n")
     if not args.apply:
         print(f"dry run: {len(changes)} skills would be re-tiered; report in {report}")
         return 0

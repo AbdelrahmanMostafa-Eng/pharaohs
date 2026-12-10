@@ -668,6 +668,7 @@ def _run_export(args: argparse.Namespace) -> int:
     (output / "manifest.json").write_text(
         json.dumps({"agent": args.agent, "count": len(records), "skills": [r.id for r in records]}, indent=2) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     print(f"Exported {len(records)} skills for {args.agent} to {output}")
     return 0
@@ -704,6 +705,7 @@ def _run_create_skill(args: argparse.Namespace) -> int:
             " without explicit authorization and the confirmation rules required by the task.\n"
         ),
         encoding="utf-8",
+        newline="\n",
     )
     print(path)
     return 0

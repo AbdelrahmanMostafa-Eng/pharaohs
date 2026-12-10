@@ -17,6 +17,6 @@ for path in sorted((ROOT / "skills").rglob("SKILL.md")):
         continue
     text = re.sub(r"(?m)^(  level:) low$", r"\1 high", text, count=1)
     text = re.sub(r"(?m)^(  confirmation:) never$", r"\1 explicit", text, count=1)
-    path.write_text(text, encoding="utf-8")
+    path.write_text(text, encoding="utf-8", newline="\n")
 
 print("hardened migrated high-impact skills")

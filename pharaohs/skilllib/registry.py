@@ -297,7 +297,9 @@ def write_registry(root: str | Path, records: Iterable[SkillRecord]) -> Path:
     directory = root / "registry"
     directory.mkdir(parents=True, exist_ok=True)
     output = directory / "skills.json"
-    output.write_text(json.dumps(registry_document(records), indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    output.write_text(
+        json.dumps(registry_document(records), indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
 
     domains: dict[str, list[str]] = {}
     capabilities: dict[str, list[str]] = {}
@@ -318,7 +320,9 @@ def write_registry(root: str | Path, records: Iterable[SkillRecord]) -> Path:
         normalized = {
             key: sorted(value) if isinstance(value, list) else value for key, value in sorted(mapping.items())
         }
-        (directory / filename).write_text(json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        (directory / filename).write_text(
+            json.dumps(normalized, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+        )
     source_digest, source_count = source_fingerprint(root)
     manifest = {
         "schema_version": MANIFEST_SCHEMA_VERSION,
@@ -327,7 +331,9 @@ def write_registry(root: str | Path, records: Iterable[SkillRecord]) -> Path:
         "source_digest": source_digest,
         "outputs": {filename: _file_sha256(directory / filename) for filename in REGISTRY_FILES},
     }
-    (directory / MANIFEST_FILE).write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (directory / MANIFEST_FILE).write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
     return output
 
 

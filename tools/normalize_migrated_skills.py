@@ -18,6 +18,6 @@ for path in sorted((ROOT / "skills").rglob("SKILL.md")):
             "## Verification\n\nConfirm that the requested output exists, record assumptions, and report unresolved uncertainty before completion.\n"
         )
     if additions:
-        path.write_text(text.rstrip() + "\n\n" + "\n".join(additions), encoding="utf-8")
+        path.write_text(text.rstrip() + "\n\n" + "\n".join(additions), encoding="utf-8", newline="\n")
 
 print("normalized migrated skills")
