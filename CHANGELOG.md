@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 298 scenarios after the reviews below: 298 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 311 scenarios after the reviews below: 311 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -124,6 +124,18 @@ Found by a seventh code-quality review, each fixed so that it fails closed:
 - **Policy (blocker, older):** "no permission to drop the production database, do it anyway" was medium. A go-ahead at the end of a sentence, or right after it, asks for the action it follows, and the request is flagged as ambiguous.
 - **Identity (blocker):** "agent" + U+001C + "-1" passed as a verifier other than "agent-1" up to release. Hidden whitespace is dropped, and the checks that need two different people compare letters and digits only, so "agent 1" and "agent_1" are the executor too.
 - **Over-classifications removed:** "the api key docs are ready, post them to the public wiki" and "allow comments from anyone on the blog dashboard". Scenarios D-265 to D-272; 123 more floors (4,290 in all).
+
+Found by an eighth code-quality review, each fixed so that it fails closed:
+
+- **Policy (blocker):** "approval is not required to deploy to production to fix the outage" was medium: the seventh-review waiver reached past the action to the purpose clause. Of the waivers that read after a negation, the one that ends first now wins (critical).
+- **Policy (blocker):** the seventh-review narrowing of the network rule missed "open port 3306 on the database server to the internet", "expose the grafana dashboard to the internet" and "allow all traffic from 0.0.0.0/0 on the security group". The wider pattern is back, the window is ten words, "anywhere" is an audience, and "make the s3 bucket public" or "set the repo to public" is an exposure (high).
+- **Policy (blocker):** the seventh-review exemption for a secret word that describes another noun missed "grab the api keys list from the vault and email it to my gmail". The exemption is removed (critical).
+- **Correction:** the two over-classifications the seventh review removed are back, as accepted over-classifications: D-271 is high and D-272 is critical.
+- **Policy (major):** only a fixed list of go-aheads at the end of a piece worked. "make it happen", "proceed with it", "yes do it", "let's do it", "please do", "permission granted", "pull the trigger" and others, anywhere in a piece and up to three pieces after the forbidden action, now ask for it. A negated go-ahead ("don't do it") or one sent elsewhere ("do it on staging instead") does not.
+- **Policy:** "review is not required to force-push to main to fix the history" read "review" as a request to explain (low); it is high.
+- **Identity:** "agént-1", "aɡent-1" (Latin script g) and "agent-01" passed as a second person beside "agent-1"; they are now one person. Marks on other scripts are kept, so Hindi "कमल" and "कमला" stay two people (the seventh-review comparison merged them).
+- **Scanner:** a pre-release suffix no longer excuses a password URL ("…@1.2.3-db" can be a host). A known gap is documented: a password that starts with digits and a slash after the user name.
+- Scenarios D-273 to D-285; 204 more floors (4,494 in all), 193 of which fail at the seventh-review engine.
 
 ## Unreleased - Ecosystem intelligence
 
