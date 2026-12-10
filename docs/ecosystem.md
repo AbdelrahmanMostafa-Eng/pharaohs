@@ -4,7 +4,7 @@ Pharaohs keeps `skills/**/SKILL.md` as the canonical product and adds determinis
 
 ## Quality
 
-`pharaohs quality .` scores metadata, clarity, actionability, workflow completeness, verification, examples, uniqueness, and compatibility. Scores are explainable and never promote a skill automatically. Stable skills require evidence and a score of at least 80 with no critical quality issue.
+`pharaohs quality .` scores seven dimensions out of 100: specialization (20), scenario evidence (20), verification specificity (15), risk honesty (15), procedure depth (15), valid references (5) and a size bound (10). A section that appears in three or more skills with only the skill's name changed counts as templated and earns no specialization, procedure or verification points. Scores are explainable and never promote a skill automatically. `pharaohs quality . --gate` fails when a `stable` skill scores under 80 or lacks passing positive and negative routing scenarios in `evaluation/skills/`; `--summary` prints the score distribution.
 
 ## Discovery intelligence
 

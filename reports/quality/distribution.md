@@ -16,7 +16,7 @@ Skills scored: 2933
 
 ## How to read this
 
-- Scaffold sections that repeat in three or more skills with only the name changed count as templated and earn no specialization, procedure or verification points, so every scaffold scores 30 to 39.
+- Scaffold sections that repeat in three or more skills with only the name changed count as templated and earn no specialization, procedure or verification points, so every scaffold scores 30 (all 2,905; `pharaohs quality . --json`).
 - Scenario files (`evaluation/skills/*.json`) were written by the implementer. They are **development evidence, not a blind test**. Of the six skills that were `stable`, four missed one positive query on first measurement. Their keywords were extended (and three verification sections made concrete), two fresh positives were written per skill before re-measuring, and the two skills that still missed one (`_core.task-framing`, `_core.verification-before-completion`) were demoted to `experimental`. One added keyword ("prove it works") copied a routing dev query and was removed; routing dev stays 52/57.
 
 ## Gate

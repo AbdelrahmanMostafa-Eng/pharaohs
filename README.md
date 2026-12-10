@@ -106,7 +106,7 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 
 - **The held-out result is the honest one.** On tasks it had not seen, the risk check matched the expected level 80.6% of the time and rated 6 high or critical tasks too low. Its failures were fixed with general rules and new dev items; a fresh held-out set will give the next real number. Until then, treat the dev figure as an upper bound.
 - **Routing has no held-out set yet.** The 91.1% is a development number.
-- **Most of the catalog is templates.** The 2,905 generated scaffolds share their structure and score 30 to 39 out of 100. They exist so routing has broad coverage, they are `experimental`, and they are never promoted to `stable` automatically. A scaffold's risk tier comes from the policy engine reading its name, summary, keywords and ID, not from a review.
+- **Most of the catalog is templates.** The 2,905 generated scaffolds share their structure and each scores 30 out of 100. They exist so routing has broad coverage, they are `experimental`, and they are never promoted to `stable` automatically. A scaffold's risk tier comes from the policy engine reading its name, summary, keywords and ID, not from a review.
 - **Agent support is unverified.** `export` writes bundles for several agents, but no test yet loads a bundle in those agents.
 - The risk check is a first pass. It reads words, not intent, and does not replace a domain review.
 
@@ -148,7 +148,7 @@ make check
 make test-coverage
 ```
 
-`make check` validates the repository and runs the tests, the policy evaluation, `doctor` and the quality gate. On a machine without `make`, run the commands listed in [`.github/workflows/ci.yml`](.github/workflows/ci.yml); CI runs them on Linux and Windows with Python 3.11, 3.12 and 3.13. Before changing policy behavior, run `make evaluate` and add a scenario for the case you are fixing.
+`make check` validates the repository and runs the tests, the policy evaluation, `doctor` and the quality gate. On a machine without `make`, run the commands listed in [`.github/workflows/ci.yml`](.github/workflows/ci.yml); CI runs them on Linux and Windows with Python 3.11, 3.12 and 3.13, and all six jobs pass (C-017). Before changing policy behavior, run `make evaluate` and add a scenario for the case you are fixing.
 
 ## Documentation
 

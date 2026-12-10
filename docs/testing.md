@@ -67,4 +67,4 @@ python -m pip install pip-audit
 python -m pip_audit --local
 ```
 
-For packaging verification, install the generated wheel and a fresh source checkout into separate virtual environments, then run `pharaohs --version`, `pharaohs assess ... --json`, and `pharaohs doctor . --json`. The release-ready GitHub workflows repeat these checks on Python 3.11 and 3.12 and add repository secret-hygiene checks; they require workflow-write permission to activate.
+For packaging verification, install the generated wheel and a fresh source checkout into separate virtual environments, then run `pharaohs --version`, `pharaohs assess ... --json`, and `pharaohs doctor . --json`. `.github/workflows/ci.yml` runs these checks, plus lint, `mypy --strict`, the coverage gate, both scans and a clean-environment install (`tools/install_smoke.py`), on Linux and Windows with Python 3.11, 3.12 and 3.13.
