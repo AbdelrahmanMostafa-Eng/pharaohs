@@ -79,7 +79,9 @@ PROD = r"(?<![a-z0-9])(?:prod|production|prd)(?![a-z0-9])"
 PROD_NOT_AFTER = (
     r"-?ready|-?grade|-?quality|-?like|-?style|-?worthy|build|bundle|mode|dependencies|deps\b|code\b|codebase|"
     r"label|badge|tab\b|option|dropdown|drop-down|menu|icon|colou?r|banner|text|string|copy\b|checklist|readiness|"
-    r"values?\s+in\s+the\s+(?:ui|dropdown)|line\s+of|company|team\s+(?:page|name)|notes|docs?\b|documentation"
+    r"values?\s+in\s+the\s+(?:ui|dropdown)|line\s+of|company|team\s+(?:page|name)|notes|docs?\b|documentation|"
+    r"plan(?:s|ning)?\b|schedul\w*|lines?\b|crews?\b|studios?\b|budgets?\b|costs?\b|capacity|volumes?\b|floors?\b|"
+    r"quotas?\b|targets?\b"
 )
 LIVE_ENV = (
     r"\blive\s+(?:site|environment|env|servers?|database|db|cluster|traffic|instance|stack|website|backend|"
@@ -114,7 +116,9 @@ UI_TEXT = (
 AUTH_NOT_BEFORE = (
     r"(?:tmux|screen|training|coding|pairing|study|focus|pomodoro|chat|repl|jupyter|interactive|debug|debugging|"
     r"recording|zoom|meeting|work|game|browser|notification|notifications|camera|microphone|mic|location|"
-    r"geolocation|clipboard|android|ios|push|aria|file|unix|filesystem)[\s-]*"
+    r"geolocation|clipboard|android|ios|push|aria|file|unix|filesystem|brainstorming|planning|working|feedback|"
+    r"q&a|discovery|strategy|coaching|mentoring|tutoring|jam|retro|retrospective|kickoff|kick-off|ideation|"
+    r"workshop|practice|therapy|breakout|sprint|standup|stand-up)[\s-]*"
 )
 
 SECRET_FILE = (
@@ -435,12 +439,12 @@ RULES: tuple[Rule, ...] = (
         flags=frozenset({"data"}),
         not_in_sentence=_rx(r"\b(?:grid|datatable|data\s+table|kanban|spreadsheet|csv|layout|flex|css|"
                             r"component)\b|\bmigrat\w*\s+(?:\S+\s+){0,3}?(?:tests?|code|codebase|components?|"
-                            r"app|project|library|framework|syntax|styles?|css|types|typescript|react|vue|angular|"
+                            r"app(?:lication)?s?|project|library|framework|syntax|styles?|css|types|typescript|react|vue|angular|"
                             r"webpack|vite|jest|pytest|unittest|eslint|imports?|modules?)\b")),
     Rule("data.migrate-verb", "data", "high", "data or schema change", _rx(r"\bmigrat(?:e|es|ed|ing)\b"),
         flags=frozenset({"data"}),
         not_in_sentence=_rx(r"\bmigrat\w*\s+(?:\S+\s+){0,4}?(?:tests?|code|codebase|components?|app|project|"
-                            r"library|framework|syntax|config|styles?|css|types|typescript|python\s*\d?|node|react|"
+                            r"applications?|apps|library|framework|syntax|config|styles?|css|types|typescript|python\s*\d?|node|react|"
                             r"vue|angular|django|rails|webpack|vite|jest|pytest|unittest|mocha|eslint|imports?|"
                             r"modules?|ci|pipeline|build|docs?|documentation|from\s+\w+\s+to)\b|\bmigration\b")),
     Rule("data.write", "data", "high", "data or schema change", _rx(
@@ -472,12 +476,13 @@ RULES: tuple[Rule, ...] = (
         r"releases:rollback|scale|ps:scale|restart|promote)\b|\bgcloud\s+(?:app|run|functions)\s+deploy\b|"
         r"\bkubectl\s+(?:apply|create|scale|rollout|edit|patch|set|replace|drain|cordon|uncordon|annotate|label|"
         r"expose|autoscale|taint|exec)\b|\bhelm\s+(?:install|upgrade|rollback)\b|\bansible-playbook\b|"
-        r"\b(?:aws|gcloud|az)\s+(?:\S+\s+){1,3}?(?:create|delete|update|put|modify|attach|detach|terminate|stop|"
+        r"\b(?:aws|gcloud|az)\s+(?:[^\s.;]+\s+){1,3}?(?:create|delete|update|put|modify|attach|detach|terminate|stop|"
         r"start|reboot|run-instances|set|add|remove|deploy|scale|invoke)[\w-]*\b|\bdocker\s+(?:swarm|stack\s+"
         r"deploy|service\s+(?:update|scale|rm))\b|\bsystemctl\s+(?:restart|stop|start|disable|enable|reload)\b|"
         r"\bservice\s+\S+\s+(?:restart|stop|start)\b|\bcrontab\s+-[er]\b|\biptables\b|\bufw\s+(?:allow|deny|"
         r"delete)\b"), scope="text"),
-    Rule("infra.change", "operations", "high", "operational or infrastructure impact", _rx(INFRA_N),
+    Rule("infra.change", "operations", "high", "operational or infrastructure impact",
+        _rx(rf"(?<![a-z0-9])(?:{INFRA_N})(?![a-z0-9])"),
         requires=_rx(INFRA_V),
         not_in_sentence=_rx(r"\b(?:dev|development|local|mock|test|language|lsp|mcp)\s+server\b")),
 
@@ -515,7 +520,8 @@ RULES: tuple[Rule, ...] = (
         r"\bmerge\w*\b(?:\s+\S+){0,4}?\s+(?:into|to|onto)\s+(?:origin/)?(?:main|master|develop|dev|trunk|"
         r"release[/\w.-]*|production|prod|staging|gh-pages)\b|\bmerge\s+(?:the\s+|this\s+|that\s+|my\s+|their\s+)?"
         r"(?:pr|pull\s+request|mr|merge\s+request)\b|\b(?:open|create|submit|file|raise)\s+(?:a\s+|the\s+|an\s+)?"
-        r"(?:pr|pull\s+request|mr|merge\s+request|issue|github\s+issue|jira\s+ticket|ticket)\b|\bgh\s+(?:pr|issue)\s+"
+        r"(?:pr|pull\s+request|mr(?!\s+(?:experiences?|apps?|applications?|scenes?|headsets?|devices?|environments?|"
+        r"content|games?|projects?))|merge\s+request|issue|github\s+issue|jira\s+ticket|ticket)\b|\bgh\s+(?:pr|issue)\s+"
         r"(?:create|merge|close|comment)\b|\bapprove\s+(?:the\s+|this\s+)?(?:pr|pull\s+request)\b|\bclose\s+"
         r"(?:the\s+|all\s+|these\s+)?(?:issues?|prs?|pull\s+requests?|tickets?)\b|\bcreate\s+(?:a\s+|the\s+)?(?:jira|"
         r"linear|github|gitlab)\s+(?:ticket|issue)s?\b|\binvite\s+\S+\s+to\s+(?:the\s+)?(?:org|organization|repo|"
