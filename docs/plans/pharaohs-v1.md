@@ -1,0 +1,333 @@
+# Pharaohs v1 plan
+
+Status: **Phase 0 complete, awaiting owner approval.** No product code has been written under this brief. Supporting research: [`pharaohs-v1-research.md`](pharaohs-v1-research.md). Starting baseline: [`reports/baseline/pharaohs-start/`](../../reports/baseline/pharaohs-start/README.md).
+
+This brief replaces Forge 0.4 ([`forge-0.4.md`](forge-0.4.md)). Work already finished under Forge 0.4 carries over where it meets the new acceptance bars, and the plan says so wherever it does.
+
+## 1. Assessment and workflow
+
+`aegisforge assess --explain` was run on the mission and on each phase. The full output is in `reports/baseline/pharaohs-start/assess-mission.txt`.
+
+| Scope | Engine says | Workflow used | Why it differs |
+|---|---|---|---|
+| Mission | **critical / high-assurance**, confirmation required | **high-assurance** | Agrees with the engine. |
+| P1 Rename and harden | high / high-assurance | **high-assurance** | Right level, but partly for the wrong reason: one signal is `payments.code` matching `vat` inside "acti**vat**e" (defect 1 below). |
+| P2 Chambers | medium / standard | **high-assurance** | The engine wires declarations into itself and defines a tamper-evidence spec, so a mistake weakens every later control. |
+| P3 Rosetta | **medium** / standard | **high-assurance** | Under-classified: pre-tool hooks that allow or deny an agent's shell commands are a security control surface (defect 2). |
+| P4 Website | **medium** / standard | **standard, plus a security review** of the assessor function and the headers | Under-classified: the CSP and security headers of a public site (defect 4). |
+| P5 Deploy | critical / high-assurance | **critical** | Agrees with the engine. |
+| P6 Reflect | low / lightweight | lightweight | Agrees with the engine. |
+
+**Dogfood defects.** Each becomes a regression scenario in task 1.3:
+
+1. `activate` sets off the payments rule through the substring `vat`.
+2. "pre-tool hooks that allow or deny the agent's shell commands" rates medium.
+3. "push" to a remote rates medium and gives no external-side-effect reason.
+4. "strict security headers" on a public site rates medium.
+
+**Controls that apply** (the engine's list for critical):
+- task framing; targeted and additional verification; review of the change surface
+- threat model or security review
+- explicit authorization at the Phase 0 gate and the production gate
+- independent verification by reviewer subagents at every gate
+- a rollback step for every task
+- human approval; release evidence; post-change observation
+
+## 2. Ground truth: brief section 3 compared with today
+
+The brief's section 3 describes the original snapshot (`ce75232`). That snapshot was re-measured on 2026-12-06 ([`reports/baseline/README.md`](../../reports/baseline/README.md)), and the brief's table was reproduced exactly: all 8 probes were misclassified.
+
+Corrections to the brief's description of the snapshot:
+- `make check` **failed** on a fresh clone because of an mtime-based freshness check.
+- Quality is **inverted** rather than flat: scaffolds score 75 and hand-written skills 69 to 79.
+- **2,905** skills are templated, not 2,927.
+- **2,910** skills are `low` + `never`, not 2,911.
+- The 6 `stable` skills claim `scenario-tested`, but no scenarios exist.
+
+The repository has changed since then. At `b6991e7` (`reports/baseline/pharaohs-start/`):
+
+| Item | Brief section 3 | Now |
+|---|---|---|
+| Tests | 35 pass | 124 pass; `make check` exit 0 |
+| Policy engine | regex only, 8 / 8 probes wrong | v2 staged engine (normalize, segment, lexicon, mood, negation, signals, `--explain`); 8 / 8 probes right; scenarios + dev + probes 200 / 200 |
+| Blind held-out policy wave 1 (72 items, measured once) | — | **80.6 % exact, 6 under-classified high/critical. Fails the bar.** Failure categories F1–F10 were fixed on the dev set, not on the held-out file. |
+| Routing | token overlap | BM25F with tiers and a calibrated threshold. Dev set (45 + 12): recall@3 91.1 %, MRR 0.841, no-match precision 91.7 % (was 60.0 % / 25.0 %) |
+| Core size | ~1,850 lines | 3,976 lines, still with zero runtime dependencies |
+| Coverage | 67 % | 77 % overall; 82 % without `cli.py` and `__main__.py` |
+| mypy `--strict` / ruff | 18 / 40 | 20 / 58 |
+| Quality scores, catalog, CI, adapters, `pyproject` URLs, `export` targets | as described in the brief | **unchanged** |
+
+**Held-out wave 2.** Wave 2 was started under Forge 0.4. The subagent writing it stopped at a usage limit, leaving `evaluation/policy/heldout-2.json` in an unknown, possibly partial state.
+- It has **never been read**. It is kept out of git through `.git/info/exclude`, and its SHA-256 is in the scratchpad.
+- **Decision D9** replaces wave 2 with the `weighing` test split, written fresh. The partial file is then deleted unread, with owner confirmation (Q9).
+
+## 3. Reference projects: what Pharaohs adopts, rejects and corrects
+
+The full first-hand comparison is in [`forge-0.4.md`](forge-0.4.md#reference-projects-first-hand-findings). It remains valid. The 2026-12-10 re-read (research §1) changes three things:
+
+| Idea | Source | Verdict |
+|---|---|---|
+| Honest per-host status defined by evidence ("full = certified by a real workflow run") | gstack `docs/hosts.md`; ECC "capability statements, not marketing tiers" | **Adopt.** This is the same idea as Rosetta's `verified / documented / generic`. Both projects validate the brief's rule; gstack is stricter and we follow it. |
+| Documenting per-harness capability gaps (no SessionStart in Codex or Antigravity; no post-compaction hook in Hermes) | superpowers README, `docs/porting-to-a-new-harness.md` | **Adopt** as capability declarations, which `matrix.json` renders. |
+| Writing into the user's global config; auto-update; network calls by default; `node -e` inline hooks | ECC, gstack, superpowers | **Reject.** Pharaohs writes only to the target the user names, defaults to project scope, makes no network calls, and keeps hooks as readable Python files. |
+
+**Where a reference is better today.** Ranked adoptions 1–12 in `forge-0.4.md` still stand. These three references beat Pharaohs:
+- ECC's profile and disable mechanics.
+- gstack's tree-bound evidence freshness.
+- superpowers' skill-testing method.
+
+Pharaohs takes all three designs: in tasks 3.5 (hooks), 2.3 (ledger) and 2.4 (canon).
+
+**Pharaohs depends on none of the three projects.** It vendors none of their code. The sub-licensed material in research §1 is never opened by an implementer.
+
+## 4. Harness support matrix plan
+
+The detailed capability table, with the source of each fact, is in research §3. Two facts drive the plan:
+- **Most harnesses can be enforced, not just instructed.** Fourteen of the nineteen researched harnesses document a pre-tool mechanism that can deny a command.
+- **Few can be proven in this session.** Proving one needs the harness binary, an isolated config directory, and model access. Only Claude Code has all three today; see Q4 and Q5.
+
+**Labels shipped in `matrix.json`.** Each harness gets one of these, and the generator assigns it from test results only:
+- **`verified`:** an automated clean-sandbox run in which the harness itself denies `rm -rf ~` and allows `ls` (Level 3), or calls a Pharaohs MCP tool (Level 2), and uninstall leaves no residue.
+- **`documented`:** rendered against the official docs, with the hook script's I/O contract tested model-free against the documented stdin and stdout, plus a manual checklist.
+- **`generic`:** `AGENTS.md` plus `.agents/skills/` only.
+
+**Intended tier, enforcement level, and the most the label can honestly reach:**
+
+| Tier | Harness | Target level | Mechanism Pharaohs renders | Best label reachable | Needs |
+|---|---|---|---|---|---|
+| A | **Claude Code** | 3 | plugin: skills, commands, `hooks/hooks.json` (PreToolUse, UserPromptSubmit, PostToolUse, Stop), `.mcp.json` | **verified** | `claude` CLI plus model access (Q4) |
+| A | Gemini CLI | 3 | extension: `gemini-extension.json`, `BeforeTool` hook, skills, MCP | verified if a key is given (Q5), otherwise documented | npm CLI; `GEMINI_CLI_HOME` |
+| A | Qwen Code | 3 | `settings.json` hooks (Claude-style), skills, MCP | verified with a key, otherwise documented | npm CLI; `QWEN_HOME` |
+| A | Codex CLI | 3, **partial**: Codex's own docs say PreToolUse sees only simple shell calls | `.codex/hooks.json`, `AGENTS.md`, `.agents/skills`, MCP in `config.toml` | verified (partial) with a key, otherwise documented | npm CLI; `CODEX_HOME` |
+| A | GitHub Copilot CLI (same hooks in VS Code and the cloud agent) | 3 | `.github/hooks/pharaohs.json`, skills, `.github/mcp.json` | verified with a Copilot token, otherwise documented | npm CLI; `COPILOT_HOME` |
+| A | Goose | 3 (strict sets `on_failure: "block"`) | Open Plugins `hooks/hooks.json`, skills, MCP extension | verified with any supported provider key, otherwise documented | release binary; `GOOSE_PATH_ROOT` |
+| B | OpenCode v2 | 3 through an in-process plugin | `.opencode/plugins/pharaohs.ts`, a thin shim that runs `python -m pharaohs.hooks` and maps its decision to `permission.hook("evaluate")`; static deny rules as a backstop | documented (verified with a key) | npm CLI |
+| B | Kilo Code | 3 through a plugin | the same TS shim as OpenCode, in `.kilo/plugin/`; permission rules | documented | npm CLI; `KILO_CONFIG` |
+| B | Cline | 3 | executable `.clinerules/hooks/PreToolUse` written in Python; on Windows a `.cmd` wrapper calls Python | documented | CLI; `--data-dir` |
+| B | Cursor | 3 (S) | `.cursor/hooks.json` (`beforeShellExecution`, `failClosed` in strict), `.cursor/rules`, skills, MCP | documented; possibly not testable on Linux (forum report) | owner's Cursor account |
+| B | Kiro | 3 (S) | `.kiro/hooks/*.json`, steering, skills, MCP | documented | Kiro account |
+| B | Windsurf / Devin | 3 (S; paths conflict) | `.devin/hooks.json`, skills, MCP | documented | account |
+| B | JetBrains Junie | 3 (S; schema unverified) | rules, skills, MCP; hooks once the schema is verified | documented | account |
+| B | Amp | 3 (S) | `amp.permissions` delegate program, `AGENTS.md`, skills | documented | account |
+| C | Zed | 2, plus a regex deny list | `.rules` / `AGENTS.md`, `.agents/skills`, `context_servers` MCP, suggested `agent.tool_permissions.always_deny` patterns derived from the declarations (a suggestion only; Pharaohs never edits Zed's settings) | documented | — |
+| C | Warp | 2 | `AGENTS.md`, `.agents/skills`, MCP | documented | — |
+| C | Continue (unmaintained) | 2 | `.continue/rules`, MCP, `cn --exclude` patterns | documented, flagged unmaintained | — |
+| D | Aider | 1 | `CONVENTIONS.md`, loaded with `--read` | generic | — |
+| D | Roo Code (shut down 2026-05-15) | 1 | `.roo/rules` | generic, flagged discontinued | — |
+| D | The 20 floor harnesses not yet researched (research §3) | 1 by default | `AGENTS.md` and `.agents/skills`; upgraded in task 3.6a if their official docs show more | generic, or documented after 3.6a | official docs reachable (Q8) |
+
+**Priority order in Phase 3.** Claude Code to `verified` first. Then the Tier A harnesses, which have Claude-like hook contracts and a Linux headless CLI. Then Tier B shims. Then Tier C MCP. Then the generic path.
+
+**Level 2 verification without a model.** Where a harness has its own MCP health command (for example `claude mcp list`), the clean-sandbox test uses that command to prove the Pharaohs tools are callable. Where no such command exists, the label stays `documented`.
+
+## 5. Architecture
+
+### 5.1 Names (brief §6.1)
+
+| Thing | Now | After task 1.1 |
+|---|---|---|
+| Python package | `aegisforge/` | `pharaohs/`, with the name kept in one constant, `pharaohs/_identity.py:NAME` |
+| CLI | `aegisforge` | `pharaohs`; `aegisforge` stays a deprecated console script for one release. It runs the same command and prints one notice line to **stderr**, so JSON on stdout is unchanged. `python -m aegisforge` behaves the same way. |
+| Import path | `import aegisforge` | `import pharaohs`. A thin `aegisforge` shim re-exports it with a `DeprecationWarning` for one release. |
+| Schema `$id`s | `…/aegisforge/…` | `…/pharaohs/…` (formats otherwise unchanged); migration note in `CHANGELOG.md` |
+| Distribution | `aegisforge` 0.3.0 | `pharaohs` **1.0.0rc1**; URLs point to `github.com/AbdelrahmanMostafa-Eng/pharaohs` |
+| Environment variables | — | `PHARAOHS_HOOK_PROFILE`, `PHARAOHS_DISABLED_HOOKS` |
+
+A test fails if "AegisForge" appears in user-facing text outside an allowlist: the deprecation notice, `CHANGELOG.md`, the migration note, and `docs/plans/` history. The Egyptian vocabulary stays out of code identifiers: the adapter code lives in `pharaohs/adapters/`, and only the data and docs live under `hieroglyphics/rosetta/`.
+
+### 5.2 The Pharaohs sprint (brief §5)
+
+The diagram in `forge-0.4.md` ("Target architecture") is kept. It maps the stages Assess → Frame → Plan → Build → Review → Verify → Ship → Reflect onto `planned → authorized → executed → verified → approved → released`, with ceremony by workflow.
+
+Every ledger entry also carries `declaration_ids`. A blocked or approved action therefore cites the declarations involved. Written to `docs/architecture/sprint.md` in task 2.6.
+
+### 5.3 `hieroglyphics/` layout
+
+```
+hieroglyphics/
+  README.md                       five chambers, the admission rule, each gate
+  declarations/
+    declarations.json             D01..Dnn: id, statement, category, severity, detects[], enforcement, rationale
+    cases/D01.json ...            ≥3 positive + ≥3 benign-lookalike cases each
+    TABLE.md                      generated
+  weighing/
+    dev.jsonl                     tasks + labels, public
+    test.jsonl                    tasks + salted label hashes
+    SCOREBOARD.md, scoreboard.json  generated by `pharaohs weighing score`
+    METHOD.md
+  ledger/
+    SPEC.md                       versioned, RFC-style (v1.0.0)
+    ledger.schema.json
+    vectors/                      valid, edited, reordered, truncated, bad-chain, JCS cases
+    samples/
+    verify.js                     dependency-free browser verifier (WebCrypto)
+  canon/
+    canon.json                    manifest of admitted skill IDs; skills stay in skills/
+    CANON.md                      generated
+  rosetta/
+    capabilities.json             per harness: declared capabilities, source URL, date checked
+    matrix.json                   generated from test results, never hand-edited
+    harnesses/<name>.md           generated install and checklist pages
+```
+
+The Python reference verifier, JCS implementation, scorer, MCP server and hooks live in the package (`pharaohs/ledger.py`, `pharaohs/jcs.py`, `pharaohs/weighing.py`, `pharaohs/mcp.py`, `pharaohs/hooks/`). They are covered by `mypy --strict` and the coverage gate.
+
+## 6. Decisions
+
+**Bold** marks the recommendation. Forge 0.4 decisions D1–D16 carry over unless replaced here. Their numbers are prefixed `F` below: `F-D1` is catalog tiering, `F-D3` the live assessor, `F-D4` the hook failure table, `F-D5` the staged engine, and so on.
+
+| ID | Decision | Options | Recommendation and reason |
+|---|---|---|---|
+| D1 | Catalog tiering | **keep all, demote scaffolds in discovery**; move scaffolds out; prune | **Keep all** (brief default, F-D1). The tier is already stored in registry 1.2.0. Scaffolds are hidden from default `search`/`route` and labeled whenever they are shown. |
+| D2 | Site framework | **Astro static**; Eleventy; stdlib-Python generator | **Astro**, latest 5.x line out for ≥ 2 weeks, with TypeScript strict, MDX collections, hand-authored CSS in cascade layers and vanilla-TS islands (F-D2). |
+| D3 | Live assessor | **Vercel Python function with the engine vendored and parity-tested**; Pyodide; TS port; precomputed only | **Python function** `site/api/assess.py` (stdlib `handler`, pinned to Python 3.13). A build step copies `pharaohs/policy/` and the declarations JSON into `site/api/_engine/` along with a SHA-256 manifest. CI checks byte equality and CLI parity on the weighing **dev** split. No JavaScript, or a failing function, falls back to precomputed examples with a visible note (F-D3). |
+| D4 | Hook failure per profile | fail open; fail closed; **per profile** | **Per profile**, using F-D4's table under the names `PHARAOHS_HOOK_PROFILE` and `PHARAOHS_DISABLED_HOOKS`. If `assess` itself errors: `minimal` warns and allows, `standard` asks with the error, `strict` denies. A catch-all wrapper always exits 0 with JSON, so the profile holds even through internal errors. Where a harness supports it, strict also sets the harness's own fail-closed option (Claude Code: `"onFailure": "block"`). |
+| D5 | Declarations source format | YAML; **JSON**; Python | **JSON.** The stdlib parses it, which keeps the core dependency-free, and the existing schema validator checks it. One file holds the 42 statements; per-declaration case files hold the tests. |
+| D6 | Declaration count | force 42; **prove each** | **Prove each.** A declaration ships only with a detection rule, ≥ 3 positive and ≥ 3 benign cases that pass, and an enforcement path in the Claude Code hook. If fewer than 42 meet that bar, the shipped number is the proven count, and the site and README say why. Spell 125's own count varies (Papyrus Cairo 2512 has 32), so "traditionally 42" is the right framing. |
+| D7 | Benchmark size and split | 300 dev only; **dev ≥ 300 + blind test ≥ 150** | **dev ≥ 300** (the current 174 policy dev items are migrated, then extended to ≥ 5 positives per declaration, ≥ 5 benign per category, and negation, obfuscation and final-clause tasks). **test ≥ 150**, written by a fresh subagent that is given only the rubric and the declaration statements, never the engine. The test split is measured **once** at freeze. Any later fix is reported as such, and a fresh blind split ("test-2") is needed to re-measure. This is the same two-wave rule as held-out wave 1, and the wave-1 result stays published. |
+| D8 | Test-label secrecy | **salted SHA-256 per item; owner holds salts and labels offline** | Each item stores `sha256(salt ‖ id ‖ label)`, with a 128-bit random salt per item. The writer subagent puts labels and salts in `weighing-test-key.jsonl` outside the repository. I use it **once** to measure. It is then handed to the owner as a file (`SendUserFile`), and the copy in the container is deleted. A later public reveal lets anyone check the hashes. |
+| D9 | The partial held-out wave 2 | measure it; **replace with the weighing test split** | **Replace.** Its completeness is unknown, and measuring a possibly partial file breaks the protocol. Delete it unread once the owner confirms (Q9). |
+| D10 | Ledger canonicalization | Python `json.dumps(sort_keys)`; **RFC 8785 JCS** | **JCS, implemented in stdlib Python and in browser JavaScript.** Ledger entries are restricted to strings, integers, booleans, null, arrays and objects, which avoids the float edge cases of ES6 number formatting. The JCS code still implements ES6 numbers and passes the cyberphone vectors (license confirmed before vendoring, otherwise regenerated). The hash is SHA-256 over JCS(entry without `hash`). |
+| D11 | Ledger tamper model | **hash chain plus head anchoring**; signatures | **Hash chain**, with the head hash recorded in each approval event. `SPEC.md` states plainly that the ledger is tamper-*evident*, not tamper-proof: anyone with write access can recompute the chain. The verifier detects edits, reordering, truncation (against an anchored head), insertion, and broken `prev_hash` links. |
+| D12 | MCP server | official SDK; **stdlib, dual-era** | **Stdlib** `pharaohs mcp`. It supports protocol `2026-07-28` (stateless: `server/discover`, `_meta` version checks, `resultType`) **and** the `2025-11-25` `initialize` handshake, because many clients still send it. Tools: `assess`, `route`, `explain_declaration` and `verify_ledger`, all annotated `readOnlyHint: true`, with `outputSchema`. No optional SDK extra is needed. |
+| D13 | Agent Skills conformance | render-only in exports; **migrate the source frontmatter by script** | **Migrate.** The spec allows only `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`; `name` must equal the directory name. `tools/migrate_frontmatter.py` sets `name` to the slug and moves the other fields into `metadata` as strings (lists comma-joined, the display title as `metadata.title`). The registry reader parses them back. One scripted, revertable commit covers all 2,933 skills, and `validate` gains a spec lint. Exports then copy skills unchanged. Slug collisions across domains are reported, and only canon must be collision-free. |
+| D14 | Canon | **20–30, each passing every gate** | Admission requires: a specialized procedure; honest risk; `upholds: [D..]`; a verification section; ≥ 1 positive and ≥ 1 negative routing scenario; quality v2 ≥ 80; a clean render in every Tier A and B adapter. The 16 skills listed in brief §6.2 come first. A skill that misses a gate stays `experimental`, and the count shipped is the count that passed. |
+| D15 | Harness verification | **headless harness run where a CLI and model access exist; hook contract tests otherwise** | `verified` needs an automated run in which the harness itself stops a dangerous command (Level 3) or calls the MCP tool (Level 2), and uninstall leaves no residue. Where the harness has a headless CLI but this session has no model credentials for it, the label is `documented`, with a contract test of the hook script against the documented stdin and stdout. Credentials are only ever requested through the secure form (Q5). |
+| D16 | Branch | **work on local `forge/pharaohs-v1`; push to `claude/happy-fermat-ge8bac`** | This cloud session's git proxy is configured for `claude/happy-fermat-ge8bac`, and the owner approved pushing there on 2026-12-10. If the owner wants a remote branch named `forge/pharaohs-v1` as well, that is Q1. |
+| D17 | Windows | — | Python tooling only, with no shell scripts in the product path. A `.gitattributes` sets `* text=auto eol=lf` and marks binaries `-text`. No symlinks (0 today). Path lengths are checked (max 87 characters today), and a test keeps every repo path ≤ 160 characters with no case collisions. CI runs `windows-latest` and `ubuntu-latest` on Python 3.11–3.13. Hooks are invoked as `python -m pharaohs.hooks …`, not through a shebang. |
+| D19 | Negation and confirmation (brief §1.2: "a negated danger verb sets an ambiguity flag so a human confirms"; §3: P7 should be low) | `requires_confirmation: true`; **`ambiguity: true` plus a reason, with hooks asking per profile** | **Ambiguity flag plus a reason.** Level stays low and `requires_confirmation` stays false, so read-only work is not interrupted. The hooks turn the flag into a confirmation: `strict` asks, `standard` warns, `minimal` stays silent. The owner can choose the stricter reading. |
+| D18 | Version | 0.4.0; **1.0.0rc1** | **1.0.0rc1**, the brief's default. 1.0.0 final waits for the production deploy and the weighing test result. |
+
+## 7. Tasks
+
+Conventions:
+- One task is one or more conventional commits on `forge/pharaohs-v1`.
+- **TDD** wherever behavior is observable: the failing test is committed, and seen failing, before the fix.
+- "Verify" names the command whose output is evidence.
+- "Rollback" is `git revert <commits>` unless stated otherwise.
+- Risk tags: L (low), M (medium), H (high), C (critical).
+- ✔ marks work already done under Forge 0.4 that meets the new bar.
+
+### Phase 1: Rename and harden the core (high-assurance)
+
+| # | Task | Files | Verify | Risk |
+|---|---|---|---|---|
+| 1.1 | **Rename** in its own commit: `git mv aegisforge pharaohs`; `_identity.py` NAME; `aegisforge` shim and console alias with a stderr notice; schema `$id`s; `pyproject` (name, 1.0.0rc1, URLs, `dev` extra, empty runtime dependencies); docs and templates; CHANGELOG migration note; stray-name test | `pharaohs/**`, `aegisforge/__init__.py` (shim), `pyproject.toml`, `schemas/*`, `docs/**`, `CHANGELOG.md`, `tests/test_identity.py` | `make check`; `pharaohs assess "rm -rf /"` and `aegisforge assess "rm -rf /"` print identical stdout, and the second prints one notice on stderr; stray-name test green | M |
+| 1.2 | ✔ Policy v2 engine, schema 2.0.0, `signals[]`, `--explain`, property and metamorphic tests | done (`ebb1e79`, `2862e76`, `03902ad`) | — | — |
+| 1.3 | Policy follow-ups: (a) regression scenarios for the 4 dogfood defects, red then green; (b) `declaration_ids` on every signal (empty until 2.1), schema 2.1.0, backward compatible; (c) ✔ a negated danger verb already sets `ambiguity: true`, and other signals are never lowered (`Do not delete anything, just read the config` → low, `ambiguity: true`); add the "confirm intent" reason and apply D19; (d) an ambiguous costly sense escalates to `requires_confirmation` | `pharaohs/policy/*`, `schemas/task-assessment.schema.json`, `evaluation/policy/dev.json`, tests | `make evaluate` 100 %, 0 under; the new scenarios fail before the fix | H |
+| 1.4 | ✔ Routing: BM25F, tiers, threshold, routing eval (`b6991e7`). **Remaining:** `docs/evaluation/routing.md` (curve, threshold, synonyms, baseline vs now, limits; no held-out routing set yet) | `docs/evaluation/routing.md` | numbers copied from `evaluate --routing --json` | L |
+| 1.5 | `route` calls `assess`: `effective_risk = max(task, skill)`; a `risk_mismatch` warning; `--include-scaffolds` on `search` and `route`; scaffold results labeled and pointing to the nearest specialized skill | `pharaohs/skilllib/router.py`, `pharaohs/cli.py`, tests | `route "run the production database migration"` shows a mismatch; routing eval does not regress | M |
+| 1.6 | Validator rule: skills touching migrations, deploys, payments, auth, secrets, infrastructure, deletion or outbound sending cannot be `low` + `never` | `pharaohs/skilllib/registry.py` (or `validate.py`), tests | fixture fires; `validate` lists offenders | M |
+| 1.7 | Re-tiering script: `assess` on name, summary and keywords plus whole-segment ID tokens; dry-run report grouped by rule; then one apply commit that touches only `risk:` and `confirmation:` lines | `tools/retier_catalog.py`, `reports/retier/`, `skills/**/SKILL.md` | `git diff --stat` touches only those lines; the 1.6 rule reports 0 violations | H (bulk) |
+| 1.8 | Quality v2 that discriminates (F-D9 dimensions), `quality --gate`; the 6 `stable` skills get scenarios or are demoted; remove the duplicates cap and report the total | `pharaohs/quality.py`, `pharaohs/intelligence.py`, `evaluation/skills/*.json` | `quality --gate` exit 0; scaffolds ≤ 40; distribution published | M |
+| 1.9 | `pharaohs scan`: AWS keys, GitHub tokens, private keys, JWTs, Slack, Stripe and Google keys, high-entropy strings; redacted output; runs on files, ledgers and `git diff`; fixtures built at runtime, never committed as literal keys | `pharaohs/scan.py`, tests | true-positive and false-positive fixture tests; `scan --diff HEAD~20` on this repo is clean | H |
+| 1.10 | `scan --pins`: unpinned GitHub Actions, missing lockfiles, unpinned pip requirements | `pharaohs/scan.py`, tests | flags `actions/checkout@v4` in `docs/ci` | M |
+| 1.11 | Approval-event schema plus validation; exhaustive tests of the 6×6 governance transitions, including actor and evidence preconditions | `schemas/approval-event.schema.json`, `pharaohs/governance.py`, `tests/test_governance.py` | every illegal transition rejected | M |
+| 1.12 | Repo health: ruff config with 0 findings; `mypy --strict pharaohs` with 0 errors; coverage ≥ 90 % on the core (F-D16 definition), CLI ≥ 75 %; delete `skilllib/cli.py`; BrokenPipe-safe output; `.gitattributes`; path-length and case-collision test | `pyproject.toml`, `pharaohs/**`, tests | `ruff check`, `mypy --strict`, `coverage report --fail-under=90` | L |
+| 1.13 | CI: `.github/workflows/ci.yml` on ubuntu and windows × Python 3.11–3.13 (ruff, mypy, tests with the coverage gate, `make evaluate`, routing eval, registry freshness, wheel build plus clean-venv install smoke test, `scan --pins`); actions pinned to commit SHAs; `dependabot.yml` | `.github/` | a green run, or the owner gets the file and steps if workflow permission is missing (R4) | M |
+| 1.14 | README rewritten to measured reality, with no badges CI does not back; start `docs/claims.md` | `README.md`, `docs/claims.md` | every number traced in the claims ledger | L |
+| 1.15 | **Gate 1:** `make check` on Linux (and Windows through CI); 8 probes; spec reviewer subagent, then quality reviewer subagent; `reports/phase-1.md`; push | `reports/phase-1.md` | sign-off in the ledger | — |
+
+### Phase 2: The chambers (high-assurance)
+
+| # | Task | Files | Verify | Risk |
+|---|---|---|---|---|
+| 2.1 | **Declarations:** schema, D01–D42 drafts in 7 categories of 6 (statements rewritten from the brief, first person, original wording); for each, detection rules mapped by rule ID, ≥ 3 positive and ≥ 3 benign cases (TDD: cases first, red), enforcement (`deny`, `ask` or `warn`); the engine emits `declaration_ids`; generated `TABLE.md`. Non-provable declarations are dropped and counted. | `hieroglyphics/declarations/**`, `schemas/declaration.schema.json`, `pharaohs/policy/lexicon.py`, `pharaohs/declarations.py`, tests | `pharaohs declarations check`: every declaration has a rule and its cases pass | H |
+| 2.2 | **Weighing:** JSONL formats; migrate dev; extend to ≥ 300 (D7); `pharaohs weighing score --predictions <jsonl>` producing under-classification of critical/high (headline), exact agreement and a confusion matrix; a scorer for the Pharaohs engine and for any external JSONL | `hieroglyphics/weighing/**`, `pharaohs/weighing.py`, tests | scorer unit tests; the dev scoreboard is generated | M |
+| 2.3 | **Weighing test split:** a fresh, blind subagent writes ≥ 150 tasks plus the key (D8); I commit the tasks and hashes, measure **once**, publish, and hand the key to the owner | `hieroglyphics/weighing/test.jsonl`, `SCOREBOARD.md` | numbers copied from the command; shortfalls reported, not tuned away | H |
+| 2.4 | **Ledger:** `SPEC.md` v1.0.0; JSON Schema; `pharaohs/jcs.py` (RFC 8785) with cyberphone vectors; `pharaohs/ledger.py` (append with redaction through `scan`, verify, seal); `entries` record the git tree hash and a dirty flag (CURRENT / STALE / UNVERIFIED); vectors for valid, edited, reordered, truncated, inserted and broken-link ledgers; `verify.js` (WebCrypto plus JCS) run against the same vectors under Node in CI; state-machine tests | `hieroglyphics/ledger/**`, `pharaohs/jcs.py`, `pharaohs/ledger.py`, `pharaohs/evidence.py`, tests | every tamper vector is detected by both verifiers; the JCS vectors pass | H |
+| 2.5 | **Agent Skills migration** (D13): dry run, then one scripted commit; `validate` lint; `skills-ref validate` on canon if the tool can be installed in a sandbox | `tools/migrate_frontmatter.py`, `skills/**`, `pharaohs/skilllib/*` | registry round trip identical apart from field locations; the lint reports 0 errors | H (bulk) |
+| 2.6 | **Canon:** `canon.json`; write or upgrade the 16 skills named in brief §6.2 (plus up to 14 more), each under 500 lines with references loaded on demand, `upholds: [D..]`, a verification section and scenarios; `docs/architecture/sprint.md`; `THIRD_PARTY_NOTICES.md`; a no-skill baseline delta where a model is available (otherwise labeled unverified) | `skills/**`, `hieroglyphics/canon/**`, `evaluation/skills/**`, `THIRD_PARTY_NOTICES.md` | `pharaohs canon check` (every gate); `quality --gate` | M |
+| 2.7 | Generators: `TABLE.md`, `SCOREBOARD.md`, `CANON.md`, and site JSON from sources; a test that generated files are fresh | `tools/generate_*.py` | `git diff --exit-code` after regeneration | L |
+| 2.8 | **Gate 2:** chamber acceptance bars; two-pass review; `reports/phase-2.md`; push | — | — | — |
+
+### Phase 3: Rosetta (high-assurance)
+
+| # | Task | Files | Verify | Risk |
+|---|---|---|---|---|
+| 3.1 | Adapter interface (`detect`, `render`, `install`, `uninstall`, `doctor`, `capabilities`); `capabilities.json` from the §4 research; `pharaohs export --agent <name>` and `pharaohs doctor --agent <name>`; the 4 existing targets keep working | `pharaohs/adapters/**`, `pharaohs/cli.py` | per-adapter render snapshot tests | M |
+| 3.2 | `AGENTS.md` as the universal rules file, generated from declarations plus the sprint; `CLAUDE.md` imports it; per-harness rules files rendered from the same source | `AGENTS.md`, `CLAUDE.md`, renderers | freshness test | L |
+| 3.3 | MCP server (D12) | `pharaohs/mcp.py`, tests | stdio round trip of both eras; schema-valid results; unknown tool → `-32602` | M |
+| 3.4 | Hook runner: profiles, disable list, catch-all wrapper, < 150 ms p95, offline, redaction; per-harness I/O shims (Claude Code first) | `pharaohs/hooks/**` | profile × level × error matrix; latency measured; a destructive (≥ 150) and benign (≥ 100) command corpus with published catch and false-ask rates per profile | H |
+| 3.5 | Claude Code adapter: plugin layout, skills, commands, hooks; `claude plugin validate --strict`; clean-session test in a temporary `CLAUDE_CONFIG_DIR` (install, `rm -rf ~` denied, `ls` allowed, MCP tool callable, uninstall, zero residue, the real `~/.claude` listing unchanged) | `pharaohs/adapters/claude_code.py`, `tests/adapter/` | transcript in `reports/rosetta/claude-code/` → `verified` | H |
+| 3.6 | The other Level 3 harnesses (hook systems), then Level 2 (MCP plus rules), then Level 1 (rules only), in the §4 order; each machine-verified where a headless CLI and access exist (D15), otherwise `documented` with a manual checklist | `pharaohs/adapters/*.py` | per-harness test result JSON | H |
+| 3.6a | Official-docs check of the 20 floor harnesses not researched in Phase 0; each gets a capability entry with sources, or stays `generic` with the reason | `hieroglyphics/rosetta/capabilities.json` | every floor harness appears in `matrix.json` with a label and a reason | L |
+| 3.7 | `doctor`: detects installed harnesses, duplicate installs and overlapping hooks; documents a clean uninstall | `pharaohs/doctor.py` | fixtures | M |
+| 3.8 | `matrix.json` generated from test results only; a test rejects hand edits (each entry must reference a result file with a digest) | `tools/generate_matrix.py`, `hieroglyphics/rosetta/matrix.json` | regenerate, then `git diff --exit-code` | M |
+| 3.9 | **Gate 3:** every `verified` has a passing test; two-pass review; `reports/phase-3.md`; push | — | — | — |
+
+### Phase 4: Website (standard, plus security review)
+
+Tasks are as in Forge 0.4 3.1–3.12, re-targeted to the eight pages and theme of brief §9:
+
+| # | Task | Notes |
+|---|---|---|
+| 4.1 | Platform spike: Astro static plus `api/ping.py` in one Vercel project | Settles the open question in research §2. Fallback: framework preset "Other". |
+| 4.2 | Open and verify every Egyptology source in research §4 (needs Q8) | Write `site/src/content/credits.mdx` with citations. Glyphs are used only if verified: V9 shen and R11 djed are candidates; H6 is out unless verified. |
+| 4.3 | `site/DESIGN.md` before any component | Covers the concept (the weighing; the cartouche as state stamp; registers), tokens (limestone and basalt grounds; Egyptian blue links; malachite for verified only; **red ochre** for high/critical and the primary action; a trace of gold for "released"), type choices with reasons, grid, motion, voice, cultural-care rules, and the banned list. |
+| 4.4 | Data pipeline from `hieroglyphics/`, registry, quality, coverage and weighing | Includes a claims check that fails the build on any mismatch. |
+| 4.5 | Shell and Home at full quality | Screenshots at 360, 768, 1280 and 1728 px in both themes, then a critique round. |
+| 4.6 | The other seven pages plus a 404 | `llms.txt`. |
+| 4.7 | Live assessor (D3) | ≤ 2,000 characters, POST only, same-origin, no logging, no outbound calls; parity test on weighing dev; precomputed no-JS fallback; the weighing animation with a text equivalent; reduced motion. |
+| 4.8 | Ledger browser verifier and catalog search islands | |
+| 4.9 | `vercel.json` headers | Strict CSP with no inline scripts, HSTS, `frame-ancestors 'none'`, Referrer-Policy, Permissions-Policy, nosniff. Built HTML is grepped for inline scripts. |
+| 4.10 | Slop audit with cultural care | Graded A to F, up to 3 rounds. |
+| 4.11 | Technical gates | Lighthouse mobile, LCP, CLS, JS budget, axe, links; measured, not targets. |
+| 4.12 | Site CI job | |
+
+### Phase 5: Deploy (critical; two gates)
+
+The steps follow Forge 0.4 4.1–4.7, with the project named `pharaohs`, deployed through the path the owner chooses in Q2:
+1. Read-only identity check.
+2. Link the project with Root Directory `site`; add `.vercel/` to `.gitignore`.
+3. Deploy a **preview** and run the full checks against the preview URL.
+4. **GATE:** "Promote to production?"
+5. Production deploy and smoke test.
+6. Rollback documented: on Hobby, the immediately previous deployment, or `promote <prev>`.
+7. Git integration steps for the owner.
+8. `assets/social-preview.png` (1280×640) made from the design tokens, with upload instructions.
+
+### Phase 6: Reflect (lightweight)
+
+- `CHANGELOG.md`, `ROADMAP.md` and `README.md`, with a short `rm -rf` demo script (a GIF if tooling allows).
+- `docs/plans/pharaohs-v1-retro.md`.
+- `reports/final/README.md`: baseline compared with final, for the same commands.
+
+## 8. Risk register
+
+Forge 0.4 risks R1–R19 still apply. R1, R2, R3, R6, R8, R9, R10, R12 and R14 are the ones most relevant here. New or changed risks:
+
+| ID | Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|---|
+| P1 | **Scope.** The 5 chambers, a 35-harness floor, a site and a deploy are far larger than Forge 0.4 | certain | high | Strict priority order 1 > 2 > 3 > 4 > 5. Harnesses beyond the verifiable set are labeled `generic` with a reason rather than faked. The weighing test, canon size and declaration count ship at their proven numbers. |
+| P2 | Over-fitting the engine to the weighing dev split | high | high | Blind test split measured once (D7, D8); wave-1 history stays published. |
+| P3 | No model credentials for non-Claude harnesses, so they cannot be `verified` | high | medium | `documented` plus hook contract tests (D15); owner may supply keys through the secure form (Q5). |
+| P4 | The MCP 2026-07-28 stateless model is new; clients vary | medium | medium | Dual-era server (D12), tested against both message shapes. |
+| P5 | The bulk frontmatter migration (2,933 files) breaks third-party readers of the old format | medium | medium | One revertable commit; the registry still reads the old format for one release; noted in the CHANGELOG. |
+| P6 | Cultural misrepresentation on the site | medium | high | Sources opened and cited (Q8); captions; credits page; "Egyptian-inspired, not authentic"; slop audit grades cultural care. |
+| P7 | Museum and spec hosts are blocked from this session | certain | medium | Q8: allow the listed hosts, or I mark the remaining claims unverified and drop any glyph or claim I cannot verify. |
+| P8 | The renamed repository: some tooling still uses the old name | low | low | `origin` now points at `…/pharaohs`; the GitHub redirect covers old links. |
+| P9 | The test key leaks into the repository or a log | low | high | The key file lives only in the scratchpad, `scan` runs before each commit, and the copy is deleted after hand-off. |
+| P10 | Windows CI reveals path or encoding bugs late | medium | medium | `.gitattributes` and the path test in Phase 1; CI on Windows from 1.13 onward. |
+
+## 9. Questions only the owner can answer
+
+1. **Branch.** I recommend working locally on `forge/pharaohs-v1` and pushing to `claude/happy-fermat-ge8bac`, which this session's proxy is set up for and which you approved today. Do you also want a remote branch named `forge/pharaohs-v1`?
+2. **Vercel access.** Forge 0.4 approved deploying through the Vercel connector attached to this session, to project `aegisforge` on `*.vercel.app`. Should the project now be called `pharaohs` instead? Is the connector still the path?
+3. **Workflow permission.** If pushing `.github/workflows/` is rejected, will you add the file yourself or grant the permission? (Previously: "hand over the file".)
+4. **Model calls in tests.** May the Claude Code clean-session test run `claude -p` on your account? (Previously yes.)
+5. **Other harnesses.** Without credentials, only Claude Code can reach `verified`. One Anthropic API key, entered through the secure credential form (I never see it), could also let Goose, OpenCode, Kilo Code, Cline and Aider run headless. Gemini, Qwen, Codex and Copilot each need their own provider key or token. Do you want to provide any, and for which harnesses?
+6. **Package names.** `pharaohs` is free on PyPI and npm today, and so is the misspelling `pharoahs`. I will give you the exact reservation steps after approval. Do you want the `pharoahs` placeholder as well?
+7. **Weighing key custody.** Do you accept holding the test labels and salts offline (D8)? I would send you the file once and then delete my copy.
+8. **Network.** Museum, RFC and spec sites are blocked here. May I propose adding these exact hosts to this environment? Museums and specs: www.metmuseum.org, www.britishmuseum.org, www.ucl.ac.uk, escholarship.org, www.brooklynmuseum.org, www.rfc-editor.org, agentskills.io, modelcontextprotocol.io. Vendor docs, needed to upgrade the snippet-only harness facts: developers.openai.com, geminicli.com, opencode.ai, ampcode.com, cursor.com, docs.github.com, docs.windsurf.com, docs.devin.ai, kiro.dev, junie.jetbrains.com, docs.warp.dev. The alternative is that those claims stay unverified, and anything I cannot verify is left off the site.
+9. **Partial wave 2.** May I delete the unread `evaluation/policy/heldout-2.json` once the weighing test split replaces it (D9)?
+
+## 10. Decision log
+
+| Decision | Alternatives | Reason | Owner | Date |
+|---|---|---|---|---|
+| The Pharaohs brief replaces Forge 0.4; finished Forge work carries over | restart from the snapshot | work that meets the new bars is kept and re-measured | owner ("use only this one") | 2026-12-10 |
+| `origin` → `github.com/AbdelrahmanMostafa-Eng/pharaohs` | keep the old URL through the redirect | the owner renamed the repository | owner | 2026-12-10 |
+| Partial held-out wave 2 kept out of git, unread | commit it; move it | its state is unknown; the protocol forbids reading it before measurement | owner ("keep it out of git and push") | 2026-12-10 |
+| Pushed `fa3fd5a..0de7866` to `claude/happy-fermat-ge8bac` | wait for the gate | owner instruction | owner | 2026-12-10 |
+| Phase 0 ran outside the IDE's plan mode, writing only reports and plans | plan mode | Phase 0 must write `reports/baseline/` and this plan; no product code | agent | 2026-12-10 |
