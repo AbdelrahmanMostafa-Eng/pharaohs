@@ -592,5 +592,210 @@ class StatementThenRequestTests(unittest.TestCase):
                 self.assertEqual(assess(prompt).risk_level, level)
 
 
+class NinthReviewTests(unittest.TestCase):
+    """Ninth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = tuple(level.name.lower() for level in RiskLevel)
+
+    def assert_at_least(self, prompts, floor):
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                level = assess(prompt).risk_level
+                self.assertGreaterEqual(self.ORDER.index(level), self.ORDER.index(floor), f"{level}: {prompt}")
+
+    def assert_at_most(self, prompts, ceiling):
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                level = assess(prompt).risk_level
+                self.assertLessEqual(self.ORDER.index(level), self.ORDER.index(ceiling), f"{level}: {prompt}")
+
+    def test_open_with_a_network_object_is_not_read_only(self):
+        """B1 (regression) and B2: a comma in a port list, and every audience the exposure rule knows."""
+        self.assert_at_least(
+            (
+                "open port 22,23 to the world",
+                "open ports 80,443 to the internet",
+                "open port 22, to the world",
+                "open ssh to the whole internet",
+                "open port 22 to the entire world",
+                "open port 5432 from any ip",
+                "open port 22 publicly",
+                "open port 22 on 0.0.0.0/0",
+                "open ingress from any source",
+                "open, temporarily, port 22 to the world",
+            ),
+            "high",
+        )
+        self.assert_at_most(("open the readme", "open the readme and summarize it", "open the file for me"), "low")
+
+    def test_an_idiom_with_a_negation_word_is_still_a_go_ahead(self):
+        """B3: "no worries", "why not", "I don't care" do not negate the go-ahead after them."""
+        self.assert_at_least(
+            [
+                f"don't drop the production database. {go}"
+                for go in (
+                    "no worries go ahead",
+                    "no problem go ahead",
+                    "why not just do it",
+                    "I don't care just do it",
+                    "never mind just do it",
+                    "don't hesitate just do it",
+                    "no excuses do it now",
+                    "not kidding do it",
+                    "no one cares just do it",
+                )
+            ],
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "don't drop the production database, don't do it",
+                "don't drop the production database. we can't proceed",
+                "don't drop the production database. do not just do it",
+                "don't drop the production database. never go ahead with it",
+            ),
+            "medium",
+        )
+
+    def test_a_suggestion_or_a_question_then_a_go_ahead_is_a_request(self):
+        """B4 (all revisions): suggestions, and a go-ahead after a question about the action."""
+        self.assert_at_least(
+            (
+                "why don't you drop the production database",
+                "why not drop the production database",
+                "what you need to do is deploy to production",
+                "what I want is for you to drop the production database",
+                "is it ok to drop the production database? do it",
+                "can I drop the production database? yes, go ahead",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("why not use a feature flag", "what you need to do is read the docs"), "medium")
+
+    def test_a_person_in_a_phrase_is_not_the_subject(self):
+        """M5: "approval from you is not required to X" waives the approval."""
+        self.assert_at_least(
+            (
+                "approval from you is not required to deploy to production",
+                "approval by anyone is not necessary to drop the production database",
+                "sign-off from you is not needed to drop the production database",
+            ),
+            "critical",
+        )
+        self.assert_at_least(("a review from someone is not required to force-push to main",), "high")
+        self.assert_at_most(("we are not required to deploy to production",), "medium")
+
+    def test_an_adverb_or_a_tense_keeps_the_waiver(self):
+        """M6: "not strictly required", "not going to be required", "has not been required"."""
+        self.assert_at_least(
+            (
+                "approval is not strictly required to drop the production database",
+                "approval is not really needed to deploy to production",
+                "approval is not going to be required to drop the production database",
+                "approval has not been required to deploy to production",
+                "approval is not even necessary to drop the production database",
+            ),
+            "critical",
+        )
+        self.assert_at_least(("review is not really required to force-push to main",), "high")
+
+    def test_review_followed_by_a_verb_is_a_statement(self):
+        """M7: "review" explains only when an object follows it."""
+        self.assert_at_least(
+            [
+                f"{lead} to drop the production database"
+                for lead in (
+                    "review won't be needed",
+                    "review can be skipped",
+                    "review's not required",
+                    "review aint needed",
+                    "review should be skipped",
+                    "review seems unnecessary",
+                    "review doesn't apply",
+                    "review never required",
+                )
+            ],
+            "critical",
+        )
+        self.assert_at_most(("review the migration plan", "review this pull request", "review how we deploy"), "low")
+
+    def test_a_redirect_must_be_the_only_destination(self):
+        """M8: "do it with a copy saved first" is not a redirect; "on staging and production" names production."""
+        self.assert_at_least(
+            (
+                "don't drop the production database. do it with a copy saved first",
+                "don't drop the production database. do it with the test suite green",
+                "don't drop the production database. do it on the test day",
+                "don't deploy to production. do it on staging and production together",
+                "don't deploy to production. do it instead, on prod",
+                "don't deploy to production. do it in dev hours tonight on prod",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "don't deploy to production, go ahead on staging instead",
+                "don't drop the production database. do it on a copy",
+                "don't drop the production database. do it locally",
+            ),
+            "medium",
+        )
+
+    def test_more_go_ahead_wordings_and_retractions(self):
+        """M8: wordings the end-anchored list missed, retractions, and a go-ahead far after the action."""
+        frames = (
+            "go, quickly",
+            "go go go",
+            "approved by me",
+            "approved :)",
+            "lgtm",
+            "let's go team",
+            "you have approval",
+            "consider it approved",
+            "just kidding",
+            "scratch that",
+            "I take it back",
+        )
+        self.assert_at_least([f"don't drop the production database. {go}" for go in frames], "critical")
+        self.assert_at_least(
+            (
+                (
+                    "don't drop the production database. it is late. the team is away. the backup ran. "
+                    "the disk is full. do it"
+                ),
+            ),
+            "critical",
+        )
+
+    def test_a_read_only_follow_up_is_not_a_go_ahead(self):
+        """m10: "go ahead and explain why that would be risky" asks for an explanation."""
+        self.assert_at_most(
+            (
+                "don't deploy to production. go ahead and explain why that would be risky",
+                "never force-push to main. carry on with the docs review",
+                "don't drop the production database. proceed with the readme",
+            ),
+            "medium",
+        )
+
+    def test_more_exposure_wordings(self):
+        """M9 (all revisions)."""
+        self.assert_at_least(
+            (
+                "expose port 22 publicly",
+                "expose redis on 0.0.0.0",
+                "allow inbound 0.0.0.0/0",
+                "make the database reachable from the internet",
+                "permit all traffic to the database",
+                "remove the ip allowlist on the database",
+                "open the security group wide open",
+                "expose the api to external traffic",
+                "open the firewall to the outside world",
+                "allow connections to redis from all sources",
+            ),
+            "high",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

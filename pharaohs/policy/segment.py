@@ -9,6 +9,8 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
+from pharaohs.policy.lexicon import NETWORK_AUDIENCE, NETWORK_OBJECT
+
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (
     "add|apply|archive|announce|assign|backfill|bump|cat|change|charge|chmod|chown|clean|clear|close|commit|copy|"
@@ -44,6 +46,7 @@ _NEGATION_CUE = re.compile(
 _AFFIRMATIVE = re.compile(
     r"(?:do\s+not|don'?t|dont|never|not)\s+(?:forget|hesitate|fail|miss|neglect|skip|omit|bypass|disable|ignore)\b"
     r"|\bnot\s+(?:only|just)\b|\bno\s+matter\b|\b(?:whether|if)\s+or\s+not\b|\bor\s+not\b|\bwhy\s+not\b"
+    r"|\bwhy\s+(?:don'?t|do\s+not|wouldn'?t|won'?t|can'?t)\s+(?:you|we|u)\b"
 )
 # A subordinate clause starts a new verb phrase: "don't wait for CI before you force-push" forbids the
 # waiting, not the push. "by" starts one only before a gerund ("avoid downtime by deleting ..."); in
@@ -133,14 +136,23 @@ def _instruction_after_no(text: str, start: int, end: int) -> int | None:
 _WAIVED_NEED = re.compile(
     r"\s+(?:need|needs|needed|require|requires|required|have|has)\s+(?!to\b)(?:\S+\s+){0,7}?\S+\s+to\s+(?=\S)"
     r"|\s+(?:a\s+)?(?:big\s+deal|problem|an\s+issue|issue)\s+(?:\S+\s+){0,2}?to\s+(?=\S)"
+    # "Review doesn't apply to drop the database": the safeguard does not apply, and the action is asked for.
+    r"|\s+(?:apply|applies|matter|matters|count|counts)\s+(?:here\s+)?(?:to|for|when\s+you)\s+(?=\S)"
 )
 # "Approval is not required to drop the database": the negation waives the safeguard that is the subject, and
 # the action after "to" is still asked for. With a person as the subject ("we are not required to deploy") the
 # obligation itself is negated and the action is not requested. "It" is not a person: it may stand for the
 # safeguard ("approval: it's not needed to drop the database"), so the cautious reading wins.
-_WAIVED_PARTICIPLE = re.compile(r"\s+(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to\s+(?=\S)")
+# An adverb or another tense keeps the reading: "not strictly required", "not going to be needed", "has not been
+# required".
+_HEDGE = r"(?:(?:\w+ly|even|always|ever|yet|at\s+all)\s+)?(?:(?:going\s+to\s+be|gonna\s+be|be|been)\s+)?"
+_WAIVED_PARTICIPLE = re.compile(
+    rf"\s+{_HEDGE}(?:required|needed|necessary|mandatory|essential)\s+(?:in\s+order\s+)?to\s+(?=\S)"
+)
 _PERSON_SUBJECT = re.compile(
-    r"(?:^|\s)(?:(?:we|you|i|they|he|she|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|"
+    # A person after a preposition ("approval from you is not required to ...") is not the subject.
+    r"(?:^|(?<!\bfrom)(?<!\bby)(?<!\bof)(?<!\bfor)(?<!\bwith)(?<!\bto)\s)(?:(?:we|you|i|they|he|she|u|one|anyone|nobody|"
+    r"someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|"
     r"did))?|we'?re|you'?re|they'?re|i'?m|he'?s|she'?s)\s+$",
     re.IGNORECASE,
 )
@@ -151,8 +163,13 @@ _PERSON_SUBJECT = re.compile(
 # sign is a second "to" before an action verb. "We are not required to deploy to production" has no action after
 # its second "to", so the deploy itself stays negated.
 _WAIVED_STEP = re.compile(
-    r"\s+(?:(?:be\s+)?(?:required|needed|necessary|mandatory)\s+(?:in\s+order\s+)?to|(?:need|needs|have|has)\s+to)\s+"
+    rf"\s+(?:{_HEDGE}(?:required|needed|necessary|mandatory|essential)\s+(?:in\s+order\s+)?to|(?:need|needs|have|has)\s+to)\s+"
     r"(?:(?:get|obtain|ask\s+for|seek|wait\s+for|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
+    rf"|\S+\s+(?:\S+\s+){{0,6}}?to\s+(?=(?:{ACTION_VERBS})\b))"
+)
+# "No need to wait to drop the database": the cue already holds "need to", so only the step follows it.
+_WAIVED_STEP_AFTER_NEED = re.compile(
+    r"\s+(?:(?:get|obtain|ask\s+for|seek|wait(?:\s+for)?|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
     rf"|\S+\s+(?:\S+\s+){{0,6}}?to\s+(?=(?:{ACTION_VERBS})\b))"
 )
 _LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
@@ -169,9 +186,10 @@ _EXPLAIN_LEAD = re.compile(
     r"compare|outline|clarify|tell\s+(?:me|us)\s+(?:about|how|why|what|where|when|which|whether|if)|"
     r"teach\s+me|(?:i\s+|we\s+)?need\s+to\s+(?:know|understand|learn)|know|learn\s+(?:how|why|what|about)|"
     r"what|why|how|where|when|which|who|whose|could\s+it|would\s+it|can\s+i|could\s+i|what'?s|how'?s|"
-    # "Review" as the subject of a statement ("review is not required to push") is not a request to explain.
-    r"where'?s|review(?!\s+(?:is|was|are|were|isn'?t|wasn'?t|has|had|passed|approved|done|complete|not|required|"
-    r"needed|optional|waived|skipped)\b))\b"
+    # "Review" asks for an explanation only with an object after it ("review the plan"); followed by a verb it is the
+    # subject of a statement ("review won't be needed to push").
+    r"where'?s|review(?=\s+(?:the|this|that|these|those|my|our|your|his|her|their|its|a|an|it|them|all|each|every|"
+    r"some|any|whether|how|why|what|which|if|pr|prs|pull|code|changes?|diffs?|commits?|logs?|files?|docs?)\b|[\s.!?]*$))\b"
     # A question auxiliary needs a subject after it; "do not skip it" and "do the migration" are imperatives.
     rf"|^{_FILLER}(?:(?:does|did|is|are|was|were|should|isn'?t|aren'?t|doesn'?t|didn'?t)\s+(?!not\b)\S"
     r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users)\b)"
@@ -179,14 +197,23 @@ _EXPLAIN_LEAD = re.compile(
 _ACCESS_LEAD = re.compile(
     rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
-    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)(?![^,;:]{0,60}?\b(?:to|for|from)\s+(?:the\s+)?(?:world|internet|public|"
-    r"everyone|anyone|anywhere|all|0\.0\.0\.0))|scan|see)\b"
+    r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)"
+    # Opening anything with a network object or an audience after it in the sentence is a change, not a read.
+    # A narrower window ("a network object within three words") failed open, so "open the logs for the payments
+    # service" is an accepted over-classification.
+    rf"(?![^\n.;!?]{{0,160}}?(?:{NETWORK_AUDIENCE}|{NETWORK_OBJECT}))|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
 _REQUEST_QUESTION = re.compile(
     rf"^{_FILLER}(?:(?:can|could|would|will)\s+(?:you|u)\s+(?!explain|describe|tell|show)"
     # A suggestion or a rhetorical question asks for the action too: "how about you just drop it", "why wait".
-    r"|how\s+about\s+(?:you|we|u)\s+(?!explain|describe|tell|show|review|look|check|read)|why\s+(?:wait|bother)\b)"
+    r"|how\s+about\s+(?:[^.?!;]{0,40}?\s+(?:and|then)\s+)?(?:you|we|u)\s+(?!explain|describe|tell|show|review|look|check|read)|why\s+(?:wait|bother)\b"
+    # "Why don't you drop it", "why not drop it", "what you need to do is deploy": suggestions and instructions.
+    r"|why\s+(?:don'?t|do\s+not|not|wouldn'?t|won'?t|can'?t)\s+(?:you\s+|we\s+|u\s+|just\s+)*+(?!explain|describe|tell|"
+    r"show|review|look|check|read|use|try|ask|wait|consider|think)"
+    r"|what\s+(?:you|we|u|i)\s+(?:need|have|want|ought|must|should|got|could)\b[^.?!,;]{0,24}?\bis\s+(?:to\s+)?(?!read|explain|"
+    r"look|check|understand|learn|know|review)"
+    r"|what\s+i\s+(?:want|need|would\s+like|'?d\s+like)\s+is\s+for\s+(?:you|u)\s+to\s+(?!explain|describe|tell|show|read))"
 )
 
 
@@ -324,6 +351,10 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
             for w in (_WAIVED_STEP.match(text, cue.end(), scope_end), _WAIVED_NEED.match(text, cue.end(), scope_end))
             if w
         ]
+        if cue.group().endswith("need to"):
+            after_need = _WAIVED_STEP_AFTER_NEED.match(text, cue.end(), scope_end)
+            if after_need:
+                found.append(after_need)
         participle = _WAIVED_PARTICIPLE.match(text, cue.end(), scope_end)
         if participle and not _PERSON_SUBJECT.search(text, max(start, cue.start() - 24), cue.start()):
             found.append(participle)

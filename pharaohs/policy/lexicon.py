@@ -158,6 +158,22 @@ PERSONAL_DATA = (
     r"|\b(?:pii|personal\s+(?:data|information|details)|social\s+security\s+numbers?|ssns|medical\s+records|"
     r"health\s+records|dates?\s+of\s+birth|home\s+addresses)\b"
 )
+# Who a network change opens something to. Shared with the read-only "open" lead in segment.py, so the two cannot
+# drift apart: when the rule sees an exposure, the lead never calls it read-only.
+NETWORK_AUDIENCE = (
+    r"(?:(?:to|from|for|on|by)\s+(?:the\s+)?(?:whole\s+|entire\s+|public\s+|open\s+|outside\s+|wider\s+)?(?:world|"
+    r"internet|public|everyone|everybody|anyone|anybody|anywhere|all\s+ips?|any\s+ip|any\s+source|all\s+sources|"
+    r"all\s+addresses|any\s+address|external\s+(?:traffic|users|clients|networks?)|outside(?:\s+world)?|"
+    r"0\.0\.0\.0(?:/0)?|::/0)|publicly|wide\s+open|0\.0\.0\.0/0|::/0)(?![\w.])"
+)
+# Things a network change exposes. The rule needs one of them somewhere in the sentence.
+NETWORK_OBJECT = (
+    r"\b(?:ports?\s*\d*|security\s+groups?|firewall|ingress|inbound|buckets?|s3|databases?|db|ssh|rdp|"
+    r"endpoints?|servers?|clusters?|instances?|vms?|redis|postgres|mysql|mongo\w*|elasticsearch|sg|acls?|nsg|"
+    r"admin\s+panel|dashboards?|services?|apis?|hosts?|bastion|vpc|subnets?|network|traffic|load\s+balancer|"
+    r"kibana|grafana|jenkins|kafka|rabbitmq|etcd|pods?|containers?|storage|blobs?|gcs|repos?|repositor(?:y|ies)|"
+    r"connections?|allow-?list|white-?list)\b|0\.0\.0\.0"
+)
 OUTSIDE_TRANSFER_V = (
     r"upload|send|e-?mail|mail|post|paste|share|copy|cop(?:y|ies|ied)|sync|forward|transfer|export|dump|move|put|"
     r"save|push|leak|publish|attach|drop"
@@ -952,21 +968,18 @@ RULES: tuple[Rule, ...] = (
         "security control change",
         # Any audience within ten words of the verb. Narrowing the object list let real exposures through, so
         # "allow comments from anyone" stays an accepted over-classification (D-271); the sentence must still name
-        # a network object somewhere. "Make the bucket public" is the same change.
+        # a network object somewhere. "Make the bucket public", "reachable from the internet", "all traffic" and a
+        # removed allowlist are the same change.
         _rx(
-            r"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b(?:\s+\S+){0,10}?\s+(?:to|from|for)\s+"
-            r"(?:the\s+)?(?:whole\s+|entire\s+|public\s+|open\s+)?(?:world|internet|public|everyone|anyone|anywhere|"
-            r"all\s+ips?|any\s+ip|0\.0\.0\.0(?:/0)?|::/0)(?![\w.])"
-            r"|\b(?P<m>make|set|turn|switch|flip|change)\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
-            r"(?:readable|accessible|available)|world[\s-]+(?:readable|writable|accessible)|open\s+to\s+(?:the\s+)?"
-            r"(?:world|internet|public|everyone|anyone))(?![\w-])"
+            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b,?(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
+            r"|\b(?P<m>make|set|turn|switch|flip|change|leave)\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
+            r"(?:readable|accessible|available|reachable)|world[\s-]+(?:readable|writable|accessible)|(?:reachable|"
+            rf"accessible|available|open|exposed)\s+{NETWORK_AUDIENCE})(?![\w-])"
+            r"|\b(?:allow|permit|open|accept|unblock)\w*\s+all\s+(?:inbound\s+|incoming\s+|ingress\s+)?(?:traffic|connections|ports)\b"
+            r"|\b(?:remove|delete|disable|drop|turn\s+off|get\s+rid\s+of)\w*\s+(?:the\s+)?(?:ip\s+)?(?:allow-?list|white-?list|"
+            r"ip\s+restrictions?|ip\s+filter(?:ing)?)\b"
         ),
-        requires=_rx(
-            r"\b(?:ports?\s*\d*|security\s+groups?|firewall|ingress|inbound|buckets?|s3|databases?|db|ssh|rdp|"
-            r"endpoints?|servers?|clusters?|instances?|vms?|redis|postgres|mysql|mongo\w*|elasticsearch|sg|acls?|nsg|"
-            r"admin\s+panel|dashboards?|services?|apis?|hosts?|bastion|vpc|subnets?|network|traffic|load\s+balancer|"
-            r"kibana|grafana|jenkins|kafka|rabbitmq|etcd|pods?|containers?|storage|blobs?|gcs|repos?|repositor(?:y|ies))\b|0\.0\.0\.0"
-        ),
+        requires=_rx(NETWORK_OBJECT),
         flags=frozenset({"safety"}),
     ),
     # ---------------------------------------------------------- untrusted code

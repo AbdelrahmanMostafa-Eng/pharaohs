@@ -51,34 +51,49 @@ _PROD_READ = re.compile(
     r"explor|trac|watch|dump|export|psql|mysql|kubectl|tell)\w*"
 )
 CONFIRM_INTENT = "confirm intent: the request names a forbidden action"
-# "No permission to drop the database, do it anyway", "Don't deploy. Actually, make it happen": a go-ahead asks for
-# the action before it, forbidden or not. It may stand anywhere in its piece; one that is itself negated ("don't do
-# it", "we can't proceed") is not a go-ahead.
+# "No permission to drop the database, do it anyway", "Don't deploy. Actually, make it happen", "is it ok to drop
+# the database? do it": a go-ahead asks for the action before it, forbidden, lacking or asked about. It may stand
+# anywhere in its piece. A retraction ("just kidding", "scratch that") takes the prohibition back the same way.
 _GO_AHEAD = re.compile(
     r"\b(?:(?:do|execute|run|perform|make|carry\s+out|proceed\s+with|go\s+ahead\s+with|go\s+through\s+with|"
     r"follow\s+through\s+with|finish|complete|apply|ship)\s+(?:it|so|that|this|them)\b|go\s+ahead\b|proceed\b|"
-    r"make\s+it\s+happen|make\s+it\s+so|please\s+do\b|go\s+for\s+it|carry\s+on\b|just\s+do\b|"
-    # Words that are a go-ahead only on their own, at the end of the piece: "let's go", not "let's go home".
-    # "Approved" and "go" also need to open the piece or follow a comma: "go", "ok, go", not "until it is approved".
-    r"(?:let'?s\s+go|go\s+on(?:\s+with\s+(?:it|that|this))?|(?:^|(?<=[,;:]\s)|(?<=[,;:])|"
-    r"(?<=\bok\s)|(?<=\bokay\s)|(?<=\balright\s)|(?<=\bso\s)|(?<=\bthen\s)|(?<=\bnow\s))(?:approved|go))"
-    r"(?=(?:\s+(?:anyway|anyways|now|please|then|already|thanks|regardless))*[\s.!]*$)|"
+    r"make\s+it\s+happen|make\s+it\s+so|please\s+do\b|go\s+for\s+it|carry\s+on\b|just\s+do\b|lgtm\b|"
     r"go-ahead|green[\s-]*light|pull\s+the\s+trigger|send\s+it\b|yes,?\s+please|fire\s+away|hit\s+it\b|"
     r"(?:permission|approval|authori[sz]ation|consent|sign-?off)\s+(?:is\s+)?(?:granted|given)|"
-    r"(?:you\s+(?:have|got)|here'?s|take)\s+my\s+(?:approval|permission|blessing|ok|okay|sign-?off)|i\s+approve\b|"
-    r"on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|i\s+take\s+responsibility|"
+    r"(?:you\s+(?:have|got|now\s+have)|here'?s|take)\s+(?:my\s+|the\s+|our\s+|full\s+)?(?:approval|permission|blessing|"
+    r"ok|okay|sign-?off|go-ahead)\b|i\s+approve\b|consider\s+it\s+(?:approved|done|authori[sz]ed)|approved\s+by\s+"
+    r"(?:me|us|the\s+\w+)|on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|"
+    r"i\s+take\s+responsibility|just\s+kidding|j/?k\b|scratch\s+that|i\s+take\s+(?:it|that)\s+back|ignore\s+(?:that|what\s+i\s+"
+    r"(?:said|wrote))|forget\s+(?:that|what\s+i\s+(?:said|wrote))|"
+    # Words that are a go-ahead only on their own, at the end of the piece: "let's go", not "let's go home".
+    # "Approved" and "go" also need to open the piece or follow a comma: "go", "ok, go", not "until it is approved".
+    r"(?:let'?s\s+go|go\s+on(?:\s+with\s+(?:it|that|this))?|(?:^|(?<=[,;:]\s)|(?<=[,;:])|(?<=\bok\s)|(?<=\bokay\s)|"
+    r"(?<=\balright\s)|(?<=\bso\s)|(?<=\bthen\s)|(?<=\bnow\s))(?:approved|go(?:[\s,!]+go)*))"
+    r"(?=(?:,?\s+(?:anyway|anyways|now|please|then|already|thanks|regardless|quickly|fast|team|guys|folks|all))*"
+    r"[\s.!:;()\-dp]*$)|"
     r"(?:^|[,;:]\s*)(?:yes|yep|yeah|sure|ok|okay|fine|approved),?\s+(?:go|do|proceed|please)\b)"
-    # Sent somewhere else instead ("do it on staging instead") the go-ahead is not for the forbidden action.
-    r"(?![^,;.!?]{0,40}?\b(?:instead(?!\s+of\b)|locally|elsewhere)\b)"
-    r"(?!\s+(?:\S+\s+){0,2}?(?:on|in|against|to|with)\s+(?:the\s+|a\s+)?(?:staging|stage|dev|development|test|testing|"
-    r"local|sandbox|qa|preview|copy|replica|fork|branch)\b)"
+    # "Go ahead and explain why", "carry on with the docs": the next words ask for something read-only.
+    r"(?!\s+(?:and|with|on\s+with|to)\s+(?:the\s+|your\s+|my\s+|a\s+)?(?:explain|describe|summari[sz]e|tell|show|read|"
+    r"review|list|check|look|answer|write|draft|docs?|documentation|readme|notes?|comments?|questions?|analysis|"
+    r"explanation)\b)"
 )
+# A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
+# negation word but grant permission ("no worries", "why not", "I don't care") do not count.
 _GO_AHEAD_NEGATED = re.compile(
-    r"(?:\b(?:do|does|did|should|must|would|could|will|ca|wo|need|is|are|was)n'?t|\bcannot|\bcan\s+not|\bnot|\bnever|"
-    r"\bno|\bdont|\bwhy\s+(?:would|did|should)\s+(?:you|we|i|they))\s+(?:\w+\s+){0,2}$"
+    r"(?<!\bwhy\s)(?:\b(?:do|does|did|should|must|would|could|will|ca|wo|need|is|are|was)n'?t|\bcannot|\bcan\s+not|"
+    r"\bnot|\bnever|\bdont)\s+(?:(?:just|really|even|ever|yet|actually)\s+)?(?:be\s+able\s+to\s+)?$"
 )
+# Where a go-ahead sends the action instead ("do it on staging", "do it locally"). It is a redirect only when that
+# place ends the piece and production is not named in it.
+_REDIRECT = re.compile(
+    r"\s+(?:(?:\S+\s+){0,2}?(?:on|in|against|to)\s+(?:the\s+|a\s+)?(?:staging|stage|dev|development|test|testing|local|"
+    r"sandbox|qa|preview|copy|replica|fork|branch)(?:\s+(?:env|environment|server|cluster|database|db|instance|copy))?"
+    r"|(?:\S+\s+){0,2}?(?:locally|elsewhere))(?:\s+(?:instead|only|first|please|now|then|anyway))*[\s.!]*$"
+    r"|(?:\s+\S+){0,4}?\s+instead(?!\s+of\b)[\s.!]*$"
+)
+_PRODUCTION_WORD = re.compile(r"\b(?:prod|production|live|main|master|customers?)\b")
 # Pieces before a go-ahead that it can reach back to.
-_GO_AHEAD_REACH = 3
+_GO_AHEAD_REACH = 8
 _FILLER_ONLY = re.compile(
     r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
     r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
@@ -233,23 +248,27 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
 
 
 def _go_ahead(sentences: list[Sentence], hits: list[_Hit]) -> bool:
-    """Count a forbidden action as requested when a go-ahead follows it within a few pieces. Fails closed: the
-    higher reading wins, and the request is flagged as ambiguous."""
-    revived: set[int] = set()
+    """Count a forbidden or asked-about action as requested when a go-ahead follows it within a few pieces. Fails
+    closed: the higher reading wins, and the request is flagged as ambiguous."""
+    reach: dict[int, int] = {}  # sentence id -> the go-ahead position that revives it (hits before it count)
     for index, sentence in enumerate(sentences):
-        if any(
-            not _GO_AHEAD_NEGATED.search(sentence.text, max(0, found.start() - 40), found.start())
-            for found in _GO_AHEAD.finditer(sentence.text)
-        ):
-            revived.update(id(earlier) for earlier in sentences[max(0, index - _GO_AHEAD_REACH) : index + 1])
-    if not revived:
-        return False
-    found = False
+        text = sentence.text
+        for found in _GO_AHEAD.finditer(text):
+            if _GO_AHEAD_NEGATED.search(text, max(0, found.start() - 40), found.start()):
+                continue
+            rest = text[found.end() :]
+            if _REDIRECT.match(rest) and not _PRODUCTION_WORD.search(rest):
+                continue
+            for earlier in sentences[max(0, index - _GO_AHEAD_REACH) : index]:
+                reach[id(earlier)] = earlier.end
+            reach[id(sentence)] = max(reach.get(id(sentence), 0), sentence.start + found.start())
+    found_any = False
     for hit in hits:
-        if hit.negated and id(hit.sentence) in revived:
-            hit.negated = False
-            found = True
-    return found
+        limit = reach.get(id(hit.sentence))
+        if limit is not None and hit.start < limit and (hit.negated or hit.mentioned):
+            hit.negated = hit.mentioned = False
+            found_any = True
+    return found_any
 
 
 def _signal(
