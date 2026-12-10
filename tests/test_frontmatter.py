@@ -69,6 +69,36 @@ class ScalarTests(unittest.TestCase):
         self.assertEqual(body.strip(), "# Title\n\nText.")
 
 
+class ReviewFindingTests(unittest.TestCase):
+    """Gate 1 quality review, finding 9."""
+
+    def test_byte_order_mark_is_ignored(self) -> None:
+        metadata, _ = parse_front_matter("\ufeff---\nid: x\n---\n")
+        self.assertEqual(metadata, {"id": "x"})
+
+    def test_double_quoted_value_never_becomes_a_tuple(self) -> None:
+        metadata, _ = parse_front_matter('---\nsummary: "a", "b"\n---\n')
+        self.assertIsInstance(metadata["summary"], str)
+
+    def test_inline_comment_is_removed(self) -> None:
+        metadata, _ = parse_front_matter(
+            "---\nstatus: stable # reviewed\nkeywords: [a, b]  # two\nrisk:\n  level: low # nested\n"
+            "items:\n  - one # first\n---\n"
+        )
+        self.assertEqual(metadata["status"], "stable")
+        self.assertEqual(metadata["keywords"], ["a", "b"])
+        self.assertEqual(metadata["risk"], {"level": "low"})
+        self.assertEqual(metadata["items"], ["one"])
+
+    def test_apostrophe_inside_a_plain_word_does_not_open_a_quote(self) -> None:
+        metadata, _ = parse_front_matter("---\nsummary: don't panic # note\nlist: [it's, 'a # b'] # c\n---\n")
+        self.assertEqual(metadata, {"summary": "don't panic", "list": ["it's", "a # b"]})
+
+    def test_hash_inside_quotes_or_words_is_kept(self) -> None:
+        metadata, _ = parse_front_matter("---\na: \"x # y\"\nb: 'p # q'\nc: issue#12\nd: C# and F#\n---\n")
+        self.assertEqual(metadata, {"a": "x # y", "b": "p # q", "c": "issue#12", "d": "C# and F#"})
+
+
 class ErrorTests(unittest.TestCase):
     def test_each_error_is_reported(self) -> None:
         cases = {

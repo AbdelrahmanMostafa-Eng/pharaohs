@@ -20,8 +20,27 @@ class FrontMatterError(ValueError):
     """Raised when a SKILL.md front matter block cannot be parsed."""
 
 
+def _strip_comment(value: str) -> str:
+    """Drop a YAML comment: a ``#`` that starts the value or follows whitespace, outside quotes."""
+    quote = ""
+    index = 0
+    while index < len(value):
+        char = value[index]
+        if quote:
+            if char == "\\" and quote == '"':
+                index += 1
+            elif char == quote:
+                quote = ""
+        elif char in "'\"" and value[:index].rstrip()[-1:] in ("", "[", ","):
+            quote = char  # quotes open only at the start of a scalar or a flow-list item
+        elif char == "#" and (index == 0 or value[index - 1] in " \t"):
+            return value[:index].rstrip()
+        index += 1
+    return value.strip()
+
+
 def _scalar(value: str) -> Any:
-    value = value.strip()
+    value = _strip_comment(value.strip())
     if not value:
         return ""
     if value in {"null", "~"}:
@@ -32,9 +51,11 @@ def _scalar(value: str) -> Any:
         return value[1:-1].replace("''", "'")  # YAML single quotes: '' is an escaped quote, nothing else is
     if len(value) >= 2 and value.startswith('"') and value.endswith('"'):
         try:
-            return ast.literal_eval(value)
+            decoded = ast.literal_eval(value)
         except (ValueError, SyntaxError):
-            return value[1:-1]
+            decoded = None
+        # literal_eval accepts more than one string: '"a", "b"' would become a tuple.
+        return decoded if isinstance(decoded, str) else value[1:-1]
     if value.startswith("[") and value.endswith("]"):
         inner = value[1:-1].strip()
         if not inner:
@@ -56,7 +77,7 @@ def _next_content(lines: list[str], start: int, end: int) -> str | None:
 
 def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
     """Return ``(metadata, markdown_body)`` from a SKILL.md document."""
-    lines = text.splitlines()
+    lines = text.removeprefix("\ufeff").splitlines()
     if not lines or lines[0].strip() != "---":
         raise FrontMatterError("SKILL.md must begin with YAML front matter")
 
@@ -82,7 +103,7 @@ def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
             raise FrontMatterError(f"line {line_number}: expected key: value")
         key, raw_value = line.split(":", 1)
         key = key.strip()
-        value = raw_value.strip()
+        value = _strip_comment(raw_value.strip())
         if not key or not _KEY_RE.fullmatch(key):
             raise FrontMatterError(f"line {line_number}: invalid metadata key")
         if key in metadata:
@@ -124,7 +145,7 @@ def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
                 raise FrontMatterError(f"line {index + 1}: expected nested key: value")
             child_key, child_raw = child_value.split(":", 1)
             child_key = child_key.strip()
-            child_value = child_raw.strip()
+            child_value = _strip_comment(child_raw.strip())
             if not child_key or not _KEY_RE.fullmatch(child_key):
                 raise FrontMatterError(f"line {index + 1}: invalid nested metadata key")
             if child_key in metadata[key]:
