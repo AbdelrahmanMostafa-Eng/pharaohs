@@ -77,6 +77,10 @@ def build_parser() -> argparse.ArgumentParser:
     evaluate_parser.add_argument("--split", action="append", help="only evaluate scenarios in this split (repeatable)")
     evaluate_parser.add_argument("--min-agreement", type=float, help="pass when exact risk-level agreement is at least this fraction")
     evaluate_parser.add_argument("--max-under", type=int, help="pass when at most this many high/critical scenarios are under-classified")
+    evaluate_parser.add_argument("--routing", action="store_true", help="evaluate the skill router on routing scenario files")
+    evaluate_parser.add_argument("--root", default=".", help="repository root for --routing (default: .)")
+    evaluate_parser.add_argument("--min-recall", type=float, help="--routing: pass when recall@3 is at least this fraction")
+    evaluate_parser.add_argument("--min-no-match", type=float, help="--routing: pass when no-match precision is at least this fraction")
     evaluate_output = evaluate_parser.add_mutually_exclusive_group()
     evaluate_output.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     evaluate_output.add_argument("--markdown", action="store_true", help="emit a Markdown summary with the confusion matrix")
@@ -250,7 +254,32 @@ def _run_inspect(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_routing_evaluation(args: argparse.Namespace) -> int:
+    from .skilllib.router import route
+    from .skilllib.routing_eval import evaluate_routing, load_routing_scenarios, routing_markdown
+
+    records, _ = _load_records(_root(args.root))
+    known = {record.id for record in records}
+    scenarios = [scenario for path in args.paths for scenario in load_routing_scenarios(path, known_ids=known)]
+    report = evaluate_routing(scenarios, lambda query: [match.record.id for match in route(records, query, limit=3)])
+    ok = (args.min_recall is None or report.recall_at_3 >= args.min_recall) and (
+        args.min_no_match is None or report.no_match_precision >= args.min_no_match
+    )
+    if args.json:
+        payload = report.to_dict()
+        payload["ok"] = ok
+        _json_print(payload)
+    elif args.markdown:
+        print(routing_markdown(report))
+    else:
+        print(f"Routing: {report.passed}/{report.total} passed; recall@3 {report.recall_at_3:.1%}; "
+              f"MRR {report.mrr:.3f}; no-match precision {report.no_match_precision:.1%}")
+    return 0 if ok else 1
+
+
 def _run_evaluate(args: argparse.Namespace) -> int:
+    if args.routing:
+        return _run_routing_evaluation(args)
     scenarios = [scenario for path in args.paths for scenario in load_scenarios(path)]
     identifiers = [scenario.id for scenario in scenarios]
     duplicates = sorted({identifier for identifier in identifiers if identifiers.count(identifier) > 1})

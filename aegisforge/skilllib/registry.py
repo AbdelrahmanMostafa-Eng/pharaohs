@@ -36,7 +36,7 @@ VERSION_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$")
 REGISTRY_FILES = ("skills.json", "domains.json", "capabilities.json", "aliases.json")
 MANIFEST_FILE = "manifest.json"
 MANIFEST_SCHEMA_VERSION = "1.0.0"
-REGISTRY_SCHEMA_VERSION = "1.1.0"
+REGISTRY_SCHEMA_VERSION = "1.2.0"
 UNSAFE_BODY_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\b(?:curl|wget)[^\n|]*\|\s*(?:ba)?sh\b", "pipes downloaded content directly into a shell"),
     (r"\brm\s+-rf\s+/(?:\s|$)", "contains destructive root deletion"),
@@ -205,11 +205,22 @@ def discover(root: str | Path) -> tuple[list[SkillRecord], list[ValidationIssue]
     return records, issues
 
 
+def record_tier(record: SkillRecord) -> str:
+    """``authored`` or ``scaffold``. An explicit ``tier`` wins; otherwise ``quality.maturity: scaffold`` decides."""
+    explicit = record.metadata.get("tier")
+    if isinstance(explicit, str) and explicit:
+        return explicit
+    quality = record.metadata.get("quality")
+    maturity = quality.get("maturity") if isinstance(quality, dict) else None
+    return "scaffold" if maturity == "scaffold" else "authored"
+
+
 def registry_document(records: Iterable[SkillRecord]) -> dict[str, Any]:
     items = []
     for record in records:
         data = asdict(record)
         data.pop("metadata", None)
+        data["tier"] = record_tier(record)
         items.append(data)
     return {"schema_version": REGISTRY_SCHEMA_VERSION, "count": len(items), "skills": items}
 
@@ -307,7 +318,7 @@ def load_registry(root: str | Path) -> list[SkillRecord]:
     """Load a generated registry as records for fast search without a filesystem scan."""
     root = Path(root).resolve()
     payload = json.loads((root / "registry" / "skills.json").read_text(encoding="utf-8"))
-    if payload.get("schema_version") not in {"1.0.0", "1.1.0"}:
+    if payload.get("schema_version") not in {"1.0.0", "1.1.0", "1.2.0"}:
         raise ValueError("unsupported registry schema version")
     records: list[SkillRecord] = []
     for item in payload.get("skills", []):
@@ -317,6 +328,6 @@ def load_registry(root: str | Path) -> list[SkillRecord]:
             capabilities=tuple(item["capabilities"]), skill_type=item["skill_type"], keywords=tuple(item["keywords"]),
             inputs=tuple(item["inputs"]), outputs=tuple(item["outputs"]), risk_level=item["risk_level"],
             confirmation=item["confirmation"], compatible_harnesses=tuple(item["compatible_harnesses"]),
-            path=item["path"], metadata={},
+            path=item["path"], metadata={"tier": item["tier"]} if "tier" in item else {},
         ))
     return records

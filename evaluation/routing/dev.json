@@ -1,0 +1,562 @@
+{
+  "format": "aegisforge.routing-scenarios/v1",
+  "split": "dev",
+  "note": "A match query passes when any expected skill is in the top 3. A no-match query passes when route returns no confident match. Written before the BM25 router.",
+  "scenarios": [
+    {
+      "id": "R-001",
+      "query": "the checkout test fails randomly, find out why",
+      "expected": [
+        "software-engineering.systematic-debugging"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-002",
+      "query": "write a failing test first, then implement the parser",
+      "expected": [
+        "software-engineering.test-driven-development"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-003",
+      "query": "before you say it's done, prove it works",
+      "expected": [
+        "_core.verification-before-completion"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-004",
+      "query": "this request is vague, turn it into a clear task with acceptance criteria",
+      "expected": [
+        "_core.task-framing",
+        "core.task-intake"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-005",
+      "query": "I need confirmation before anything destructive runs",
+      "expected": [
+        "_core.safety-and-confirmation",
+        "core.human-approval"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-006",
+      "query": "summarize what the research says about remote work productivity, with sources",
+      "expected": [
+        "research-and-intelligence.evidence-synthesis"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-007",
+      "query": "how risky is this change and which controls do we need",
+      "expected": [
+        "core.risk-assessment"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-008",
+      "query": "keep an evidence log across agent handoffs",
+      "expected": [
+        "core.context-and-evidence"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-009",
+      "query": "design the service boundaries for the new billing system",
+      "expected": [
+        "engineering.architecture"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-010",
+      "query": "add a column and backfill it for 40M rows",
+      "expected": [
+        "engineering.data-migration"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-011",
+      "query": "break this design into small ordered implementation steps",
+      "expected": [
+        "engineering.implementation-planning"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-012",
+      "query": "which tests should we write for this API: unit, contract or e2e?",
+      "expected": [
+        "engineering.testing-strategy"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-013",
+      "query": "plan a playtest for the new level",
+      "expected": [
+        "gaming.create-playtest-plan"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-014",
+      "query": "set up a CI pipeline that lints, tests and deploys",
+      "expected": [
+        "operations.delivery-pipeline"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-015",
+      "query": "prod is down, help coordinate the incident",
+      "expected": [
+        "operations.incident-response"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-016",
+      "query": "is this ready to ship to production?",
+      "expected": [
+        "operations.production-readiness"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-017",
+      "query": "add tool permissions and evals to our LLM feature",
+      "expected": [
+        "platform.ai-system-engineering"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-018",
+      "query": "add tracing and alerts for the payments service",
+      "expected": [
+        "platform.observability"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-019",
+      "query": "define acceptance criteria for the signup flow",
+      "expected": [
+        "product.acceptance-and-ux"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-020",
+      "query": "validate whether users actually have this problem before we build anything",
+      "expected": [
+        "product.product-discovery"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-021",
+      "query": "evaluate this agent skill with reproducible scenarios",
+      "expected": [
+        "quality.agent-evaluation"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-022",
+      "query": "review this PR independently against the requirements",
+      "expected": [
+        "quality.independent-review"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-023",
+      "query": "check the page load budget and screen reader support",
+      "expected": [
+        "quality.performance-and-accessibility"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-024",
+      "query": "review our multi-tenant authorization for data leaks",
+      "expected": [
+        "security.identity-and-privacy"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-025",
+      "query": "audit our dependencies and lockfile for supply chain risk",
+      "expected": [
+        "security.secrets-and-supply-chain"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-026",
+      "query": "threat model the file upload feature",
+      "expected": [
+        "security.threat-modeling"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-027",
+      "query": "k8s rollout keeps failing health checks, debug it",
+      "expected": [
+        "software-engineering.systematic-debugging",
+        "operations.incident-response",
+        "platform.observability"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-028",
+      "query": "db schema change with zero downtime",
+      "expected": [
+        "engineering.data-migration"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-029",
+      "query": "TDD the new rate limiter",
+      "expected": [
+        "software-engineering.test-driven-development"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-030",
+      "query": "root cause this flaky spec",
+      "expected": [
+        "software-engineering.systematic-debugging"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-031",
+      "query": "red green refactor for the date utils",
+      "expected": [
+        "software-engineering.test-driven-development"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-032",
+      "query": "rotate the leaked API keys and look for other exposed secrets",
+      "expected": [
+        "security.secrets-and-supply-chain"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-033",
+      "query": "STRIDE analysis for the admin panel",
+      "expected": [
+        "security.threat-modeling"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-034",
+      "query": "sanity check the release: rollback plan, monitoring, runbook",
+      "expected": [
+        "operations.production-readiness"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-035",
+      "query": "github actions workflow for deploys",
+      "expected": [
+        "operations.delivery-pipeline"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-036",
+      "query": "SLOs and dashboards for the API",
+      "expected": [
+        "platform.observability"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-037",
+      "query": "mitigate the outage and keep a timeline for the postmortem",
+      "expected": [
+        "operations.incident-response"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-038",
+      "query": "RBAC and SSO review",
+      "expected": [
+        "security.identity-and-privacy"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-039",
+      "query": "prompt injection defenses for our agent's tools",
+      "expected": [
+        "platform.ai-system-engineering",
+        "security.threat-modeling"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-040",
+      "query": "turn the spec into tasks",
+      "expected": [
+        "engineering.implementation-planning"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-041",
+      "query": "is this claim actually supported by the evidence?",
+      "expected": [
+        "research-and-intelligence.evidence-synthesis"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-042",
+      "query": "WCAG audit of the checkout form",
+      "expected": [
+        "quality.performance-and-accessibility",
+        "product.acceptance-and-ux"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-043",
+      "query": "who has to approve this migration before it runs",
+      "expected": [
+        "core.human-approval",
+        "_core.safety-and-confirmation"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-044",
+      "query": "don't claim it's fixed until the tests actually pass",
+      "expected": [
+        "_core.verification-before-completion"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-045",
+      "query": "what problem are we solving and how will we measure success",
+      "expected": [
+        "product.product-discovery",
+        "core.task-intake",
+        "_core.task-framing"
+      ],
+      "tags": [
+        "match"
+      ]
+    },
+    {
+      "id": "R-N01",
+      "query": "hello",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N02",
+      "query": "thanks, that's all",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N03",
+      "query": "asdf qwerty zxcv",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N04",
+      "query": "ok",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N05",
+      "query": "lorem ipsum dolor sit amet",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N06",
+      "query": "what's 17 times 23",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N07",
+      "query": "tell me something",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N08",
+      "query": "yes",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N09",
+      "query": "hmm not sure",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N10",
+      "query": "good morning team",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N11",
+      "query": "can you help me?",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    },
+    {
+      "id": "R-N12",
+      "query": "123456",
+      "expected": [],
+      "tags": [
+        "no-match"
+      ]
+    }
+  ]
+}

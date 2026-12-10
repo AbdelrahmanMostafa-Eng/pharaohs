@@ -187,6 +187,24 @@ class SkillLibraryTests(unittest.TestCase):
             self.assertEqual(sorted(manifest["outputs"]), ["aliases.json", "capabilities.json", "domains.json", "skills.json"])
             self.assertNotIn("generated_at", manifest)  # deterministic output, no timestamps
 
+    def test_registry_round_trip_keeps_the_tier(self):
+        from aegisforge.skilllib.registry import load_registry, record_tier, write_registry
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for slug, extra in (("authored-skill", ""), ("scaffold-skill", "quality:\n  maturity: scaffold\n")):
+                path = root / "skills" / "testing" / slug / "SKILL.md"
+                path.parent.mkdir(parents=True)
+                text = VALID_SKILL.replace("test.example-skill", f"testing.{slug}").replace("example-skill", slug)
+                path.write_text(text.replace("\n---\n", "\n" + extra + "---\n", 1) if extra else text,
+                                encoding="utf-8")
+            records, issues = discover(root)
+            self.assertEqual({r.id: record_tier(r) for r in records},
+                             {"testing.authored-skill": "authored", "testing.scaffold-skill": "scaffold"})
+            write_registry(root, records)
+            loaded = {r.id: record_tier(r) for r in load_registry(root)}
+            self.assertEqual(loaded, {"testing.authored-skill": "authored", "testing.scaffold-skill": "scaffold"})
+
     def test_route_prefers_stable_low_risk_skill(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
