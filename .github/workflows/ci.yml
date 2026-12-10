@@ -50,8 +50,8 @@ jobs:
           python -m ruff check .
           python -m ruff format --check .
 
-      - name: Type check (mypy --strict)
-        run: python -m mypy --strict pharaohs
+      - name: Type check (mypy --strict on the package and tools/)
+        run: python -m mypy --strict pharaohs tools
 
       - name: Tests with the coverage gate (EncodingWarning is an error)
         run: |

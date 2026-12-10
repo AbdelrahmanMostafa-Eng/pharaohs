@@ -31,10 +31,11 @@ def main(argv: list[str] | None = None) -> int:
     print("| threshold | passed | recall@3 | MRR | no-match precision |")
     print("|---|---|---|---|---|")
     for threshold in THRESHOLDS:
-        report = evaluate_routing(
-            scenarios,
-            lambda query, t=threshold: [match.record.id for match in route(records, query, limit=3, threshold=t)],
-        )
+
+        def select(query: str, t: float = threshold) -> list[str]:
+            return [match.record.id for match in route(records, query, limit=3, threshold=t)]
+
+        report = evaluate_routing(scenarios, select)
         marker = " (current)" if threshold == CONFIDENCE_THRESHOLD else ""
         print(
             f"| {threshold:.3f}{marker} | {report.passed}/{report.total} | {report.recall_at_3:.1%} | "

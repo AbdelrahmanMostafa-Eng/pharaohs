@@ -25,6 +25,7 @@ import re
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import TypedDict
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -37,9 +38,21 @@ RISK_BLOCK = re.compile(
 )
 
 
-def _plan(root: Path) -> list[dict[str, object]]:
+class Risk(TypedDict):
+    level: str
+    confirmation: str
+
+
+# "from" is a keyword, so the functional form.
+Change = TypedDict(
+    "Change",
+    {"id": str, "path": str, "from": Risk, "to": Risk, "reasons": list[str], "rules": list[str]},
+)
+
+
+def _plan(root: Path) -> list[Change]:
     records, _ = discover(root)
-    changes = []
+    changes: list[Change] = []
     for record in sorted(records, key=lambda item: item.id):
         implied = understates_risk(record)
         if implied is None:
@@ -57,16 +70,16 @@ def _plan(root: Path) -> list[dict[str, object]]:
     return changes
 
 
-def _markdown(changes: list[dict[str, object]], applied: bool) -> str:
+def _markdown(changes: list[Change], applied: bool) -> str:
     by_reason: dict[str, list[str]] = defaultdict(list)
     by_rule: dict[str, int] = defaultdict(int)
     by_level: dict[str, int] = defaultdict(int)
     for change in changes:
-        for reason in change["reasons"]:  # type: ignore[union-attr]
+        for reason in change["reasons"]:
             by_reason[str(reason)].append(str(change["id"]))
-        for rule in change["rules"]:  # type: ignore[union-attr]
+        for rule in change["rules"]:
             by_rule[str(rule)] += 1
-        by_level[str(change["to"]["level"])] += 1  # type: ignore[index]
+        by_level[change["to"]["level"]] += 1
     lines = [
         "# Catalog re-tiering" + (" (applied)" if applied else " (dry run)"),
         "",
@@ -102,7 +115,7 @@ def _markdown(changes: list[dict[str, object]], applied: bool) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def _apply(root: Path, changes: list[dict[str, object]]) -> list[str]:
+def _apply(root: Path, changes: list[Change]) -> list[str]:
     """Edit every file, or none: return the problems that stopped the apply."""
     edits: list[tuple[Path, str]] = []
     problems: list[str] = []
@@ -118,7 +131,7 @@ def _apply(root: Path, changes: list[dict[str, object]]) -> list[str]:
         match = matches[0]
         target = change["to"]
         eol = match["eol"]
-        replacement = f"risk:{eol}  level: {target['level']}{eol}  confirmation: {target['confirmation']}"  # type: ignore[index]
+        replacement = f"risk:{eol}  level: {target['level']}{eol}  confirmation: {target['confirmation']}"
         edits.append((path, text[: match.start()] + replacement + text[match.end() :]))
     if problems:
         return problems
@@ -151,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
-def _write_report(report: Path, stem: str, changes: list[dict[str, object]], *, applied: bool) -> None:
+def _write_report(report: Path, stem: str, changes: list[Change], *, applied: bool) -> None:
     report.mkdir(parents=True, exist_ok=True)
     (report / f"{stem}.json").write_text(
         json.dumps({"total": len(changes), "changes": changes}, indent=2) + "\n", encoding="utf-8", newline="\n"
