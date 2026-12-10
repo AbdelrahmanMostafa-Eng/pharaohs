@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 238 scenarios: 238 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 248 scenarios: 248 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -90,6 +90,13 @@ Found by a third code-quality review of those fixes, each fixed test-first:
 - **Identity:** invisible characters (zero-width space, soft hyphen, byte-order mark) are dropped before names are compared, so they are neither a name nor a second person.
 - **Scanner, smaller:** tracked files with non-UTF-8 names are scanned; finding excerpts are escaped on output; a port and path (`host:443/pkg@1.2`) is not a password; mixed-case random pieces joined by `/` are no longer taken for words; git errors name the git command.
 - **Windows:** stdout is guarded against a closed reader only when it is a pipe, so an error writing to a console or a file is reported.
+
+Found by a fourth code-quality review, each fixed test-first:
+
+- **Policy (blocker):** the third-review rule read "to" before a verb as part of the negated phrase, so "no approval needed to drop the production database" and similar prompts fell to low. A waiver word ("needed", "required", ...) now ends the negated phrase at the next action verb, whatever words come between, and "to" no longer hides a later action. A property test checks 1,323 generated "no <safeguard> <waiver> <connector> <action>" prompts against the bare action; the reviewer's 6,714 prompts are now never rated below their level at `d2506b0`. "No reason to drop the production database" is now critical, the cautious reading. Scenarios D-213 to D-222.
+- **Identity:** Hangul fillers, the braille blank, variation selectors and other default-ignorable characters are dropped too, and a name needs a letter or digit.
+- **Speed:** prompts with many sentences were still quadratic (120 KB of "deploy. " took 8.7 s); they are linear now.
+- **Scanner:** a revision range is refused (it would read binary files from the wrong tree); a password that starts with digits and "/" is found again; a file replaced by a symbolic link is skipped, not missing; git settings can no longer shift line numbers.
 
 ## Unreleased - Ecosystem intelligence
 
