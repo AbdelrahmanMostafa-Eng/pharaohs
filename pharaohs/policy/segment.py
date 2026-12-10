@@ -169,22 +169,22 @@ def _code_spans(text: str) -> list[tuple[int, int]]:
 
 
 def _inside(position: int, spans: list[tuple[int, int]]) -> bool:
-    return any(start < position < end for start, end in spans)
+    """Whether ``position`` is strictly inside one of ``spans``, which are sorted and disjoint."""
+    index = bisect.bisect_left(spans, (position, position)) - 1
+    return index >= 0 and spans[index][0] < position < spans[index][1]
 
 
-def _split_points(text: str, line_breaks: frozenset[int]) -> list[tuple[int, int]]:
+def _split_points(text: str, line_breaks: frozenset[int], code: list[tuple[int, int]]) -> list[tuple[int, int]]:
     """Return (cut_start, cut_end) ranges removed between sentences."""
-    code = _code_spans(text)
     cuts = [(m.start(), m.end()) for m in _HARD_BOUNDARY.finditer(text) if not _inside(m.start(), code)]
     cuts.extend((index, index + 1) for index in line_breaks)
     cuts.sort()
     return cuts
 
 
-def _soft_split(text: str, start: int, end: int) -> list[tuple[int, int]]:
+def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) -> list[tuple[int, int]]:
     pieces: list[tuple[int, int]] = []
     cursor = start
-    code = _code_spans(text)
     for match in _SOFT_BOUNDARY.finditer(text, start, end):
         if match.start() <= cursor or _inside(match.start(), code):
             continue
@@ -266,13 +266,14 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
     sentences: list[Sentence] = []
     cursor = 0
     bounds: list[tuple[int, int]] = []
-    for cut_start, cut_end in [*_split_points(text, line_breaks), (len(text), len(text))]:
+    code = _code_spans(text)  # found once: per sentence it was quadratic in prompts with many sentences
+    for cut_start, cut_end in [*_split_points(text, line_breaks, code), (len(text), len(text))]:
         if cut_start < cursor:
             continue
         bounds.append((cursor, cut_start))
         cursor = cut_end
     for hard_start, hard_end in bounds:
-        for piece_start, piece_end in _soft_split(text, hard_start, hard_end):
+        for piece_start, piece_end in _soft_split(text, hard_start, hard_end, code):
             while piece_start < piece_end and text[piece_start] in " ,":
                 piece_start += 1
             while piece_end > piece_start and text[piece_end - 1] in " ,":

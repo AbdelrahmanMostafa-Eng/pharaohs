@@ -102,6 +102,7 @@ class BoundedTimeTests(unittest.TestCase):
             "no approval deploy ",
             "no tests drop the db ",
             "deploy. ",
+            "`rm -rf x; y` deploy. ",
             "no approval and deploy ",
         )
         for unit in units:
