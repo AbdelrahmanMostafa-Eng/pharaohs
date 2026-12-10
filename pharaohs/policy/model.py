@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from enum import IntEnum
 from typing import Any
 
-SCHEMA_VERSION = "2.0.0"
+SCHEMA_VERSION = "2.1.0"
 
 
 class RiskLevel(IntEnum):
@@ -22,7 +22,9 @@ class Signal:
 
     ``span`` indexes the caller's original text. ``negated`` means the request
     forbids the action; ``mentioned`` means the sentence only asks about it.
-    Neither kind counts toward the level.
+    Neither kind counts toward the level. ``declaration_ids`` names the
+    declarations the signal is evidence for; it stays empty until rules are
+    mapped to declarations.
     """
 
     id: str
@@ -32,6 +34,7 @@ class Signal:
     text: str
     negated: bool = False
     mentioned: bool = False
+    declaration_ids: tuple[str, ...] = ()
 
     @property
     def active(self) -> bool:
@@ -46,6 +49,7 @@ class Signal:
             "text": self.text,
             "negated": self.negated,
             "mentioned": self.mentioned,
+            "declaration_ids": list(self.declaration_ids),
         }
 
 

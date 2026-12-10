@@ -25,6 +25,13 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 - Renamed the package, the command and the documentation. The name lives in one constant, `pharaohs._identity.NAME`.
 - Version is `1.0.0rc1`. Added a `dev` extra (ruff, mypy, coverage); the runtime still has no dependencies.
 - Added tests that keep the old name out of user-facing files, check the alias command and imports, and load scenario files in both formats.
+- Assessment schema 2.1.0: every signal carries `declaration_ids` (empty until declarations are mapped). 2.0.0 documents still validate.
+
+### Fixed
+
+- Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
+- A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 210 scenarios: 210 pass, exact agreement 100%, 0 under-classified.
 
 ## Unreleased - Ecosystem intelligence
 
