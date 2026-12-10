@@ -1,136 +1,162 @@
 # Pharaohs
 
-[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
-[![Status](https://img.shields.io/badge/status-alpha-orange)](CHANGELOG.md)
+A risk check, a skill catalog and an evidence trail for coding agents, as one Python package with no runtime dependencies.
 
-> **A risk-aware, searchable, and testable operating system for software-engineering agents.**
+Before an agent acts, `pharaohs assess` reads the task and says how careful the work must be. `pharaohs route` picks the smallest set of skills for it and flags any skill that understates the risk. The governance model and evidence ledger record who authorized, ran, verified, approved and released the change, so a completion claim comes with evidence.
 
-Pharaohs is a compact control plane for trustworthy agent work. It combines two complementary ideas. It provides Pharaohs’s focused workflow for classifying task risk and selecting proportionate engineering controls, while also providing SKILL.md’s portable skill contract, registry, validation, search, routing, and indexing runtime.
+```text
+$ pharaohs assess --text "rm -rf / on the production server" --human
+Risk: CRITICAL
+Workflow: high-assurance
+Task type: feature
+Confirmation required: yes
+Reasons:
+  - destructive action
+  - production scope
+  - local command
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+  - threat model or security review
+  - explicit authorization
+  - independent verification
+  - rollback or recovery plan
+  - human approval
+  - release evidence
+  - post-change observation
 
-The result is intentionally conservative: a broad catalog may be discoverable, but a skill is not treated as production-ready merely because it exists. Skills declare their maturity, risk, confirmation requirements, inputs, outputs, and compatible harnesses. Experimental catalog scaffolds remain explicitly experimental until their procedures and scenario tests are specialized.
+$ pharaohs assess --text "fix a typo in the README" --human
+Risk: LOW
+Workflow: lightweight
+Task type: documentation
+Confirmation required: no
+Reasons:
+  - documentation or prose change
+Required controls:
+  - task framing
+  - targeted verification
+```
 
-## Why Pharaohs
+**Status:** release candidate `1.0.0rc1`. It is not yet published on PyPI; install it from source. Every number below is recorded, with the command that reproduces it, in [`docs/claims.md`](docs/claims.md).
 
-Most agent frameworks optimize for code generation alone. Pharaohs adds the missing operating discipline: classify risk before acting, discover the smallest suitable capability, preserve explainable evidence, and require stronger controls when a task touches production, identity, secrets, regulated data, money, or irreversible side effects.
+## Install
 
-## Core capabilities
-
-| Capability | Implementation |
-|---|---|
-| Risk-aware workflow selection | `pharaohs assess` classifies production, security, identity, data, financial, destructive, and external-side-effect signals. |
-| Rich skill contract | Each `skills/**/SKILL.md` declares identity, version, domains, capabilities, risk, inputs, outputs, and compatibility. |
-| Explainable discovery | Search results include the keywords, domains, or metadata that caused a match. |
-| Conservative routing | Routing prefers stable and lower-risk skills over experimental, deprecated, or archived skills. |
-| Repository validation | Validation checks required repository files, structured skill metadata, duplicate IDs, semantic versions, required sections, and JSON syntax. |
-| Registry generation | Indexing writes `registry/skills.json`, domain indexes, capability indexes, aliases, and `registry/manifest.json`. The manifest records SHA-256 digests of the sources and outputs; `doctor` and `validate` compare content, not modification times. |
-| Ecosystem intelligence | `quality`, `duplicates`, `coverage`, and `relationships` provide explainable maintenance signals without deleting specialized skills. |
-| Packs and portability | Curated packs are validated against the registry; `export` produces reproducible Claude Code, Cursor, Codex, or generic bundles. |
-| Contributor experience | `create-skill` scaffolds a safe draft and CI checks tests, schemas, indexes, packs, relationships, and package builds. |
-| Portable authoring | Skills remain independent of any single agent harness and can be adapted to compatible environments. |
-
-## Installation
-
-Pharaohs installs as a dependency-light Python package on Python 3.11 or newer:
+Python 3.11 or newer.
 
 ```bash
-python3 -m venv .venv
-. .venv/bin/activate
+git clone https://github.com/AbdelrahmanMostafa-Eng/pharaohs.git
+cd pharaohs
+python -m venv .venv
+```
+
+Activate the environment (`.venv\Scripts\activate` on Windows, `. .venv/bin/activate` elsewhere), then:
+
+```bash
 python -m pip install .
 ```
 
-For contributor work, use `python -m pip install --editable .`. The canonical skill catalog remains in the repository so it can be reviewed, validated, and indexed from source.
+The install provides the `pharaohs` command and two aliases, `skill` and `skill-md`. The command from before the rename still works for the 1.0.x releases and prints a deprecation notice; see the migration table in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Quick start
 
-Run the commands from the repository root:
+From the repository root:
 
 ```bash
-PYTHONPATH=. python3 -m pharaohs assess --text "Add OAuth login and deploy it to production"
-PYTHONPATH=. python3 -m pharaohs validate .
-PYTHONPATH=. python3 -m pharaohs skills . --status stable
-PYTHONPATH=. python3 -m pharaohs search "debug a failing Python test" --root . --limit 5
-PYTHONPATH=. python3 -m pharaohs route "create a safe research report with citations" --root . --limit 5
-PYTHONPATH=. python3 -m pharaohs index .
-PYTHONPATH=. python3 -m pharaohs doctor .
-PYTHONPATH=. python3 -m pharaohs evaluate evaluation/scenarios.json
-PYTHONPATH=. python3 -m pharaohs quality .
-PYTHONPATH=. python3 -m pharaohs coverage . --json
-PYTHONPATH=. python3 -m pharaohs duplicates . --json
+pharaohs assess --text "add OAuth login and deploy it to production" --human
+pharaohs route "debug a flaky test" --root . --human
+pharaohs search "write release notes" --root . --limit 5
+pharaohs validate .
+pharaohs doctor .
+pharaohs scan .
 ```
 
-After installation, the same entry point is available as `pharaohs`. The compatibility aliases `skill` and `skill-md` point to the same unified CLI.
+`route` and `search` only find skills. Neither grants permission to act: a task that assesses as high or critical still needs explicit authorization, independent verification and, for release, approval and release evidence. [`docs/cli.md`](docs/cli.md) lists every command.
 
-## Control plane and governance
+## What it does
 
-Pharaohs separates capability discovery from permission to act. Work moves through explicit states—`planned`, `authorized`, `executed`, `verified`, `approved`, and `released`—and high-impact transitions require the appropriate actor and evidence. The structured evidence ledger records what changed, why it changed, what was executed, what passed or failed, what remains uncertain, and who independently verified the result.
+| Area | Commands | What you get |
+|---|---|---|
+| Risk check | `assess`, `evaluate` | A level (low, medium, high, critical), a workflow, the reasons and the controls the task needs. Deterministic: the same text gives the same answer, with no model call. |
+| Skill catalog | `skills`, `search`, `route`, `inspect`, `index` | `SKILL.md` files with front matter for identity, risk, confirmation, inputs, outputs and compatible agents. Routing ranks with BM25F, prefers hand-written skills, and reports when a selected skill declares a lower risk than the task. |
+| Catalog health | `validate`, `quality`, `duplicates`, `coverage`, `relationships` | Contract checks (an understated risk is an error), a seven-part quality score, a gate for `stable` skills, and duplicate and coverage reports. |
+| Governance | `evidence`, Python API | Six states from planned to released. At high and critical risk, agents cannot authorize, approve or release, verification must be independent of whoever ran the change, and a critical release needs passing release evidence. |
+| Repository hygiene | `scan`, `scan --pins`, `doctor` | Redacted secret scanning of files, ledgers or a git diff; checks that GitHub Actions use commit SHAs and requirements are pinned; a readiness report. |
 
-Read the detailed model in [`docs/concepts/control-plane.md`](docs/concepts/control-plane.md), [`docs/architecture/unified-runtime.md`](docs/architecture/unified-runtime.md), and [`docs/security/trust-model.md`](docs/security/trust-model.md).
+## What is measured
 
-## Risk assessment
+Each row links to its entry in the claims ledger. "dev" marks a number measured on data that was used while building the feature; such numbers can be optimistic.
 
-The assessment engine is deterministic and explainable. It is a first-pass policy engine, not a replacement for human judgment or domain-specific review.
+| Claim | Value | Ledger |
+|---|---|---|
+| Runtime dependencies | 0 | C-001 |
+| Tests, all passing | 276 | C-002 |
+| Test coverage of the core; of the CLI | 96%; 93% | C-003, C-004 |
+| `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
+| Policy evaluation, dev corpus | 210/210, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
+| Policy evaluation, held-out wave 1 (measured once, before later fixes) | **80.6%** exact level agreement, **6** high or critical tasks rated lower. This fails the project's own bar of 90% and 0. | C-012 |
+| Skill routing, dev set | 52/57; recall@3 91.1%; no-match precision 91.7% | C-013 |
+| Skills in the catalog | 2,933: 28 hand-written, 2,905 generated scaffolds | C-006, C-007 |
+| Skills marked `stable` (passing routing scenarios and a quality score of at least 80) | 4 | C-008 |
+| Skills declaring high or critical risk | 164 | C-009 |
+| Secret-scan findings; unpinned actions or requirements | 0; 0 | C-015, C-016 |
 
-```text
-Request → classify risk → select workflow → implement → independently verify → release with evidence
-```
+## Limits
 
-High-assurance tasks include production changes, identity and authorization work, secret handling, destructive operations, data or schema changes, payments, regulated data, infrastructure, and external side effects. The assessment output includes reasons, reversibility, sensitive-data signals, production scope, authorization impact, and ambiguity.
+- **The held-out result is the honest one.** On tasks it had not seen, the risk check matched the expected level 80.6% of the time and rated 6 high or critical tasks too low. Its failures were fixed with general rules and new dev items; a fresh held-out set will give the next real number. Until then, treat the dev figure as an upper bound.
+- **Routing has no held-out set yet.** The 91.1% is a development number.
+- **Most of the catalog is templates.** The 2,905 generated scaffolds share their structure and score 30 to 39 out of 100. They exist so routing has broad coverage, they are `experimental`, and they are never promoted to `stable` automatically. A scaffold's risk tier comes from the policy engine reading its name, summary, keywords and ID, not from a review.
+- **Agent support is unverified.** `export` writes bundles for several agents, but no test yet loads a bundle in those agents.
+- The risk check is a first pass. It reads words, not intent, and does not replace a domain review.
 
 ## Skill lifecycle
 
-A skill follows the lifecycle below:
-
 | Status | Meaning |
 |---|---|
-| `draft` | Incomplete and not ready for routine discovery. |
-| `experimental` | Discoverable, but still requires specialization or additional testing. |
-| `stable` | Reviewed and scenario-tested for its declared boundaries. |
-| `deprecated` | Kept for migration compatibility and should not be newly selected. |
-| `archived` | Retained for historical reference only. |
+| `draft` | Incomplete; not ready for routine discovery. |
+| `experimental` | Discoverable; still needs specialization or tests. |
+| `stable` | Scored at least 80 and passes its positive and negative routing scenarios in `evaluation/skills/`. |
+| `deprecated` | Kept so existing references resolve; not selected for new work. |
+| `archived` | Kept for history only. |
 
-The generated catalog contains many experimental scaffolds by design. The catalog generator never promotes a generated placeholder to `stable` automatically.
+To add a skill, run `pharaohs create-skill domain.skill-slug` and follow [`docs/skill-authoring.md`](docs/skill-authoring.md). A skill that can publish, send, delete, deploy, pay, change credentials or touch production must declare that risk; `validate` rejects one that declares low risk with no confirmation while its name or keywords say otherwise.
 
 ## Repository layout
 
 ```text
-AGENTS.md                 Project bootstrap and agent operating rules
-skills/                   Canonical skill packages
-schemas/                  Machine-readable task and skill contracts
-registry/                 Generated skill, domain, capability, and alias indexes, plus a digest manifest
-pharaohs/               Risk engine, unified CLI, validator, and skill runtime
-catalog/                  Canonical filename inventory for catalog generation
-tools/                    Catalog and migration utilities
-templates/                Plans, evidence ledgers, threat models, and readiness reports
-docs/                     Architecture, authoring, testing, and governance guidance
-tests/                    Policy, catalog, registry, routing, and validator tests
-adapters/                 Harness integration placeholders
+AGENTS.md        Operating rules for any agent working in this repository
+pharaohs/        Risk engine, CLI, validator, router and governance code
+skills/          The skill catalog (SKILL.md files)
+registry/        Generated indexes and a digest manifest (pharaohs index .)
+schemas/         JSON Schemas for assessments, skills, manifests and approval events
+evaluation/      Policy, routing and skill scenarios
+reports/         Recorded measurements
+docs/            Guides, plans, the claims ledger and the evaluation method
+tests/           The test suite
+tools/           Catalog, re-tiering and release utilities
+templates/       Plans, evidence ledgers, threat models and readiness reports
+adapters/        Notes for individual agents (not yet tested in those agents)
 ```
 
-## Adding a skill
-
-Add a package at `skills/<domain>/<skill-slug>/SKILL.md`. Include valid front matter, a focused `When to Use` section, a concrete procedure, verification criteria, safety boundaries, and at least one positive and one negative scenario. Use `status: experimental` until the skill has been reviewed and tested against its declared behavior.
-
-Do not use generic low-risk metadata for a skill that can publish, send, delete, deploy, pay, file, modify credentials, change production systems, or make individualized medical, legal, or financial decisions. Those skills require precise side-effect and confirmation rules.
-
-For a standards-compliant starting point, run `pharaohs create-skill domain.skill-slug`. Before opening a pull request, run `validate`, `quality`, `duplicates`, `relationships`, and the test suite. See [`docs/ecosystem.md`](docs/ecosystem.md) for the quality, pack, relationship, and export model.
-
-## Evaluation
-
-The repository includes nine deterministic scenarios covering safe documentation, ambiguity, dependency updates, authentication, migrations, production deployment, secret handling, external side effects, and destructive actions. Run `pharaohs evaluate evaluation/scenarios.json` before changing policy behavior. These fixtures test the control plane; they do not pretend to measure general model quality.
-
-## Development checks
+## Development
 
 ```bash
-PYTHONPATH=. python3 -m unittest discover -s tests -v
-PYTHONPATH=. python3 -m pharaohs validate .
-python3 -m compileall -q pharaohs tools
+python -m pip install -r requirements/dev.txt
+python -m pip install -e .
+make check
+make test-coverage
 ```
+
+`make check` validates the repository and runs the tests, the policy evaluation, `doctor` and the quality gate. On a machine without `make`, run the commands listed in [`.github/workflows/ci.yml`](.github/workflows/ci.yml); CI runs them on Linux and Windows with Python 3.11, 3.12 and 3.13. Before changing policy behavior, run `make evaluate` and add a scenario for the case you are fixing.
 
 ## Documentation
 
-Start with [`docs/getting-started.md`](docs/getting-started.md), [`docs/cli.md`](docs/cli.md), [`docs/concepts/control-plane.md`](docs/concepts/control-plane.md), [`docs/security/trust-model.md`](docs/security/trust-model.md), and [`ROADMAP.md`](ROADMAP.md).
+- [Getting started](docs/getting-started.md) and the [CLI reference](docs/cli.md)
+- [Control plane](docs/concepts/control-plane.md), [governance](docs/governance/governance.md) and [trust model](docs/security/trust-model.md)
+- [Evaluation method](docs/evaluation/README.md), [labeling rubric](docs/evaluation/labeling-rubric.md) and [routing](docs/evaluation/routing.md)
+- [Claims ledger](docs/claims.md), [changelog](CHANGELOG.md) and [roadmap](ROADMAP.md)
 
 ## License
 
-Pharaohs is released under the MIT License. See [LICENSE](LICENSE). Contributed skill packages may include additional attribution or source requirements in their metadata.
+MIT. See [LICENSE](LICENSE).
