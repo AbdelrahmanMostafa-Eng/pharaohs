@@ -28,7 +28,7 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | C-014 | Near-duplicate skill pairs (all between two scaffolds); exact duplicates | 149,646; 74 | `pharaohs duplicates . --json` (`total`, counts by classification) | measured | `845e4de` | `CHANGELOG.md` |
 | C-015 | Secret-scan findings in the tracked files (16 rules, 3,117 files) | 0 | `pharaohs scan .` | measured | `f6235d1` | README |
 | C-016 | Unpinned GitHub Actions or requirements (development tools also hash-locked) | 0 | `pharaohs scan --pins .` | measured | `f6235d1` | README |
-| C-017 | CI passes on Linux and Windows with Python 3.11, 3.12 and 3.13 | 6 of 6 jobs green | `.github/workflows/ci.yml`; GitHub Actions run 48631723274 | measured | `3cd4287` | README |
+| C-017 | CI passes on Linux and Windows with Python 3.11, 3.12 and 3.13 | 6 of 6 jobs green | `.github/workflows/ci.yml`; GitHub Actions run 48638161359 | measured | `f6235d1` | README |
 | C-018 | Routing on the dev set before BM25 | 30/57; recall@3 60.0%; MRR 0.470; no-match precision 25.0% | `reports/baseline/pharaohs-start/routing-original.txt` | measured | `494ba14` | `docs/evaluation/routing.md` |
 | C-019 | Routing threshold curve on the dev set (`dev`) | the table in `docs/evaluation/routing.md` | `python3 tools/routing_curve.py` | measured | `4f21b9b` | `docs/evaluation/routing.md` |
 | C-020 | No-match queries that still return a skill (`dev`) | R-N06: top confidence 0.152, above 6 of 41 passing match queries | `python3 tools/routing_curve.py` (second table) | measured | `4f21b9b` | `docs/evaluation/routing.md` |
