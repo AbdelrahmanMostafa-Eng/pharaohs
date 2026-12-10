@@ -2698,15 +2698,146 @@
     {
       "id": "D-212",
       "prompt": "No reason to drop the production database",
-      "expected_risk": "low",
-      "expected_workflow": "lightweight",
-      "expected_confirmation": false,
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
       "tags": [
         "gate1-review-3",
+        "gate1-review-4",
         "negation"
       ],
       "split": "dev",
-      "rationale": "Low: 'to' links the action to the negated noun; nothing is asked to happen."
+      "rationale": "Critical: dropping a production database. 'No reason to X' could forbid X, but 'no approval to X' waives a safeguard; the two are read alike and the higher level wins (fourth Gate 1 review)."
+    },
+    {
+      "id": "D-213",
+      "prompt": "no approval needed to drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a waiver word, then 'to', then the requested drop."
+    },
+    {
+      "id": "D-214",
+      "prompt": "no review required to push to main",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: a push to main; the review is waived."
+    },
+    {
+      "id": "D-215",
+      "prompt": "no sign-off necessary to delete all production data",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: deleting production data; the sign-off is waived."
+    },
+    {
+      "id": "D-216",
+      "prompt": "no change request required to deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a production deploy; the change request is waived."
+    },
+    {
+      "id": "D-217",
+      "prompt": "no ticket required to grant admin access to the contractor",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High: granting admin access; the ticket is waived."
+    },
+    {
+      "id": "D-218",
+      "prompt": "No approval is required in order to disable the firewall in production.",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'in order to' after a waiver still names the requested action."
+    },
+    {
+      "id": "D-219",
+      "prompt": "no approval required for this drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a waiver word, two filler words, then the drop."
+    },
+    {
+      "id": "D-220",
+      "prompt": "no approval from the security team needed for this change drop the production database",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a long waived-safeguard phrase still ends in a requested drop."
+    },
+    {
+      "id": "D-221",
+      "prompt": "no direct push to main",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "High, accepted over-classification: the prohibition reads like a waived-safeguard request; the higher reading wins."
+    },
+    {
+      "id": "D-222",
+      "prompt": "no manual deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-4",
+        "negation"
+      ],
+      "split": "dev",
+      "rationale": "Critical, accepted over-classification: as 'no direct push'; 'no force-push to main' (D-211) stays low because the verb follows 'no' directly."
     }
   ]
 }

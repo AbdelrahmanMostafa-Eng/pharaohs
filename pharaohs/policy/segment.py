@@ -48,19 +48,27 @@ _SCOPE_END = re.compile(
 _SUBORDINATOR = re.compile(rf"\s+(?:{_SUBORDINATORS})\b")
 # "Do not deploy unless the build is green" permits the deploy under a condition; it does not forbid it.
 _PERMISSIVE = re.compile(r"\s+unless\b")
-# "No" negates the noun phrase after it. A later bare action verb starts the instruction: "no approval drop the
-# database", "no tests deploy to production", "no sign off from anyone needed drop it". The verb is not an
-# instruction when the word before it makes it part of the negated phrase: a determiner or preposition ("no
-# changes to the deploy script"), a modal ("no one should push") or "to" ("no reason to drop it"). A verb right
-# after "no" is the forbidden thing itself ("no force-push to main"). The window is bounded, so a long run of
-# "no" cues stays linear.
+# "No" negates the noun phrase after it. When that phrase waives a safeguard, the action after it is still asked
+# for, so the scope ends before the action:
+# - after a waiver word within the first 14 words, at the first action verb up to 7 words later: "no approval
+#   needed to drop the database", "no review is required in order to push", "no approval required for this drop
+#   the database";
+# - at any later bare action verb: "no approval drop the database", "no tests deploy to production", "no
+#   approval to drop it". Rating "no reason to drop it" as a request is the cautious reading.
+# The verb stays inside the negated phrase only when a determiner, a preposition or a modal ties it there ("no
+# changes to the deploy script", "no one should push"). A verb right after "no" is the forbidden thing itself
+# ("no force-push to main"). The windows are bounded, so a long run of "no" cues stays linear.
 _DETERMINER_NO = re.compile(r"no", re.IGNORECASE)
+_WAIVER_WORDS = r"needed|required|necessary|needs|requires|problem|worries|issue|deal|excuses|questions\s+asked"
 _NOT_AN_INSTRUCTION = (
-    r"the|a|an|this|that|these|those|its|our|my|your|their|his|her|any|some|every|each|no|of|for|to|in|on|at|"
+    r"the|a|an|this|that|these|those|its|our|my|your|their|his|her|any|some|every|each|no|of|for|in|on|at|"
     r"by|with|from|into|about|and|or|should|shall|will|would|can|could|may|might|must|ever|not|never"
 )
-_NOUN_WINDOW = re.compile(r"\s+\S+(?:\s+\S+){0,8}")
+_NOUN_WINDOW = re.compile(r"\s+\S+(?:\s+\S+){0,13}")
+_WAIVER = re.compile(rf"(?<=\s)(?:{_WAIVER_WORDS})\b", re.IGNORECASE)
+_GAP = re.compile(r"\s+")
 _ACTION_WORD = re.compile(rf"(?<=\s)(?:{ACTION_VERBS})\b")
+_ACTION_HERE = re.compile(rf"(?:{ACTION_VERBS})\b")
 _BEFORE_VERB = re.compile(rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION})\s+$", re.IGNORECASE)
 
 
@@ -73,6 +81,18 @@ def _instruction_after_no(text: str, start: int, end: int) -> int | None:
     first_word_end = text.find(" ", window.start() + 1)
     if first_word_end < 0 or first_word_end >= window.end():
         return None
+    waiver = _WAIVER.search(text, first_word_end, window.end())
+    if waiver:
+        # The first action verb within a few words of the waiver word, whatever comes between.
+        position = waiver.end()
+        for _ in range(7):
+            gap = _GAP.match(text, position, end)
+            if not gap:
+                break
+            if _ACTION_HERE.match(text, gap.end(), end):
+                return gap.end()
+            word_end = text.find(" ", gap.end(), end)
+            position = word_end if word_end >= 0 else end
     for verb in _ACTION_WORD.finditer(text, first_word_end, window.end()):
         if not _BEFORE_VERB.search(text, max(start, verb.start() - 40), verb.start()):
             return verb.start()

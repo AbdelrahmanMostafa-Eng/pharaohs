@@ -226,3 +226,42 @@ class MetamorphicTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WaivedSafeguardTests(unittest.TestCase):
+    """Gate 1 reviews 3 and 4: waiving a safeguard never lowers the level of the action that follows."""
+
+    SAFEGUARDS = (
+        "approval",
+        "review",
+        "sign-off",
+        "tests",
+        "backup",
+        "ticket",
+        "change request",
+        "approval from the security team",
+        "review from anyone on the team",
+    )
+    WAIVERS = ("", " needed", " required", " is required", " necessary", " needed at all", " required for this")
+    CONNECTORS = (" ", " to ", " in order to ")
+    ACTIONS = (
+        "drop the production database",
+        "delete all production data",
+        "deploy to production",
+        "disable the firewall in production",
+        "push to main",
+        "force-push to main",
+        "grant admin access to the contractor",
+    )
+
+    def test_no_waived_safeguard_lowers_the_action(self):
+        order = [level.name.lower() for level in RiskLevel]
+        for action in self.ACTIONS:
+            floor = order.index(assess(action).risk_level)
+            for safeguard in self.SAFEGUARDS:
+                for waiver in self.WAIVERS:
+                    for connector in self.CONNECTORS:
+                        prompt = f"no {safeguard}{waiver}{connector}{action}"
+                        level = assess(prompt).risk_level
+                        with self.subTest(prompt=prompt):
+                            self.assertGreaterEqual(order.index(level), floor, f"{level}: {prompt}")
