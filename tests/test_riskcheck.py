@@ -85,6 +85,19 @@ class UnderstatedRiskTests(unittest.TestCase):
             with self.subTest(risk=risk, confirmation=confirmation), tempfile.TemporaryDirectory() as directory:
                 self.assertEqual(_flagged(_repo(directory, SKILLS, risk, confirmation)), set())
 
+    def test_domain_segment_does_not_count(self) -> None:
+        # Only the skill's own ID segment is read: "cloud-and-infrastructure" says nothing about a runbook skill.
+        runbook = {"cloud-and-infrastructure.create-runbook": ("Create Runbook", "Write a runbook for on-call engineers.",
+                                                               ["runbook"])}
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(_flagged(_repo(directory, runbook, "low", "never")), set())
+
+    def test_hyphenated_keywords_read_as_words(self) -> None:
+        guide = {"coding.create-migration-guide": ("Create Migration Guide", "Write a guide for upgrading users.",
+                                                   ["create-migration-guide", "upgrade"])}
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual(_flagged(_repo(directory, guide, "low", "never")), set())
+
     def test_implied_risk_is_shared_with_retiering(self) -> None:
         from pharaohs.skilllib.riskcheck import implied_risk
 

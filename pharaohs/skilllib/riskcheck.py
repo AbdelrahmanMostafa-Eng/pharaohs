@@ -30,9 +30,12 @@ class ImpliedRisk:
 
 
 def skill_text(record: SkillRecord) -> str:
-    """The words a skill uses to say what it does, one sentence per source."""
-    id_words = " ".join(segment.replace("-", " ").replace("_", " ") for segment in record.id.split("."))
-    parts = [record.name, record.summary, ", ".join(record.keywords), id_words]
+    """The words a skill uses to say what it does, one sentence per source: name, summary, keywords, ID."""
+    # The skill's own ID segment only: the domain segment ("cloud-and-infrastructure") describes a group.
+    id_words = record.id.rsplit(".", 1)[-1].replace("-", " ").replace("_", " ")
+    # Keywords are tags, often hyphenated slugs ("create-migration-guide"): read them as words.
+    keywords = ", ".join(keyword.replace("-", " ").replace("_", " ") for keyword in record.keywords)
+    parts = [record.name, record.summary, keywords, id_words]
     return ". ".join(part.strip().rstrip(".") for part in parts if part.strip()) + "."
 
 

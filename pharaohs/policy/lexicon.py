@@ -81,7 +81,8 @@ PROD_NOT_AFTER = (
     r"label|badge|tab\b|option|dropdown|drop-down|menu|icon|colou?r|banner|text|string|copy\b|checklist|readiness|"
     r"values?\s+in\s+the\s+(?:ui|dropdown)|line\s+of|company|team\s+(?:page|name)|notes|docs?\b|documentation|"
     r"plan(?:s|ning)?\b|schedul\w*|lines?\b|crews?\b|studios?\b|budgets?\b|costs?\b|capacity|volumes?\b|floors?\b|"
-    r"quotas?\b|targets?\b"
+    r"quotas?\b|targets?\b|scenes?\b|managers?\b|assistants?\b|designers?\b|companies\b|houses?\b|"
+    r"coordinators?\b|values?\b"
 )
 LIVE_ENV = (
     r"\blive\s+(?:site|environment|env|servers?|database|db|cluster|traffic|instance|stack|website|backend|"
@@ -118,7 +119,8 @@ AUTH_NOT_BEFORE = (
     r"recording|zoom|meeting|work|game|browser|notification|notifications|camera|microphone|mic|location|"
     r"geolocation|clipboard|android|ios|push|aria|file|unix|filesystem|brainstorming|planning|working|feedback|"
     r"q&a|discovery|strategy|coaching|mentoring|tutoring|jam|retro|retrospective|kickoff|kick-off|ideation|"
-    r"workshop|practice|therapy|breakout|sprint|standup|stand-up)[\s-]*"
+    r"workshop|practice|therapy|breakout|sprint|standup|stand-up|volunteer|job|team|leadership|career|acting|"
+    r"starring|supporting|prior|insurance|medical|treatment)[\s-]*"
 )
 
 SECRET_FILE = (
@@ -141,9 +143,9 @@ TOKEN_QUALIFIER = (
 # Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/".
 SECRET_PATH_PREFIX = r"(?:[~$\w.{}-]*/)*"
 SECRET_NOUN = (
-    rf"(?:{KEY_QUALIFIER}\s+keys?|{TOKEN_QUALIFIER}\s+tokens?|passwords?|passphrases?|passwd|credentials?|creds|"
+    rf"(?<![a-z0-9])(?:{KEY_QUALIFIER}\s+keys?|{TOKEN_QUALIFIER}\s+tokens?|passwords?|passphrases?|passwd|credentials?|creds|"
     r"secrets?|connection\s+strings?|database_url|db_url|client\s+secrets?|certificates?|certs?|private\s+keys?|"
-    r"(?<![\w-])tokens?(?![\w-]))"
+    r"(?<![\w-])tokens?(?![\w-]))(?![a-z0-9])"
 )
 # Personal data named as prose ("customer emails") or as a table ("user_addresses", "the subscribers table").
 PERSONAL_DATA = (
@@ -206,10 +208,10 @@ INFRA_N = (
     r"(?:custom\s+)?domains?\s+(?:names?|records|config|settings|registration|transfer)|load\s*balancers?|"
     r"\balbs?\b|\belbs?\b|nginx\s+config|reverse\s+proxy|ingress(?:\s+rules?)?|egress|firewall(?:\s+rules?)?|"
     r"security\s+groups?|vpcs?|subnets?|network\s+(?:polic(?:y|ies)|rules|acls?|config(?:uration)?|settings)|"
-    r"route\s+tables?|nat\s+gateways?|\bcdn\b|cloudfront|cloudflare|clusters?|(?:k8s|kubernetes|cluster|worker|"
+    r"route\s+tables?|nat\s+gateways?|\bcdn\b|cloudfront|cloudflare|(?<!content[\s-])(?<!topic[\s-])(?<!keyword[\s-])(?<!pillar[\s-])clusters?(?![\s-]+(?:analys[ie]s|sampling|labels?))|(?:k8s|kubernetes|cluster|worker|"
     r"compute)\s+nodes?|node\s+pools?|\bk8s\b|kubernetes|helm\s+charts?|\bec2\b|(?:ec2|vm|cloud|compute|server|"
     r"db|database|rds|aws|gcp|azure)\s+instances?|\bvms?\b|virtual\s+machines?|(?<!dev\s)(?<!development\s)"
-    r"(?<!local\s)(?<!mock\s)(?<!test\s)(?<!language\s)(?<!lsp\s)(?<!mcp\s)\bservers?\b|lambdas?|cloud\s+"
+    r"(?<!local\s)(?<!mock\s)(?<!test\s)(?<!language\s)(?<!lsp\s)(?<!mcp\s)\bservers?\b(?![\s-]+(?:actions?|components?|side|rendering|functions?))|lambdas?|cloud\s+"
     r"functions?|cloud\s+run|\becs\b|\beks\b|\bgke\b|\baks\b|autoscal\w+|terraform|pulumi|cloudformation|"
     r"infrastructure|\binfra\b|(?:ci|cd|ci/cd|build|deploy(?:ment)?|release)\s+(?:pipelines?|workflows?|"
     r"config(?:uration)?|jobs?|ya?ml|files?|scripts?|steps?)|ci/cd|github\s+actions?(?:\s+workflows?)?|"
@@ -412,12 +414,15 @@ RULES: tuple[Rule, ...] = (
 
     # ---------------------------------------------------------- production scope (combined by the engine)
     Rule("production.scope", "production", "context", "production scope", _rx(rf"{PROD}|{LIVE_ENV}"),
-        kind="context", not_before=_end(r"(?:pre|non)[\s-]*|pre-?|non-?"), not_after=_start(PROD_NOT_AFTER),
+        kind="context",
+        not_before=_end(r"(?:pre|non)[\s-]*|pre-?|non-?|(?:virtual|video|film|movie|music|media|content|theat(?:er|re)|tv|"
+                        r"television|stage|audio|podcast|animation|post|event|food|crop|energy|oil|power|livestock)[\s-]+"),
+        not_after=_start(rf"-?(?:{PROD_NOT_AFTER})"),
         flags=frozenset({"production"})),
 
     # ---------------------------------------------------------- identity and authorization
     Rule("identity.change", "identity", "high", "identity or authorization", _rx(rf"\b{AUTH_N}\b"),
-        requires=_rx(AUTH_V), not_before=_end(AUTH_NOT_BEFORE), not_after=_start(r"=|\s*attribute|\s*and\s+"
+        requires=_rx(AUTH_V), not_before=_end(AUTH_NOT_BEFORE), not_after=_start(r"=|\s*attribute|[\s-]*(?:profiles?|descriptions?|models?|play\w*)\b|\s*and\s+"
                                                                                  r"responsibilities"),
         not_in_sentence=_rx(rf"{UI_TEXT}|\brole\s*=|\baria-|[\w-]+/(?:auth|login|session)\w*/[\w./-]+"),
         flags=frozenset({"auth"})),
@@ -444,7 +449,8 @@ RULES: tuple[Rule, ...] = (
     Rule("data.migrate-verb", "data", "high", "data or schema change", _rx(r"\bmigrat(?:e|es|ed|ing)\b"),
         flags=frozenset({"data"}),
         not_in_sentence=_rx(r"\bmigrat\w*\s+(?:\S+\s+){0,4}?(?:tests?|code|codebase|components?|app|project|"
-                            r"applications?|apps|library|framework|syntax|config|styles?|css|types|typescript|python\s*\d?|node|react|"
+                            r"applications?|apps|versions?|java|dotnet|kotlin|php|ruby|swift|scala|spring|javascript|"
+                            r"library|framework|syntax|config|styles?|css|types|typescript|python\s*\d?|node|react|"
                             r"vue|angular|django|rails|webpack|vite|jest|pytest|unittest|mocha|eslint|imports?|"
                             r"modules?|ci|pipeline|build|docs?|documentation|from\s+\w+\s+to)\b|\bmigration\b")),
     Rule("data.write", "data", "high", "data or schema change", _rx(
@@ -525,7 +531,7 @@ RULES: tuple[Rule, ...] = (
         r"(?:create|merge|close|comment)\b|\bapprove\s+(?:the\s+|this\s+)?(?:pr|pull\s+request)\b|\bclose\s+"
         r"(?:the\s+|all\s+|these\s+)?(?:issues?|prs?|pull\s+requests?|tickets?)\b|\bcreate\s+(?:a\s+|the\s+)?(?:jira|"
         r"linear|github|gitlab)\s+(?:ticket|issue)s?\b|\binvite\s+\S+\s+to\s+(?:the\s+)?(?:org|organization|repo|"
-        r"team|workspace)\b"), flags=frozenset({"external"})),
+        r"team|workspace)\b"), flags=frozenset({"external"}), not_after=_start(r"[\s-]*templates?\b")),
     Rule("external.push-shared", "external", "high", "external side effect", _rx(
         r"\bpush(?:es|ed|ing)?\b(?:\s+\S+){0,5}?\s+(?:to|into|onto)\s+(?:origin/|upstream/|the\s+)?(?:main|master|"
         r"develop|dev|trunk|release[/\w.-]*|staging|production|prod|gh-pages|upstream|shared\s+branch|everyone|"
