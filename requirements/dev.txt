@@ -1,5 +1,7 @@
-# Exact versions of the development tools CI runs. The runtime has no dependencies.
+# Exact versions of the development and build tools CI runs. The runtime has no dependencies.
+# CI builds with --no-build-isolation, so the setuptools pinned here is the one that builds the wheel.
 # Dependabot proposes updates; `pharaohs scan --pins` checks that every line stays pinned with ==.
 ruff==0.17.6
 mypy==2.4.1
 coverage==7.18.0
+setuptools==84.2.1
