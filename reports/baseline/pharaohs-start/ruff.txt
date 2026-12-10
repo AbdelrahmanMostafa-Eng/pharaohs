@@ -1,0 +1,7 @@
+ruff 0.16.9
+ 1	SIM103	[ ] needless-bool
+ 1	EXE001	[ ] shebang-not-executable
+ 1	RUF022	[*] unsorted-dunder-all
+Found 58 errors.
+[*] 42 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).
+[*] 42 fixable with the `--fix` option (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

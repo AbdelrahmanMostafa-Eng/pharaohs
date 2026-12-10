@@ -1,0 +1,3 @@
+Coverage.py, version 7.18.0 with C extension
+TOTAL                                  2204    446    822    137    77%
+TOTAL                                  1837    280    682    116    82%

@@ -1,0 +1,2 @@
+mypy 2.3.1 (compiled: yes)
+Found 20 errors in 7 files (checked 26 source files)

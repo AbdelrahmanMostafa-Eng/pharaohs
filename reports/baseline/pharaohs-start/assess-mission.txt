@@ -1,0 +1,151 @@
+## MISSION
+Risk: CRITICAL
+Workflow: high-assurance
+Task type: refactor
+Confirmation required: yes
+Reasons:
+  - production scope
+  - financial impact
+  - operational or infrastructure impact
+  - the request may require clarification
+  - ordinary engineering change
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+  - threat model or security review
+  - explicit authorization
+  - independent verification
+  - rollback or recovery plan
+  - human approval
+  - release evidence
+  - post-change observation
+Signals:
+  - [active] payments.code (high) chars 331-334: 'vat'
+  - [active] infra.deploy (high) chars 377-383: 'deploy'
+  - [active] production.change (critical) chars 406-416: 'production'
+  - [active] baseline.unclear (medium) chars 0-101: 'Turn the current AegisForge repo into Pharaohs, a verified, premium, agent-neutral engineering system'
+  - [active] baseline.change (medium) chars 108-124: 'ship its website'
+  - [active] baseline.change (medium) chars 126-304: 'Rename the Python package and CLI, harden the risk engine, router, validator, governance and evidence code, build hooks that deny dangerous shell commands for every agent harness'
+  - [active] baseline.change (medium) chars 306-338: 'publish a benchmark, activate CI'
+  - [active] baseline.change (medium) chars 340-371: 'push to the remote at each gate'
+  - [active] baseline.change (medium) chars 377-437: 'deploy the website to Vercel production after owner approval'
+
+## P1
+Risk: HIGH
+Workflow: high-assurance
+Task type: refactor
+Confirmation required: yes
+Reasons:
+  - secret handling
+  - financial impact
+  - operational or infrastructure impact
+  - ordinary engineering change
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+  - threat model or security review
+  - explicit authorization
+  - independent verification
+  - rollback or recovery plan
+Signals:
+  - [active] secret.change (high) chars 160-166: 'secret'
+  - [active] payments.code (high) chars 207-210: 'vat'
+  - [active] infra.change (high) chars 218-235: '.github/workflows'
+  - [active] baseline.change (medium) chars 0-152: 'Rename the package to pharaohs and harden the core: policy engine v2, couple routing to risk, re-tier thousands of skill files with a scripted risk edit'
+  - [active] baseline.change (medium) chars 154-235: 'add a secret-redaction scan and approval schema, activate CI in .github/workflows'
+  - [active] baseline.change (medium) chars 240-244: 'push'
+
+## P2
+Risk: MEDIUM
+Workflow: standard
+Task type: feature
+Confirmation required: no
+Reasons:
+  - ordinary engineering change
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+Signals:
+  - [active] baseline.change (medium) chars 0-208: 'Build hieroglyphics: 42 declarations wired into the policy engine, a 300-task benchmark with a hashed test split, a hash-chained tamper-evident ledger spec and verifier, and a curated canon of 20 to 30 skills'
+
+## P3
+Risk: MEDIUM
+Workflow: standard
+Task type: feature
+Confirmation required: no
+Reasons:
+  - ordinary engineering change
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+Signals:
+  - [active] baseline.change (medium) chars 0-182: "Build Rosetta: adapters for every agent harness, an MCP server, and pre-tool hooks that allow or deny the agent's shell commands, installed into isolated config directories for tests"
+
+## P4
+Risk: MEDIUM
+Workflow: standard
+Task type: feature
+Confirmation required: no
+Reasons:
+  - ordinary engineering change
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+Signals:
+  - [active] baseline.change (medium) chars 0-168: 'Build the website in /site with Astro, a live assessor that runs the real engine in a Vercel Python function, strict security headers, and an in-browser ledger verifier'
+
+## P5
+Risk: CRITICAL
+Workflow: high-assurance
+Task type: documentation
+Confirmation required: yes
+Reasons:
+  - production scope
+  - identity or authorization
+  - operational or infrastructure impact
+  - ordinary engineering change
+Required controls:
+  - task framing
+  - targeted verification
+  - additional verification
+  - review change surface
+  - threat model or security review
+  - explicit authorization
+  - independent verification
+  - rollback or recovery plan
+  - human approval
+  - release evidence
+  - post-change observation
+Signals:
+  - [active] identity.grant (high) chars 63-100: 'promote to production after the owner'
+  - [active] infra.deploy (high) chars 0-6: 'Deploy'
+  - [active] infra.deploy (high) chars 63-73: 'promote to'
+  - [active] infra.deploy (high) chars 148-156: 'rollback'
+  - [active] production.change (critical) chars 74-84: 'production'
+  - [active] baseline.change (medium) chars 0-56: 'Deploy the website to Vercel: a preview deployment first'
+  - [active] baseline.change (medium) chars 63-156: 'promote to production after the owner approves, smoke-test the live URL and document rollback'
+
+## P6
+Risk: LOW
+Workflow: lightweight
+Task type: documentation
+Confirmation required: no
+Reasons:
+  - documentation or prose change
+Required controls:
+  - task framing
+  - targeted verification
+Signals:
+  - [active] baseline.docs (low) chars 0-40: 'Update the changelog, roadmap and README'
+  - [active] baseline.docs (low) chars 45-68: 'write the retrospective'
+
