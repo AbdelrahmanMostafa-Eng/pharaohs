@@ -89,36 +89,96 @@ def identity(name: str | None) -> str:
     return normalized
 
 
-# Latin letters that look like another Latin letter: script mixing is not needed to fake a name with them.
+# Latin letters that look like another Latin letter: script mixing is not needed to fake a name with them. Letters
+# with a stroke or a bar have no decomposition, and small capitals are not folded by case folding.
 _LATIN_LOOKALIKES = str.maketrans(
-    {"\u0261": "g", "\u0251": "a", "\u0131": "i", "\u0269": "i", "\u0283": "s", "\u0237": "j", "\u0275": "o"}
+    {
+        "\u0261": "g",
+        "\u0251": "a",
+        "\u0131": "i",
+        "\u0269": "i",
+        "\u0283": "s",
+        "\u0237": "j",
+        "\u0275": "o",
+        "\u0142": "l",
+        "\u00f8": "o",
+        "\u0111": "d",
+        "\u0127": "h",
+        "\u0167": "t",
+        "\u0180": "b",
+        "\u0268": "i",
+        "\u01b6": "z",
+        "\u024d": "r",
+        "\u0249": "j",
+        "\u0247": "e",
+        "\u00f0": "d",
+        "\u0185": "b",
+        "\u1d00": "a",
+        "\u0299": "b",
+        "\u1d04": "c",
+        "\u1d05": "d",
+        "\u1d07": "e",
+        "\ua730": "f",
+        "\u0262": "g",
+        "\u029c": "h",
+        "\u026a": "i",
+        "\u1d0a": "j",
+        "\u1d0b": "k",
+        "\u029f": "l",
+        "\u1d0d": "m",
+        "\u0274": "n",
+        "\u1d0f": "o",
+        "\u1d18": "p",
+        "\u0280": "r",
+        "\ua731": "s",
+        "\u1d1b": "t",
+        "\u1d1c": "u",
+        "\u1d20": "v",
+        "\u1d21": "w",
+        "\u028f": "y",
+        "\u1d22": "z",
+    }
 )
 _DIGIT_RUN = re.compile(r"[0-9]+")
+
+
+def _generic_mark(char: str) -> bool:
+    """A mark from the blocks shared by every script (accents, tonos, diaeresis), not a script's own vowel sign."""
+    point = ord(char)
+    return (
+        0x0300 <= point <= 0x036F
+        or 0x1AB0 <= point <= 0x1AFF
+        or 0x1DC0 <= point <= 0x1DFF
+        or 0x20D0 <= point <= 0x20FF
+        or 0xFE20 <= point <= 0xFE2F
+    )
 
 
 def same_person(first: str | None, second: str | None) -> bool:
     """Whether two names may be one person, for the checks that need two different people.
 
     Fails closed: names are compared after ``identity`` with separators and punctuation removed, so "agent-1",
-    "agent 1", "agent_1" and "agent.1" are one person. An accent on a Latin letter is dropped ("agént-1" is
-    "agent-1"), a few Latin look-alikes fold to the letter they copy (U+0261 script g is "g"), and leading zeros do
-    not count ("agent-01" is "agent-1"). Marks on other scripts are kept, as they tell names apart (Hindi "कमल"
-    and "कमला" are two names). Two blank names are no person.
+    "agent 1", "agent_1" and "agent.1" are one person. Accents and other marks shared by every script are dropped
+    ("agént-1" is "agent-1", Greek "Αλίκη" is "ΑΛΙΚΗ", Russian "Пётр" is "Петр"), Latin letters with a stroke and
+    small capitals fold to the plain letter, and leading zeros of a number do not count ("agent-01" is "agent-1").
+    A script's own vowel signs are kept, as they tell names apart (Hindi "कमल" and "कमला" are two names). Distinct
+    names that differ only by an accent ("Peña" and "Pena") are treated as one person. Two blank names are no person.
     """
     a, b = (_comparable(name) for name in (first, second))
     return bool(a) and a == b
 
 
 def _comparable(name: str | None) -> str:
+    numbered = _DIGIT_RUN.sub(lambda run: run.group().lstrip("0") or "0", identity(name))
     kept: list[str] = []
-    for char in unicodedata.normalize("NFD", identity(name).translate(_LATIN_LOOKALIKES)):
+    for char in unicodedata.normalize("NFD", numbered.translate(_LATIN_LOOKALIKES)):
         group = unicodedata.category(char)[0]
         if group == "M":
-            if kept and not kept[-1].isascii():
-                kept.append(char)  # a mark on a letter of another script is part of the name
+            if kept and not kept[-1].isascii() and not _generic_mark(char):
+                kept.append(char)  # a script's own vowel sign is part of the name
         elif group in "LN":
             kept.append(char)
-    return _DIGIT_RUN.sub(lambda run: run.group().lstrip("0") or "0", "".join(kept))
+    return unicodedata.normalize("NFC", "".join(kept)).translate(_LATIN_LOOKALIKES)
 
 
 @dataclass(frozen=True)

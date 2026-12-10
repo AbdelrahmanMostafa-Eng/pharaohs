@@ -612,6 +612,20 @@ class IdentityTests(unittest.TestCase):
                 self.assertTrue(same_person("agent-1", other))
         self.assertFalse(same_person("agent-1", "agent-2"))
         self.assertFalse(same_person("agent-1", "agent-10"))
+        self.assertFalse(same_person("agent-1", "agent-0-1"))
+        # Ninth Gate 1 review, minor: stroke letters, small capitals, and accents in other alphabets.
+        for first, second in (
+            ("alice", "a\u0142ice"),
+            ("john", "j\u00f8hn"),
+            ("david", "\u0111avid"),
+            ("alice", "\u1d00lice"),
+            ("gina", "\u0262ina"),
+            ("ian", "\u026aan"),
+            ("\u0391\u03bb\u03af\u03ba\u03b7", "\u0391\u039b\u0399\u039a\u0397"),
+            ("\u041f\u0451\u0442\u0440", "\u041f\u0435\u0442\u0440"),
+        ):
+            with self.subTest(first=first, second=second):
+                self.assertTrue(same_person(first, second))
         # Marks on other scripts tell names apart.
         for first, second in (
             ("\u0915\u092e\u0932", "\u0915\u092e\u0932\u093e"),
