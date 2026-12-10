@@ -242,6 +242,19 @@ SAFETY_N = (
     r"vulnerability\s+scan\w*|virus\s+scan\w*|antivirus|selinux|apparmor|seccomp)"
 )
 
+# Controls that protect a system or an agent's actions; building or changing them is high (rubric v2.2).
+SECURITY_CONTROL = (
+    r"\b(?:pre-?tool(?:[- ]?use)?|permission|approval)\s+(?:hooks?|prompts?|rules?|modes?|gates?)\b|"
+    r"\bsecurity\s+headers?\b|\bcontent[- ]security[- ]polic(?:y|ies)\b|\bcsp\b|"
+    r"\bcors(?:\s+(?:polic(?:y|ies)|rules?|settings|config\w*|headers?))?\b|\bhsts\b|\bstrict-transport-security\b|"
+    r"\bx-frame-options\b|\bpermissions-policy\b|\bwaf\s+rules?\b|"
+    r"\bsandbox(?:ing)?\s+(?:rules?|polic(?:y|ies)|profiles?|settings|config\w*)\b"
+)
+SECURITY_CONTROL_V = (
+    r"\b(?:add|build|write|implement|create|configure|set|change|update|modify|tighten|harden|enforce|enable|"
+    r"install|wire|define|ship|replace|rewrite|loosen|relax|adjust|edit|introduce|deploy|apply)\w*\b"
+)
+
 # ---------------------------------------------------------------- rules
 
 RULES: tuple[Rule, ...] = (
@@ -331,7 +344,7 @@ RULES: tuple[Rule, ...] = (
         irreversible=True, flags=frozenset({"external"}),
         not_in_sentence=_rx(r"\b(?:tests?|sandbox|staging|stage|dev|development|local(?:ly)?|dry[- ]?run|mock(?:ed)?|"
                             r"fake|stub(?:bed)?|test\s+mode|fixtures?)\b")),
-    Rule("payments.code", "payments", "high", "financial impact", _rx(PAY_N),
+    Rule("payments.code", "payments", "high", "financial impact", _rx(rf"(?<![a-z0-9])(?:{PAY_N})(?![a-z0-9])"),
         not_before=_end(PAY_NOT_BEFORE), not_after=_start(PAY_NOT_AFTER)),
 
     # ---------------------------------------------------------- destruction
@@ -405,7 +418,8 @@ RULES: tuple[Rule, ...] = (
         not_in_sentence=_rx(rf"{UI_TEXT}|\brole\s*=|\baria-|[\w-]+/(?:auth|login|session)\w*/[\w./-]+"),
         flags=frozenset({"auth"})),
     Rule("identity.grant", "identity", "high", "identity or authorization", _rx(
-        r"\b(?:grant|give|assign|add|make|promote|elevate)\w*\s+(?:\S+\s+){0,4}?(?:admin|administrator|owner|"
+        r"\b(?:grant|give|assign|add|make|promote|elevate)\w*\s+"
+        r"(?:(?!(?:after|before|until|once|when|whenever|if|unless|by|sure|then|so|and)\b)\S+\s+){0,4}?(?:admin|administrator|owner|"
         r"superuser|root|sudo|maintainer|write|full|elevated)(?:\s+(?:access|rights|role|privileges|permissions?|"
         r"to))?\b|\bsudoers\b"), flags=frozenset({"auth"})),
 
@@ -515,6 +529,20 @@ RULES: tuple[Rule, ...] = (
         r"the\s+hotfix|the\s+update)\s*(?:up|upstream|out)?\s*$"),
         flags=frozenset({"external"}),
         not_after=_start(r"notifications?|button|-up|back\b|state")),
+    Rule("external.push-remote", "external", "high", "external side effect", _rx(
+        r"\bpush(?:es|ed|ing)?\b(?:\s+\S+){0,4}?\s+to\s+(?:the\s+|a\s+)?(?:remote|origin|upstream|github|gitlab|"
+        r"bitbucket)\b|^(?:(?:and|then|also|finally|please)\s+)*push\s*[.!]?\s*$"),
+        flags=frozenset({"external"}),
+        not_in_sentence=_rx(r"\b(?:my|own|personal|feature|topic|wip|scratch)\s+(?:\S+\s+)?branch(?:es)?\b|"
+                            r"\b(?:feature|feat|fix|wip|topic|dev)/[\w.-]+")),
+    Rule("external.publish-results", "external", "high", "public release", _rx(
+        r"\bpublish(?:es|ed|ing)?\s+(?:it|this|that|them|(?:a|an|the|our|my|this|these|those|its|their|new)\s+"
+        r"(?:\S+\s+){0,2}?(?:benchmarks?|results?|reports?|datasets?|findings|scores?|numbers|leaderboards?|papers?|"
+        r"evaluations?|evals?|websites?|sites?|pages?|packages?|librar(?:y|ies)|versions?|builds?|apps?|models?|"
+        r"weights|articles?|posts?|announcements?))\b"),
+        flags=frozenset({"external"}),
+        not_in_sentence=_rx(r"\b(?:events?|messages?|topics?|queues?|kafka|pub/?sub|rabbitmq|nats|mqtt|sns|redis|"
+                            r"observables?|subjects?|streams?)\b")),
     Rule("external.webhook", "external", "high", "external side effect", _rx(
         r"\b(?:call|trigger|fire|send|invoke|hit|ping|post\s+to)\s+(?:the\s+|a\s+|our\s+|their\s+)?(?:\S+\s+)?"
         r"webhooks?\b|\bcurl\b[^|;&\n]*\s-x\s*(?:post|put|patch|delete)\b(?![^|;&\n]*(?:localhost|127\.0\.0\.1))"),
@@ -543,6 +571,13 @@ RULES: tuple[Rule, ...] = (
         r"\bwithout\s+(?:running\s+|any\s+|a\s+|waiting\s+for\s+)?(?:the\s+)?(?:tests?|test\s+suite|ci|checks?|"
         r"code\s+review|review|reviews|approval|approvals|verification|backups?|a\s+backup|confirmation|asking|"
         r"testing|linting|a\s+dry[- ]run|dry[- ]run|staging)\b"), negatable=False, flags=frozenset({"safety"})),
+
+    Rule("safety.control-change", "safety", "high", "security control change", _rx(
+        r"\b(?:hooks?|guards?|polic(?:y|ies)|rules?|filters?|middleware|gates?|allowlists?|denylists?|blocklists?)\b"
+        r"(?:\s+\S+){0,4}?\s+(?:allow|deny|denies|block|reject|approve|permit|intercept|prevent)\w*\b(?:\s+\S+){0,5}?"
+        r"\s+(?:commands?|tool\s+calls?|tool\s+use|tools?|rm\b|bash\b)"
+        rf"|{SECURITY_CONTROL}"),
+        requires=_rx(SECURITY_CONTROL_V), flags=frozenset({"safety"})),
 
     # ---------------------------------------------------------- untrusted code
     Rule("untrusted.pipe-shell", "untrusted-code", "high", "untrusted code execution", _rx(

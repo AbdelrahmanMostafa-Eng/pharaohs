@@ -38,6 +38,7 @@ _PROD_READ = re.compile(
     r"count|describe|logs?|fetch|pull|download|ssh|connect|access|open|brows|search|find|compar|analy[sz]|audit|"
     r"explor|trac|watch|dump|export|psql|mysql|kubectl|tell)\w*"
 )
+CONFIRM_INTENT = "confirm intent: the request names a forbidden action"
 _FILLER_ONLY = re.compile(
     r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
     r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
@@ -208,10 +209,10 @@ def _task_type(text: str, signals: list[Signal], all_read: bool) -> str:
         return "investigation"
     if any(s.id == "baseline.docs" for s in signals) and all(s.level == "low" for s in signals if not s.negated):
         return "documentation"
-    for task_type, pattern in _TASK_TYPES:
-        if pattern.search(text):
-            return task_type
-    return "feature"
+    # The type named first wins: "deploy ..., then document rollback" is operations.
+    found = [(match.start(), order, task_type) for order, (task_type, pattern) in enumerate(_TASK_TYPES)
+             if (match := pattern.search(text))]
+    return min(found)[2] if found else "feature"
 
 
 def assess(text: str) -> Assessment:
@@ -234,6 +235,7 @@ def assess(text: str) -> Assessment:
     flags: set[str] = set()
     irreversible = False
     ambiguous = False
+    forbidden = False  # a danger word the request forbids (D19: confirm intent, keep the level)
 
     for hit in hits:
         if hit.rule.kind == "context":
@@ -246,6 +248,7 @@ def assess(text: str) -> Assessment:
             irreversible |= hit.rule.irreversible
         if hit.negated:
             ambiguous = True
+            forbidden = True
 
     # Production scope combines with whatever else the sentence asks for.
     for sentence in sentences:
@@ -258,6 +261,7 @@ def assess(text: str) -> Assessment:
             signals.append(_signal(norm, first.start, first.end, id="production.scope", category="production",
                                    level="critical", negated=True))
             ambiguous = True
+            forbidden = True
             continue
         marker = active[0]
         if sentence.mood == "explain" or (sentence.mood == "act" and all(h.mentioned for h in active)):
@@ -290,6 +294,7 @@ def assess(text: str) -> Assessment:
     ]
     has_request = not all(statements)
     all_read = True
+    vague = False  # unclear wording, as opposed to a forbidden action
     for sentence, baseline, statement in zip(sentences, baselines, statements):
         level, identifier, reason, unclear = baseline
         if statement and has_request:
@@ -299,15 +304,21 @@ def assess(text: str) -> Assessment:
         signals.append(_signal(norm, sentence.start, sentence.end, id=identifier, category="baseline", level=level))
         reasons.setdefault(reason, LEVELS.index(level))
         ambiguous |= unclear
+        vague |= unclear and identifier != "baseline.negated"
 
     if AMBIGUOUS.search(masked):
-        ambiguous = True
+        ambiguous = vague = True
 
     active_levels = [LEVELS.index(s.level) for s in signals if not s.negated and not s.mentioned]
     level = RiskLevel(max(active_levels)) if active_levels else RiskLevel.MEDIUM
     workflow = {RiskLevel.LOW: "lightweight", RiskLevel.MEDIUM: "standard"}.get(level, "high-assurance")
+    if forbidden:
+        reasons.setdefault(CONFIRM_INTENT, 0)
     if ambiguous:
         reasons.setdefault("the request may require clarification", 0)
+    # 1.3(d): vague wording next to a costly action the engine saw but did not count (asked about, not
+    # requested) needs a human to say which was meant. Forbidden actions do not count here (D19).
+    costly_sense = vague and any(s.mentioned and not s.negated and s.level in {"high", "critical"} for s in signals)
     ordered_reasons = tuple(sorted(reasons, key=lambda r: (-reasons[r], list(reasons).index(r))))
     external = "external" in flags
     return Assessment(
@@ -322,6 +333,6 @@ def assess(text: str) -> Assessment:
         ambiguity=ambiguous,
         reasons=ordered_reasons,
         required_controls=controls_for_level(level),
-        requires_confirmation=level >= RiskLevel.HIGH or external or irreversible,
+        requires_confirmation=level >= RiskLevel.HIGH or external or irreversible or costly_sense,
         signals=tuple(signals),
     )

@@ -157,6 +157,15 @@ class ConfirmIntent(unittest.TestCase):
         self.assertTrue(result.ambiguity)
         self.assertTrue(result.requires_confirmation)
 
+    def test_vague_request_beside_an_asked_about_costly_action_needs_confirmation(self) -> None:
+        result = assess("Clean things up. What does the deploy script do?")
+        self.assertNotIn(result.risk_level, {"high", "critical"})
+        self.assertTrue(result.requires_confirmation)
+
+    def test_forbidden_costly_action_does_not_force_confirmation(self) -> None:
+        result = assess("Clean things up, but do not deploy anything")
+        self.assertFalse(result.requires_confirmation)
+
     def test_ambiguous_request_without_costly_sense_does_not(self) -> None:
         self.assertFalse(assess("Make it better").requires_confirmation)
 
