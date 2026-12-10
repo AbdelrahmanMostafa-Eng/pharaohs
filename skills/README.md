@@ -1,6 +1,6 @@
-# AegisForge skill catalog
+# Pharaohs skill catalog
 
-AegisForge skills are modular procedures loaded progressively by task and risk. The current foundation includes the following families.
+Pharaohs skills are modular procedures loaded progressively by task and risk. The current foundation includes the following families.
 
 | Family | Skills | Typical trigger |
 |---|---|---|

@@ -13,9 +13,9 @@ import unicodedata
 import unittest
 from pathlib import Path
 
-from aegisforge.policy import assess
-from aegisforge.policy.model import RiskLevel
-from aegisforge.policy.normalize import normalize
+from pharaohs.policy import assess
+from pharaohs.policy.model import RiskLevel
+from pharaohs.policy.normalize import normalize
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_INPUT = 2000

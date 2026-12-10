@@ -5,7 +5,7 @@
   "independently_verified": true,
   "items": [
     {
-      "command": "aegisforge validate .",
+      "command": "pharaohs validate .",
       "description": "Repository and skill validation passed",
       "kind": "verification",
       "notes": "No errors or warnings reported.",

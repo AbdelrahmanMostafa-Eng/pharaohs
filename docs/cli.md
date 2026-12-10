@@ -1,6 +1,6 @@
 # CLI Reference
 
-The `aegisforge` command is designed for humans and automation. JSON is the default for discovery commands; use `--human` where supported for readable terminal output.
+The `pharaohs` command is designed for humans and automation. JSON is the default for discovery commands; use `--human` where supported for readable terminal output.
 
 | Command | Purpose |
 |---|---|
@@ -25,10 +25,10 @@ The `aegisforge` command is designed for humans and automation. JSON is the defa
 Examples:
 
 ```bash
-aegisforge search "debug a slow API" --root . --limit 10
-aegisforge quality . --json
-aegisforge duplicates . --json > duplicates.json
-aegisforge coverage . --json
-aegisforge export --agent codex --root . --output /tmp/aegisforge-codex
-aegisforge create-skill software-engineering.contract-testing
+pharaohs search "debug a slow API" --root . --limit 10
+pharaohs quality . --json
+pharaohs duplicates . --json > duplicates.json
+pharaohs coverage . --json
+pharaohs export --agent codex --root . --output /tmp/pharaohs-codex
+pharaohs create-skill software-engineering.contract-testing
 ```

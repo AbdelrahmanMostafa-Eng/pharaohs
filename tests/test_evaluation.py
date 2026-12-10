@@ -8,8 +8,8 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from aegisforge.cli import main
-from aegisforge.evaluation import (
+from pharaohs.cli import main
+from pharaohs.evaluation import (
     EvaluationScenario,
     confusion_markdown,
     evaluate_all,
@@ -34,7 +34,7 @@ def _scenario(identifier: str, prompt: str, risk: str, split: str = "dev") -> di
 
 
 def _v2(scenarios: list[dict[str, object]], split: str = "dev") -> dict[str, object]:
-    return {"format": "aegisforge.policy-scenarios/v2", "split": split, "scenarios": scenarios}
+    return {"format": "pharaohs.policy-scenarios/v2", "split": split, "scenarios": scenarios}
 
 
 class EvaluationTests(unittest.TestCase):

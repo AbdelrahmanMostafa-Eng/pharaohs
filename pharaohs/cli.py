@@ -11,6 +11,7 @@ import sys
 from typing import Any
 
 from . import __version__
+from ._identity import NAME
 from .catalog import discover_skills
 from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
@@ -28,10 +29,10 @@ import shutil
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="aegisforge",
+        prog=NAME,
         description="Risk-aware workflow assessment and searchable skill operations for software agents.",
     )
-    parser.add_argument("--version", action="version", version=f"aegisforge {__version__}")
+    parser.add_argument("--version", action="version", version=f"{NAME} {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     assess_parser = subparsers.add_parser("assess", help="classify a task and select a workflow")
@@ -320,12 +321,12 @@ def _run_doctor(args: argparse.Namespace) -> int:
     root = _root(args.path)
     checks: list[dict[str, Any]] = []
     checks.append({"name": "python", "ok": sys.version_info >= (3, 11), "detail": platform.python_version()})
-    checks.append({"name": "package-import", "ok": True, "detail": "aegisforge import succeeded"})
+    checks.append({"name": "package-import", "ok": True, "detail": f"{NAME} import succeeded"})
     findings = validate_repo(root)
     errors = [finding for finding in findings if finding.severity == "error"]
     warnings = [finding for finding in findings if finding.severity == "warning"]
     checks.append({"name": "repository-validation", "ok": not errors, "detail": f"{len(errors)} errors, {len(warnings)} warnings"})
-    checks.append({"name": "registry", "ok": registry_is_fresh(root), "detail": "fresh" if registry_is_fresh(root) else "missing or stale; run aegisforge index"})
+    checks.append({"name": "registry", "ok": registry_is_fresh(root), "detail": "fresh" if registry_is_fresh(root) else f"missing or stale; run {NAME} index"})
     for schema_file in sorted((root / "schemas").glob("*.json")):
         try:
             schema = load_schema(schema_file)

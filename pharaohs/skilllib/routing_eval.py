@@ -12,7 +12,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
-ROUTING_FORMAT = "aegisforge.routing-scenarios/v1"
+from .._identity import format_id, legacy_format_id
+
+ROUTING_FORMAT = format_id("routing-scenarios", "v1")
+ACCEPTED_ROUTING_FORMATS = frozenset({ROUTING_FORMAT, legacy_format_id("routing-scenarios", "v1")})
 TOP_K = 3
 
 
@@ -74,7 +77,7 @@ class RoutingReport:
 
 def load_routing_scenarios(path: str | Path, *, known_ids: set[str] | None = None) -> tuple[RoutingScenario, ...]:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(payload, dict) or payload.get("format") != ROUTING_FORMAT:
+    if not isinstance(payload, dict) or payload.get("format") not in ACCEPTED_ROUTING_FORMATS:
         raise ValueError(f"{path}: format must be {ROUTING_FORMAT!r}")
     items = payload.get("scenarios")
     if not isinstance(items, list) or not items:

@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from aegisforge.validator import validate_repo
+from pharaohs.validator import validate_repo
 
 
 ROOT = Path(__file__).resolve().parents[1]

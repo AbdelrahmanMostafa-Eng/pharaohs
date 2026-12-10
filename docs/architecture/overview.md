@@ -1,6 +1,6 @@
-# AegisForge architecture
+# Pharaohs architecture
 
-AegisForge is intentionally split into a portable instruction layer and a deterministic tooling layer. The instruction layer is consumed by compatible coding agents. The tooling layer validates contracts, classifies risk, and supports repeatable evaluation without requiring a particular model vendor.
+Pharaohs is intentionally split into a portable instruction layer and a deterministic tooling layer. The instruction layer is consumed by compatible coding agents. The tooling layer validates contracts, classifies risk, and supports repeatable evaluation without requiring a particular model vendor.
 
 ## Components
 
@@ -9,7 +9,7 @@ AegisForge is intentionally split into a portable instruction layer and a determ
 | `AGENTS.md` | Session bootstrap and behavioral guardrails | Portable, concise, no vendor-specific assumptions |
 | `skills/` | Progressive-disclosure task guidance | Small, triggerable, evidence-oriented, independently reviewable |
 | `schemas/` | Machine-readable contracts | Stable enough for tooling and adapters |
-| `aegisforge/` | Reference deterministic CLI and policy engine | Explainable, dependency-light, testable |
+| `pharaohs/` | Reference deterministic CLI and policy engine | Explainable, dependency-light, testable |
 | `templates/` | Human- and agent-facing evidence artifacts | Consistent outputs without hiding uncertainty |
 | `docs/` | Architecture, governance, evaluation, and contributor guidance | Explain intent and boundaries, not duplicated skill text |
 | `.github/` | CI and contribution automation | Least privilege and reproducible checks |

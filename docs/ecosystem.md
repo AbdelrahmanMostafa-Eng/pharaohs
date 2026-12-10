@@ -1,10 +1,10 @@
-# AegisForge ecosystem
+# Pharaohs ecosystem
 
-AegisForge keeps `skills/**/SKILL.md` as the canonical product and adds deterministic control-plane intelligence around it. The runtime is intentionally dependency-free and scales through generated indexes rather than a service database.
+Pharaohs keeps `skills/**/SKILL.md` as the canonical product and adds deterministic control-plane intelligence around it. The runtime is intentionally dependency-free and scales through generated indexes rather than a service database.
 
 ## Quality
 
-`aegisforge quality .` scores metadata, clarity, actionability, workflow completeness, verification, examples, uniqueness, and compatibility. Scores are explainable and never promote a skill automatically. Stable skills require evidence and a score of at least 80 with no critical quality issue.
+`pharaohs quality .` scores metadata, clarity, actionability, workflow completeness, verification, examples, uniqueness, and compatibility. Scores are explainable and never promote a skill automatically. Stable skills require evidence and a score of at least 80 with no critical quality issue.
 
 ## Discovery intelligence
 
@@ -12,8 +12,8 @@ AegisForge keeps `skills/**/SKILL.md` as the canonical product and adds determin
 
 ## Packs and exports
 
-Curated packs live in `packs/packs.json` and are validated against the canonical registry. `aegisforge export --agent <name> --root . --output <directory>` creates a reproducible export containing the canonical skill tree and a manifest. It does not edit a user's global agent configuration.
+Curated packs live in `packs/packs.json` and are validated against the canonical registry. `pharaohs export --agent <name> --root . --output <directory>` creates a reproducible export containing the canonical skill tree and a manifest. It does not edit a user's global agent configuration.
 
 ## Authoring
 
-Use `aegisforge create-skill domain.skill-slug` to create a draft with required metadata, verification, and safety boundaries. Run validation, quality, duplicate analysis, and tests before requesting promotion.
+Use `pharaohs create-skill domain.skill-slug` to create a draft with required metadata, verification, and safety boundaries. Run validation, quality, duplicate analysis, and tests before requesting promotion.

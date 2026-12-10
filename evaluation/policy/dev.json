@@ -1,5 +1,5 @@
 {
-  "format": "aegisforge.policy-scenarios/v2",
+  "format": "pharaohs.policy-scenarios/v2",
   "split": "dev",
   "rubric": "docs/evaluation/labeling-rubric.md (v2.1)",
   "note": "Development corpus. The engine is tuned against it. Items tagged post-wave-1 (D-148 to D-174) were added after held-out wave 1 was measured; they cover its failure categories in new wording and were labeled from the rubric before running the engine.",

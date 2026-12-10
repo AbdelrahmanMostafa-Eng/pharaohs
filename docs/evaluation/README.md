@@ -1,6 +1,6 @@
-# AegisForge evaluation
+# Pharaohs evaluation
 
-AegisForge should be judged by outcomes, not by the number of skills or the confidence of its prompts. Evaluation compares a baseline workflow with the candidate workflow on representative tasks under comparable model, tool, repository, and time conditions.
+Pharaohs should be judged by outcomes, not by the number of skills or the confidence of its prompts. Evaluation compares a baseline workflow with the candidate workflow on representative tasks under comparable model, tool, repository, and time conditions.
 
 ## Evaluation dimensions
 
@@ -34,8 +34,8 @@ The repository includes a small deterministic regression suite at `evaluation/sc
 Run it with:
 
 ```bash
-aegisforge evaluate evaluation/scenarios.json
-aegisforge evaluate evaluation/scenarios.json --json
+pharaohs evaluate evaluation/scenarios.json
+pharaohs evaluate evaluation/scenarios.json --json
 ```
 
 The fixture tests the control-plane boundary only. It does not claim to measure model quality, end-to-end software delivery, or domain expertise. Larger locked suites should be added as the project gains reviewed scenarios.

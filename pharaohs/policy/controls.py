@@ -1,6 +1,6 @@
 """The one list of controls each risk level requires.
 
-``aegisforge.governance`` and the assessment output both read this table, so
+``pharaohs.governance`` and the assessment output both read this table, so
 the names cannot drift apart again.
 """
 

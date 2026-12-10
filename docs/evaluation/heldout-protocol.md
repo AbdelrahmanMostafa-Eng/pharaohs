@@ -7,7 +7,7 @@ The dev corpus (`evaluation/policy/dev.json`) is written and read by the people 
 1. **Writer isolation.** A wave is written by a separate subagent with a fresh context. It reads one file, `docs/evaluation/labeling-rubric.md`, and nothing else in the repository: not the engine, the tests, the dev corpus, the probes, or earlier waves. It reports back counts, the SHA-256, the files it read and the commands it ran, and never the prompts or labels.
 2. **Freeze.** The writer stores the SHA-256 of the file next to it (`heldout-N.sha256`). The file is committed unchanged. `tests/test_evaluation.py` fails if a frozen file no longer matches its digest.
 3. **No peeking.** The implementer does not open a wave before measuring it.
-4. **One measurement.** When the engine is finished, the wave is run once with `aegisforge evaluate evaluation/policy/heldout-N.json --json`. The engine commit, the time, and the output are recorded in `reports/policy/`.
+4. **One measurement.** When the engine is finished, the wave is run once with `pharaohs evaluate evaluation/policy/heldout-N.json --json`. The engine commit, the time, and the output are recorded in `reports/policy/`.
 5. **Publish as measured.** The numbers go into `docs/evaluation/policy-v2.md` whether they pass or fail. Labels in a frozen wave are never edited; a label the implementer disagrees with is listed as a dispute next to the unchanged number.
 6. **A measured wave is spent.** After its measurement the implementer may read the failures to find general categories. Fixes are made and tested against the dev corpus in new wording, never by copying wave items. The wave is not re-run as a claim. A fresh writer, with a fresh context and the same brief, writes the next wave for the next number.
 

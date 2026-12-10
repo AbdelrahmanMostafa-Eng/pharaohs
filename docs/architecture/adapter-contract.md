@@ -1,6 +1,6 @@
 # Cross-harness adapter contract
 
-AegisForge skills are portable instructions, but each coding-agent harness exposes different names, hooks, context limits, permissions, and tool semantics. An adapter translates those differences without weakening the framework’s core contract.
+Pharaohs skills are portable instructions, but each coding-agent harness exposes different names, hooks, context limits, permissions, and tool semantics. An adapter translates those differences without weakening the framework’s core contract.
 
 ## Adapter responsibilities
 

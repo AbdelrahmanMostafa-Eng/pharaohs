@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aegisforge.skilllib.frontmatter import parse_front_matter
-from aegisforge.skilllib.registry import discover, registry_is_fresh, validate_skill, write_registry
-from aegisforge.skilllib.router import route, search
+from pharaohs.skilllib.frontmatter import parse_front_matter
+from pharaohs.skilllib.registry import discover, registry_is_fresh, validate_skill, write_registry
+from pharaohs.skilllib.router import route, search
 
 
 VALID_SKILL = """---
@@ -188,7 +188,7 @@ class SkillLibraryTests(unittest.TestCase):
             self.assertNotIn("generated_at", manifest)  # deterministic output, no timestamps
 
     def test_registry_round_trip_keeps_the_tier(self):
-        from aegisforge.skilllib.registry import load_registry, record_tier, write_registry
+        from pharaohs.skilllib.registry import load_registry, record_tier, write_registry
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

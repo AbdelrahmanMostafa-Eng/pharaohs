@@ -6,7 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
-from aegisforge.schema import validate_payload
+from pharaohs.schema import validate_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 

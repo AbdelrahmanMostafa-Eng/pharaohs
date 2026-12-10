@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aegisforge"
-version = "0.3.0"
+name = "pharaohs"
+version = "1.0.0rc1"
 description = "A risk-aware, searchable, testable operating system for software engineering agents"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -20,22 +20,28 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+# Development tools only; the runtime has no dependencies.
+dev = ["ruff>=0.6", "mypy>=1.11", "coverage>=7.6"]
+
 [project.urls]
-Homepage = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified"
-Repository = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified"
-Issues = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified/issues"
-Documentation = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified/tree/main/docs"
+Homepage = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs"
+Repository = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs"
+Issues = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/issues"
+Documentation = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/tree/main/docs"
 
 [project.scripts]
-aegisforge = "aegisforge.cli:main"
-skill = "aegisforge.cli:main"
-skill-md = "aegisforge.cli:main"
+pharaohs = "pharaohs.cli:main"
+skill = "pharaohs.cli:main"
+skill-md = "pharaohs.cli:main"
+# Deprecated alias for one release: prints a notice, then runs pharaohs.
+aegisforge = "pharaohs._legacy:main"
 
 [tool.setuptools.packages.find]
-include = ["aegisforge*"]
+include = ["pharaohs*", "aegisforge*"]
 
 [tool.setuptools.package-data]
-"aegisforge" = ["py.typed", "resources/schemas/*.json"]
+"pharaohs" = ["py.typed", "resources/schemas/*.json"]
 
 [tool.pytest.ini_options]
 addopts = "-q"

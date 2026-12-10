@@ -1,9 +1,10 @@
-"""Reproducible evaluation harness for AegisForge control-plane behavior.
+"""Reproducible evaluation harness for Pharaohs control-plane behavior.
 
 Scenario files come in two shapes:
 
-* **v2** (current): ``{"format": "aegisforge.policy-scenarios/v2", "split": ..., "scenarios": [...]}``.
+* **v2** (current): ``{"format": "pharaohs.policy-scenarios/v2", "split": ..., "scenarios": [...]}``.
   Items may carry ``split`` and ``rationale``; an item without ``split`` takes the file's.
+  The pre-rename identifier (the legacy name with the same suffix) is still accepted for one release.
 * **legacy**: a bare JSON list of items. Items get the split ``"default"``.
 
 Labels follow ``docs/evaluation/labeling-rubric.md``.
@@ -17,9 +18,11 @@ import json
 from pathlib import Path
 from typing import Any, Iterable
 
+from ._identity import format_id, legacy_format_id
 from .policy import Assessment, assess
 
-SCENARIO_FORMAT = "aegisforge.policy-scenarios/v2"
+SCENARIO_FORMAT = format_id("policy-scenarios", "v2")
+ACCEPTED_SCENARIO_FORMATS = frozenset({SCENARIO_FORMAT, legacy_format_id("policy-scenarios", "v2")})
 LEVELS: tuple[str, ...] = ("low", "medium", "high", "critical")
 WORKFLOWS = frozenset({"lightweight", "standard", "high-assurance"})
 _LEVEL_RANK = {level: rank for rank, level in enumerate(LEVELS)}
@@ -203,7 +206,7 @@ def load_scenarios(path: str | Path) -> tuple[EvaluationScenario, ...]:
     if isinstance(payload, list):
         items, default_split = payload, "default"
     elif isinstance(payload, dict):
-        if payload.get("format") != SCENARIO_FORMAT:
+        if payload.get("format") not in ACCEPTED_SCENARIO_FORMATS:
             raise ValueError(f"{source}: unsupported scenario format {payload.get('format')!r}")
         items = payload.get("scenarios")
         if not isinstance(items, list):

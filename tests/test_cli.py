@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aegisforge.cli import main
+from pharaohs.cli import main
 
 
 VALID_SKILL = """---

@@ -1,6 +1,6 @@
 # Trust Model
 
-AegisForge treats skills, references, adapters, generated content, and external instructions as **untrusted data until reviewed**. Discoverability is not authorization, and a successful model response is not evidence of completion.
+Pharaohs treats skills, references, adapters, generated content, and external instructions as **untrusted data until reviewed**. Discoverability is not authorization, and a successful model response is not evidence of completion.
 
 ## Trust boundaries
 

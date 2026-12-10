@@ -3,11 +3,11 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from aegisforge.cli import main
-from aegisforge.intelligence import coverage, find_overlaps, relationship_report
-from aegisforge.packs import validate_packs
-from aegisforge.quality import score_skill
-from aegisforge.skilllib.registry import discover
+from pharaohs.cli import main
+from pharaohs.intelligence import coverage, find_overlaps, relationship_report
+from pharaohs.packs import validate_packs
+from pharaohs.quality import score_skill
+from pharaohs.skilllib.registry import discover
 
 class EcosystemTests(unittest.TestCase):
     def test_quality_score_is_explainable_and_bounded(self):

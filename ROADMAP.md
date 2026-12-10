@@ -1,6 +1,6 @@
 # Roadmap
 
-AegisForge grows by measured capability, not by accumulating prompts. Every stage must preserve the portable skill contract and add evaluation evidence before claiming improvement.
+Pharaohs grows by measured capability, not by accumulating prompts. Every stage must preserve the portable skill contract and add evaluation evidence before claiming improvement.
 
 ## Current foundation — 0.3.0
 
@@ -28,6 +28,6 @@ Longer-term work includes signed releases, compatibility badges, community gover
 
 ## Non-goals
 
-AegisForge will not replace engineering judgment, guarantee security, autonomously approve high-impact changes, or optimize for repository size. The project will remain explicit about uncertainty and human accountability.
+Pharaohs will not replace engineering judgment, guarantee security, autonomously approve high-impact changes, or optimize for repository size. The project will remain explicit about uncertainty and human accountability.
 
 For the detailed architecture and release notes, see [`docs/architecture/unified-runtime.md`](docs/architecture/unified-runtime.md), [`docs/roadmap.md`](docs/roadmap.md), and [`CHANGELOG.md`](CHANGELOG.md).

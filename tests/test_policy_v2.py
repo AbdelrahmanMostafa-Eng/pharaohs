@@ -8,10 +8,10 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from aegisforge.cli import main
-from aegisforge.evaluation import evaluate_all, load_scenarios
-from aegisforge.policy import assess, controls_for_level
-from aegisforge.policy.normalize import normalize
+from pharaohs.cli import main
+from pharaohs.evaluation import evaluate_all, load_scenarios
+from pharaohs.policy import assess, controls_for_level
+from pharaohs.policy.normalize import normalize
 
 ROOT = Path(__file__).parents[1]
 
@@ -205,7 +205,7 @@ class PolicyV2Tests(unittest.TestCase):
         self.assertEqual(assess(text).to_dict(), assess(text).to_dict())
 
     def test_controls_are_unified_with_governance(self):
-        from aegisforge.governance import controls_for
+        from pharaohs.governance import controls_for
 
         for text in ("Fix a typo in the README", "Refactor the parser", "Add OAuth login", "Deploy to production"):
             with self.subTest(text=text):
@@ -223,7 +223,7 @@ class PolicyV2Tests(unittest.TestCase):
         self.assertIn("delete", output)
 
     def test_json_output_validates_against_schema(self):
-        from aegisforge.schema import load_schema, validate_payload
+        from pharaohs.schema import load_schema, validate_payload
 
         schema = load_schema(ROOT / "schemas" / "task-assessment.schema.json")
         for text in ("Fix a typo", "rm -rf /", "Do not delete anything, just read the config", ""):

@@ -1,5 +1,5 @@
 {
-  "format": "aegisforge.routing-scenarios/v1",
+  "format": "pharaohs.routing-scenarios/v1",
   "split": "dev",
   "note": "A match query passes when any expected skill is in the top 3. A no-match query passes when route returns no confident match. Written before the BM25 router.",
   "scenarios": [

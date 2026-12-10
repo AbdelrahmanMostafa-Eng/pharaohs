@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping improve AegisForge. Please remove secrets and sensitive data before submitting logs.
+        Thank you for helping improve Pharaohs. Please remove secrets and sensitive data before submitting logs.
   - type: textarea
     id: summary
     attributes:

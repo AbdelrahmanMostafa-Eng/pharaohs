@@ -25,7 +25,7 @@ When a skill is changed, preserve scenarios that previously exposed a defect. Re
 Run the baseline suite with:
 
 ```bash
-PYTHONPATH=. python3 -m aegisforge validate .
+PYTHONPATH=. python3 -m pharaohs validate .
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -35,19 +35,19 @@ Run the full local quality gate with:
 
 ```bash
 make check
-python3 -m compileall -q aegisforge tools
+python3 -m compileall -q pharaohs tools
 python3 -m pip wheel --no-deps . --wheel-dir dist
 ```
 
-The unified suite covers policy decisions, negative parser cases, registry discovery, routing, CLI compatibility, governance state transitions, evidence-ledger completeness, and deterministic evaluation scenarios. `aegisforge doctor . --json` provides a machine-readable readiness summary.
+The unified suite covers policy decisions, negative parser cases, registry discovery, routing, CLI compatibility, governance state transitions, evidence-ledger completeness, and deterministic evaluation scenarios. `pharaohs doctor . --json` provides a machine-readable readiness summary.
 
 A clean-room installation should be tested in a fresh virtual environment:
 
 ```bash
-python3 -m venv /tmp/aegisforge-clean
-/tmp/aegisforge-clean/bin/python -m pip install .
-/tmp/aegisforge-clean/bin/aegisforge --version
-/tmp/aegisforge-clean/bin/aegisforge doctor . --json
+python3 -m venv /tmp/pharaohs-clean
+/tmp/pharaohs-clean/bin/python -m pip install .
+/tmp/pharaohs-clean/bin/pharaohs --version
+/tmp/pharaohs-clean/bin/pharaohs doctor . --json
 ```
 
 ## Release verification
@@ -56,10 +56,10 @@ The complete release gate is:
 
 ```bash
 python -m unittest discover -s tests -v
-python -m aegisforge validate . --json
-python -m aegisforge doctor . --json
-python -m aegisforge evaluate evaluation/scenarios.json --json
-python -m aegisforge index .
+python -m pharaohs validate . --json
+python -m pharaohs doctor . --json
+python -m pharaohs evaluate evaluation/scenarios.json --json
+python -m pharaohs index .
 git diff --exit-code -- registry/
 python -m build
 python -m pip check
@@ -67,4 +67,4 @@ python -m pip install pip-audit
 python -m pip_audit --local
 ```
 
-For packaging verification, install the generated wheel and a fresh source checkout into separate virtual environments, then run `aegisforge --version`, `aegisforge assess ... --json`, and `aegisforge doctor . --json`. The release-ready GitHub workflows repeat these checks on Python 3.11 and 3.12 and add repository secret-hygiene checks; they require workflow-write permission to activate.
+For packaging verification, install the generated wheel and a fresh source checkout into separate virtual environments, then run `pharaohs --version`, `pharaohs assess ... --json`, and `pharaohs doctor . --json`. The release-ready GitHub workflows repeat these checks on Python 3.11 and 3.12 and add repository secret-hygiene checks; they require workflow-write permission to activate.

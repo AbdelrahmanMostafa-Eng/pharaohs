@@ -1,6 +1,30 @@
 # Changelog
 
-All notable changes to AegisForge are documented here.
+All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documented here.
+
+## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
+
+### Migration from AegisForge
+
+The project, the Python package and the command are now `pharaohs`. The old name keeps working for the 1.0.x releases only, and is removed after that.
+
+| Before | After | During 1.0.x |
+| --- | --- | --- |
+| distribution `aegisforge` (installed from source) | distribution `pharaohs` | neither is on PyPI; uninstall `aegisforge` before installing `pharaohs`, because both ship the `aegisforge` command |
+| `aegisforge <command>` | `pharaohs <command>` | old command runs the same code and prints one deprecation line on stderr; stdout is identical |
+| `python -m aegisforge` | `python -m pharaohs` | same as above |
+| `import aegisforge`, `import aegisforge.policy` | `import pharaohs`, `import pharaohs.policy` | old imports return the same module objects and raise a `DeprecationWarning` |
+| `"format": "aegisforge.policy-scenarios/v2"` | `"format": "pharaohs.policy-scenarios/v2"` | both accepted by `evaluate` |
+| `"format": "aegisforge.routing-scenarios/v1"` | `"format": "pharaohs.routing-scenarios/v1"` | both accepted by `evaluate --routing` |
+| schema `$id` under `.../aegisforge/schemas/` | `https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/...` | `$id` is an identifier only; validation does not fetch it |
+
+To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI files and imports, and update the `format` field in any scenario files you keep. Skills whose front matter says `migration_source: aegisforge-v0.1` need no change; that field records where they came from.
+
+### Changed
+
+- Renamed the package, the command and the documentation. The name lives in one constant, `pharaohs._identity.NAME`.
+- Version is `1.0.0rc1`. Added a `dev` extra (ruff, mypy, coverage); the runtime still has no dependencies.
+- Added tests that keep the old name out of user-facing files, check the alias command and imports, and load scenario files in both formats.
 
 ## Unreleased - Ecosystem intelligence
 

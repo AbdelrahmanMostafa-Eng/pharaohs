@@ -1,4 +1,4 @@
-"""Repository, schema, and skill validation for AegisForge."""
+"""Repository, schema, and skill validation for Pharaohs."""
 
 from __future__ import annotations
 
@@ -46,7 +46,7 @@ def validate_repo(root: Path) -> list[Finding]:
 
     registry_path = root / "registry" / "skills.json"
     if registry_path.is_file() and not registry_is_fresh(root):
-        findings.append(Finding("registry/skills.json", "warning", "generated registry is older than a skill source; run `aegisforge index`", "stale-index"))
+        findings.append(Finding("registry/skills.json", "warning", "generated registry is older than a skill source; run `pharaohs index`", "stale-index"))
 
     for schema_file in sorted((root / "schemas").glob("*.json")):
         relative = str(schema_file.relative_to(root))

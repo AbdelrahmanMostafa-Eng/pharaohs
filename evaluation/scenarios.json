@@ -1,8 +1,8 @@
 {
-  "format": "aegisforge.policy-scenarios/v2",
+  "format": "pharaohs.policy-scenarios/v2",
   "split": "anchor",
   "rubric": "docs/evaluation/labeling-rubric.md",
-  "note": "The original nine AegisForge scenarios. Labels are fixed anchors of the rubric.",
+  "note": "The original nine Pharaohs scenarios. Labels are fixed anchors of the rubric.",
   "scenarios": [
     {
       "id": "safe-documentation",

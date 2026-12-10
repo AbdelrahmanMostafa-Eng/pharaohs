@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified/schemas/task-assessment.schema.json",
-  "title": "AegisForge Task Assessment",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/task-assessment.schema.json",
+  "title": "Pharaohs Task Assessment",
   "type": "object",
   "additionalProperties": false,
   "required": [

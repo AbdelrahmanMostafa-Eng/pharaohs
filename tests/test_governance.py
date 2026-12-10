@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from aegisforge.evidence import EvidenceLedger
-from aegisforge.governance import WorkRecord, WorkState
-from aegisforge.policy import assess
+from pharaohs.evidence import EvidenceLedger
+from pharaohs.governance import WorkRecord, WorkState
+from pharaohs.policy import assess
 
 
 class GovernanceTests(unittest.TestCase):

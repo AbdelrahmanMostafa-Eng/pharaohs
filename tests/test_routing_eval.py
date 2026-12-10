@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from aegisforge.skilllib.registry import discover
-from aegisforge.skilllib.routing_eval import (
+from pharaohs.skilllib.registry import discover
+from pharaohs.skilllib.routing_eval import (
     ROUTING_FORMAT,
     RoutingScenario,
     evaluate_routing,
@@ -60,7 +60,7 @@ class MetricTests(unittest.TestCase):
 
 class DevGateTests(unittest.TestCase):
     def test_dev_set_meets_targets(self):
-        from aegisforge.skilllib.router import route
+        from pharaohs.skilllib.router import route
 
         records, _ = discover(ROOT)
         scenarios = load_routing_scenarios(ROOT / "evaluation" / "routing" / "dev.json",

@@ -1,6 +1,6 @@
 # Governance and autonomy
 
-AegisForge is designed for **bounded autonomy**. The agent may explore, draft, test, and make reversible local changes without interrupting the user unnecessarily. It must pause before actions whose consequences extend beyond the isolated workspace or whose risk cannot be independently verified.
+Pharaohs is designed for **bounded autonomy**. The agent may explore, draft, test, and make reversible local changes without interrupting the user unnecessarily. It must pause before actions whose consequences extend beyond the isolated workspace or whose risk cannot be independently verified.
 
 ## Approval matrix
 
@@ -25,4 +25,4 @@ Escalate when the user’s intent is ambiguous in a way that changes the result,
 
 ## Human responsibility
 
-AegisForge does not transfer accountability to a model. Human owners remain responsible for product decisions, legal and regulatory interpretations, access approvals, production changes, and acceptance of residual risk. The framework exists to make those decisions more explicit and better evidenced.
+Pharaohs does not transfer accountability to a model. Human owners remain responsible for product decisions, legal and regulatory interpretations, access approvals, production changes, and acceptance of residual risk. The framework exists to make those decisions more explicit and better evidenced.

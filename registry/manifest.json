@@ -3,10 +3,10 @@
     "aliases.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
     "capabilities.json": "16317ee1437246509baf68cec1bc4e610ee19b67a8dbff230aa2778380b40fe0",
     "domains.json": "493177092c57f78b62f64806f17df165985ecf20e8ee29552ae6cfe37b72cc47",
-    "skills.json": "6451d062fbd6e55165bf2a92dca08af5ce3d074ec99bd7b3366bd8305b65b137"
+    "skills.json": "803fd861f5fe751abce6bb78367510ef7fa68cc32fedf13fa58f33a2d3b57a80"
   },
   "registry_schema_version": "1.2.0",
   "schema_version": "1.0.0",
   "source_count": 2933,
-  "source_digest": "c4613a0015c0924de58ea13c47ab50aba53c3371858fc57617f4c6cc08753a38"
+  "source_digest": "60c881b125460b0a852f7b1262e53200f85c80e4e568ce13730b42283c0468d4"
 }
