@@ -208,6 +208,21 @@ class BrokenPipeTests(unittest.TestCase):
         self.assertNotIn("Traceback", stderr)
         self.assertNotIn("BrokenPipeError", stderr)
 
+    def test_only_a_pipe_is_guarded(self) -> None:
+        """Third Gate 1 review: on a console or a file, EINVAL is a real error, not a closed reader."""
+        import tempfile
+
+        from pharaohs.cli import _guarded_stdout, _PipeGuard
+
+        read_end, write_end = os.pipe()
+        with open(write_end, "w", encoding="utf-8") as pipe, open(read_end, "rb"):
+            self.assertIsInstance(_guarded_stdout(pipe, windows=True), _PipeGuard)
+            self.assertIs(_guarded_stdout(pipe, windows=False), pipe)
+        with tempfile.TemporaryFile("w", encoding="utf-8") as file:
+            self.assertIs(_guarded_stdout(file, windows=True), file)
+        captured = io.StringIO()
+        self.assertIs(_guarded_stdout(captured, windows=True), captured)
+
     def test_only_a_failed_output_write_counts_as_a_closed_pipe(self) -> None:
         """Gate 1 reviews, finding 12: EINVAL means a closed pipe only when writing our own output fails."""
         import errno

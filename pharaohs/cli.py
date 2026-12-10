@@ -7,6 +7,7 @@ import json
 import os
 import platform
 import shutil
+import stat
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
@@ -793,12 +794,25 @@ class _PipeGuard:
         return getattr(self._stream, name)
 
 
+def _guarded_stdout(stream: Any, *, windows: bool) -> Any:
+    """``stream`` wrapped in ``_PipeGuard`` when it is a Windows pipe; anything else is returned as it is.
+
+    Only a pipe has a reader that can go away. On a console or a file an EINVAL is a real error.
+    """
+    if not windows or not isinstance(stream, io.TextIOWrapper):
+        return stream
+    try:
+        is_pipe = stat.S_ISFIFO(os.fstat(stream.fileno()).st_mode)
+    except (OSError, ValueError):
+        return stream
+    return _PipeGuard(stream) if is_pipe else stream
+
+
 def main(argv: list[str] | None = None) -> int:
     _utf8_output()
     args = build_parser().parse_args(argv)
     original = sys.stdout
-    if os.name == "nt" and isinstance(original, io.TextIOWrapper):
-        sys.stdout = _PipeGuard(original)
+    sys.stdout = _guarded_stdout(original, windows=os.name == "nt")
     try:
         return _dispatch(args)
     except BrokenPipeError:
