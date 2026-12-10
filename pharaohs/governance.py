@@ -89,6 +89,8 @@ def validate_approval_event(payload: Any) -> list[str]:
         and payload["actor"]["kind"] != "human"
     ):
         findings.append(f"$.actor: an agent cannot {payload['action']} {payload['risk_level']} work; a human must")
+    if not _identity(payload["actor"]["id"]):
+        findings.append("$.actor.id must name someone; a blank name is no identity")
     return findings
 
 
@@ -158,6 +160,7 @@ class WorkRecord:
     evidence: EvidenceLedger | None = None
     approval_actor: str | None = None
     executor: str | None = None
+    approver: str | None = None
 
     def transition(
         self,
@@ -201,6 +204,8 @@ class WorkRecord:
                 return reject(f"high-assurance work requires {needs}: a human approval event")
             if actor_kind != "human":
                 return reject(f"an agent cannot {action} high-assurance work; a human must")
+            if not _identity(actor):
+                return reject(f"high-assurance work requires a named human to {action}")
 
         if target == WorkState.EXECUTED and high and not _identity(actor):
             return reject("high-assurance work requires a named executor")
@@ -213,15 +218,16 @@ class WorkRecord:
             if findings:
                 return reject("; ".join(findings))
 
-        if target == WorkState.VERIFIED and high:
+        if high and target in {WorkState.VERIFIED, WorkState.APPROVED, WorkState.RELEASED}:
+            # Checked at every later step too: a caller can hand in a different ledger at approval or release.
             assert ledger is not None
             verifier = _identity(ledger.verifier)
             if not ledger.independently_verified or not verifier or verifier == _identity(self.executor):
                 return reject(
                     "high-assurance work requires independent verification by someone other than the executor"
                 )
-            if actor is not None and _identity(actor) == _identity(self.executor):
-                return reject("the executor cannot verify their own work")
+        if target == WorkState.VERIFIED and high and actor is not None and _identity(actor) == _identity(self.executor):
+            return reject("the executor cannot verify their own work")
 
         if target == WorkState.APPROVED and high:
             assert ledger is not None
@@ -229,6 +235,11 @@ class WorkRecord:
             if approver == _identity(self.executor):
                 return reject("the executor cannot approve their own work")
             if approver != _identity(ledger.approved_by):
+                return reject("the evidence ledger names a different approver than the approval event")
+
+        if target == WorkState.RELEASED and high:
+            assert ledger is not None
+            if _identity(ledger.approved_by) != _identity(self.approver):
                 return reject("the evidence ledger names a different approver than the approval event")
 
         if target == WorkState.RELEASED and self.assessment.risk_level == "critical":
@@ -242,6 +253,8 @@ class WorkRecord:
             self.approval_actor = actor
         if target == WorkState.EXECUTED:
             self.executor = actor
+        if target == WorkState.APPROVED:
+            self.approver = actor
         self.state = target
         return GovernanceDecision(True, self.state, f"transitioned to {target}")
 

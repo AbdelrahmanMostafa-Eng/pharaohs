@@ -218,18 +218,102 @@ class FailClosedTests(unittest.TestCase):
         self.assertEqual(record.state, before)
 
     def test_one_identity_cannot_take_critical_work_to_release(self) -> None:
+        # Each step is tried on its own from a legal starting state, so a regression in a later step cannot hide
+        # behind the first step's refusal.
         ledger = _ledger(verifier="agent-bot")
         ledger.approved_by = "agent-bot"
-        record = WorkRecord(assess(TASKS["critical"]))
-        steps = [
-            record.transition(WorkState.AUTHORIZED, actor="agent-bot"),
-            record.transition(WorkState.EXECUTED),
-            record.transition(WorkState.VERIFIED, evidence=ledger),
-            record.transition(WorkState.APPROVED, evidence=ledger),
-            record.transition(WorkState.RELEASED, evidence=ledger),
-        ]
-        self.assertFalse(all(step.allowed for step in steps))
-        self.assertEqual(record.state, WorkState.PLANNED)
+        path = [WorkState.AUTHORIZED, WorkState.EXECUTED, WorkState.VERIFIED, WorkState.APPROVED, WorkState.RELEASED]
+        for source, target in zip([WorkState.PLANNED, *path], path, strict=False):
+            if target == WorkState.EXECUTED:
+                continue  # executing is the agent's own step
+            with self.subTest(step=target.value):
+                record = _at("critical", source)
+                record.executor = "agent-bot"
+                before = record.state
+                decision = record.transition(target, actor="agent-bot", evidence=ledger)
+                self.assertFalse(decision.allowed, f"{target} was allowed")
+                self.assertEqual(record.state, before)
+
+    def test_a_blank_identity_is_no_identity(self) -> None:
+        """Second Gate 1 review, finding A: whitespace names normalized to the same empty string and matched."""
+        blank = " \t "
+        for risk in ("high", "critical"):
+            with self.subTest(risk=risk, step="authorize"):
+                record = _at(risk, WorkState.PLANNED)
+                self.assert_rejected(
+                    record,
+                    WorkState.AUTHORIZED,
+                    "actor.id",
+                    event=_event(record, WorkState.AUTHORIZED, (blank, "human")),
+                )
+            with self.subTest(risk=risk, step="approve"):
+                record = _at(risk, WorkState.VERIFIED)
+                ledger = _ledger()
+                ledger.approved_by = "  "
+                self.assert_rejected(
+                    record,
+                    WorkState.APPROVED,
+                    "actor.id",
+                    evidence=ledger,
+                    event=_event(record, WorkState.APPROVED, (blank, "human")),
+                )
+            with self.subTest(risk=risk, step="release"):
+                record = _at(risk, WorkState.APPROVED)
+                self.assert_rejected(
+                    record,
+                    WorkState.RELEASED,
+                    "actor.id",
+                    evidence=_ledger(),
+                    event=_event(record, WorkState.RELEASED, (blank, "human")),
+                )
+
+    def test_schema_rejects_a_blank_actor_id(self) -> None:
+        record = _at("low", WorkState.PLANNED)
+        payload = _event(record, WorkState.AUTHORIZED, ("   ", "human")).to_dict()
+        self.assertTrue(any("actor" in finding for finding in validate_approval_event(payload)))
+
+    def test_ledger_validation_treats_a_blank_approver_as_missing(self) -> None:
+        ledger = _ledger()
+        ledger.approved_by = "   "
+        self.assertIn("explicit approval is required for this risk level", ledger.validate(require_approval=True))
+        ledger = _ledger(verifier="  ")
+        self.assertIn("verifier is required when independently_verified is true", ledger.validate())
+
+    def test_release_cannot_swap_in_a_weaker_ledger(self) -> None:
+        """Second Gate 1 review, finding B: release re-checks the ledger it is given."""
+        unverified = _ledger(verifier=None)
+        unverified.approved_by = "mallory"
+        other_approver = _ledger()
+        other_approver.approved_by = "mallory"
+        self_verified = _ledger(verifier="agent-1")
+        for risk in ("high", "critical"):
+            for name, ledger, reason in (
+                ("unverified", unverified, "independent verification"),
+                ("other approver", other_approver, "different approver"),
+                ("self-verified", self_verified, "independent verification"),
+            ):
+                with self.subTest(risk=risk, ledger=name):
+                    record = _at(risk, WorkState.APPROVED)
+                    self.assert_rejected(
+                        record,
+                        WorkState.RELEASED,
+                        reason,
+                        evidence=ledger,
+                        event=_event(record, WorkState.RELEASED),
+                    )
+                    self.assertIsNot(record.evidence, ledger)
+
+    def test_approval_cannot_swap_in_an_unverified_ledger(self) -> None:
+        for risk in ("high", "critical"):
+            with self.subTest(risk=risk):
+                record = _at(risk, WorkState.VERIFIED)
+                self.assert_rejected(
+                    record,
+                    WorkState.APPROVED,
+                    "independent verification",
+                    evidence=_ledger(verifier=None),
+                    event=_event(record, WorkState.APPROVED),
+                )
 
     def test_human_steps_need_a_human_approval_event(self) -> None:
         for risk in ("high", "critical"):

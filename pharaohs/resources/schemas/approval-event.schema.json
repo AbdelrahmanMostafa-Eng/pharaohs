@@ -62,7 +62,9 @@
         "id": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 200
+          "maxLength": 200,
+          "pattern": "\\S",
+          "description": "Who acted. Must contain a non-whitespace character: a blank name is no identity."
         },
         "kind": {
           "type": "string",

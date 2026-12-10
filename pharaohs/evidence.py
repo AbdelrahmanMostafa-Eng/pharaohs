@@ -128,9 +128,9 @@ class EvidenceLedger:
             findings.append("all evidence items must pass before work can be verified or released")
         if any(item.outcome == "fail" for item in self.items) and not self.uncertainties:
             findings.append("failed evidence requires an uncertainty or remediation note")
-        if require_approval and not self.approved_by:
+        if require_approval and not (self.approved_by or "").strip():
             findings.append("explicit approval is required for this risk level")
-        if self.independently_verified and not self.verifier:
+        if self.independently_verified and not (self.verifier or "").strip():
             findings.append("verifier is required when independently_verified is true")
         return findings
 
