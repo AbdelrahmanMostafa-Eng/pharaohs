@@ -44,12 +44,17 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 - Repository health: `ruff check` and `ruff format --check` report nothing, `mypy --strict pharaohs` reports nothing, and the tool settings live in `pyproject.toml`. Test coverage of the core is 96% (the CLI, `__main__` and the alias wrapper are measured apart; the CLI is at 93%), with `fail_under = 90`.
 - Added `.gitattributes` (LF for text, binary types untouched) and a test that keeps every path under 160 characters, free of case collisions, reserved Windows names and symlinks.
 - Removed `pharaohs/policy/_legacy_v1.py` (the pre-2.0 risk engine; nothing imported it) and `pharaohs/skilllib/cli.py` (an unused second command-line entry).
+- CI (`.github/workflows/ci.yml`) runs on Linux and Windows with Python 3.11, 3.12 and 3.13: lint, `mypy --strict`, the tests under the coverage gate with `EncodingWarning` as an error, `validate`, the policy and routing evaluations, the quality gate, `doctor`, registry freshness, both scans, and a wheel installed into a clean virtual environment (`tools/install_smoke.py`). Actions are pinned to commit SHAs, development tools to exact versions in `requirements/dev.txt`, and Dependabot proposes updates for both.
+- Package metadata uses an SPDX license expression (`license = "MIT"`) and lists Python 3.12 and 3.13. The build requires setuptools 77 or newer and builds with no warnings.
+- README rewritten around measured numbers, each traced to a row of the new claims ledger, `docs/claims.md`, with the held-out result and the limits stated next to the development figures.
+- `docs/release/publishing.md`: the owner's steps for PyPI (trusted publishing or a token, TestPyPI first) and npm. The agent does not publish.
 
 ### Fixed
 
 - The router's index cache could return records from an earlier catalog with the same text but a different risk, status or harness list.
 - Front matter: a single-quoted value with an escaped quote (`'it''s'`) now reads as `it's`; it was parsed as a Python literal.
 - Piping a command's output into a reader that closes early (`pharaohs skills . --human | head -1`) exits quietly instead of printing a `BrokenPipeError` traceback.
+- Windows, found by the first Windows CI run: generated files (registry, reports, skills written by tools) were written with CRLF line endings; catalog and schema-validation paths used backslashes; command output to a pipe or file used the ANSI code page and failed on characters outside it; a closed pipe raised `EINVAL` instead of `EPIPE`. Text is now written with LF and printed as UTF-8, paths use `/`, and tests guard each case.
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
