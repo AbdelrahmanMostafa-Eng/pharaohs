@@ -72,6 +72,13 @@ class RecordTests(unittest.TestCase):
             "id must contain lowercase kebab-case segments": _metadata(id="Testing.Example"),
             "high and critical skills require": _metadata(risk={"level": "high", "confirmation": "never"}),
         }
+        unhashable = {
+            "risk.level must be one of": _metadata(risk={"level": ["low"], "confirmation": "never"}),
+            "risk.confirmation must be a non-empty string": _metadata(risk={"level": "low", "confirmation": ["x"]}),
+        }
+        for message, metadata in unhashable.items():
+            with self.subTest(message=message, kind="unhashable"), self.assertRaisesRegex(ValueError, message):
+                record_from_metadata(metadata, Path("skills/testing/example-skill/SKILL.md"))
         for message, metadata in cases.items():
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 record_from_metadata(metadata, Path("skills/testing/example-skill/SKILL.md"))

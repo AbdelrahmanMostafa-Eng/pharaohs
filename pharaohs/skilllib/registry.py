@@ -127,7 +127,7 @@ def record_from_metadata(metadata: dict[str, Any], path: Path, *, root: Path | N
         raise ValueError("risk must be a mapping with level and confirmation")
     risk_level = risk.get("level")
     confirmation = risk.get("confirmation")
-    if risk_level not in ALLOWED_RISK_LEVELS:
+    if not isinstance(risk_level, str) or risk_level not in ALLOWED_RISK_LEVELS:
         raise ValueError(f"risk.level must be one of {sorted(ALLOWED_RISK_LEVELS)}")
     if not isinstance(confirmation, str) or not confirmation.strip():
         raise ValueError("risk.confirmation must be a non-empty string")
