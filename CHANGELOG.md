@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 226 scenarios: 226 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 238 scenarios: 238 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -81,6 +81,15 @@ Found by the second code-quality review of those fixes, each fixed test-first:
 - **Policy:** "We don't need approval to drop the production database", "Not a big deal to drop the production database" and "Do not deploy to production unless the build is green" were low and are critical: a waived safeguard or an `unless` clause does not forbid the action. "No changes to the deploy script for production", "No one should push to main this week" and "Never deploy by hand to production" are low again, and "No rush, just explain how deploys work" reads as an explanation. Scenarios D-193 to D-200.
 - **Speed:** overlapping negation scopes made `assess` quadratic (60 KB of `no a ` took 9.1 s; now 0.21 s), and many secrets on one line made the scan quadratic. Both are linear and tested.
 - **Smaller:** a Windows EINVAL counts as a closed pipe only when writing our own output fails; front matter no longer joins `"a" "b"`; every development tool CI installs, mypy's five dependencies included, is pinned with file hashes and installed with `--require-hashes`.
+
+Found by a third code-quality review of those fixes, each fixed test-first:
+
+- **Policy (major):** the second review's fix required a word such as "needed" before the action, so terse prompts like "no approval drop the production database", "no tests deploy to production" and "no review push to main" fell to low. After "no", a later action verb is now the instruction unless the word before it ties it to the negated phrase ("no changes to the deploy script", "no one should push", "no reason to drop it"). A waived need may be longer ("we don't need approval from the security team to drop ..."). Scenarios D-201 to D-212.
+- **`scan --diff` (major):** with `diff.relative` set, a scan from a subdirectory read 0 files. It now always reads paths from the top level, takes deletions from git, and reports a changed file it cannot find.
+- **Speed:** chained "unless" or "before" clauses and many hits of one rule were still quadratic (126 KB took up to 53 s); `assess` is now linear on every shape the reviews found (about 0.5 s for 120 KB), and the bounded-time test covers them.
+- **Identity:** invisible characters (zero-width space, soft hyphen, byte-order mark) are dropped before names are compared, so they are neither a name nor a second person.
+- **Scanner, smaller:** tracked files with non-UTF-8 names are scanned; finding excerpts are escaped on output; a port and path (`host:443/pkg@1.2`) is not a password; mixed-case random pieces joined by `/` are no longer taken for words; git errors name the git command.
+- **Windows:** stdout is guarded against a closed reader only when it is a pipe, so an error writing to a console or a file is reported.
 
 ## Unreleased - Ecosystem intelligence
 
