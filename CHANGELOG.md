@@ -6,14 +6,14 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ### Migration from AegisForge
 
-The project, the Python package and the command are now `pharaohs`. The old name keeps working for the 1.0.x releases only, and is removed after that.
+The project, the Python package and the command are now `pharaohs`. Only the `aegisforge` command keeps working, for the 1.0.x releases; no file, folder or importable package keeps the old name.
 
 | Before | After | During 1.0.x |
 | --- | --- | --- |
 | distribution `aegisforge` (installed from source) | distribution `pharaohs` | neither is on PyPI; uninstall `aegisforge` before installing `pharaohs`, because both ship the `aegisforge` command |
 | `aegisforge <command>` | `pharaohs <command>` | old command runs the same code and prints one deprecation line on stderr; stdout is identical |
-| `python -m aegisforge` | `python -m pharaohs` | same as above |
-| `import aegisforge`, `import aegisforge.policy` | `import pharaohs`, `import pharaohs.policy` | old imports return the same module objects and raise a `DeprecationWarning` |
+| `python -m aegisforge` | `python -m pharaohs` | removed; use `python -m pharaohs` |
+| `import aegisforge`, `import aegisforge.policy` | `import pharaohs`, `import pharaohs.policy` | removed; no package keeps the old name |
 | `"format": "aegisforge.policy-scenarios/v2"` | `"format": "pharaohs.policy-scenarios/v2"` | both accepted by `evaluate` |
 | `"format": "aegisforge.routing-scenarios/v1"` | `"format": "pharaohs.routing-scenarios/v1"` | both accepted by `evaluate --routing` |
 | schema `$id` under `.../aegisforge/schemas/` | `https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/...` | `$id` is an identifier only; validation does not fetch it |
@@ -24,7 +24,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Renamed the package, the command and the documentation. The name lives in one constant, `pharaohs._identity.NAME`.
 - Version is `1.0.0rc1`. Added a `dev` extra (ruff, mypy, coverage); the runtime still has no dependencies.
-- Added tests that keep the old name out of user-facing files, check the alias command and imports, and load scenario files in both formats.
+- Added tests that keep the old name out of every file path and user-facing text, check the alias command, and load scenario files in both formats.
 - Assessment schema 2.1.0: every signal carries `declaration_ids` (empty until declarations are mapped). 2.0.0 documents still validate.
 
 - `route` couples to risk: it reports `task_risk`, `effective_risk` (the strictest of task and selected skills), `risk_mismatch` warnings and `required_controls`, and says `no confident match` when nothing clears the threshold.

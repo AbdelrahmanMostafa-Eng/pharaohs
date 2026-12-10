@@ -20,7 +20,6 @@ ALLOWED_PATHS = (
     "docs/plans/",
     "reports/",
     "CHANGELOG.md",
-    "aegisforge/",
     "tests/test_identity.py",
     "evaluation/policy/heldout-1.json",
 )
@@ -29,7 +28,6 @@ ALLOWED_LINES = (
     re.compile(r"migration_source\W{0,4}aegisforge-v0\.1"),
     re.compile(r"^LEGACY_NAME = \"aegisforge\"$"),  # the single constant that holds the old name
     re.compile(r"^aegisforge = \"pharaohs\._legacy:main\"$"),
-    re.compile(r"^include = \[\"pharaohs\*\", \"aegisforge\*\"\]$"),
 )
 OLD_NAME = re.compile(r"aegis", re.IGNORECASE)
 LEGACY_COMMAND = "aegisforge"
@@ -61,16 +59,6 @@ class IdentityTests(unittest.TestCase):
 
 
 class LegacyAliasTests(unittest.TestCase):
-    def test_old_cli_prints_identical_stdout_and_one_notice(self) -> None:
-        new = _run("-m", "pharaohs", "assess", "rm -rf /")
-        old = _run("-m", "aegisforge", "assess", "rm -rf /")
-        self.assertEqual(old.returncode, new.returncode)
-        self.assertEqual(old.stdout, new.stdout)
-        notice = old.stderr.strip().splitlines()
-        self.assertEqual(len(notice), 1, old.stderr)
-        self.assertIn("deprecated", notice[0])
-        self.assertIn("pharaohs", notice[0])
-
     def test_installed_old_command_prints_one_notice(self) -> None:
         # The same wrapper pip writes for a console script, run as __main__ with default warning filters.
         scripts = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
@@ -87,17 +75,11 @@ class LegacyAliasTests(unittest.TestCase):
         self.assertEqual(len(notice), 1, old.stderr)
         self.assertIn("deprecated", notice[0])
 
-    def test_old_import_path_is_the_same_module_and_warns(self) -> None:
-        for name in [n for n in sys.modules if n == "aegisforge" or n.startswith("aegisforge.")]:
-            del sys.modules[name]
-        with warnings.catch_warnings(record=True) as caught:
-            warnings.simplefilter("always")
-            legacy_policy = importlib.import_module("aegisforge.policy")
-        self.assertIs(legacy_policy, importlib.import_module("pharaohs.policy"))
-        self.assertTrue(any(issubclass(w.category, DeprecationWarning) for w in caught))
-        from aegisforge import assess
-
-        self.assertIs(assess, importlib.import_module("pharaohs").assess)
+    def test_old_package_is_gone(self) -> None:
+        # Only the command survives the rename; there is no importable package under the old name.
+        result = _run("-c", "import aegisforge")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("ModuleNotFoundError", result.stderr)
 
 
 class LegacyFormatTests(unittest.TestCase):
@@ -135,6 +117,13 @@ class LegacyFormatTests(unittest.TestCase):
 
 
 class StrayNameTests(unittest.TestCase):
+    def test_no_file_or_folder_carries_the_old_name(self) -> None:
+        listed = subprocess.run(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+            cwd=ROOT, capture_output=True, text=True, check=True,
+        ).stdout.split("\0")
+        self.assertEqual([path for path in listed if OLD_NAME.search(path)], [])
+
     def test_old_name_appears_only_where_allowed(self) -> None:
         tracked = subprocess.run(
             ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True, check=True

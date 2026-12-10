@@ -38,7 +38,7 @@ skill-md = "pharaohs.cli:main"
 aegisforge = "pharaohs._legacy:main"
 
 [tool.setuptools.packages.find]
-include = ["pharaohs*", "aegisforge*"]
+include = ["pharaohs*"]
 
 [tool.setuptools.package-data]
 "pharaohs" = ["py.typed", "resources/schemas/*.json"]

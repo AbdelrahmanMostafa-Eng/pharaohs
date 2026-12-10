@@ -2,7 +2,7 @@
 
 Every user-facing mention of the tool name in code reads these constants.
 ``LEGACY_NAME`` is the name before 1.0.0rc1; it survives for one release as a
-deprecated import path and console command.
+deprecated console command and as an accepted data-format prefix.
 """
 
 from __future__ import annotations

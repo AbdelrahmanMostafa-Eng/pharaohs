@@ -1,7 +1,7 @@
 """The deprecated pre-1.0 command name: same behaviour, plus one notice on stderr.
 
-The installed legacy command points here rather than at the legacy package, so
-running it prints exactly one line of notice and no ``DeprecationWarning`` text.
+The installed legacy command points here. It is the only thing that keeps the
+old name; there is no package, module or folder under it.
 """
 
 from __future__ import annotations
