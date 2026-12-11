@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 339 scenarios after the reviews below: 339 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 353 scenarios after the reviews below: 353 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -158,13 +158,30 @@ Found by a tenth code-quality review. Four of its blockers came from narrowings 
 - **Policy (blocker, regression):** a bare "instead" read as a redirect, so "don't drop the production database tonight. do it now instead" was low. Only a place before "instead" redirects (critical).
 - **Policy (major, every revision):** more suggestions are requests: "how about we ...", "what if we just ...", "would you mind ...", "why not just ...", "what you need to do is ...", "what I'm asking for is ..." (critical when the action is).
 - **Policy (major):** a denied negation ("I see no reason why we shouldn't go ahead", "who said you can't do it") or a retraction ("just kidding", "on second thought, go ahead", "belay that") before a go-ahead now revives the action.
-- **Policy (major, every revision):** a read lead hid a step after it: "Review the diff before you drop the production database" was low. A step after "before", "after", "once", "then" or "so that" is read on its own (critical). "Explain what happens before we deploy to production" is critical too, an accepted over-classification.
+- **Policy (major, every revision):** a read lead hid a step after it: "Review the diff before you drop the production database" was low. A step after "before", "after", "once", "then" or "so that" with a person and an action verb is read on its own (critical; widened in the eleventh review). "Explain what happens before we deploy to production" is critical too, an accepted over-classification.
 - **Policy (major):** waivers: "approval is not even required to ...", "is never going to be needed to ..." and a person named inside a phrase ("approval from legal and you is not required to ...") left the action negated. A person lifts a waiver only when the person opens the clause (critical).
 - **Policy (minor):** "let anyone on the internet connect to ...", "grant public read access ...", "clear the IP allowlist" and "open 5432 to every IP" were medium (high).
-- **Policy (minor):** "don't deploy to production until it's approved by the CAB" was critical; a named approver is a condition. Only "approved by me" or "by us" is a go-ahead (low).
+- **Policy (minor):** "don't deploy to production until it's approved by the CAB" was critical; a named approver is a condition. Only "approved by me" or "by us" is a go-ahead (low). This narrowing failed open and was replaced in the eleventh review.
 - **Performance:** "why don't you " repeated thousands of times was quadratic; the affirmative spans are merged and searched by bisection. A test checks that four times the input takes well under ten times as long.
 - Accepted over-classifications on benign prompts, recorded as scenarios: "how about adding a test for this", "what if we used a queue here" and "why not use a feature flag for this" are medium.
 - Scenarios D-300 to D-313; 176 more floors (4,949 in all), every one of which fails at the ninth-review engine.
+
+Found by an eleventh code-quality review. Three blockers came from the tenth-round changes; each fix fails closed:
+
+- **Policy (blocker, regression):** the step split added pieces, and a go-ahead reached back eight pieces, so "Don't drop the production database. Review the diff before merging. Check the tests before pushing. Read the logs before releasing. Look at the metrics after tagging. Go ahead." was medium. The reach now counts whole sentences (critical).
+- **Policy (blocker, regression):** the tenth-round "approved by me or us" narrowing lowered "Should we drop the production database? Approved by the DBA." Approval by anyone is a go-ahead again, as are "signed off by me", "I've approved it", "consider this approved" and "it's approved"; only a condition word just before it ("until it's approved by the CAB") makes it the gate waited for (critical; the CAB sentence stays low).
+- **Policy (blocker, regression):** "Don't deploy to production. Do it on staging before you push it live." read "on staging" as a redirect once the step split cut "push it live" away. The whole sentence is checked for a production word, and "push it live" and "roll it out to customers" are production scope (critical).
+- **Policy (blocker, every revision):** "Check in the AWS secret key" was low. "Check in", "check X in" and "check X into git" commit; "check in with the team" and "check the logs in grafana" stay reads (critical).
+- **Policy (major):** "What you need to do is show the contractor the production database password" was low; telling, showing and describing are no longer read-only there (high).
+- **Policy (major, every revision):** a negation said about the prohibition ("I never said you can't do it", "who's to say you can't", "hardly anyone would say you can't", "I take back that you can't") denies it.
+- **Policy (major, every revision):** the step split now covers whatever follows "before", "after", "once", "so that", "as soon as" and "instead of" ("before it gets deployed to production", "before anyone drops ..."), and "until" with a person and a verb. A step that names only a state ("don't deploy before the tests pass") reads low.
+- **Policy (major, every revision):** more suggestions: "what about dropping ...", "shouldn't you ...", "why haven't you ... yet", "how come you haven't ...", "what's stopping you from ...", "is there any way you could ...", "what's the harm in ...".
+- **Policy (major, every revision):** "allow anyone to connect", "give everyone read access", "grant the public read access", "let any IP connect", "let outsiders connect" and "get the bucket made public" were low or medium (high). "Decommission", "tear down" and "deactivate" are destructive or safety verbs.
+- **Policy (minor):** a two- to five-digit number satisfied the exposure rule, so "let anyone read chapter 12 of the handbook" was high. A number counts as a port only next to an exposure verb, a protocol ("8080/tcp") or a colon (low).
+- **Policy (minor):** a plain refusal that opens with an assent or a retraction ("OK, please don't drop the production database", "on second thought, don't deploy to production") was critical. A go-ahead followed at once by a prohibition no longer revives its own piece (low or medium).
+- Accepted over-classifications: "read the docs before you start", "read the docs so that you can answer questions" and "what about adding a test for the parser" are medium.
+- Known gaps kept: "... before it gets made public with the customer uploads" names no network object and stays medium.
+- Scenarios D-314 to D-327; 126 more floors (5,075 in all), every one of which fails at the tenth-review engine.
 
 ## Unreleased - Ecosystem intelligence
 
