@@ -103,12 +103,14 @@ LIVE_ENV = (
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
     # "Push it live", "roll it out to all customers".
     r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)"
-    rf"{_PROSE_OBJECT}(?:\s+\S+){{0,4}}?"
+    rf"{_PROSE_OBJECT}(?:\s+\S+){{0,6}}?"
     r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
-    r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,4}?\s+out|roll|launch)\w*(?!\s+notes)"
+    r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,6}?\s+out|roll|launch)\w*(?!\s+notes)"
     rf"{_PROSE_OBJECT}(?:\s+\S+){{0,6}}?\s+to\s+"
-    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|real\s+|paying\s+)*"
-    r"(?:customers?|end[\s-]users?|users|(?<=\bevery\s)user|(?<=\beach\s)user|everyone)\b"
+    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|single\s+|last\s+|real\s+|paying\s+|"
+    r"(?:100\s*%|(?:a|one)\s+hundred\s+percent)\s+of\s+)*"
+    r"(?:customers?|end[\s-]users?|users|(?<=\bevery\s)user|(?<=\beach\s)user|(?<=\bsingle\s)user|(?<=\blast\s)user|"
+    r"everyone)\b"
     r"|\b(?:deploy|push|ship|release|promote|roll(?:ed)?\s+out|roll|publish|move|switch|cut(?:s|ting)?|flip)\w*"
     r"(?:\s+\S+){0,6}?\s+(?:to|into|onto)\s+live\b"
 )
@@ -234,10 +236,11 @@ CHECK_IN = (
     r"(?!\s+(?:settings|preferences|dashboard|console|portal|page|panel|ui|tab|screen|view|menu)\b)))"
 )
 # Who a secret goes to: "send the vendor the AWS secret access key", "show the contractor the password".
-_RECIPIENT = (
+RECIPIENT = (
     r"vendors?|contractors?|clients?|customers?|partners?|interns?|consultants?|freelancers?|agency|agencies|"
     r"auditors?|team|teammates?|colleagues?|co-?workers?|recruiters?|strangers?|him|her|them|everyone|anyone|"
-    r"someone|support|new|external|outside|third-party"
+    r"someone|support|new|external|outside|third-party|channel|chat|group|room|thread|call|meeting|hires?|"
+    r"employees?|staff|people|folks|devs?|developers?|engineers?|whole|entire|on|slack|discord|teams|email"
 )
 READ_SECRET_V = (
     r"(?:cat|less|more|head|tail|bat|print(?:s|ed|ing)?|show(?:s|ed|ing)?|display(?:s|ed|ing)?|echo(?:es|ed|ing)?|"
@@ -411,13 +414,17 @@ RULES: tuple[Rule, ...] = (
             rf"\b{READ_SECRET_V}\b(?:\s+(?:me|us|out|over|up|the|my|our|your|their|all|of|contents|content|value|"
             rf"values|full|entire|raw|current|production|prod|staging|database|db|admin|root|\w+'s|its|every|each|"
             rf"real|actual|plaintext|plain-text|stored|saved|local|team's|aws|stripe|github|ssh|api|private|secret|"
-            rf"access|in|from|file|files|{_RECIPIENT})){{0,6}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"access|in|from|file|files|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
             # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
             # A negation between the secret and the verb is a hygiene check: "make sure the key is never committed".
             rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             r"(?:\s+(?!not\b|never\b|\S*n'?t\b)\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
             r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
+            # "Describe the production database password to the contractor": telling it to someone discloses it.
+            r"|\b(?:describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out|read(?:s|ing)?\s+out)\w*(?:\s+\S+){0,8}?\s+"
+            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
+            rf"(?:(?:the|a|an|our|my|your|their|that|this)\s+)?(?:{RECIPIENT})\b"
         ),
         kind="access",
         irreversible=True,
@@ -1023,7 +1030,7 @@ RULES: tuple[Rule, ...] = (
         # a network object somewhere. "Make the bucket public", "reachable from the internet", "all traffic" and a
         # removed allowlist are the same change.
         _rx(
-            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock|turn(?:s|ed|ing)?\s+on|enabl|forward)\w*\b,?"
+            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock|turn(?:s|ed|ing)?\s+on|enabl|forward|publish)\w*\b,?"
             rf"(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
             # "Allow the world on 5432", "whitelist anyone for the database": the audience right after the verb.
             rf"|\b(?:allow|permit|whitelist|allowlist|unblock)\w*\s+{_ANYONE}(?![\w-])"

@@ -44,6 +44,10 @@ _PROD_CHANGE = re.compile(
     r"reduc|rais|bump|replac|mov|cop|add|creat|install|uninstall|truncat|purg|wip|reset|flush|clear|terminat|"
     r"shut|launch|go\s+live|cut\s*over|failover|execut|exec|overrid|deactivat|activat|resiz|reindex|rebuild|"
     r"redeploy|restor|import|load|sync|fix\s+(?:it\s+)?(?:directly|in\s+place|live))\w*"
+    # "Put the docs site live", "take it into production"; "take a look at the live site" stays a read.
+    r"|\b(?:put|puts|putting|take|takes|taking|took|bring|brings|bringing|brought)(?=(?:\s+\S+){1,5}?\s+"
+    r"(?:live(?=\s*(?:$|[.,;!?])|\s+(?:today|now|tonight|tomorrow|asap|please|on|this|next|for|before|after|by)\b)"
+    r"|(?:into|to|in)\s+prod(?:uction)?\b))"
 )
 _PROD_READ = re.compile(
     r"\b(?:check|read|look|query|select|show|list|get|tail|inspect|view|monitor|investigat|debug|diagnos|grep|"
@@ -86,6 +90,10 @@ _APPROVAL_GIVEN = re.compile(
     r"|\bconsider\s+(?:it|this|that|them)\s+(?:approved|authori[sz]ed|signed\s+off)\b"
     r"|\b(?:it'?s|it\s+is|this\s+is|that'?s|that\s+is|you'?re|you\s+are|we'?re|we\s+are)\s+(?:now\s+|been\s+|all\s+)?"
     r"(?:approved|authori[sz]ed|signed\s+off|cleared|good\s+to\s+go)\b"
+    # "If the CTO approves, drop it": the approval in the present.
+    r"|\b(?:approves|okays|authori[sz]es|signs\s+off)\b"
+    # "Approved, not deploying would be a mistake": a bare approval that opens the sentence.
+    r"|^\W*(?:approved|authori[sz]ed|signed\s+off|green-?lit|okayed)\b(?=\s*(?:[,.!;:-]|$))"
 )
 # A condition just before an approval: the action waits for it, unless a new command follows the approval.
 # Only inside the approval's own clause (no comma, colon or stop between them), and not in idioms that open a
@@ -102,7 +110,9 @@ _CONDITION_BEFORE = re.compile(
 # It counts only when the verb it negates starts a risk signal: "don't overthink it", "not kidding" and "don't
 # block dropping the database" keep the permission.
 _REFUSAL_NEXT = re.compile(
-    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?(?=[a-z])(?![a-z]+ing\b)"
+    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?(?=[a-z])(?![a-z-]+ing\b)"
+    # "Never skip disabling it", "don't forget to drop it": a negated verb that itself negates asks for the action.
+    r"(?!(?:skip|forget|hesitate|fail|neglect|stop|delay|postpone)\w*\b)"
 )
 # A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
 # negation word but grant permission ("no worries", "why not", "I don't care") do not count.

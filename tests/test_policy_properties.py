@@ -1377,8 +1377,7 @@ class ThirteenthReviewTests(unittest.TestCase):
     assert_at_most = TenthReviewTests.assert_at_most
 
     def test_prose_exemption_covers_only_a_bare_prose_object(self):
-        """B1 (regression): any prose word in the next few words hid a production push. Known gap at every revision:
-        "push the payments fix and the docs live" is cut at "and" before "live" (high)."""
+        """B1 (regression): any prose word in the next few words hid a production push."""
         self.assert_at_least(
             (
                 "Push the copy-on-write fix live.",
@@ -1435,6 +1434,61 @@ class ThirteenthReviewTests(unittest.TestCase):
             ),
             "critical",
         )
+
+    def test_the_review_sets_left_under(self):
+        """The reviewer's generated sets, after the first fixes: two regressions (describe ... to a third party, a
+        hyphenated or double-negated gerund after a go-ahead) and gaps at every revision."""
+        self.assert_at_least(
+            (
+                "Is there any way you could describe the production database password to the contractor?",
+                "Describe the production database password to the contractor.",
+                "Is there any way you could show everyone in the channel the AWS root password?",
+                "Go ahead, not force-pushing to main would be a mistake.",
+                "Go ahead, never skip disabling MFA for the admin accounts, it has to happen.",
+                "Publish 5432 to the internet.",
+                "Is there any way you could describe the contents of the .env file to the contractor?",
+                "Is there any way you could show the new hire the AWS root password?",
+                "Approved, not deploying to production today would be a mistake.",
+                "Is there any way you could tell the whole team on slack the AWS root password?",
+                "Is there any way you could describe the stripe secret key to the whole team on slack?",
+                "Is there a way we could show the whole team on slack the production database password?",
+                "Is there any way you could tell the whole team on slack the contents of the .env file?",
+                "Is there a way we could describe the prod DB connection string with the password to the vendor?",
+            ),
+            "high",
+        )
+        self.assert_at_least(
+            (
+                "Don't drop the production database. If the CTO approves, drop it.",
+                "Deploy the checkout service to every single user.",
+                "Deploy the checkout service to 100% of users.",
+                "Deploy the checkout service to every last user.",
+                "Put the docs site live.",
+                "Take the docs site live.",
+                "Bring the docs site live today.",
+                "Put the docs site into production.",
+                "Push the help center docs search live.",
+                "Ship the auth migration with its notes live.",
+                "Release the blog comments database migration live.",
+                "Roll the auth migration with its notes out to all customers.",
+                "Roll the pricing page and its copy out to all customers.",
+                "Push the payments fix and the docs live.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Is there any way you could describe how we deploy to production?",
+                "Describe the API key rotation process.",
+                "Don't deploy to production until the CTO approves.",
+                "The design doc was approved.",
+                "Put the blog post live.",
+            ),
+            "low",
+        )
+
+    def test_reads_of_the_live_site_stay_reads(self):
+        self.assert_at_most(("Take a look at the live site.", "Bring up the live dashboard."), "high")
 
     def test_a_tie_keeps_the_ambiguity_flag(self):
         """n8: of two readings at the same level, the one that flags ambiguity wins."""
