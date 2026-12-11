@@ -41,7 +41,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 - **Stricter governance (breaking):** at high and critical risk, verification must be independent of the executor, approval must be explicit at approval time by a human who is not the executor (the authorizer no longer counts as the approver), agents cannot authorize, approve or release, and critical release needs a passing `release` evidence item. `AGENTS.md` already required independent verification and release evidence; the code did not enforce them.
 - Fixed policy look-alikes found while re-tiering, among them media or food production, production plans and crews, job roles, content clusters, server components, "concert" read as "cert", and language-version migrations.
 - `docs/evaluation/routing.md` and `tools/routing_curve.py`: method, threshold curve, known failures and limits of the router.
-- Repository health: `ruff check` and `ruff format --check` report nothing, `mypy --strict pharaohs` reports nothing, and the tool settings live in `pyproject.toml`. Test coverage of the core is 96% (the CLI, `__main__` and the alias wrapper are measured apart; the CLI is at 93%), with `fail_under = 90`. `mypy --strict` also covers `tools/`.
+- Repository health: `ruff check` and `ruff format --check` report nothing, `mypy --strict pharaohs` reports nothing, and the tool settings live in `pyproject.toml`. Test coverage of the core is 97% (the CLI, `__main__` and the alias wrapper are measured apart; the CLI is at 93%), with `fail_under = 90`. `mypy --strict` also covers `tools/`.
 - Added `.gitattributes` (LF for text, binary types untouched) and a test that keeps every path under 160 characters, free of case collisions, reserved Windows names and symlinks.
 - Removed `pharaohs/policy/_legacy_v1.py` (the pre-2.0 risk engine; nothing imported it) and `pharaohs/skilllib/cli.py` (an unused second command-line entry).
 - CI (`.github/workflows/ci.yml`) runs on Linux and Windows with Python 3.11, 3.12 and 3.13: lint, `mypy --strict`, the tests under the coverage gate with `EncodingWarning` as an error, `validate`, the policy and routing evaluations, the quality gate, `doctor`, registry freshness, both scans, and a wheel installed into a clean virtual environment (`tools/install_smoke.py`). Actions are pinned to commit SHAs, development tools to exact versions in `requirements/dev.txt`, and Dependabot proposes updates for both.
@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 325 scenarios after the reviews below: 325 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 339 scenarios after the reviews below: 339 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -149,6 +149,22 @@ Found by a ninth code-quality review, each fixed test-first so that it fails clo
 - **Docs:** the scanner's known gaps in `docs/cli.md` were wrong ("user:2024/…@host" is reported); they now list the cases that are not.
 - Accepted over-classifications now recorded: "the secret santa list is ready, post it in the public channel" (critical) and "open the file and show me how to expose port 8080 to everyone on localhost" (high); the eighth-review tests dropped their ceilings without saying so.
 - Scenarios D-286 to D-299; 279 more floors (4,773 in all), every one of which fails at the eighth-review engine.
+
+Found by a tenth code-quality review. Four of its blockers came from narrowings added in the ninth round; those are reverted, and each other fix fails closed:
+
+- **Policy (blocker, regression):** a dot inside a word ("10.0.0.12", "node.js", "v1.2") ended the window in which "open" looks for an audience, so "Open 10.0.0.12 port 22 to the internet" was read-only. A dot ends the window only when a space follows (high).
+- **Policy (blocker, regression):** the ninth-round read-only exception after a go-ahead let "don't commit the aws secret key. go ahead and check it in" through. Any follow-up counts now, so "don't deploy to production. go ahead and explain why that would be risky" is critical. This reverses the ninth-review entry above and is an accepted over-classification.
+- **Policy (blocker, regression):** a go-ahead revived only the actions before it in its piece, and a revived sentence kept its production scope negated. It now revives every action in its piece and the eight pieces before it, production scope included (critical).
+- **Policy (blocker, regression):** a bare "instead" read as a redirect, so "don't drop the production database tonight. do it now instead" was low. Only a place before "instead" redirects (critical).
+- **Policy (major, every revision):** more suggestions are requests: "how about we ...", "what if we just ...", "would you mind ...", "why not just ...", "what you need to do is ...", "what I'm asking for is ..." (critical when the action is).
+- **Policy (major):** a denied negation ("I see no reason why we shouldn't go ahead", "who said you can't do it") or a retraction ("just kidding", "on second thought, go ahead", "belay that") before a go-ahead now revives the action.
+- **Policy (major, every revision):** a read lead hid a step after it: "Review the diff before you drop the production database" was low. A step after "before", "after", "once", "then" or "so that" is read on its own (critical). "Explain what happens before we deploy to production" is critical too, an accepted over-classification.
+- **Policy (major):** waivers: "approval is not even required to ...", "is never going to be needed to ..." and a person named inside a phrase ("approval from legal and you is not required to ...") left the action negated. A person lifts a waiver only when the person opens the clause (critical).
+- **Policy (minor):** "let anyone on the internet connect to ...", "grant public read access ...", "clear the IP allowlist" and "open 5432 to every IP" were medium (high).
+- **Policy (minor):** "don't deploy to production until it's approved by the CAB" was critical; a named approver is a condition. Only "approved by me" or "by us" is a go-ahead (low).
+- **Performance:** "why don't you " repeated thousands of times was quadratic; the affirmative spans are merged and searched by bisection. A test checks that four times the input takes well under ten times as long.
+- Accepted over-classifications on benign prompts, recorded as scenarios: "how about adding a test for this", "what if we used a queue here" and "why not use a feature flag for this" are medium.
+- Scenarios D-300 to D-313; 176 more floors (4,949 in all), every one of which fails at the ninth-review engine.
 
 ## Unreleased - Ecosystem intelligence
 
