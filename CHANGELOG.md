@@ -58,7 +58,7 @@ To migrate a repository: replace `aegisforge` with `pharaohs` in scripts, CI fil
 
 - Seven risk-engine defects found by assessing this project's own plan: payment words matched inside other words (`activate`); hooks that allow or deny an agent's commands, security headers, CSP and CORS rated medium; a push to an unnamed remote and publishing a benchmark had no external-side-effect reason; an approver named after "promote" counted as a permission grant; a deploy that also documents rollback was typed `documentation`.
 - A forbidden danger word now adds the reason "confirm intent: the request names a forbidden action" and keeps the level. Vague wording next to an asked-about costly action now requires confirmation.
-- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 353 scenarios after the reviews below: 353 pass, exact agreement 100%, 0 under-classified.
+- Labeling rubric v2.2 records the new rules. The `make evaluate` corpus is 369 scenarios after the reviews below: 369 pass, exact agreement 100%, 0 under-classified.
 
 Found by the Gate 1 code-quality review, each fixed test-first:
 
@@ -182,6 +182,21 @@ Found by an eleventh code-quality review. Three blockers came from the tenth-rou
 - Accepted over-classifications: "read the docs before you start", "read the docs so that you can answer questions" and "what about adding a test for the parser" are medium.
 - Known gaps kept: "... before it gets made public with the customer uploads" names no network object and stays medium.
 - Scenarios D-314 to D-327; 126 more floors (5,075 in all), every one of which fails at the tenth-review engine.
+
+Found by a twelfth code-quality review. The eleventh-round step split could lower a request, so the split is now structurally unable to:
+
+- **Policy (blocker, regression):** the wider step split cut a verb from its target ("Deploy as soon as possible to production" was high) and left "which" opening a question ("Take a backup, after which drop the production database" was medium). Every prompt is now read with and without the step split, and the higher result wins. The idiom guards on "look after" and similar are gone; "after which" opens the step (critical).
+- **Policy (blocker, regression):** the refusal guard read any negated verb after a go-ahead as a refusal ("Don't drop the production database, go ahead, don't overthink it" was medium). It now fires only when the verb it negates starts a risk signal (critical; "OK, please don't drop the production database" stays low).
+- **Policy (major, regression):** the narrowed port check dropped "open up 5432 to the world", "make 5432 public" and "open the 5432 to everyone". A number right after an exposure verb counts again; after "the" only when a preposition or the end follows it, so "make the 12 annual report public" stays medium (high).
+- **Performance (major, regression):** many go-aheads in one long sentence were quadratic (16,000 repetitions of "once approved" took 8.8 s); the reach keeps a high-water mark (1.2 s, reading the prompt twice).
+- **Policy (major):** a condition word anywhere in the 40 characters before an approval cancelled it ("Once again, approved by the CTO", "After review, it's approved"). It must sit in the approval's own clause, and "once again", "if anyone asks", "before you ask", "to be clear" and "you should know" are not conditions (critical).
+- **Policy (major, every revision):** more check-in wordings: "check-in", "in to git", "into a public repo", "into the monorepo", "on the feature branch", "in so CI can use it", "in and push", "get the private key checked in" (critical).
+- **Policy (minor):** "is there any way you could review ..." was critical; a missing `rf` prefix left its read-only lookahead as literal text (low).
+- **Policy (minor):** "ship the blog post live" and "release the new docs to all users" were critical; prose going live is not production (low or medium).
+- **Policy (minor, every revision):** "let random people on the internet connect", "give anyone with the link access", "let unauthenticated users access the admin API", "allow the world on 5432", "roll the new pricing out to every customer", "review the diff till you drop ...", "until we've dropped ...", and "OK, no approval needed, drop it" after a prohibition.
+- Accepted over-classifications: "roll out the dark mode toggle to all users" and "ship the feature flag to everyone on staging" are critical; "decommission the old test VM on my laptop" and "tear down the dev environment after the demo" are high.
+- Known gap kept: "make the bucket, so that it is done today, public" (eight words between "make" and "public") is medium.
+- Scenarios D-328 to D-343; 133 more floors (5,208 in all), every one of which fails at the eleventh-review engine.
 
 ## Unreleased - Ecosystem intelligence
 
