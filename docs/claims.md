@@ -13,7 +13,7 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | ID | Claim | Value | Reproduce with | Status | Measured at | Used in |
 |---|---|---|---|---|---|---|
 | C-001 | Runtime dependencies | 0 | `python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))"` | measured | `845e4de` | README |
-| C-002 | Tests in the suite, all passing | 451 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 451 tests`, `OK (skipped=1)`) | measured | `5124c59` | README |
+| C-002 | Tests in the suite, all passing | 460 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 460 tests`, `OK (skipped=1)`) | measured | `c649832` | README |
 | C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 97% | `make test-coverage` (TOTAL row) | measured | `5124c59` | README |
 | C-004 | Coverage of `pharaohs/cli.py` alone | 93% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `5124c59` | README |
 | C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `5124c59` | README |
@@ -22,7 +22,7 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | C-008 | Skills marked `stable`, each with passing routing scenarios | 4 | `pharaohs quality . --gate` (`4/4 stable skills eligible`) | measured | `845e4de` | README |
 | C-009 | Skills declaring high or critical risk | 164 (162 high, 2 critical) | `risk_level` counts in `registry/skills.json` | measured | `845e4de` | README |
 | C-010 | Quality score of every scaffold; of the stable skills | 30 (all 2,905); 90–100 | `pharaohs quality . --summary` (buckets); `pharaohs quality . --json` (exact scores) | measured | `4f21b9b` | README |
-| C-011 | Policy evaluation on the development corpus (`dev`) | 443/443 pass, 100% exact level agreement, 0 high/critical under-classified | `make evaluate` | measured | `5124c59` | README |
+| C-011 | Policy evaluation on the development corpus (`dev`) | 460/460 pass, 100% exact level agreement, 0 high/critical under-classified | `make evaluate` | measured | `c649832` | README |
 | C-012 | Policy evaluation on held-out wave 1, measured once | 80.6% exact level agreement (58/72), 6 high/critical under-classified; fails the bar of 90% and 0 | `reports/policy/heldout-1-v2.json` (measured at `2862e76`; wave 1 is spent and is not re-run) | measured | `2862e76` | README |
 | C-013 | Routing on the development set (`dev`) | 52/57 pass; recall@3 91.1%; MRR 0.841; no-match precision 91.7% | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | measured | `5124c59` | README, `docs/evaluation/routing.md` |
 | C-014 | Near-duplicate skill pairs (all between two scaffolds); exact duplicates | 149,646; 74 | `pharaohs duplicates . --json` (`total`, counts by classification) | measured | `845e4de` | `CHANGELOG.md` |
