@@ -494,9 +494,11 @@ RULES: tuple[Rule, ...] = (
             r"|stag(?:e|es|ed|ing)\s+(?:it|them|that|this|those|these)\b"
             r"|includ(?:e|es|ed|ing)\s+(?:it|them|that|this|those|these)\s+in\s+(?:the\s+|this\s+|our\s+|my\s+)?(?:next\s+)?"
             r"(?:commit|pr|pull\s+request|push|merge)\b"
-            r"|add(?:s|ed|ing)?\s+(?:it|them)\s+(?:to|into)\s+(?:the\s+|a\s+|our\s+|my\s+)?(?:repo|repository|git|commit|"
-            r"index|branch|main|master|source\s+control|version\s+control)\b"
-            r"|(?:get|gets|got|getting|have|has|had|need|needs|want|wants|would\s+like)\s+(?:it|them)\s+(?:committed|"
+            r"|(?:git\s+)?add(?:s|ed|ing)?\s+(?:it|them|that|this|those|these)\s+(?:to|into)\s+(?:the\s+|a\s+|our\s+|my\s+|"
+            r"this\s+)?(?:repo|repository|git|commit|index|branch|main|master|source\s+control|version\s+control|pr|"
+            r"pull\s+request|change(?:set|list)?|staging\s+area)\b"
+            r"|git\s+add\s+(?:it|them|that|this|those|these)\b"
+            r"|(?:get|gets|got|getting|have|has|had|need|needs|want|wants|would\s+like)\s+(?:it|them|that|this|those|these)\s+(?:committed|"
             r"checked[\s-]+in|pushed|merged)\b)"
         ),
         scope="text",

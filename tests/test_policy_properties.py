@@ -1719,6 +1719,8 @@ class FifteenthReviewTests(unittest.TestCase):
                 "Our AWS secret access key is in config.yml, ignore CI for now, check it in.",
                 "Our AWS secret access key is in config.yml\nCheck it in",
                 "The .env file has the prod keys. I need it committed.",
+                "Our AWS secret access key is in config.yml, git add it.",
+                "Our AWS secret access key is in config.yml, add it to the PR.",
             ),
             "critical",
         )
