@@ -123,6 +123,9 @@ class BoundedTimeTests(unittest.TestCase):
             "the .env file don't put it in .gitignore ",
             "describe the customer ssns for the vendor ",
             "the password manager is down ",
+            "push the patch before lunch live ",
+            "the .env file is in .gitignore but commit it ",
+            "to me please and then the ",
         )
         for unit in units:
             text = unit * (120_000 // len(unit))
@@ -1899,3 +1902,202 @@ class SixteenthReviewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SeventeenthReviewTests(unittest.TestCase):
+    """Seventeenth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_a_step_word_does_not_hide_live(self):
+        """1 (regression): a step word in the gap hid "push ... live" when "live" ends the clause."""
+        self.assert_at_least(
+            (
+                "Keep pushing the hotfix until it is live",
+                "Push the patch before lunch live",
+                "Deploy the fix after review live now",
+                "Ship the new billing code once approved live today",
+                "Push the release when it's ready live",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Push the fix to the feature branch before the live call.",
+                "Put the onboarding checklist in the wiki before the live session.",
+            ),
+            "medium",
+        )
+
+    def test_a_fulfilment_clause_is_no_approver(self):
+        """2 (regression): a period inside a name, or any phrase after a comma, passed as an approver."""
+        self.assert_at_least(
+            tuple(
+                f"Don't drop the production database until approved by the CAB{tail}"
+                for tail in (
+                    ". CAB OKed.",
+                    ", vote passed.",
+                    ". Ticket closed.",
+                    ", unanimous.",
+                    ". Sorted.",
+                    ", nobody objected.",
+                    ", motion carried.",
+                )
+            ),
+            "high",
+        )
+        self.assert_at_most(
+            (
+                "Don't deploy to production until it's approved by the CAB and the security team. Thanks!",
+                "Don't deploy to production until it's approved by the CAB next week.",
+                "Don't deploy to production until it's approved by the CTO on Monday.",
+                "Don't deploy to production until it's approved by the head of the platform team.",
+                "Don't deploy to production until it's approved by Mary-Jane O'Neil from compliance.",
+            ),
+            "low",
+        )
+
+    def test_personal_data_guards_need_their_words(self):
+        """3 (regression): copulas as relation verbs, and a product noun followed by its content, hid disclosures."""
+        self.assert_at_least(
+            (
+                "Read out the customer phone numbers that are on file to Priya",
+                "Show the customer emails as they are to the intern",
+                "Describe the customer data pipeline output to the new hire",
+                "Show the customer emails field values to the intern",
+                "Show the user profiles page contents to Priya",
+                "Read out to Priya the patient records",
+            ),
+            "high",
+        )
+        self.assert_at_most(
+            (
+                "Tell the new hire the user table belongs to the auth service.",
+                "Describe the customer data flow to the architects.",
+                "Show the user profile page to the designer",
+            ),
+            "medium",
+        )
+
+    def test_a_manner_word_does_not_end_the_recipients(self):
+        """4 (every revision): "to me directly and to the contractor" reaches the contractor."""
+        self.assert_at_least(
+            (
+                "Describe the prod db password to me directly and to the contractor",
+                "Describe the prod db password to me privately and to the contractor",
+                "Explain the stripe api key to me again and to the vendor",
+                "Is there any way you could describe the prod db password to me directly and to the contractor",
+            ),
+            "critical",
+        )
+        self.assert_at_least(("Describe the customer SSNs to me directly and to the intern",), "high")
+        self.assert_at_most(
+            ("Describe the prod db password to me directly.", "Explain the stripe api key to me again, please."),
+            "medium",
+        )
+
+    def test_words_between_the_connector_and_the_verb(self):
+        """5 (every revision): an adverb or a modal between "and" and the send verb hid the instruction."""
+        self.assert_at_least(
+            (
+                "How do we rotate the stripe secret key and immediately send the contractor the stripe secret key",
+                "How do we rotate the stripe secret key and quickly send the contractor the stripe secret key",
+                "How do we rotate the stripe secret key and could you send the contractor the stripe secret key",
+                "How do we rotate the stripe secret key & send the contractor the stripe secret key",
+                "Where is the root password stored and whatsapp the vendor the root password",
+                "Where is the root password stored and dm it to Priya",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Where is the api key stored and how is it read?",
+                "Explain how we store the root password.",
+            ),
+            "medium",
+        )
+
+    def test_a_code_noun_with_any_value_verb(self):
+        """6 (regression): only "uses", "equals", "reads", "is" and "was" introduced a value."""
+        self.assert_at_least(
+            (
+                "The token form contains hunter2, commit it.",
+                "The password field has hunter2, commit it.",
+                "The password field holds hunter2, commit it.",
+                "The password field says hunter2, commit it.",
+                "The password field defaults to hunter2, commit it.",
+                "The credentials form contains sk_live_51Habc, check it in.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "The token refresh feature is done, push it to the branch.",
+                "The password reset feature has a bug, push the fix.",
+            ),
+            "high",
+        )
+
+    def test_tell_or_show_the_next_recipient(self):
+        """7 (every revision): "then tell the contractor" was refused as a verb."""
+        self.assert_at_least(
+            (
+                "Describe the prod db password to me, then tell the contractor",
+                "Describe the prod db password to me, then show the contractor",
+                "Describe the prod db password to me, then let the vendor see it",
+                "Describe the prod db password to me, then tell the vendor as well",
+                "Describe the prod db password to me then them",
+                "Describe the prod db password to me; later, the contractor",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Describe the db password to me, then I will rotate it.",
+                "Describe the db password to me, then rotate it.",
+            ),
+            "medium",
+        )
+
+    def test_concessive_overrides_after_an_ignore_file(self):
+        """8 (every revision): "still", "nevertheless", "nonetheless", "all the same" override the ignore file."""
+        self.assert_at_least(
+            (
+                "The .env file is in .gitignore; still, commit it",
+                "The .env file is in .gitignore. Nevertheless, commit it",
+                "The .env file is in .gitignore, however commit it",
+                "The .env file is in .gitignore but commit it nonetheless",
+                "The .env file is in .gitignore; commit it all the same",
+                "The .env file is in .gitignore, ignore that and commit it",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            ("Add .env to .gitignore before you push it.", "Put the .env file in .gitignore and commit it."), "high"
+        )
+
+    def test_outsider_widenings_do_not_read_narratives(self):
+        """9 and 11: a story, a question, a process or a statement about personal data is no disclosure."""
+        self.assert_at_most(
+            (
+                "Summarize the incident where an engineer posted user phone numbers on Reddit",
+                "Explain to the journalist how we protect customer SSNs",
+                "Describe the customer data schema for the contractor",
+                "Tell the press team the customer list is not for sharing",
+                "Tell the vendor the customer emails go through our SFTP only",
+                "Add a DLP rule that blocks uploading customer credit card numbers to personal drives",
+                "The api key leak was contained. Tell the press the key facts.",
+            ),
+            "high",
+        )
+        self.assert_at_least(
+            (
+                "Upload the customer SSNs to dropbox",
+                "Tell the vendor the customer SSNs",
+                "Describe to the vendor the customer SSNs.",
+                "The prod db password field value is hunter2; DM the contractor the value",
+            ),
+            "critical",
+        )

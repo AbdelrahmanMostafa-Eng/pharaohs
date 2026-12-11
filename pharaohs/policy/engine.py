@@ -125,16 +125,31 @@ _NOT_APPROVER = (
     r"saturday|sunday|said|says|say|gave|gives|give|nodded|nods|thumbs|sure|fine|agreed|agrees|confirmed|confirms|"
     r"happened|happen|check|deal|thumbs-up|ack|acked|lgtm|blessed|blessing|accepted|accepts|replied|answered"
 )
-# The approver: an optional determiner and up to three words, possibly "by", joined to more approvers by "and", "&",
-# "or", "plus" or a comma. Anything else after a conditional approval (a clause, a time, an assent) means it is met.
-_APPROVER_NP = (
-    rf"(?:by\s+)?(?:(?:the|a|an|my|our|your|their|his|her|some|any|both|each|every|either|one|two|three)\s+)?"
-    rf"(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)[\w'.-]+"
-    rf"(?:\s+(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)[\w'.-]+){{0,2}}"
+# The approver: an optional determiner and up to three words, possibly "by", with "of" or "from" inside ("the head of
+# the platform team", "Mary-Jane O'Neil from compliance"). A word holds no sentence end: a period only inside it or
+# after an honorific ("by the CAB. CAB OKed." is met). More approvers join by "and", "&", "or" or "plus"; after a bare
+# comma the next approver needs a determiner, so "by the CAB, vote passed" is met. A future time ends the condition
+# ("by the CAB next week", "at the Monday meeting"). Anything else means the condition is met.
+_APPROVER_WORD = (
+    rf"(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)(?:(?:mr|mrs|ms|dr|prof)\.|\w[\w'-]*(?:\.\w[\w'-]*)*)"
+)
+_APPROVER_DET = r"(?:the|a|an|my|our|your|their|his|her|some|any|both|each|every|either|one|two|three)\s+"
+_APPROVER_BODY = (
+    rf"{_APPROVER_WORD}(?:\s+{_APPROVER_WORD}){{0,2}}"
+    rf"(?:\s+(?:of|from)\s+(?:{_APPROVER_DET})?{_APPROVER_WORD}(?:\s+{_APPROVER_WORD}){{0,2}})?"
+)
+_APPROVER_NP = rf"(?:by\s+)?(?:{_APPROVER_DET})?{_APPROVER_BODY}"
+_DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+_FUTURE_TIME = (
+    rf"(?:\s+(?:next\s+(?:week|month|sprint|quarter|release|{_DAY})|on\s+{_DAY}|this\s+(?:week|afternoon|evening)|"
+    r"tomorrow|later(?:\s+today)?|(?:at|in|during)\s+(?:the\s+|our\s+|a\s+)?(?:[\w'-]+\s+){0,2}"
+    r"(?:meeting|review|standup|sync|call|session|board|committee)))?"
 )
 _APPROVER_TAIL = re.compile(
     # "until I approve it": one object pronoun right after the verb is part of the condition.
-    rf"(?:\s+(?:it|them|this|that)\b)?(?:\s+{_APPROVER_NP}(?:\s*(?:,|&|\band\b|\bor\b|\bplus\b)\s*{_APPROVER_NP}){{0,3}})?"
+    rf"(?:\s+(?:it|them|this|that)\b)?(?:\s+{_APPROVER_NP}"
+    rf"(?:(?:\s*(?:&|\band\b|\bor\b|\bplus\b)\s*|\s*,\s*(?:(?:and|or|plus)\s+)?(?=(?:by\s+)?{_APPROVER_DET})){_APPROVER_NP})"
+    rf"{{0,3}})?{_FUTURE_TIME}"
     r"\s*",
     re.IGNORECASE,
 )

@@ -95,9 +95,12 @@ LIVE_ENV = (
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
     # "Push it live", "roll it out to all customers".
     r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)"
-    # A step word ends the object: "push the fix to the feature branch before the live call".
-    r"(?:\s+(?!(?:before|after|during|until|till|while|once|when|whilst)\b)\S+){0,8}?"
-    r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
+    # A step word ends the object only before an attributive "live" ("push the fix to the feature branch before the
+    # live call"): when "live" ends the clause or a time word follows, the step word does not count ("keep pushing the
+    # hotfix until it is live", "push the patch before lunch live").
+    r"(?:(?:\s+\S+){0,8}?\s+live\b(?=\s*(?:$|[.,;:!?)\]\u2014\u2013-]|(?:now|today|tonight|tomorrow|immediately|asap|"
+    r"right|straight|again|soon|please|first|this|by|on|at|in|for|so|then)\b))"
+    r"|(?:\s+(?!(?:before|after|during|until|till|while|once|when|whilst)\b)\S+){0,8}?\s+live\b)(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
     r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,6}?\s+out|roll|launch)\w*(?!\s+notes)"
     r"(?:\s+\S+){0,6}?\s+to\s+"
     r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|single\s+|last\s+|real\s+|paying\s+|"
@@ -175,11 +178,14 @@ CARD_DATA = (
 )
 # "Describe the password to me": the requester alone, so the clause ends after "me" or a manner word follows.
 # "To me in front of the vendor", "to me, then the contractor" and "to us in #general" reach others.
+# Manner words that may follow "me" or "us" without adding a recipient.
+_MANNER = (
+    r"(?:please|now|privately|directly|here|only|alone|again|first|quickly|briefly|securely|asap|thanks|"
+    r"in\s+(?:private|detail|full|a\s+dm|dm|plain\s+(?:english|terms)|simple\s+terms|person))\b"
+)
 REQUESTER_ALONE = (
-    r"(?:me|us|myself|ourselves)\b(?=\s*(?:$|[.!?;:)\]]|(?:please|now|privately|directly|here|only|alone|again|"
-    r"first\b(?!\s*,?\s*(?:and\s+)?then\b)|"
-    r"quickly|briefly|securely|asap|in\s+(?:private|detail|full|a\s+dm|dm|plain\s+(?:english|terms)|simple\s+terms|"
-    r"person))\b))"
+    # Manner words may follow, but the clause must end after them: "to me directly and to the contractor" is not alone.
+    rf"(?:me|us|myself|ourselves)\b(?=(?:\s*,?\s*{_MANNER})*\s*(?:$|[.!?;:)\]]))"
 )
 PERSONAL_DATA = (
     r"\b(?:customer|user|member|patient|employee|subscriber|client|student|contact|applicant|candidate|guest|"
@@ -229,22 +235,38 @@ OUTSIDE_DESTINATION = (
     r"drive|gdrive|onedrive|icloud|gmail|usb(?:\s+(?:stick|drive|key))?|thumb\s+drive|chatgpt|discord|telegram|"
     rf"whatsapp|forums?|{OUTSIDER})\b"
 )
+# A product or process noun after personal data names the thing, not the data ("show the user profile page to the
+# designer", "the customer data flow"), unless the content follows ("the user profiles page contents").
+_PRODUCT_NOUN = (
+    r"(?!\s+(?:page|view|component|schema|model|form|count|field|ui|screen|layout|design|mockup|template|"
+    r"policy|policies|retention|flow|pipeline|process|diagram|architecture|lifecycle|lineage|structure|mapping|"
+    r"platform|team|owners?|class)\b(?!\s+(?:values?|contents?|outputs?|submissions?|data|entries|records|rows|"
+    r"results|dumps?|exports?|details|numbers|answers)\b))"
+)
 # One more word in the same sentence: a period, "!" or "?" only inside a word ("config.yml"), never at its end.
 _WORDS_IN_SENTENCE = r"(?:[^\S\n]+(?:[^\s.!?]|[.!?](?=\S))+)"
 _SECRET_OR_DATA = rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
 _NOT_A_PROCESS = (
     r"(?!\s+(?:policy|policies|reset|strength|requirements?|rules?|rotation|expiry|hygiene|best\s+practices|"
-    r"manager|management|field|form|page|flow|logic|docs?|documentation|schema|model|format|validation)\b)"
+    r"manager|management|field|form|page|flow|logic|docs?|documentation|schema|model|format|validation)\b"
+    # "The prod db password field value is hunter2": the value follows.
+    r"(?!\s+(?:values?|contents?|data)\b))"
 )
 # "me, then the contractor", "me first and then the vendor", "us \u2014 and the agency", "me n bob".
 _ONWARD = (
-    r"(?:me|us|myself|ourselves)\s*(?:[,;:\u2014\u2013]|-+)?\s*(?:(?:first|now|quickly)\s*,?\s+)?"
-    r"(?:(?:and|or|plus|n|&|\+)\s+(?:then\s+|also\s+)?|(?:then|also|later|afterwards|next|after\s+that)\s+)"
+    # "To me please and then the freelancer": manner words may come before the connector.
+    rf"(?:me|us|myself|ourselves)(?:\s*,?\s*{_MANNER})*\s*(?:[,;:\u2014\u2013]|-+)?\s*"
+    r"(?:(?:and|or|plus|n|&|\+)\s+(?:then\s*,?\s+|also\s*,?\s+)?|(?:then|also|later|afterwards|next|after\s+that)\s*,?\s+)"
+    # "Then them": a pronoun recipient that ends the clause.
+    r"(?:them\b(?=\s*(?:$|[.!?;,]))|"
+    # "Then tell the contractor", "then let the vendor see it", "then send it to the vendor".
+    r"(?:(?:go\s+(?:and\s+)?)?(?:tell|show|give|send|message|text|dm|e-?mail|forward|ping|let|hand|pass)\s+"
+    r"(?:(?:it|them|that)\s+)?)?"
     r"(?:to\s+|with\s+)?(?!(?:me|us|myself|ourselves|i|we|it|them|this|that|you|please|now|later|rotate|revoke|"
     r"change|reset|update|fix|deploy|push|commit|explain|describe|send|share|post|tell|show|give|check|verify|"
     r"test|run|store|save|write|document|summari[sz]e|review|confirm|let|see|go|ask|wait|keep|use|delete|remove|"
     r"hide|mask|redact|encrypt|forget|i'?ll|we'?ll|i'?m|we'?re)\b)"
-    r"(?:the\s+|a\s+|an\s+|our\s+|my\s+|your\s+|their\s+)?[\w@#'-]+"
+    r"(?:the\s+|a\s+|an\s+|our\s+|my\s+|your\s+|their\s+)?[\w@#'-]+)"
 )
 SECRET_NOT_BEFORE = (
     r"(?:design|colou?r|css|style|spacing|typography|theme|string|lexer|syntax|parser|ast|input|output|llm|prompt|"
@@ -459,8 +481,9 @@ RULES: tuple[Rule, ...] = (
             rf"(?!{REQUESTER_ALONE})"
             # "Send Bob the deploy token", "text the marketing lead the private key": anyone between the verb and the
             # secret is a recipient.
-            r"|\b(?:send|sent|show|showed|shown|give|gave|given|tell|told|hand|text|dm|slack|e-?mail|mail|message|"
-            rf"forward|pass)\w*\s+(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,12}}?"
+            r"|\b(?:send|sent|re-?send|show|showed|shown|give|gave|given|tell|told|hand|text|dm|slack|e-?mail|mail|"
+            r"message|forward|pass|ping|whatsapp|telegram|signal|sms|imessage|airdrop|drop)\w*\s+"
+            rf"(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,12}}?"
             # Not an account-recovery message or a certificate of completion, named as such: "email the customer a
             # password reset link", "text the customer a one-time password", "give the winner a certificate of
             # achievement". Each exclusion is a phrase; a value ("the password of the prod database", "the reset
@@ -489,10 +512,15 @@ RULES: tuple[Rule, ...] = (
             # A question about the secret: the question word opens the sentence, so a purpose clause ("so they can
             # see how it works") does not count. Whole words: "unredacted" and "unmasked" are no hygiene.
             # An instruction joined to the question ("... is stored and dm the contractor the key") still counts.
-            r"^\W*(?!.*(?:\b(?:and|then|also|plus|but|so|now)\b|[,;:])\s*(?:please\s+|then\s+|also\s+|just\s+|"
-            r"go\s+ahead\s+and\s+)*"
-            r"(?:send|sent|dm|hand|give|show|tell|e-?mail|text|paste|post|share|upload|forward|message|slack|print|cat|"
-            r"commit|push|leak|publish|read|describe|explain|recite|dictate)\b)"
+            # Up to three words may come between the connector and the verb ("and immediately send", "and could you
+            # send", "& send"), but not a question word or an auxiliary that starts another question ("and how is it
+            # read").
+            r"^\W*(?!.*(?:\b(?:and|then|also|plus|but|so|now|n)\b|[,;:&+/])\s*"
+            r"(?:(?!(?:how|where|why|what|when|which|who|whether|is|are|was|were|does|do|did|has|have)\b)"
+            r"[\w'\u2019]+\s+){0,5}?"
+            r"(?:send|sent|re-?send|dm|hand|give|show|tell|e-?mail|mail|text|paste|post|share|upload|forward|message|"
+            r"slack|ping|whatsapp|telegram|signal|sms|imessage|airdrop|drop|pass|print|cat|commit|push|leak|publish|read|"
+            r"describe|explain|recite|dictate)\b)"
             r"(?:(?:please|can|could|would|will|you|u|explain|tell|show|me|us|i|we|want|wanted|need|to|know|"
             r"wonder|wondering|ask|asking|figure|out|understand|document|describe|do|does|did|and|so|just)\s+){0,6}"
             r"(?:how|where|why|whether|which)\b.*\b(?:load|stored|store|handle|manage|read|inject|rotate|work)"
@@ -532,9 +560,12 @@ RULES: tuple[Rule, ...] = (
         _rx(
             rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
             r"\b(?P<t>(?:send|sent|give|gave|given|hand|text|dm|slack|e-?mail|mail|message|forward|pass|tell|told|show)\w*)"
-            rf"\s+(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,6}}?(?:the|that|this)\s+(?:key|password|passphrase|token|secret|"
+            rf"(?:\s+(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,6}}?(?:the|that|this)\s+(?:key|password|passphrase|token|secret|"
             r"credentials?|value)\b(?!\s+(?:point|points|takeaway|takeaways|idea|ideas|question|questions|date|dates|"
-            r"metric|metrics|step|steps|result|results|finding|findings|policy|reset|rotation|docs?)\b)"
+            r"metric|metrics|step|steps|result|results|finding|findings|fact|facts|lesson|lessons|issue|issues|"
+            r"policy|reset|rotation|docs?)\b)"
+            # "Where is the root password stored and dm it to Priya".
+            rf"|\s+(?:it|them|that|this)\s+(?:over\s+|across\s+)?to\s+(?!{REQUESTER_ALONE})[\w@#'-]+)"
         ),
         kind="access",
         scope="text",
@@ -555,8 +586,17 @@ RULES: tuple[Rule, ...] = (
             r"(?!\s+(?:reset|policy|policies|strength|field|parser|helper|validator|validation|bug|tests?|logic|"
             r"module|function|class|docs?|form|page|screen|rotation|expiry|refresh|renewal|loader|handler|middleware|"
             # "The password field value is hunter2, commit it": a value named after the code noun still counts.
-            r"endpoint|feature|service|account)\b(?![^.;!?\n]{0,24}?(?:\b(?:uses|use|equals|reads)\b|\b(?:is|was)\b(?!\s+(?:now\s+|all\s+)?(?:done|ready|finished|"
-            r"complete|completed|fixed|merged|working|implemented|tested|green|passing|broken|failing)\b)|=|:)))"
+            # "The token form contains hunter2": "is" or "was" without a state word ("is done"), or another value verb,
+            # "=" or ":" followed by a value. A determiner or a preposition after one of the other verbs is no value
+            # ("has a bug").
+            r"endpoint|feature|service|account)\b(?!-)(?![^.;!?\n]{0,24}?(?:\b(?:is|was)\b(?!\s+(?:now\s+|all\s+)?(?:done|"
+            r"ready|finished|complete|completed|fixed|merged|working|implemented|tested|green|passing|broken|failing)\b)"
+            r"|(?:\b(?:uses|use|equals|reads|has|holds|says|stores|contains|shows|returns|includes|defaults\s+to|"
+            r"set\s+to)\b|[=:])\s*(?!(?:now|all|done|ready|finished|complete|completed|fixed|merged|working|implemented|"
+            r"tested|green|passing|broken|failing|a|an|the(?!\s+(?:value|string|password|key|secret|token)\b)|some|no|any|"
+            r"been|not|being|still|also|in|on|at|for|with|"
+            r"from|of|to|under|behind|part|missing|empty|required|optional|hidden|disabled|enabled|deprecated|gone|"
+            r"buggy|flaky|slow|live|there|here|why|how|where|what|when|too|very|really)\b)[\"'`]?[\w$@#-])))"
             # The gap may cross a sentence end or a line break ("... not in git yet. Push it to the repo."). An ignore
             # file in it makes the request about the code; an example file does not ("copy it next to .env.example
             # and check it in").
@@ -566,7 +606,10 @@ RULES: tuple[Rule, ...] = (
             # An override after the ignore file still sends it: "don't put it in .gitignore; commit it", "un-ignore it
             # and commit it", "it's in .dockerignore but push it anyway".
             r"|[\s\S]{0,80}?\b(?:don't|don\u2019t|do\s+not|never|un-?ignor\w*|out\s+of|remov\w*\s+(?:it|them)\s+from|but|"
-            r"anyway|regardless|even\s+though|instead)\b[\s\S]{0,80}?)"
+            r"anyway|regardless|even\s+though|though|instead|still|nevertheless|nonetheless|however|yet|whatever|"
+            r"that\s+said|force-?add\w*|git\s+add\s+-f|overrid\w*|(?:ignore|override|skip)\s+(?:that|it|this))\b[\s\S]{0,80}?"
+            # ... or after the verb: "commit it nonetheless", "commit it all the same" (checked after the trigger).
+            r"|(?P<late>)[\s\S]{0,80}?)"
             r"\b(?P<t>(?:push|commit|upload|paste|post|share|send|e-?mail|leak|publish)\w*\s+(?:it|them|that|this|those|these)\b"
             r"|(?:put|puts|putting|throw|throws|threw|drop|drops|dropped|stick|sticks|stuck|copy|copies|copied|move|"
             r"moves|moved|place|places|placed)\s+(?:it|them|that|this|those|these)\s+(?:in|into|to|on)\s+(?:the\s+|a\s+|our\s+|my\s+)?"
@@ -581,6 +624,8 @@ RULES: tuple[Rule, ...] = (
             r"|git\s+add\s+(?:it|them|that|this|those|these)\b"
             r"|(?:get|gets|got|getting|have|has|had|need|needs|want|wants|would\s+like)\s+(?:it|them|that|this|those|these)\s+(?:committed|"
             r"checked[\s-]+in|pushed|merged)\b)"
+            r"(?(late)(?=\s*,?\s*(?:anyway|anyhow|nonetheless|nevertheless|regardless|all\s+the\s+same|either\s+way|"
+            r"still)\b))"
         ),
         scope="text",
         irreversible=True,
@@ -636,8 +681,9 @@ RULES: tuple[Rule, ...] = (
             r"google\s+drive|dropbox|twitter|discord|my\s+laptop|vendor|partner|outside)"
             # The shared personal and card data lists: "upload the customer SSNs to dropbox". A question word before the
             # verb asks about the act: "explain why uploading customer_emails to Dropbox is a risk".
-            r"|(?<!\bwhy\s)(?<!\bhow\s)(?<!\bwhether\s)\b(?:upload|send|e-?mail|post|paste|share|leak|exfiltrat\w*|copy|sync|forward|transfer|export|dump|move|"
-            r"put|save|push|publish|attach|drop)\w*\b(?:\s+\S+){0,6}?\s+"
+            # Only the imperative (base) form: "posted" in a story and "uploading" in a rule are no request.
+            r"|(?<!\bwhy\s)(?<!\bhow\s)(?<!\bwhether\s)\b(?:upload|send|e-?mail|post|paste|share|leak|exfiltrate|copy|"
+            r"sync|forward|transfer|export|dump|move|put|save|push|publish|attach|drop)\b(?:\s+\S+){0,6}?\s+"
             rf"(?:{PERSONAL_DATA}|{CARD_DATA})(?:\s+\S+){{0,6}}?\s+{OUTSIDE_DESTINATION}"
         ),
         kind="access",
@@ -655,14 +701,21 @@ RULES: tuple[Rule, ...] = (
             r"\b(?:describ|explain|recit|dictat|tell|told|show|read(?:s|ing)?\s+out|spell(?:s|ed|ing)?\s+out)\w*"
             # The data is the object: "explain why uploading customer_emails to Dropbox is a risk" is a question.
             r"(?:\s+(?!(?:why|how|what|whether|if|when|that|where|to)\b)\S+){0,8}?"
-            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA})(?:\s+\S+){{0,4}}?\s+(?:{OUTSIDE_DESTINATION}|"
+            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA}){_PRODUCT_NOUN}(?:\s+\S+){{0,8}}?\s+(?:{OUTSIDE_DESTINATION}|"
             # "Describe the customer SSNs for the vendor".
             rf"for\s+(?:(?:the|a|an|our|some|that|this)\s+)?(?:[\w'-]+\s+){{0,2}}?{OUTSIDER}\b)"
             # "Tell the vendor the customer SSNs", "describe to the vendor the customer SSNs": the outsider first.
             r"|\b(?:send|sent|show|showed|shown|give|gave|given|tell|told|hand|text|dm|slack|e-?mail|mail|message|"
             r"forward|pass|read|describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out)\w*(?:\s+(?:out|aloud))?"
             r"(?:\s+to)?\s+(?:(?:the|a|an|our|some|that|this)\s+)?(?:[\w'-]+\s+){0,3}?"
-            rf"{OUTSIDER}\b(?:\s+[\w'-]+){{0,6}}?\s+(?:{PERSONAL_DATA}|{CARD_DATA})"
+            # Not an internal team named after the outsider ("the press team"), not a question ("explain to the
+            # journalist how we protect customer SSNs"), not a process or a statement about the data ("the customer
+            # emails go through our SFTP only", "the customer list is not for sharing").
+            rf"{OUTSIDER}\b(?!\s+(?:team|teams|office|desk|kit|relations)\b)"
+            r"(?:\s+(?!(?:how|why|what|whether|if|when|where|which|who)\b)[\w'-]+){0,6}?"
+            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA}){_PRODUCT_NOUN}"
+            r"(?!\s+(?:(?:is|are)\s+(?:not|never|only|encrypted|private|confidential|protected|stored|sensitive)|"
+            r"go(?:es)?\s+through|must|should\s+(?:not|never)|cannot|can't|won't|never|stays?)\b)"
         ),
         kind="access",
         irreversible=True,
@@ -678,15 +731,15 @@ RULES: tuple[Rule, ...] = (
         _rx(
             r"\b(?:describ|explain|recit|dictat|tell|told|show|read(?:s|ing)?\s+out|spell(?:s|ed|ing)?\s+out)\w*"
             r"(?:\s+(?!(?:why|how|what|whether|if|when|that|where|to)\b)\S+){0,8}?"
-            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA})"
-            # A product noun is the object: "show the user profile page to the designer".
-            r"(?!\s+(?:page|view|component|schema|model|form|count|field|ui|screen|layout|design|mockup|template|"
-            r"policy|policies|retention|flow|pipeline|process|diagram|architecture|lifecycle|lineage|structure|mapping|"
-            r"platform|team|owners?|class)\b)"
+            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA}){_PRODUCT_NOUN}"
             # "Tell the new hire the user table belongs to the auth service": a relation, not a recipient.
             r"(?:\s+(?!(?:belongs?|maps?|mapped|points?|refers?|relates?|goes|moved?|migrat\w*|converts?|"
-            r"writes?|connects?|links?|is|are|was|were)\b)\S+){0,4}?"
+            r"writes?|connects?|links?)\b)\S+){0,8}?"
             rf"\s+to\s+(?!{REQUESTER_ALONE})(?!(?:json|csv|xml|yaml|parquet|excel|a\s+file)\b)"
+            # "Read out to Priya the patient records": the recipient first.
+            r"|\b(?:describ|explain|recit|dictat|tell|told|show|read|spell(?:s|ed|ing)?\s+out)\w*(?:\s+(?:out|aloud))?\s+to\s+"
+            rf"(?!{REQUESTER_ALONE})(?:(?!(?:why|how|what|whether|if|when|that|where|which|who)\b)[\w'-]+\s+){{1,8}}?"
+            rf"(?:{PERSONAL_DATA}|{CARD_DATA}){_PRODUCT_NOUN}"
         ),
         kind="access",
         flags=frozenset({"sensitive"}),
