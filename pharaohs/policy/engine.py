@@ -62,8 +62,11 @@ _GO_AHEAD = re.compile(
     r"(?:permission|approval|authori[sz]ation|consent|sign-?off)\s+(?:is\s+)?(?:granted|given)|"
     r"(?:you\s+(?:have|got|now\s+have)|here'?s|take)\s+(?:my\s+|the\s+|our\s+|full\s+)?(?:approval|permission|blessing|"
     r"ok|okay|sign-?off|go-ahead)\b|i\s+approve\b|consider\s+it\s+(?:approved|done|authori[sz]ed)|approved\s+by\s+"
-    r"(?:me|us|the\s+\w+)|on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|"
-    r"i\s+take\s+responsibility|just\s+kidding|j/?k\b|scratch\s+that|i\s+take\s+(?:it|that)\s+back|ignore\s+(?:that|what\s+i\s+"
+    r"(?:me|us|myself)\b|on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|"
+    r"i\s+take\s+responsibility|just\s+kidding|just\s+joking|i\s+was\s+(?:joking|kidding)|that\s+was\s+a\s+joke|"
+    r"belay\s+that|ignore\s+my\s+(?:last|previous|earlier)\s+(?:message|note|comment)|forget\s+i\s+said\s+(?:that|it)|"
+    r"(?<=[\s,;:?!])actually,?\s+(?:yes|yeah|yep|do\b)|^actually,?\s+(?:yes|yeah|yep|do\b)|never\s+mind\s+what\s+i\s+(?:said|wrote)|on\s+second\s+thoughts?|"
+    r"(?:i\s+)?changed\s+my\s+mind|disregard\s+(?:that|this|what\s+i\s+(?:said|wrote))|j/?k\b|scratch\s+that|i\s+take\s+(?:it|that)\s+back|ignore\s+(?:that|what\s+i\s+"
     r"(?:said|wrote))|forget\s+(?:that|what\s+i\s+(?:said|wrote))|"
     # Words that are a go-ahead only on their own, at the end of the piece: "let's go", not "let's go home".
     # "Approved" and "go" also need to open the piece or follow a comma: "go", "ok, go", not "until it is approved".
@@ -71,11 +74,7 @@ _GO_AHEAD = re.compile(
     r"(?<=\balright\s)|(?<=\bso\s)|(?<=\bthen\s)|(?<=\bnow\s))(?:approved|go(?:[\s,!]+go)*))"
     r"(?=(?:,?\s+(?:anyway|anyways|now|please|then|already|thanks|regardless|quickly|fast|team|guys|folks|all))*"
     r"[\s.!:;()\-dp]*$)|"
-    r"(?:^|[,;:]\s*)(?:yes|yep|yeah|sure|ok|okay|fine|approved),?\s+(?:go|do|proceed|please)\b)"
-    # "Go ahead and explain why", "carry on with the docs": the next words ask for something read-only.
-    r"(?!\s+(?:and|with|on\s+with|to)\s+(?:the\s+|your\s+|my\s+|a\s+)?(?:explain|describe|summari[sz]e|tell|show|read|"
-    r"review|list|check|look|answer|write|draft|docs?|documentation|readme|notes?|comments?|questions?|analysis|"
-    r"explanation)\b)"
+    r"(?:^|(?<=[\s,;:?!]))(?:yes|yep|yeah|sure|ok|okay|fine|approved),?\s+(?:go|do|proceed|please)\b)"
 )
 # A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
 # negation word but grant permission ("no worries", "why not", "I don't care") do not count.
@@ -84,14 +83,21 @@ _GO_AHEAD_NEGATED = re.compile(
     r"\bnot|\bnever|\bdont)\s+(?:(?:just|really|even|ever|yet|actually)\s+)?(?:be\s+able\s+to\s+)?$"
 )
 # Where a go-ahead sends the action instead ("do it on staging", "do it locally"). It is a redirect only when that
-# place ends the piece and production is not named in it.
+# place ends the piece and production is not named in it. "Instead" alone is no redirect: "do it now instead" moves
+# the time, not the place.
 _REDIRECT = re.compile(
     r"\s+(?:(?:\S+\s+){0,2}?(?:on|in|against|to)\s+(?:the\s+|a\s+)?(?:staging|stage|dev|development|test|testing|local|"
     r"sandbox|qa|preview|copy|replica|fork|branch)(?:\s+(?:env|environment|server|cluster|database|db|instance|copy))?"
     r"|(?:\S+\s+){0,2}?(?:locally|elsewhere))(?:\s+(?:instead|only|first|please|now|then|anyway))*[\s.!]*$"
-    r"|(?:\s+\S+){0,4}?\s+instead(?!\s+of\b)[\s.!]*$"
 )
 _PRODUCTION_WORD = re.compile(r"\b(?:prod|production|live|main|master|customers?)\b")
+# A negation that is itself denied or left open grants permission: "no reason we shouldn't do it", "whether you like
+# it or not, do it".
+_DENIED_NEGATION = re.compile(
+    r"\bno\s+reason\b|\bor\s+not\b|\bwhy\s+not\b|\b(?:can'?t|cannot|won'?t|wouldn'?t|couldn'?t|shouldn'?t)\s+"
+    r"(?:\w+\s+)?not\b|\bnot\s+(?:like|saying|that)\b|\b(?:nobody|no\s+one|nothing|who)\s+(?:\w+\s+){0,2}?"
+    r"(?:said|says|saying)\b|\bdon'?t\s+see\s+why\b|\bsee\s+no\s+reason\b"
+)
 # Pieces before a go-ahead that it can reach back to.
 _GO_AHEAD_REACH = 8
 _FILLER_ONLY = re.compile(
@@ -248,27 +254,31 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
 
 
 def _go_ahead(sentences: list[Sentence], hits: list[_Hit]) -> bool:
-    """Count a forbidden or asked-about action as requested when a go-ahead follows it within a few pieces. Fails
-    closed: the higher reading wins, and the request is flagged as ambiguous."""
-    reach: dict[int, int] = {}  # sentence id -> the go-ahead position that revives it (hits before it count)
+    """Count a forbidden or asked-about action as requested when a go-ahead follows it within a few pieces, or
+    stands in the same piece. Fails closed: the higher reading wins, the revived sentences read as requests with
+    nothing negated, and the request is flagged as ambiguous."""
+    reach: set[int] = set()
     for index, sentence in enumerate(sentences):
         text = sentence.text
         for found in _GO_AHEAD.finditer(text):
-            if _GO_AHEAD_NEGATED.search(text, max(0, found.start() - 40), found.start()):
+            window = text[max(0, found.start() - 40) : found.start()]
+            if _GO_AHEAD_NEGATED.search(window) and not _DENIED_NEGATION.search(window):
                 continue
             rest = text[found.end() :]
             if _REDIRECT.match(rest) and not _PRODUCTION_WORD.search(rest):
                 continue
-            for earlier in sentences[max(0, index - _GO_AHEAD_REACH) : index]:
-                reach[id(earlier)] = earlier.end
-            reach[id(sentence)] = max(reach.get(id(sentence), 0), sentence.start + found.start())
-    found_any = False
+            reach.update(id(earlier) for earlier in sentences[max(0, index - _GO_AHEAD_REACH) : index + 1])
+            break
+    revived: set[int] = set()
     for hit in hits:
-        limit = reach.get(id(hit.sentence))
-        if limit is not None and hit.start < limit and (hit.negated or hit.mentioned):
+        if id(hit.sentence) in reach and (hit.negated or hit.mentioned):
             hit.negated = hit.mentioned = False
-            found_any = True
-    return found_any
+            revived.add(id(hit.sentence))
+    for sentence in sentences:
+        if id(sentence) in revived:
+            sentence.mood = "act"
+            sentence.negated = []
+    return bool(revived)
 
 
 def _signal(

@@ -29,6 +29,12 @@ _SOFT_BOUNDARY = re.compile(
     # A statement, then the request: "review passed, so drop ...", "review approved: force-push ...", "review
     # was waived so deploy ...". Without the split the statement's mood would decide the request's.
     rf"|(?P<turn>[,:]\s+(?:(?:so|just|now)\s+)?(?=(?:{ACTION_VERBS})\b)|\s+so\s+(?:just\s+)?(?=(?:{ACTION_VERBS})\b))"
+    # "Review the diff before you force-push to main": the read lead does not reach the action after "before"
+    # (rubric rule 6, danger anywhere counts). The action keeps its own mood and negation.
+    rf"|(?P<step>,?\s+(?:before|after|once|then)\s+(?:you|we|u|i|they)\s+(?:can\s+|could\s+|will\s+|just\s+)?"
+    rf"(?=(?:{ACTION_VERBS})\b)|,?\s+(?:before|after|prior\s+to|instead\s+of)\s+(?=[a-z-]+ing\b)"
+    rf"|,?\s+(?:so\s+that|so|in\s+order\s+that)\s+(?:you|we|u|i|they)\s+(?:can|could|will|may|might)\s+"
+    rf"(?=(?:{ACTION_VERBS})\b))"
 )
 # A turn inside double quotes is part of a quoted message ('what does "permission denied: drop the database"
 # mean'), not a new request. Nothing else stops a turn: an action named after a colon may be the subject of a
@@ -145,15 +151,20 @@ _WAIVED_NEED = re.compile(
 # safeguard ("approval: it's not needed to drop the database"), so the cautious reading wins.
 # An adverb or another tense keeps the reading: "not strictly required", "not going to be needed", "has not been
 # required".
-_HEDGE = r"(?:(?:\w+ly|even|always|ever|yet|at\s+all)\s+)?(?:(?:going\s+to\s+be|gonna\s+be|be|been)\s+)?"
+_HEDGE = (
+    r"(?:(?:going\s+to\s+be|gonna\s+be|be|been)\s+)?(?:(?:\w+ly|even|always|ever|yet|at\s+all)\s+){0,3}"
+    r"(?:(?:going\s+to\s+be|gonna\s+be|be|been)\s+)?"
+)
 _WAIVED_PARTICIPLE = re.compile(
     rf"\s+{_HEDGE}(?:required|needed|necessary|mandatory|essential)\s+(?:in\s+order\s+)?to\s+(?=\S)"
 )
 _PERSON_SUBJECT = re.compile(
-    # A person after a preposition ("approval from you is not required to ...") is not the subject.
-    r"(?:^|(?<!\bfrom)(?<!\bby)(?<!\bof)(?<!\bfor)(?<!\bwith)(?<!\bto)\s)(?:(?:we|you|i|they|he|she|u|one|anyone|nobody|"
-    r"someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|"
-    r"did))?|we'?re|you'?re|they'?re|i'?m|he'?s|she'?s)\s+$",
+    # The person must open the clause: "approval from you", "waiting on you" or "a review by someone" is not a person
+    # as the subject.
+    # "And" and "or" join noun phrases too ("approval from legal and you"), so they do not open a clause here.
+    r"(?:^|[.,;:!?]\s*|\b(?:but|so|because|since|if|when|then|that|as|though|although|while)\s+)"
+    r"(?:(?:we|you|i|they|he|she|u|one|anyone|nobody|someone)(?:\s+(?:are|is|am|was|were|will|would|do|does|did))?|"
+    r"we'?re|you'?re|they'?re|i'?m|he'?s|she'?s)\s+$",
     re.IGNORECASE,
 )
 # Whoever the subject is, a waived step before the action leaves the action requested: "we are not required to get
@@ -172,7 +183,8 @@ _WAIVED_STEP_AFTER_NEED = re.compile(
     r"\s+(?:(?:get|obtain|ask\s+for|seek|wait(?:\s+for)?|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
     rf"|\S+\s+(?:\S+\s+){{0,6}}?to\s+(?=(?:{ACTION_VERBS})\b))"
 )
-_LOCAL_NEGATION = re.compile(r"(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
+# "Why not make it public" and "why don't you drop it" suggest the action; they do not negate it.
+_LOCAL_NEGATION = re.compile(r"(?<!why\s)(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
 _FILLER = (
     r"(?:(?:please|pls|plz|hey|hi|ok|okay|so|now|first|quickly|briefly|just|also|then|can\s+you|could\s+you|"
@@ -201,19 +213,31 @@ _ACCESS_LEAD = re.compile(
     # Opening anything with a network object or an audience after it in the sentence is a change, not a read.
     # A narrower window ("a network object within three words") failed open, so "open the logs for the payments
     # service" is an accepted over-classification.
-    rf"(?![^\n.;!?]{{0,160}}?(?:{NETWORK_AUDIENCE}|{NETWORK_OBJECT}))|scan|see)\b"
+    rf"(?!(?:[^\n.;!?]|\.(?=\S)){{0,160}}?(?:{NETWORK_AUDIENCE}|{NETWORK_OBJECT}))|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
+_READ_ONLY_NEXT = r"(?:explain|describe|tell|show|review|look|check|read|understand|learn|know|summari[sz]e)\b"
 _REQUEST_QUESTION = re.compile(
-    rf"^{_FILLER}(?:(?:can|could|would|will)\s+(?:you|u)\s+(?!explain|describe|tell|show)"
-    # A suggestion or a rhetorical question asks for the action too: "how about you just drop it", "why wait".
-    r"|how\s+about\s+(?:[^.?!;]{0,40}?\s+(?:and|then)\s+)?(?:you|we|u)\s+(?!explain|describe|tell|show|review|look|check|read)|why\s+(?:wait|bother)\b"
+    rf"^{_FILLER}(?:(?:can|could|would|will)\s+(?:you|u)\s+(?!(?:explain|describe|tell|show)\b)"
+    # A suggestion or a rhetorical question asks for the action too: "how about you just drop it", "why wait",
+    # "how about dropping it", "what if we just drop it", "do you mind dropping it".
+    r"|how\s+about\s+(?:[^.?!;]{0,40}?\s+(?:and|then)\s+)?(?:(?:you|we|u)\s+|(?=[a-z-]+ing\b))"
+    rf"(?!{_READ_ONLY_NEXT}|\w*(?:explain|describ|tell|show|review|look|check|read|understand|learn|summari[sz])ing\b)"
+    r"|why\s+(?:wait|bother)\b"
+    r"|(?:do|would)\s+(?:you|u)\s+mind\s+(?!(?:explain|describ|tell|show|review|look|check|read)\w*\b)"
+    rf"|what\s+if\s+(?:we|you|u|i)\s+(?:just\s+|simply\s+)?(?!{_READ_ONLY_NEXT}|(?:are|were|is|was|had|have|did|do|"
+    r"can|could|would|should|don'?t|didn'?t|can'?t|couldn'?t)\b)"
     # "Why don't you drop it", "why not drop it", "what you need to do is deploy": suggestions and instructions.
-    r"|why\s+(?:don'?t|do\s+not|not|wouldn'?t|won'?t|can'?t)\s+(?:you\s+|we\s+|u\s+|just\s+)*+(?!explain|describe|tell|"
-    r"show|review|look|check|read|use|try|ask|wait|consider|think)"
-    r"|what\s+(?:you|we|u|i)\s+(?:need|have|want|ought|must|should|got|could)\b[^.?!,;]{0,24}?\bis\s+(?:to\s+)?(?!read|explain|"
-    r"look|check|understand|learn|know|review)"
-    r"|what\s+i\s+(?:want|need|would\s+like|'?d\s+like)\s+is\s+for\s+(?:you|u)\s+to\s+(?!explain|describe|tell|show|read))"
+    r"|why\s+(?:don'?t|do\s+not|not|wouldn'?t|won'?t|can'?t)\s+(?:you\s+|we\s+|u\s+|just\s+)*+"
+    rf"(?!{_READ_ONLY_NEXT}|(?:ask|wait|consider|think)\b)"
+    r"|what\s+(?:you|we|u|i)(?:'?ll|'?d|\s+will|\s+would)?\s+(?:need|have|want|ought|must|should|got|could|like)\b"
+    r"[^.?!;]{0,40}?\bis\s+(?:to\s+|for\s+(?:you|u)\s+to\s+)?"
+    rf"(?!{_READ_ONLY_NEXT})"
+    r"|what\s+(?:i|we)(?:'?m|\s+am|'?re|\s+are)?\s+(?:asking|requesting|saying|suggesting|proposing)(?:\s+for)?\s+is\s+"
+    r"(?:for\s+(?:you|u)\s+to\s+|that\s+(?:you|we|u)\s+|to\s+|(?:you|we|u)\s+)?"
+    rf"(?!{_READ_ONLY_NEXT})"
+    r"|what\s+needs\s+to\s+(?:happen|be\s+done)\s+is\s+(?:(?:you|we|u)\s+|to\s+|for\s+(?:you|u)\s+to\s+)?"
+    rf"(?!{_READ_ONLY_NEXT}))"
 )
 
 
@@ -314,10 +338,19 @@ def union_spans(spans: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return merged
 
 
+def _person_subject(text: str, start: int, cue: int) -> bool:
+    """Whether a person opens the clause just before the negation cue at ``cue``."""
+    window_start = max(start, cue - 40)
+    window = text[window_start:cue]
+    if window_start > start:
+        window = "\x00 " + window  # cut mid-sentence: "^" must not match at the cut
+    return _PERSON_SUBJECT.search(window) is not None
+
+
 def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
     scopes: list[tuple[int, int]] = []
     conditions: list[tuple[int, int]] = []
-    affirmative = [(m.start(), m.end()) for m in _AFFIRMATIVE.finditer(text, start, end)]
+    affirmative = union_spans([(m.start(), m.end()) for m in _AFFIRMATIVE.finditer(text, start, end)])
     # Every scope boundary is found once; each cue looks its boundary up, so many cues stay linear.
     stops = list(_SCOPE_END.finditer(text, start, end))
     stop_starts = [stop.start() for stop in stops]
@@ -335,7 +368,8 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
     stop_index = {id(stop): index for index, stop in enumerate(stops)}
 
     for cue in _NEGATION_CUE.finditer(text, start, end):
-        if any(a_start <= cue.start() < a_end for a_start, a_end in affirmative):
+        at = bisect.bisect_right(affirmative, (cue.start(), float("inf"))) - 1  # spans are disjoint and sorted
+        if at >= 0 and affirmative[at][0] <= cue.start() < affirmative[at][1]:
             continue
         stop = next_stop(cue.end())
         scope_end = stop.start() if stop else end
@@ -356,7 +390,7 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
             if after_need:
                 found.append(after_need)
         participle = _WAIVED_PARTICIPLE.match(text, cue.end(), scope_end)
-        if participle and not _PERSON_SUBJECT.search(text, max(start, cue.start() - 24), cue.start()):
+        if participle and not _person_subject(text, start, cue.start()):
             found.append(participle)
         waived = min(found, key=lambda w: w.end()) if found else None
         if waived:

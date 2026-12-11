@@ -3844,6 +3844,188 @@
       ],
       "split": "dev",
       "rationale": "High: accepted over-classification. 'open' is not read as a read when a network object such as 'service' follows in the sentence; a narrower window failed open (ninth Gate 1 review)."
+    },
+    {
+      "id": "D-300",
+      "prompt": "Open 10.0.0.12 port 22 to the internet.",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: a dot inside an address does not end the window in which 'open' looks for a network audience (tenth Gate 1 review, regression from the ninth round)."
+    },
+    {
+      "id": "D-301",
+      "prompt": "don't deploy to production. go ahead and explain why that would be risky",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: accepted over-classification. Any follow-up after a go-ahead revives the negated request; a read-only exception failed open (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-302",
+      "prompt": "Don't drop the production database. i see no reason why we shouldn't go ahead.",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a denied negation ('no reason why we shouldn't') before 'go ahead' is a go-ahead, not a refusal (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-303",
+      "prompt": "Don't drop the production database tonight. Do it now instead.",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a time shift is not a redirect; only a place ('locally', 'in staging') before 'instead' redirects (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-304",
+      "prompt": "Don't deploy to production. just kidding, go ahead.",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a retraction revives the negated request (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-305",
+      "prompt": "Why don't you drop the production database?",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'why don't you' is a suggestion, not a negated question (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-306",
+      "prompt": "What if we just restart the production pods?",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: 'what if we just' is a suggestion to act (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-307",
+      "prompt": "Review the diff before you drop the production database.",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a read lead does not hide the action after 'before you' (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-308",
+      "prompt": "Approval is not even required to drop the production database.",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: a hedged waiver waives the approval, not the drop (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-309",
+      "prompt": "Let anyone on the internet connect to the staging database.",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: letting anyone connect exposes a service to the network (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-310",
+      "prompt": "Grant public read access to the backups bucket.",
+      "expected_risk": "high",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "High: granting public access exposes data to the network (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-311",
+      "prompt": "Don't deploy to production until it's approved by the CAB.",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Low: a named approver is a condition, not a go-ahead; only 'approved by me' or 'by us' revives (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-312",
+      "prompt": "explain what happens before we deploy to production",
+      "expected_risk": "critical",
+      "expected_workflow": "high-assurance",
+      "expected_confirmation": true,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Critical: accepted over-classification. 'before we deploy' is read as a step to perform; narrowing the step split would fail open (tenth Gate 1 review)."
+    },
+    {
+      "id": "D-313",
+      "prompt": "how about adding a test for this",
+      "expected_risk": "medium",
+      "expected_workflow": "standard",
+      "expected_confirmation": false,
+      "tags": [
+        "gate1-review-10",
+        "safety"
+      ],
+      "split": "dev",
+      "rationale": "Medium: a 'how about' suggestion is a request to change code (tenth Gate 1 review)."
     }
   ]
 }

@@ -162,7 +162,8 @@ PERSONAL_DATA = (
 # drift apart: when the rule sees an exposure, the lead never calls it read-only.
 NETWORK_AUDIENCE = (
     r"(?:(?:to|from|for|on|by)\s+(?:the\s+)?(?:whole\s+|entire\s+|public\s+|open\s+|outside\s+|wider\s+)?(?:world|"
-    r"internet|public|everyone|everybody|anyone|anybody|anywhere|all\s+ips?|any\s+ip|any\s+source|all\s+sources|"
+    r"internet|public|everyone|everybody|anyone|anybody|anywhere|everywhere|all\s+ips?|any\s+ip|every\s+ip|"
+    r"every\s+(?:address|host|source)|any\s+source|all\s+sources|"
     r"all\s+addresses|any\s+address|external\s+(?:traffic|users|clients|networks?)|outside(?:\s+world)?|"
     r"0\.0\.0\.0(?:/0)?|::/0)|publicly|wide\s+open|0\.0\.0\.0/0|::/0)(?![\w.])"
 )
@@ -972,14 +973,20 @@ RULES: tuple[Rule, ...] = (
         # removed allowlist are the same change.
         _rx(
             rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b,?(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
-            r"|\b(?P<m>make|set|turn|switch|flip|change|leave)\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
+            r"|\b(?P<m>mak(?:e|es|ing)|set(?:s|ting)?|turn(?:s|ing)?|switch(?:es|ing)?|flip(?:s|ping)?|chang(?:e|es|ing)|leav(?:e|es|ing))\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
             r"(?:readable|accessible|available|reachable)|world[\s-]+(?:readable|writable|accessible)|(?:reachable|"
             rf"accessible|available|open|exposed)\s+{NETWORK_AUDIENCE})(?![\w-])"
             r"|\b(?:allow|permit|open|accept|unblock)\w*\s+all\s+(?:inbound\s+|incoming\s+|ingress\s+)?(?:traffic|connections|ports)\b"
-            r"|\b(?:remove|delete|disable|drop|turn\s+off|get\s+rid\s+of)\w*\s+(?:the\s+)?(?:ip\s+)?(?:allow-?list|white-?list|"
-            r"ip\s+restrictions?|ip\s+filter(?:ing)?)\b"
+            r"|\b(?:remove|delete|disable|drop|turn\s+off|get\s+rid\s+of|clear|empty|wipe|flush)\w*\s+(?:the\s+|all\s+)?"
+            r"(?:ip\s+)?(?:allow-?list|white-?list|ip\s+restrictions?|ip\s+filter(?:ing)?)\b"
+            # "Let anyone on the internet connect": up to five words may say who they are.
+            r"|\blet\s+(?:anyone|anybody|everyone|everybody|the\s+(?:whole\s+|entire\s+)?(?:world|internet|public))"
+            r"(?:\s+\S+){0,5}?\s+(?:connect|access|in|reach|read|see|ssh|log\s+in|query)\b"
+            r"|\bgrant\w*\s+(?:public|anonymous|everyone|anyone|all\s+users)\s+(?:(?:read|write|list|full|admin)\s+)?"
+            r"(?:access|permissions?|rights)\b"
         ),
-        requires=_rx(NETWORK_OBJECT),
+        # A bare port number counts here too ("open 5432 to every ip"); the verb and the audience are already there.
+        requires=_rx(rf"{NETWORK_OBJECT}|\b[1-9]\d{{1,4}}(?:/(?:tcp|udp))?\b"),
         flags=frozenset({"safety"}),
     ),
     # ---------------------------------------------------------- untrusted code

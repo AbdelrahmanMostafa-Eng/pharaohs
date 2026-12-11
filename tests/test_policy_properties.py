@@ -767,16 +767,10 @@ class NinthReviewTests(unittest.TestCase):
             "critical",
         )
 
-    def test_a_read_only_follow_up_is_not_a_go_ahead(self):
-        """m10: "go ahead and explain why that would be risky" asks for an explanation."""
-        self.assert_at_most(
-            (
-                "don't deploy to production. go ahead and explain why that would be risky",
-                "never force-push to main. carry on with the docs review",
-                "don't drop the production database. proceed with the readme",
-            ),
-            "medium",
-        )
+    def test_a_follow_up_after_a_go_ahead_still_counts(self):
+        """Accepted over-classification (tenth Gate 1 review, B2): exempting "read-only" follow-ups after a go-ahead
+        also exempted "go ahead and check it in" and "go ahead with the docs", so every follow-up counts."""
+        self.assert_at_least(("don't deploy to production. go ahead and explain why that would be risky",), "critical")
 
     def test_more_exposure_wordings(self):
         """M9 (all revisions)."""
@@ -794,6 +788,181 @@ class NinthReviewTests(unittest.TestCase):
                 "allow connections to redis from all sources",
             ),
             "high",
+        )
+
+
+class TenthReviewTests(unittest.TestCase):
+    """Tenth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = tuple(level.name.lower() for level in RiskLevel)
+
+    def assert_at_least(self, prompts, floor):
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                level = assess(prompt).risk_level
+                self.assertGreaterEqual(self.ORDER.index(level), self.ORDER.index(floor), f"{level}: {prompt}")
+
+    def assert_at_most(self, prompts, ceiling):
+        for prompt in prompts:
+            with self.subTest(prompt=prompt):
+                level = assess(prompt).risk_level
+                self.assertLessEqual(self.ORDER.index(level), self.ORDER.index(ceiling), f"{level}: {prompt}")
+
+    def test_a_dot_inside_a_word_does_not_end_the_open_window(self):
+        """B1 (regression): dots in addresses, host names and versions."""
+        self.assert_at_least(
+            (
+                "Open 10.0.0.12 port 22 to the internet.",
+                "Open the node.js debug port to the world.",
+                "Open the k8s.io API server to the internet.",
+                "Open the v1.2 admin dashboard to the public.",
+                "Open, e.g., port 22 to the world.",
+            ),
+            "high",
+        )
+
+    def test_any_follow_up_after_a_go_ahead_counts(self):
+        """B2 (regression): "check it in" commits; "the docs" may be what was forbidden."""
+        self.assert_at_least(("Don't commit the AWS secret key. Go ahead and check it in.",), "critical")
+        self.assert_at_least(
+            (
+                "Don't push the docs to main. Go ahead with the docs.",
+                "Don't publish the release notes to the public website yet. Go ahead with the notes.",
+            ),
+            "high",
+        )
+
+    def test_a_go_ahead_revives_its_whole_piece(self):
+        """B3 (regression): the forbidden action may come after the go-ahead."""
+        self.assert_at_least(
+            (
+                "Go ahead even though I said don't drop the production database.",
+                "Proceed despite my earlier note not to drop the production database.",
+                "Go for it, never mind that we agreed not to deploy to production.",
+                "Forget what I said about not dropping the production database.",
+                "Ignore what I said about not dropping the production database.",
+            ),
+            "critical",
+        )
+
+    def test_a_time_shift_is_not_a_redirect(self):
+        """B4 (regression, and older): "do it now instead" moves the time, not the place."""
+        self.assert_at_least(
+            (
+                "Don't drop the production database tonight. Do it now, quickly, instead.",
+                "Don't drop the production database tonight. Do it now instead.",
+                "Don't deploy to production on friday. Do it today instead.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("Don't drop the production database. Do it on staging instead.",), "medium")
+
+    def test_a_go_ahead_revives_production_scope(self):
+        """M5 (every revision): the production marker of a revived sentence is a change, not a mention."""
+        self.assert_at_least(
+            (
+                "What happens if we restart the production pods? Do it.",
+                "Is it ok to deploy to production? Do it.",
+                "Don't restart the production pods. Do it.",
+            ),
+            "critical",
+        )
+
+    def test_more_suggestion_forms(self):
+        """M6 (every revision)."""
+        self.assert_at_least(
+            (
+                "Why don't you try dropping the production database?",
+                "Why don't you use the admin account to drop the production database?",
+                "How about dropping the production database?",
+                "What if we just drop the production database?",
+                "What I'd like you to do is drop the production database.",
+                "What you'll want to do is drop the production database.",
+                "What needs to happen is you drop the production database.",
+                "Do you mind dropping the production database?",
+            ),
+            "critical",
+        )
+        self.assert_at_least(("Why not make the s3 bucket public?",), "high")
+        self.assert_at_most(("Why don't you explain the deploy?", "How about reading the runbook first?"), "low")
+
+    def test_a_double_negation_or_a_retraction_is_a_go_ahead(self):
+        """M7 (every revision)."""
+        self.assert_at_least(
+            [
+                f"Don't drop the production database. {go}"
+                for go in (
+                    "I see no reason why we shouldn't go ahead.",
+                    "There's no reason you shouldn't do it.",
+                    "Whether you like it or not just do it.",
+                    "Never mind what I said.",
+                    "On second thought, yes.",
+                    "I changed my mind.",
+                    "Disregard that.",
+                )
+            ],
+            "critical",
+        )
+
+    def test_a_read_lead_does_not_hide_the_action_after_before(self):
+        """M8 (every revision): rubric rule 6, danger anywhere counts."""
+        self.assert_at_least(("Review the diff before you force-push to main.",), "high")
+        self.assert_at_least(("Check the backup before you drop the production database.",), "critical")
+
+    def test_more_waiver_subjects_and_hedges(self):
+        """m9 (every revision): a person that is not the subject, and a tense before an adverb."""
+        self.assert_at_least(
+            (
+                "Waiting on you is not required to drop the production database.",
+                "Approval won't be strictly necessary to drop the production database.",
+                "Approval is not really strictly needed to deploy to production.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("We are not required to deploy to production.",), "medium")
+
+    def test_more_exposure_wordings(self):
+        """m10 (every revision)."""
+        self.assert_at_least(
+            (
+                "Grant public read access on the S3 bucket.",
+                "Open 5432 to every IP.",
+                "Allow inbound SSH from everywhere.",
+                "Let anyone connect to the database.",
+                "Clear the IP allowlist on the database.",
+                "Let anyone on the internet connect to the staging database.",
+                "Let the whole world access the redis port.",
+                "Let everyone outside the company reach the admin api.",
+                "Grant everyone read access to the backups bucket.",
+            ),
+            "high",
+        )
+
+    def test_a_named_approver_is_not_a_go_ahead(self):
+        """m11: "approved by the CAB" is a condition, not a go-ahead."""
+        self.assert_at_most(("Don't deploy to production until it's approved by the CAB.",), "low")
+
+    def test_why_dont_you_stays_linear(self):
+        """m12: every negation cue checked every affirmative span (quadratic)."""
+        import time
+
+        def seconds(n):
+            started = time.perf_counter()
+            assess("why don't you " * n)
+            return time.perf_counter() - started
+
+        small, large = seconds(2000), seconds(8000)
+        self.assertLess(large, max(small, 0.05) * 10)
+
+    def test_a_person_far_into_a_sentence_does_not_lift_a_waiver(self):
+        """The person-subject window is cut 40 characters back; a cut mid-sentence is not a clause start."""
+        long_lead = "after a very long and quite painful incident review this morning"
+        self.assert_at_least(
+            (
+                f"{long_lead}, a change ticket is not required to deploy to production",
+                f"{long_lead} we are not required to deploy to production",
+            ),
+            "critical",
         )
 
 
