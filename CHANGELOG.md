@@ -197,6 +197,7 @@ Found by a twelfth code-quality review. The eleventh-round step split could lowe
 - Accepted over-classifications: "roll out the dark mode toggle to all users" and "ship the feature flag to everyone on staging" are critical; "decommission the old test VM on my laptop" and "tear down the dev environment after the demo" are high.
 - Known gap kept: "make the bucket, so that it is done today, public" (eight words between "make" and "public") is medium.
 - Scenarios D-328 to D-343; 133 more floors (5,208 in all), every one of which fails at the eleventh-review engine.
+- **Performance (CI, regression):** reading every prompt twice put two time budgets over on slower runners (CI run 48691063842: 0.58 s to 0.84 s against 0.5 s for 2,000 characters of "~/.a/"; 3.2 s to 3.4 s against 3.0 s for 120 KB of "deploy. "). A prompt is read a second time only when the step split changes its sentences; the results are unchanged on 23,555 prompts (floors, scenarios and review sets).
 
 ## Unreleased - Ecosystem intelligence
 

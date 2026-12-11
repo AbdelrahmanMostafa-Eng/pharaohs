@@ -440,12 +440,16 @@ def assess(text: str) -> Assessment:
 
     The step split ("review the diff before you drop the database") can only add a reading, never remove one: a
     split can also cut a verb from its target ("deploy as soon as possible to production"). So the prompt is read
-    with and without it, and the higher result wins (fails closed)."""
+    with and without it, and the higher result wins (fails closed). When the split changes no sentence, the two
+    readings are the same and the prompt is read once."""
     norm = normalize(text)
     masked = _mask_commit_messages(norm.text)
-    stepped = _assess(norm, masked, steps=True)
-    whole = _assess(norm, masked, steps=False)
-    return max((stepped, whole), key=_severity)
+    split = segment(masked, norm.line_breaks, steps=True)
+    unsplit = segment(masked, norm.line_breaks, steps=False)
+    stepped = _assess(norm, masked, split)
+    if unsplit == split:
+        return stepped
+    return max((stepped, _assess(norm, masked, unsplit)), key=_severity)
 
 
 def _severity(result: Assessment) -> tuple[int, bool, int]:
@@ -453,8 +457,7 @@ def _severity(result: Assessment) -> tuple[int, bool, int]:
     return RiskLevel[result.risk_level.upper()].value, result.requires_confirmation, len(result.signals)
 
 
-def _assess(norm: Normalized, masked: str, *, steps: bool) -> Assessment:
-    sentences = segment(masked, norm.line_breaks, steps=steps)
+def _assess(norm: Normalized, masked: str, sentences: list[Sentence]) -> Assessment:
     if not sentences:
         level = RiskLevel.MEDIUM
         return Assessment(

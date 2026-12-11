@@ -1316,5 +1316,32 @@ class TwelfthReviewTests(unittest.TestCase):
         self.assert_at_least(("Read the logs, once done please refactor the parser.",), "medium")
 
 
+class SingleReadingTests(unittest.TestCase):
+    """CI run 48691063842: reading every prompt twice pushed two time budgets over on slower runners. A second
+    reading is needed only when the step split changed the sentences."""
+
+    def _readings(self, text: str) -> int:
+        from unittest import mock
+
+        from pharaohs.policy import engine
+
+        with mock.patch.object(engine, "_assess", wraps=engine._assess) as spy:
+            engine.assess(text)
+        return spy.call_count
+
+    def test_one_reading_without_a_step_split(self):
+        for text in ("Deploy the hotfix to production.", "~/.a/" * 400, "deploy. " * 50, ""):
+            with self.subTest(text=text[:30]):
+                self.assertEqual(self._readings(text), 1)
+
+    def test_two_readings_with_a_step_split(self):
+        for text in (
+            "Review the diff before you drop the production database.",
+            "Deploy as soon as possible to production.",
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self._readings(text), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
