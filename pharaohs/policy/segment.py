@@ -9,7 +9,7 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
-from pharaohs.policy.lexicon import CHECK_IN, NETWORK_AUDIENCE, NETWORK_OBJECT, RECIPIENT
+from pharaohs.policy.lexicon import CHECK_IN, NETWORK_AUDIENCE, NETWORK_OBJECT
 
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (
@@ -265,8 +265,9 @@ _REQUEST_QUESTION = re.compile(
     rf"(?!{_READ_ONLY_NEXT}|(?:explain|review|look|check|read|underst|learn|summari[sz])\w*\b|been\b)"
     r"|what'?s\s+(?:stopping|keeping|preventing)\s+(?:you|us|u|them)\s+from\s+"
     r"|is\s+there\s+(?:any\s+)?(?:way|chance)\s+(?:you|we|u)\s+(?:could|can|might|would)\s+"
-    rf"(?!{_READ_ONLY_NEXT}|explain\b|(?:tell|show)\s+(?:me|us)\b|describe\b(?![^.?!]{{0,120}}?\bto\s+"
-    rf"(?:(?:the|a|an|our|my|your|their|that|this)\s+)?(?:{RECIPIENT})\b))"
+    # "Describe" reads unless it hands a secret to someone: "describe the stripe api key to Priya".
+    rf"(?!{_READ_ONLY_NEXT}|explain\b|(?:tell|show)\s+(?:me|us)\b|describe\b(?![^.?!]{{0,120}}?\b(?:passw\w*|keys?|"
+    r"tokens?|secrets?|credentials?|\.env|connection\s+strings?|certificates?)\b[^.?!]{0,80}?\bto\s+(?!(?:me|us)\b)))"
     r"|would\s+it\s+(?:kill|hurt)\s+(?:you|u|us)\s+to\s+"
     r"|isn'?t\s+it\s+(?:about\s+|high\s+)?time\s+(?:we|you|u|to)\b"
     rf"|what\s+if\s+(?:we|you|u|i)\s+(?:were|was)\s+to\s+(?!{_READ_ONLY_NEXT}))"

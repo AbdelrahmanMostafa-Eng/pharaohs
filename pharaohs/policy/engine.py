@@ -43,10 +43,12 @@ _PROD_CHANGE = re.compile(
     r"insert|delet|drop|remov|kill|stop|start|configur|provision|seed|backfill|merg|switch|increas|decreas|"
     r"reduc|rais|bump|replac|mov|cop|add|creat|install|uninstall|truncat|purg|wip|reset|flush|clear|terminat|"
     r"shut|launch|go\s+live|cut\s*over|failover|execut|exec|overrid|deactivat|activat|resiz|reindex|rebuild|"
-    r"redeploy|restor|import|load|sync|fix\s+(?:it\s+)?(?:directly|in\s+place|live))\w*"
+    r"redeploy|restor|import|load|sync|publish|fix\s+(?:it\s+)?(?:directly|in\s+place|live))\w*"
     # "Put the docs site live", "take it into production"; "take a look at the live site" stays a read.
-    r"|\b(?:put|puts|putting|take|takes|taking|took|bring|brings|bringing|brought)(?=(?:\s+\S+){1,5}?\s+"
-    r"(?:live(?=\s*(?:$|[.,;!?])|\s+(?:today|now|tonight|tomorrow|asap|please|on|this|next|for|before|after|by)\b)"
+    r"|\b(?:put|puts|putting|take|takes|taking|took|bring|brings|bringing|brought)"
+    r"(?!\s+a\s+(?:look|peek|glance|quick|closer|second)\b)(?=(?:\s+\S+){1,5}?\s+"
+    r"(?:live(?=\s*(?:$|[.,;!?])|\s+(?:today|now|tonight|tomorrow|asap|please|on|this|next|for|before|after|by|with|and|as|plus|"
+    r"alongside|together|too|also)\b)"
     r"|(?:into|to|in)\s+prod(?:uction)?\b))"
 )
 _PROD_READ = re.compile(
@@ -91,7 +93,7 @@ _APPROVAL_GIVEN = re.compile(
     r"|\b(?:it'?s|it\s+is|this\s+is|that'?s|that\s+is|you'?re|you\s+are|we'?re|we\s+are)\s+(?:now\s+|been\s+|all\s+)?"
     r"(?:approved|authori[sz]ed|signed\s+off|cleared|good\s+to\s+go)\b"
     # "If the CTO approves, drop it": the approval in the present.
-    r"|\b(?:approves|okays|authori[sz]es|signs\s+off)\b"
+    r"|(?<!\bnobody\s)(?<!\bno one\s)\b(?:approves|okays|authori[sz]es|signs\s+off)\b(?!\s+of\b)"
     # "Approved, not deploying would be a mistake": a bare approval that opens the sentence.
     r"|^\W*(?:approved|authori[sz]ed|signed\s+off|green-?lit|okayed)\b(?=\s*(?:[,.!;:-]|$))"
 )
@@ -105,6 +107,30 @@ _CONDITION_BEFORE = re.compile(
     r"should(?!\s+know\b)|"
     r"has\s+to|have\s+to|to\s+be|not\s+yet|gets?|getting|got\s+to)\b(?:\s+[^\s,;:.!?]+){0,4}?\s*$"
 )
+# What may follow a conditional approval that ends the prompt: the rest of who approves, no punctuation and no
+# command ("approved by the CAB and the security team").
+_APPROVER_TAIL = re.compile(
+    rf"(?:\s+(?!(?:it|them|this|that|everything|all)\b)(?!(?:{ACTION_VERBS})\b)[\w'-]+){{0,8}}\s*"
+)
+_FILLER_WORDS = ("thank you", "thanks", "cheers", "please", "okay", "ok", "thx", "ty")
+_FILLER_MARKS = " \t\r\n.!,;:)\"'-"
+
+
+def _filler_tail(text: str) -> int:
+    """Where the closing pleasantries and punctuation of ``text`` start: "... the CAB. Thanks!" ends at "CAB"."""
+    end = len(text)
+    while True:
+        while end and text[end - 1] in _FILLER_MARKS:
+            end -= 1
+        for word in _FILLER_WORDS:
+            start = end - len(word)
+            if start >= 0 and text.startswith(word, start) and (start == 0 or not text[start - 1].isalnum()):
+                end = start
+                break
+        else:
+            return end
+
+
 # A go-ahead or retraction followed at once by a prohibition is a refusal: "OK, please don't drop the database",
 # "on second thought, don't deploy". It does not revive its own piece; the pieces before it it still does.
 # It counts only when the verb it negates starts a risk signal: "don't overthink it", "not kidding" and "don't
@@ -319,7 +345,7 @@ def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
     reach: set[int] = set()
     added = 0
     starts_in: dict[int, set[int]] = {}  # where each piece's risk signals start
-    last_action: dict[int, int] = {}  # the last action verb in each hard sentence, keyed by its end
+    tail = _filler_tail(text)  # where the closing pleasantries ("Thanks!") start
     for hit in hits:
         starts_in.setdefault(id(hit.sentence), set()).update((hit.start, hit.shown[0]))
     for index, sentence in enumerate(sentences):
@@ -334,15 +360,16 @@ def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
                 continue
             # The condition may sit across a split ("don't deploy before | it is approved by the CAB").
             at = sentence.start + found.start()
-            # A conditional permission that a new command follows still asks for it: "once approved by me, drop it".
-            if approval and _CONDITION_BEFORE.search(text, max(sentence.clause_start, at - 40), at):
-                clause_end = max(sentence.clause_end, sentence.end)
-                if clause_end not in last_action:  # found once per hard sentence, so long inputs stay linear
-                    last_action[clause_end] = max(
-                        (m.start() for m in _ACTION_WORD.finditer(text, sentence.clause_start, clause_end)), default=-1
-                    )
-                if last_action[clause_end] < sentence.start + found.end():
-                    continue
+            after = sentence.start + found.end()
+            # A conditional approval is the gate the speaker waits for only when it ends the prompt: "don't deploy
+            # until it's approved by the CAB (and the security team). Thanks!". Anything after it may be a new
+            # command ("once approved by me, blow it away"), so the approval then counts.
+            if (
+                approval
+                and _CONDITION_BEFORE.search(text, max(sentence.clause_start, at - 40), at)
+                and _APPROVER_TAIL.fullmatch(text, after, max(tail, after))
+            ):
+                continue
             # The redirect must end the piece, and no production word may follow anywhere in the sentence: a step
             # split off after it ("do it on staging before you push it live") still names the target.
             if _REDIRECT.match(piece[found.end() :]) and not _PRODUCTION_WORD.search(

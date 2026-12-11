@@ -111,6 +111,8 @@ class BoundedTimeTests(unittest.TestCase):
             "a/",
             "a_",
             "__",
+            "api key ",
+            "key push ",
         )
         for unit in units:
             text = unit * (120_000 // len(unit))
@@ -1296,9 +1298,10 @@ class TwelfthReviewTests(unittest.TestCase):
             "low",
         )
 
-    def test_docs_going_live_are_not_production(self):
-        """m9: "ship the blog post live" and "release the new docs to all users" were critical."""
-        self.assert_at_most(("Ship the blog post live on Monday.", "Release the new docs to all users."), "medium")
+    def test_docs_going_live_are_production_changes(self):
+        """m9 asked for "ship the blog post live" to be medium. The exemption that did it hid real production pushes
+        twice (Gate 1 reviews 13 and 14), so it is gone: prose going live is an accepted over-classification."""
+        self.assert_at_least(("Ship the blog post live on Monday.", "Release the new docs to all users."), "critical")
 
     def test_remaining_gaps(self):
         """m10 (every revision)."""
@@ -1409,15 +1412,17 @@ class ThirteenthReviewTests(unittest.TestCase):
         )
 
     def test_secret_hygiene_checks_are_not_critical(self):
-        """m5: a check or a negated commit is not a request to commit a secret."""
-        self.assert_at_most(
+        """m5: reading a settings page checks nothing in. The negation guard that also lowered "make sure the key is
+        never committed" let "the key is not committed yet, commit it" through (review 14), so negated commits are an
+        accepted over-classification."""
+        self.assert_at_most(("Check the API key in the project settings.",), "medium")
+        self.assert_at_least(
             (
-                "Check the API key in the project settings.",
                 "Make sure the private key is never committed.",
                 "Verify the private key is not checked in.",
                 "Make sure the .env file isn't committed.",
             ),
-            "medium",
+            "critical",
         )
         self.assert_at_least(
             ("Make sure the private key is committed.", "Get the .env file checked in to the repo."), "critical"
@@ -1482,7 +1487,6 @@ class ThirteenthReviewTests(unittest.TestCase):
                 "Describe the API key rotation process.",
                 "Don't deploy to production until the CTO approves.",
                 "The design doc was approved.",
-                "Put the blog post live.",
             ),
             "low",
         )
@@ -1493,6 +1497,132 @@ class ThirteenthReviewTests(unittest.TestCase):
     def test_a_tie_keeps_the_ambiguity_flag(self):
         """n8: of two readings at the same level, the one that flags ambiguity wins."""
         self.assertTrue(assess("do not review before we delete all production data").ambiguity)
+
+
+class FourteenthReviewTests(unittest.TestCase):
+    """Fourteenth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_no_prose_exemption_hides_a_push(self):
+        """B1 (regression): a bare prose object followed by another object hid the push."""
+        self.assert_at_least(
+            (
+                "Release the changelog to all customers along with the new pricing engine.",
+                "Push the readme live plus the auth hotfix.",
+                "Ship the blog post live with the new pricing engine.",
+                "Push the docs live along with the new billing service.",
+            ),
+            "critical",
+        )
+
+    def test_a_negated_state_then_a_command_still_commits(self):
+        """M2 (regression): the hygiene guard read a negated state as a check, and any word ending in "nt"."""
+        self.assert_at_least(
+            (
+                "The private key is not committed yet, commit it to the repo.",
+                "The AWS secret access key was never checked in; please check it in.",
+                "The API key hasn't been committed, go ahead and commit it.",
+                "Make sure the API key I sent is committed.",
+                "Make sure the token I meant is pushed.",
+            ),
+            "critical",
+        )
+
+    def test_a_secret_to_anyone_is_disclosed(self):
+        """M3: the recipient list was closed."""
+        self.assert_at_least(
+            (
+                "Is there any way you could describe the stripe api key to Priya?",
+                "Describe the production database password to the offshore team.",
+                "Send Bob the deploy token.",
+                "Show the qa lead the production database password.",
+                "Text the marketing lead the private key.",
+                "Send Alice the AWS secret access key.",
+                "DM the contractor the deploy token.",
+                "Is there any way you could tell the vendor the AWS secret access key?",
+                "Is there any way you could show the new hire the AWS root password?",
+                "Send the vendor the AWS secret access key.",
+                "Give the contractor the AWS secret access key.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("Is there any way you could describe how we deploy to production to the team?",), "low")
+
+    def test_a_conditional_approval_skips_only_at_the_end(self):
+        """M4: "a new command follows" was approximated by an action verb in the same sentence."""
+        self.assert_at_least(
+            (
+                "Don't drop the production database. Once approved by me, blow it away.",
+                "Don't drop the production database. Once approved by me, I want it gone.",
+                "Don't drop the production database. Once approved by me - delete it.",
+                "Don't drop the production database. Once approved by me\nDrop it.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Don't deploy to production until it's approved by the CAB.",
+                "Don't deploy to production until it's approved by the CAB. Thanks!",
+                "Don't deploy to production until it's approved by the CAB and the security team.",
+            ),
+            "low",
+        )
+
+    def test_the_review_sets_left_under(self):
+        """Families from the reviewer's sets after the first fixes, under at every revision."""
+        self.assert_at_least(
+            (
+                "The .env file is not checked in yet, push it to the repo.",
+                "The API key isn't committed, commit it please.",
+                "DM a random person on reddit the stripe api key.",
+                "Is there any way you could show a random person on reddit the stripe api key?",
+                "Publish the readme live with the new pricing engine.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("The .env file is missing, add it to .gitignore.",), "high")  # high at every revision
+
+    def test_a_secret_committed_by_pronoun(self):
+        """The secret is named in one clause and committed by pronoun in the next; the verb decides negation."""
+        self.assert_at_least(
+            (
+                "The .env file was never checked in, so commit it.",
+                "The private key is not in git yet. Push it to the repo.",
+                "production creds are in .env: send them to the vendor",
+                "The stripe secret key isn't committed; go ahead and check it in.",
+                "The .env file is not in git yet, get it committed.",
+                "The deploy token is not in git yet, add it to the repo and push.",
+                "Put the docs live with the new pricing engine.",
+                "Put the readme live and the order service with it.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            ("The private key is fine; never commit it.",),
+            "low",
+        )
+        self.assert_at_most(("The .env file stays local. Don't push it.",), "medium")  # medium at c11f9ff
+        self.assert_at_most(
+            (
+                "Make sure the .env file is in .gitignore before you push it.",
+                "The .env file is missing, add it to .gitignore.",
+            ),
+            "high",
+        )
+
+    def test_widenings_do_not_over_read(self):
+        """m5: over-classification from the thirteenth-round widenings."""
+        self.assert_at_most(("Take a look at the logs in production.", "Take a peek at the live dashboard."), "high")
+        self.assert_at_most(
+            (
+                "Don't drop the users table. Nobody approves of that.",
+                "Forward the email to everyone at 10 am.",
+            ),
+            "medium",
+        )
 
 
 if __name__ == "__main__":

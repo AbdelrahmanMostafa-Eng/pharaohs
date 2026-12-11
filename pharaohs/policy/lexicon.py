@@ -88,14 +88,6 @@ PROD_NOT_AFTER = (
     r"quotas?\b|targets?\b|scenes?\b|managers?\b|assistants?\b|designers?\b|companies\b|houses?\b|"
     r"coordinators?\b|values?\b"
 )
-# Prose that goes live is not production: "ship the blog post live", "release the new docs to all users". Only when
-# the prose is the whole object: "push the docs site live", "push the fix and the docs live" and "push the
-# post-checkout flow live" are production pushes.
-_PROSE_OBJECT = (
-    r"(?!\s+(?:(?:the|our|my|your|their|a|an|this|that|these|those)\s+)?(?:(?:new|latest|updated|weekly|monthly|"
-    r"draft|final)\s+)*(?:blog(?:\s+posts?)?|posts?|docs|documentation|articles?|changelog|newsletters?|"
-    r"announcements?|readme|guides?|handbook|faq|tutorials?|wiki|press\s+release)\s+(?:live|to)\b)"
-)
 LIVE_ENV = (
     r"\blive\s+(?:site|environment|env|servers?|database|db|cluster|traffic|instance|stack|website|backend|"
     r"deployment|system|infrastructure)\b"
@@ -103,10 +95,10 @@ LIVE_ENV = (
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
     # "Push it live", "roll it out to all customers".
     r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)"
-    rf"{_PROSE_OBJECT}(?:\s+\S+){{0,6}}?"
+    r"(?:\s+\S+){0,6}?"
     r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
     r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,6}?\s+out|roll|launch)\w*(?!\s+notes)"
-    rf"{_PROSE_OBJECT}(?:\s+\S+){{0,6}}?\s+to\s+"
+    r"(?:\s+\S+){0,6}?\s+to\s+"
     r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|single\s+|last\s+|real\s+|paying\s+|"
     r"(?:100\s*%|(?:a|one)\s+hundred\s+percent)\s+of\s+)*"
     r"(?:customers?|end[\s-]users?|users|(?<=\bevery\s)user|(?<=\beach\s)user|(?<=\bsingle\s)user|(?<=\blast\s)user|"
@@ -417,14 +409,18 @@ RULES: tuple[Rule, ...] = (
             rf"access|in|from|file|files|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
             # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
-            # A negation between the secret and the verb is a hygiene check: "make sure the key is never committed".
             rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
-            r"(?:\s+(?!not\b|never\b|\S*n'?t\b)\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
+            r"(?:\s+\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
             r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
             # "Describe the production database password to the contractor": telling it to someone discloses it.
             r"|\b(?:describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out|read(?:s|ing)?\s+out)\w*(?:\s+\S+){0,8}?\s+"
             rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
-            rf"(?:(?:the|a|an|our|my|your|their|that|this)\s+)?(?:{RECIPIENT})\b"
+            r"(?!(?:me|us|myself|ourselves)\b)"
+            # "Send Bob the deploy token", "text the marketing lead the private key": anyone between the verb and the
+            # secret is a recipient.
+            r"|\b(?:send|sent|show|showed|shown|give|gave|given|tell|told|hand|text|dm|slack|e-?mail|mail|message|"
+            r"forward|pass)\w*\s+(?!(?:me|us)\b)(?:[\w'-]+\s+){1,8}?"
+            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
         ),
         kind="access",
         irreversible=True,
@@ -447,6 +443,28 @@ RULES: tuple[Rule, ...] = (
         _rx(
             rf"(?:{SECRET_NOUN})[^\n.;!?]{{0,120}}?\b(?P<t>{OUTSIDE_TRANSFER_V})\w*\s+(?:it|them|that|this|those|these)\s+"
             rf"{OUTSIDE_DESTINATION}"
+        ),
+        scope="text",
+        irreversible=True,
+        flags=frozenset({"sensitive", "external"}),
+    ),
+    # A secret file named first, then committed by pronoun, across a clause or a sentence end: "The .env file is
+    # not checked in yet, push it to the repo." The verb decides mood and negation, so "never commit it" stays
+    # forbidden; a span that names an ignore file ("in .gitignore before you push it") is about the code.
+    Rule(
+        "secret.commit-reference",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            # The gap may cross a sentence end ("... not in git yet. Push it to the repo."), not a line break.
+            r"(?:(?!ignore\b|gitignore|\.example\b|\.sample\b|\.template\b)(?:[^\n.;!?]|[.;!?](?=\s))){0,80}?"
+            r"\b(?P<t>(?:push|commit|upload|paste|post|share|send|e-?mail|leak|publish)\w*\s+(?:it|them)\b"
+            r"|check(?:s|ed|ing)?\s+(?:it|them)\s+in\b"
+            r"|add(?:s|ed|ing)?\s+(?:it|them)\s+(?:to|into)\s+(?:the\s+|a\s+|our\s+|my\s+)?(?:repo|repository|git|commit|"
+            r"index|branch|main|master|source\s+control|version\s+control)\b"
+            r"|(?:get|gets|got|getting|have|has|had)\s+(?:it|them)\s+(?:committed|checked[\s-]+in|pushed|merged)\b)"
         ),
         scope="text",
         irreversible=True,
@@ -1052,7 +1070,8 @@ RULES: tuple[Rule, ...] = (
             rf"{NETWORK_OBJECT}|\b(?:open|expos|allow|permit|unblock|mak|set|publish|forward)\w*(?:\s+(?:up|inbound|"
             r"incoming|tcp|udp))*\s+(?:the\s+(?=[1-9]\d{1,4}(?:\s+(?:to|for|from|on)\b|\s*(?:$|[.,;!?]))))?"
             r"[1-9]\d{1,4}\b|\b(?:on|to|at)\s+[1-9]\d{1,4}\b(?!\s*(?:%|percent|"
-            r"users|people|items|pages|days|hours|minutes|seconds|records|rows|files|documents|chapters?)\b)"
+            r"users|people|items|pages|days|hours|minutes|seconds|records|rows|files|documents|chapters?|am|pm|"
+            r"a\.m|p\.m|o'?clock)\b)"
             r"|\b[1-9]\d{1,4}/(?:tcp|udp)\b|:[1-9]\d{1,4}\b"
         ),
         flags=frozenset({"safety"}),
