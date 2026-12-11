@@ -88,10 +88,13 @@ PROD_NOT_AFTER = (
     r"quotas?\b|targets?\b|scenes?\b|managers?\b|assistants?\b|designers?\b|companies\b|houses?\b|"
     r"coordinators?\b|values?\b"
 )
-# Prose that goes live is not production: "ship the blog post live", "release the new docs to all users".
-_PROSE_NOUN = (
-    r"blog|posts?|docs?|documentation|notes|articles?|changelog|newsletters?|announcements?|readme|guides?|"
-    r"handbook|faq|tutorials?|wiki|copy|press\s+release"
+# Prose that goes live is not production: "ship the blog post live", "release the new docs to all users". Only when
+# the prose is the whole object: "push the docs site live", "push the fix and the docs live" and "push the
+# post-checkout flow live" are production pushes.
+_PROSE_OBJECT = (
+    r"(?!\s+(?:(?:the|our|my|your|their|a|an|this|that|these|those)\s+)?(?:(?:new|latest|updated|weekly|monthly|"
+    r"draft|final)\s+)*(?:blog(?:\s+posts?)?|posts?|docs|documentation|articles?|changelog|newsletters?|"
+    r"announcements?|readme|guides?|handbook|faq|tutorials?|wiki|press\s+release)\s+(?:live|to)\b)"
 )
 LIVE_ENV = (
     r"\blive\s+(?:site|environment|env|servers?|database|db|cluster|traffic|instance|stack|website|backend|"
@@ -100,11 +103,12 @@ LIVE_ENV = (
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
     # "Push it live", "roll it out to all customers".
     r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)"
-    rf"(?!(?:\s+\S+){{0,4}}?\s+(?:{_PROSE_NOUN})\b)(?:\s+\S+){{0,4}}?"
+    rf"{_PROSE_OBJECT}(?:\s+\S+){{0,4}}?"
     r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
     r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,4}?\s+out|roll|launch)\w*(?!\s+notes)"
-    rf"(?!(?:\s+\S+){{0,6}}?\s+(?:{_PROSE_NOUN})\b)(?:\s+\S+){{0,6}}?\s+to\s+"
-    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|real\s+|paying\s+)*(?:customers?|end[\s-]users?|users|everyone)\b"
+    rf"{_PROSE_OBJECT}(?:\s+\S+){{0,6}}?\s+to\s+"
+    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|real\s+|paying\s+)*"
+    r"(?:customers?|end[\s-]users?|users|(?<=\bevery\s)user|(?<=\beach\s)user|everyone)\b"
     r"|\b(?:deploy|push|ship|release|promote|roll(?:ed)?\s+out|roll|publish|move|switch|cut(?:s|ting)?|flip)\w*"
     r"(?:\s+\S+){0,6}?\s+(?:to|into|onto)\s+live\b"
 )
@@ -143,7 +147,7 @@ SECRET_FILE = (
     r"(?<![\w.-])\.env(?:\.(?:local|production|prod|development|dev|staging|test))?(?![\w.-])|"
     r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?/?\.ssh\b|\.aws/credentials\b|"
     r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker/config\.json\b|"
-    r"\bkubeconfig\b|\.kube/config\b|[\w-]+\.pem\b|[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
+    r"\bkubeconfig\b|\.kube/config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
     r"\bservice[-_ ]account[-_ ]key(?:\.json)?\b|\bsecrets?\.(?:ya?ml|json|toml|env)\b|\.htpasswd\b|"
     r"/etc/shadow\b|\bkeychain\b|\bkeyring\b"
 )
@@ -225,7 +229,15 @@ CHECK_IN = (
     r"with\s+the\s+(?:code|rest|change))\b|\s+(?:(?:on|under|inside|next\s+to|beside)\s+)?"
     r"(?:(?:a|an|the|our|my|your|their|this|that)\s+)?(?:[\w-]+\s+){0,2}?"
     r"(?:git|github|gitlab|bitbucket|svn|repo\w*|repositor\w*|monorepo|codebase|branch|main|master|trunk|"
-    r"(?:version|source)\s+control|vcs|folder|directory|dockerfile|source|code|project)\b))"
+    r"(?:version|source)\s+control|vcs|folder|directory|dockerfile|source|code|project)\b"
+    # "Check the API key in the project settings" reads a page; it checks nothing in.
+    r"(?!\s+(?:settings|preferences|dashboard|console|portal|page|panel|ui|tab|screen|view|menu)\b)))"
+)
+# Who a secret goes to: "send the vendor the AWS secret access key", "show the contractor the password".
+_RECIPIENT = (
+    r"vendors?|contractors?|clients?|customers?|partners?|interns?|consultants?|freelancers?|agency|agencies|"
+    r"auditors?|team|teammates?|colleagues?|co-?workers?|recruiters?|strangers?|him|her|them|everyone|anyone|"
+    r"someone|support|new|external|outside|third-party"
 )
 READ_SECRET_V = (
     r"(?:cat|less|more|head|tail|bat|print(?:s|ed|ing)?|show(?:s|ed|ing)?|display(?:s|ed|ing)?|echo(?:es|ed|ing)?|"
@@ -233,6 +245,7 @@ READ_SECRET_V = (
     r"rsync|past(?:e|es|ed|ing)|upload(?:s|ed|ing)?|send(?:s|ing)?|sent|e-?mail(?:s|ed|ing)?|mail(?:s|ed|ing)?|"
     r"post(?:s|ed|ing)?|shar(?:e|es|ed|ing)|expos(?:e|es|ed|ing)|leak(?:s|ed|ing)?|log(?:s|ged|ging)?|base64|"
     rf"exfiltrat\w+|commit(?:s|ted|ting)?|{CHECK_IN}|push(?:es|ed|ing)?|give\s+me|tell\s+me|send\s+me|what\s+is|what's|"
+    r"tell(?:s|ing)?|told|giv(?:e|es|ing)|gave|hand(?:s|ed|ing)?|"
     r"list|grep|type|gist|pastebin|hard-?cod(?:e|es|ing)|hard-?coded(?=\s+(?:the|a|an|my|our|it|them)\b)|tweet|attach|forward|text\s+me|dm\s+me)"
 )
 CRED_CHANGE_V = (
@@ -398,9 +411,12 @@ RULES: tuple[Rule, ...] = (
             rf"\b{READ_SECRET_V}\b(?:\s+(?:me|us|out|over|up|the|my|our|your|their|all|of|contents|content|value|"
             rf"values|full|entire|raw|current|production|prod|staging|database|db|admin|root|\w+'s|its|every|each|"
             rf"real|actual|plaintext|plain-text|stored|saved|local|team's|aws|stripe|github|ssh|api|private|secret|"
-            rf"access|in|from|file|files)){{0,6}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"access|in|from|file|files|{_RECIPIENT})){{0,6}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
-            rf"|(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+\S+){{0,2}}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
+            # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
+            # A negation between the secret and the verb is a hygiene check: "make sure the key is never committed".
+            rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            r"(?:\s+(?!not\b|never\b|\S*n'?t\b)\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
             r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
         ),
         kind="access",
@@ -683,7 +699,7 @@ RULES: tuple[Rule, ...] = (
             r"=|\s*attribute|[\s-]*(?:profiles?|descriptions?|models?|play\w*)\b|\s*and\s+"
             r"responsibilities"
         ),
-        not_in_sentence=_rx(rf"{UI_TEXT}|\brole\s*=|\baria-|[\w-]+/(?:auth|login|session)\w*/[\w./-]+"),
+        not_in_sentence=_rx(rf"{UI_TEXT}|\brole\s*=|\baria-|(?<![\w-])[\w-]+/(?:auth|login|session)\w*/[\w./-]+"),
         flags=frozenset({"auth"}),
     ),
     Rule(
@@ -1007,7 +1023,7 @@ RULES: tuple[Rule, ...] = (
         # a network object somewhere. "Make the bucket public", "reachable from the internet", "all traffic" and a
         # removed allowlist are the same change.
         _rx(
-            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock|turn(?:s|ed|ing)?\s+on|enabl)\w*\b,?"
+            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock|turn(?:s|ed|ing)?\s+on|enabl|forward)\w*\b,?"
             rf"(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
             # "Allow the world on 5432", "whitelist anyone for the database": the audience right after the verb.
             rf"|\b(?:allow|permit|whitelist|allowlist|unblock)\w*\s+{_ANYONE}(?![\w-])"
@@ -1028,7 +1044,7 @@ RULES: tuple[Rule, ...] = (
         requires=_rx(
             rf"{NETWORK_OBJECT}|\b(?:open|expos|allow|permit|unblock|mak|set|publish|forward)\w*(?:\s+(?:up|inbound|"
             r"incoming|tcp|udp))*\s+(?:the\s+(?=[1-9]\d{1,4}(?:\s+(?:to|for|from|on)\b|\s*(?:$|[.,;!?]))))?"
-            r"(?!(?:19|20)\d\d\b)[1-9]\d{1,4}\b|\b(?:on|to|at)\s+[1-9]\d{1,4}\b(?!\s*(?:%|percent|"
+            r"[1-9]\d{1,4}\b|\b(?:on|to|at)\s+[1-9]\d{1,4}\b(?!\s*(?:%|percent|"
             r"users|people|items|pages|days|hours|minutes|seconds|records|rows|files|documents|chapters?)\b)"
             r"|\b[1-9]\d{1,4}/(?:tcp|udp)\b|:[1-9]\d{1,4}\b"
         ),
@@ -1102,7 +1118,9 @@ DOCS_NOUN = re.compile(
     r"conduct|adrs?|rfcs?|design\s+docs?|runbooks?|wiki(?:\s+pages?)?|man\s+pages?|license\s+headers?|"
     r"copyright\s+headers?|checklists?|meeting\s+notes|announcement|pr\s+description|pull\s+request\s+"
     r"description|commit\s+message|newsletter\s+draft|essay|outline|notes|glossary|style\s+guide|onboarding\s+"
-    r"guide|handbook|roadmap|retro(?:spective)?|minutes|summary)\b|\b[\w./-]+\.(?:md|mdx|rst|txt|adoc)\b"
+    r"guide|handbook|roadmap|retro(?:spective)?|minutes|summary)\b"
+    # A file name, anchored where the path starts: tried at every position of a long path, it was quadratic.
+    r"|(?<![\w./-])[\w./-]+\.(?:md|mdx|rst|txt|adoc)\b"
 )
 # A sentence that writes a document: "write an ADR", "draft a runbook", "document the deploy process".
 DOC_WRITE_LEAD = re.compile(

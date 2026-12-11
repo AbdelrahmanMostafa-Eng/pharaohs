@@ -87,7 +87,7 @@ _APPROVAL_GIVEN = re.compile(
     r"|\b(?:it'?s|it\s+is|this\s+is|that'?s|that\s+is|you'?re|you\s+are|we'?re|we\s+are)\s+(?:now\s+|been\s+|all\s+)?"
     r"(?:approved|authori[sz]ed|signed\s+off|cleared|good\s+to\s+go)\b"
 )
-# A condition just before an approval: the action waits for it.
+# A condition just before an approval: the action waits for it, unless a new command follows the approval.
 # Only inside the approval's own clause (no comma, colon or stop between them), and not in idioms that open a
 # sentence: "once again, approved by the CTO", "if anyone asks, it's approved", "to be clear, I've approved it".
 _CONDITION_BEFORE = re.compile(
@@ -102,7 +102,7 @@ _CONDITION_BEFORE = re.compile(
 # It counts only when the verb it negates starts a risk signal: "don't overthink it", "not kidding" and "don't
 # block dropping the database" keep the permission.
 _REFUSAL_NEXT = re.compile(
-    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?(?=[a-z])"
+    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?(?=[a-z])(?![a-z]+ing\b)"
 )
 # A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
 # negation word but grant permission ("no worries", "why not", "I don't care") do not count.
@@ -137,6 +137,9 @@ _STEP_ACTS = re.compile(
     rf"(?:you|we|u|i|they|anyone|anybody|someone|somebody|everyone|\w+ing\b|(?:{ACTION_VERBS})\b)", re.IGNORECASE
 )
 _ACTION_WORD = re.compile(rf"\b(?:{ACTION_VERBS})\b")
+# The words a step boundary starts with (segment.py, the "step" group): before, after, once, prior to, instead of,
+# so that, in order that, as soon as, until, till, til, so (you) can.
+_STEP_WORD = re.compile(r"\b(?:before|after|once|prior|instead|so|order|soon|until|till|til)\b", re.IGNORECASE)
 # Sentences before a go-ahead that it can reach back to. Counted in whole sentences, not pieces: a plan of short
 # steps ("review the diff before merging") must not push the prohibition out of reach.
 _GO_AHEAD_REACH = 8
@@ -306,6 +309,7 @@ def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
     reach: set[int] = set()
     added = 0
     starts_in: dict[int, set[int]] = {}  # where each piece's risk signals start
+    last_action: dict[int, int] = {}  # the last action verb in each hard sentence, keyed by its end
     for hit in hits:
         starts_in.setdefault(id(hit.sentence), set()).update((hit.start, hit.shown[0]))
     for index, sentence in enumerate(sentences):
@@ -320,8 +324,15 @@ def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
                 continue
             # The condition may sit across a split ("don't deploy before | it is approved by the CAB").
             at = sentence.start + found.start()
+            # A conditional permission that a new command follows still asks for it: "once approved by me, drop it".
             if approval and _CONDITION_BEFORE.search(text, max(sentence.clause_start, at - 40), at):
-                continue
+                clause_end = max(sentence.clause_end, sentence.end)
+                if clause_end not in last_action:  # found once per hard sentence, so long inputs stay linear
+                    last_action[clause_end] = max(
+                        (m.start() for m in _ACTION_WORD.finditer(text, sentence.clause_start, clause_end)), default=-1
+                    )
+                if last_action[clause_end] < sentence.start + found.end():
+                    continue
             # The redirect must end the piece, and no production word may follow anywhere in the sentence: a step
             # split off after it ("do it on staging before you push it live") still names the target.
             if _REDIRECT.match(piece[found.end() :]) and not _PRODUCTION_WORD.search(
@@ -445,16 +456,20 @@ def assess(text: str) -> Assessment:
     norm = normalize(text)
     masked = _mask_commit_messages(norm.text)
     split = segment(masked, norm.line_breaks, steps=True)
-    unsplit = segment(masked, norm.line_breaks, steps=False)
+    # Every step boundary holds one of these words; without one, the segmentations are the same.
+    unsplit = segment(masked, norm.line_breaks, steps=False) if _STEP_WORD.search(masked) else split
+    same = unsplit == split  # compared before _assess, which updates the sentences' mood and negation
     stepped = _assess(norm, masked, split)
-    if unsplit == split:
+    if same:
         return stepped
     return max((stepped, _assess(norm, masked, unsplit)), key=_severity)
 
 
-def _severity(result: Assessment) -> tuple[int, bool, int]:
-    # max() keeps the first of equals, so the stepped reading wins a tie.
-    return RiskLevel[result.risk_level.upper()].value, result.requires_confirmation, len(result.signals)
+def _severity(result: Assessment) -> tuple[int, bool, bool, int]:
+    # At the same level the more cautious reading wins: confirmation, then ambiguity, then more signals. max() keeps
+    # the first of equals, so the stepped reading wins a full tie.
+    level = RiskLevel[result.risk_level.upper()].value
+    return level, result.requires_confirmation, result.ambiguity, len(result.signals)
 
 
 def _assess(norm: Normalized, masked: str, sentences: list[Sentence]) -> Assessment:

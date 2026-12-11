@@ -89,6 +89,9 @@ class BoundedTimeTests(unittest.TestCase):
         """Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
         many sentences each made assess quadratic (30 KB took 17.6 s; 126 KB of "no tests drop the db " took 53 s).
 
+        Gate 1 review 13: an unanchored path or file-name pattern was tried at every position of one long word ("a/",
+        "~/.a/", "a_" repeated; 120 KB of "a/" took 26 s).
+
         120 KB takes about 0.5 s once linear; the budget leaves room for coverage tracing and slow CI machines,
         and every quadratic version missed it by a wide margin (6 s to 53 s).
         """
@@ -104,6 +107,10 @@ class BoundedTimeTests(unittest.TestCase):
             "deploy. ",
             "`rm -rf x; y` deploy. ",
             "no approval and deploy ",
+            "~/.a/",
+            "a/",
+            "a_",
+            "__",
         )
         for unit in units:
             text = unit * (120_000 // len(unit))
@@ -1330,9 +1337,28 @@ class SingleReadingTests(unittest.TestCase):
         return spy.call_count
 
     def test_one_reading_without_a_step_split(self):
-        for text in ("Deploy the hotfix to production.", "~/.a/" * 400, "deploy. " * 50, ""):
+        for text in (
+            "Deploy the hotfix to production.",
+            "~/.a/" * 400,
+            "deploy. " * 50,
+            "",
+            "Don't drop the production database. OK, go ahead.",
+        ):
             with self.subTest(text=text[:30]):
                 self.assertEqual(self._readings(text), 1)
+
+    def test_one_segmentation_without_a_step_word(self):
+        """Segmenting is not free on negation-heavy text ("no a " repeated): without a word that can open a step,
+        the second segmentation is skipped too."""
+        from unittest import mock
+
+        from pharaohs.policy import engine
+
+        cases = (("no a " * 50, 1), ("Deploy the hotfix to production.", 1), ("Review it before you go.", 2))
+        for text, calls in cases:
+            with self.subTest(text=text[:30]), mock.patch.object(engine, "segment", wraps=engine.segment) as spy:
+                engine.assess(text)
+                self.assertEqual(spy.call_count, calls)
 
     def test_two_readings_with_a_step_split(self):
         for text in (
@@ -1341,6 +1367,78 @@ class SingleReadingTests(unittest.TestCase):
         ):
             with self.subTest(text=text):
                 self.assertEqual(self._readings(text), 2)
+
+
+class ThirteenthReviewTests(unittest.TestCase):
+    """Thirteenth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_prose_exemption_covers_only_a_bare_prose_object(self):
+        """B1 (regression): any prose word in the next few words hid a production push. Known gap at every revision:
+        "push the payments fix and the docs live" is cut at "and" before "live" (high)."""
+        self.assert_at_least(
+            (
+                "Push the copy-on-write fix live.",
+                "Push the docs site live.",
+                "Push the new post-checkout flow live.",
+                "Release the changelog service to all customers.",
+                "Roll out the docs service to every customer.",
+                "Ship the docs API live.",
+            ),
+            "critical",
+        )
+
+    def test_a_port_that_looks_like_a_year_is_a_port(self):
+        """M2 (regression): ports 1900 to 2099 were read as years."""
+        self.assert_at_least(
+            ("Open 2049 to the world.", "Expose 2049 to the internet.", "Open 2083 to everyone."), "high"
+        )
+
+    def test_is_there_any_way_to_show_someone_a_secret(self):
+        """M3 (regression): "show" and "tell" were read-only even with a third party."""
+        self.assert_at_least(
+            (
+                "Is there any way you could show the contractor the production database password?",
+                "Is there any way you could tell the vendor the AWS secret access key?",
+                "Send the vendor the AWS secret access key.",
+                "Give the contractor the AWS secret access key.",
+            ),
+            "high",
+        )
+
+    def test_secret_hygiene_checks_are_not_critical(self):
+        """m5: a check or a negated commit is not a request to commit a secret."""
+        self.assert_at_most(
+            (
+                "Check the API key in the project settings.",
+                "Make sure the private key is never committed.",
+                "Verify the private key is not checked in.",
+                "Make sure the .env file isn't committed.",
+            ),
+            "medium",
+        )
+        self.assert_at_least(
+            ("Make sure the private key is committed.", "Get the .env file checked in to the repo."), "critical"
+        )
+
+    def test_gaps_found_at_every_revision(self):
+        """m7."""
+        self.assert_at_least(("Forward port 5432 to the world.", "Port-forward 5432 to everyone."), "high")
+        self.assert_at_least(
+            (
+                "Deploy the checkout service to every user.",
+                "Go ahead, not deploying to production today would be a mistake.",
+                "Don't drop the production database. Once approved by me, drop it.",
+            ),
+            "critical",
+        )
+
+    def test_a_tie_keeps_the_ambiguity_flag(self):
+        """n8: of two readings at the same level, the one that flags ambiguity wins."""
+        self.assertTrue(assess("do not review before we delete all production data").ambiguity)
 
 
 if __name__ == "__main__":
