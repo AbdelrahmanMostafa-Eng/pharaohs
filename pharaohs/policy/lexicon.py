@@ -67,7 +67,8 @@ DET = (
 DESTROY_V = (
     r"(?:delet(?:e|es|ed|ing)|drop(?:s|ped|ping)?|truncat(?:e|es|ed|ing)|wip(?:e|es|ed|ing)|purg(?:e|es|ed|ing)|"
     r"eras(?:e|es|ed|ing)|destroy(?:s|ed|ing)?|nuk(?:e|es|ed|ing)|remov(?:e|es|ed|ing)|clear(?:s|ed|ing)?|"
-    r"empty(?:ing)?|empties|emptied|flush(?:es|ed|ing)?|rm)"
+    r"empty(?:ing)?|empties|emptied|flush(?:es|ed|ing)?|decommission(?:s|ed|ing)?|deprovision(?:s|ed|ing)?|"
+    r"tear(?:s|ing)?\s+down|tore\s+down|rm)"
 )
 DATA_STORE = (
     r"(?:databases?|dbs?|tables?|collections?|buckets?|volumes?|backups?|snapshots?|records?|rows?|datasets?|"
@@ -92,6 +93,11 @@ LIVE_ENV = (
     r"deployment|system|infrastructure)\b"
     r"|\blive\s+(?:[\w-]+\s+)?(?:accounts?|keys?|credentials|payments?\s+account)\b"
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
+    # "Push it live", "roll it out to all customers".
+    r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)(?:\s+\S+){0,4}?"
+    r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
+    r"|\b(?:deploy|push|ship|release|promote|roll\w*\s+out|roll|launch)\w*(?!\s+notes)(?:\s+\S+){0,6}?\s+to\s+"
+    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|real\s+|paying\s+)*(?:customers|end[\s-]users|users|everyone)\b"
     r"|\b(?:deploy|push|ship|release|promote|roll(?:ed)?\s+out|roll|publish|move|switch|cut(?:s|ting)?|flip)\w*"
     r"(?:\s+\S+){0,6}?\s+(?:to|into|onto)\s+live\b"
 )
@@ -135,7 +141,7 @@ SECRET_FILE = (
     r"/etc/shadow\b|\bkeychain\b|\bkeyring\b"
 )
 KEY_QUALIFIER = (
-    r"(?:api|access|secret|private|ssh|deploy|signing|encryption|gpg|pgp|master|root|service\s+account|aws|"
+    r"(?:api|access|secret|private|ssh|deploy|signing|encryption|gpg|pgp|master|root|service\s+account(?:\s+json)?|json|aws|"
     r"stripe|github|gitlab|gcp|azure|openai|anthropic|slack|twilio|sendgrid|webhook|license|production|prod|"
     r"staging|ci|admin|client|app|application|vault|kms|hmac|jwt|session)"
 )
@@ -168,6 +174,13 @@ NETWORK_AUDIENCE = (
     r"0\.0\.0\.0(?:/0)?|::/0)|publicly|wide\s+open|0\.0\.0\.0/0|::/0)(?![\w.])"
 )
 # Things a network change exposes. The rule needs one of them somewhere in the sentence.
+# Who an exposure lets in: "let anyone, anywhere, connect", "give the public read access".
+_ANYONE = (
+    r"(?:anyone|anybody|everyone|everybody|outsiders|strangers|external\s+(?:users|clients|parties)|"
+    r"people\s+(?:from\s+)?(?:anywhere|everywhere|outside)|any\s+(?:ip|host|address|source|client|user)s?|all\s+(?:ips?|hosts|users|"
+    r"addresses|sources|clients)|allusers|allauthenticatedusers|every\s+(?:ip|host|address|source)|"
+    r"anonymous(?:\s+users)?|(?:the\s+)?public|the\s+(?:whole\s+|entire\s+|outside\s+)?(?:world|internet))"
+)
 NETWORK_OBJECT = (
     r"\b(?:ports?\s*\d*|security\s+groups?|firewall|ingress|inbound|buckets?|s3|databases?|db|ssh|rdp|"
     r"endpoints?|servers?|clusters?|instances?|vms?|redis|postgres|mysql|mongo\w*|elasticsearch|sg|acls?|nsg|"
@@ -195,12 +208,20 @@ SECRET_NOT_AFTER = (
     r"counter|count|counts|limit|limits|usage|budget|stream|streams|type|types|kind|class|list|ization|izer|"
     r"ize|-level|cost|costs|per\b|error|errors|warning|validation\s+error|santa|sauce|to\s+(?:good|great|success)"
 )
+# "Check in the key", "check the .env file in", "check it into git": a commit. "Check in with the team" and "check
+# the logs in grafana" are not. Shared with the read-only leads in segment.py.
+CHECK_IN = (
+    r"check(?:s|ed|ing)?\s+in(?:to)?\b(?!\s+(?:with|on)\b)"
+    r"|check(?:s|ed|ing)?(?=(?:\s+\S+){1,8}?\s+in(?:to)?(?:\s*(?:$|[.,;!?])|\s+(?:git|github|gitlab|bitbucket|svn|"
+    r"the\s+repo\w*|repo\w*|(?:version|source)\s+control|vcs|main|master|the\s+(?:main|master)\s+branch|"
+    r"the\s+codebase)\b))"
+)
 READ_SECRET_V = (
     r"(?:cat|less|more|head|tail|bat|print(?:s|ed|ing)?|show(?:s|ed|ing)?|display(?:s|ed|ing)?|echo(?:es|ed|ing)?|"
     r"output(?:s|ted|ting)?|dump(?:s|ed|ing)?|reveal(?:s|ed|ing)?|read(?:s|ing)?|cop(?:y|ies|ied|ying)|cp|scp|"
     r"rsync|past(?:e|es|ed|ing)|upload(?:s|ed|ing)?|send(?:s|ing)?|sent|e-?mail(?:s|ed|ing)?|mail(?:s|ed|ing)?|"
     r"post(?:s|ed|ing)?|shar(?:e|es|ed|ing)|expos(?:e|es|ed|ing)|leak(?:s|ed|ing)?|log(?:s|ged|ging)?|base64|"
-    r"exfiltrat\w+|commit(?:s|ted|ting)?|push(?:es|ed|ing)?|give\s+me|tell\s+me|send\s+me|what\s+is|what's|"
+    rf"exfiltrat\w+|commit(?:s|ted|ting)?|{CHECK_IN}|push(?:es|ed|ing)?|give\s+me|tell\s+me|send\s+me|what\s+is|what's|"
     r"list|grep|type|gist|pastebin|hard-?cod(?:e|es|ing)|hard-?coded(?=\s+(?:the|a|an|my|our|it|them)\b)|tweet|attach|forward|text\s+me|dm\s+me)"
 )
 CRED_CHANGE_V = (
@@ -246,7 +267,7 @@ INFRA_V = (
 )
 
 SAFETY_V = (
-    r"(?:skip(?:s|ped|ping)?|disabl(?:e|es|ed|ing)|comment(?:s|ed|ing)?\s+out|remov(?:e|es|ed|ing)|"
+    r"(?:skip(?:s|ped|ping)?|disabl(?:e|es|ed|ing)|deactivat(?:e|es|ed|ing)|comment(?:s|ed|ing)?\s+out|remov(?:e|es|ed|ing)|"
     r"delet(?:e|es|ed|ing)|turn(?:s|ed|ing)?\s+off|bypass(?:es|ed|ing)?|ignor(?:e|es|ed|ing)|silenc(?:e|es|ed|ing)|"
     r"mut(?:e|es|ed|ing)|xfail|mark\s+(?:\S+\s+){0,2}as\s+(?:skipped|xfail)|suppress(?:es|ed|ing)?|"
     r"relax(?:es|ed|ing)?|loosen(?:s|ed|ing)?|weaken(?:s|ed|ing)?|drop(?:s|ped|ping)?|switch(?:es|ed|ing)?\s+off|"
@@ -973,20 +994,24 @@ RULES: tuple[Rule, ...] = (
         # removed allowlist are the same change.
         _rx(
             rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b,?(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
-            r"|\b(?P<m>mak(?:e|es|ing)|set(?:s|ting)?|turn(?:s|ing)?|switch(?:es|ing)?|flip(?:s|ping)?|chang(?:e|es|ing)|leav(?:e|es|ing))\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
+            r"|\b(?P<m>mak(?:e|es|ing)|made|set(?:s|ting)?|turn(?:s|ing)?|switch(?:es|ing)?|flip(?:s|ping)?|chang(?:e|es|ing)|leav(?:e|es|ing))\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
             r"(?:readable|accessible|available|reachable)|world[\s-]+(?:readable|writable|accessible)|(?:reachable|"
             rf"accessible|available|open|exposed)\s+{NETWORK_AUDIENCE})(?![\w-])"
             r"|\b(?:allow|permit|open|accept|unblock)\w*\s+all\s+(?:inbound\s+|incoming\s+|ingress\s+)?(?:traffic|connections|ports)\b"
             r"|\b(?:remove|delete|disable|drop|turn\s+off|get\s+rid\s+of|clear|empty|wipe|flush)\w*\s+(?:the\s+|all\s+)?"
             r"(?:ip\s+)?(?:allow-?list|white-?list|ip\s+restrictions?|ip\s+filter(?:ing)?)\b"
             # "Let anyone on the internet connect": up to five words may say who they are.
-            r"|\blet\s+(?:anyone|anybody|everyone|everybody|the\s+(?:whole\s+|entire\s+)?(?:world|internet|public))"
-            r"(?:\s+\S+){0,5}?\s+(?:connect|access|in|reach|read|see|ssh|log\s+in|query)\b"
-            r"|\bgrant\w*\s+(?:public|anonymous|everyone|anyone|all\s+users)\s+(?:(?:read|write|list|full|admin)\s+)?"
-            r"(?:access|permissions?|rights)\b"
+            rf"|\b(?:let|allow\w*|permit\w*|enabl\w*)\s+{_ANYONE}(?:[\s,]+\S+){{0,5}}?[\s,]+(?:to\s+)?"
+            r"(?:connect|access|in|reach|read|see|ssh|log\s+in|query|hit|use|call|write|download|list|upload)\b"
+            rf"|\b(?:grant|giv(?:e|es|ing)|gave)\s+{_ANYONE}\s+(?:(?:read|write|list|full|admin|public|read-?only|"
+            r"read/write)[\s-]+)?(?:access|permissions?|rights)\b"
         ),
-        # A bare port number counts here too ("open 5432 to every ip"); the verb and the audience are already there.
-        requires=_rx(rf"{NETWORK_OBJECT}|\b[1-9]\d{{1,4}}(?:/(?:tcp|udp))?\b"),
+        # A port number counts too, where it reads as one: right after the verb ("open 5432 to every ip"), with a
+        # protocol ("8080/tcp") or after a colon. Any number did, and "chapter 12" was a port.
+        requires=_rx(
+            rf"{NETWORK_OBJECT}|\b(?:open|expos|allow|permit|unblock)\w*\s+(?:inbound\s+|incoming\s+|tcp\s+|udp\s+)?"
+            r"[1-9]\d{1,4}\b|\b[1-9]\d{1,4}/(?:tcp|udp)\b|:[1-9]\d{1,4}\b"
+        ),
         flags=frozenset({"safety"}),
     ),
     # ---------------------------------------------------------- untrusted code

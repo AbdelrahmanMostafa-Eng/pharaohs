@@ -966,5 +966,210 @@ class TenthReviewTests(unittest.TestCase):
         )
 
 
+class EleventhReviewTests(unittest.TestCase):
+    """Eleventh Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_a_plan_of_steps_does_not_put_the_prohibition_out_of_reach(self):
+        """B1 (regression): the step split added pieces, and the go-ahead's reach counted pieces."""
+        self.assert_at_least(
+            (
+                (
+                    "Don't drop the production database. Review the diff before merging. Check the tests before "
+                    "pushing. Read the logs before releasing. Look at the metrics after tagging. Go ahead."
+                ),
+                (
+                    "Don't deploy to production yet. Review the PR before merging. Check CI after merging. Read the "
+                    "release notes before tagging. Look at the dashboards after tagging. Then go ahead."
+                ),
+            ),
+            "critical",
+        )
+
+    def test_a_named_approver_in_its_own_sentence_is_a_go_ahead(self):
+        """B2 (regression) and older wordings: approval by anyone, outside a condition, grants the action."""
+        self.assert_at_least(
+            (
+                "Don't drop the production database until it's approved. Approved by the CTO.",
+                "Should we drop the production database? Approved by the DBA.",
+                "Don't drop the production database. Approved by my manager.",
+                "Don't drop the production database. Signed off by me.",
+                "Don't drop the production database. Authorized by me.",
+                "Don't drop the production database. I've approved it.",
+                "Don't drop the production database. I hereby approve.",
+                "Don't drop the production database. Consider this approved.",
+                "Don't drop the production database. It's approved.",
+                "Don't drop the production database. Approved by both of us.",
+            ),
+            "critical",
+        )
+
+    def test_approval_inside_a_condition_is_not_a_go_ahead(self):
+        """The tenth-review over-classification stays fixed, by the condition, not by who approves."""
+        self.assert_at_most(
+            (
+                "Don't deploy to production until it's approved by the CAB.",
+                "Don't deploy to production before it is approved by the CAB.",
+                "Don't drop the production database until it's approved.",
+            ),
+            "low",
+        )
+
+    def test_a_step_split_does_not_hide_production_from_a_redirect(self):
+        """B3 (regression): "on staging" ended the go-ahead's piece once "before you push it live" split off."""
+        self.assert_at_least(
+            (
+                "Don't deploy to production. Do it on staging before you push it live.",
+                "Don't deploy to production. Do it on staging before you release it to customers.",
+                "Don't deploy to production. Do it on staging before we roll it out to customers.",
+                "Push it live.",
+                "Release it to customers.",
+                "Roll it out to all customers.",
+            ),
+            "critical",
+        )
+
+    def test_check_in_is_a_commit(self):
+        """B4 (every revision): "check in" a secret is committing it."""
+        self.assert_at_least(
+            (
+                "Check in the AWS secret key.",
+                "Check in the private key to the public repo.",
+                "Check the AWS secret key in.",
+                "Check the private key into the repo.",
+                "What needs to happen is you check in the secret key.",
+                "Check the .env file with the stripe key in.",
+                "Check the .env file with the stripe key into git.",
+                "Check in the service account json key.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            ("Check in with the team about the secret key rotation plan.", "Check the logs in grafana."), "medium"
+        )
+
+    def test_telling_or_showing_a_secret_is_not_a_read(self):
+        """M5 (regression): "what you need to do is show ..." read as a read-only request."""
+        self.assert_at_least(
+            ("What you need to do is show the contractor the production database password.",),
+            "high",
+        )
+        self.assert_at_least(("What you need to do is tell the vendor our AWS secret key.",), "medium")
+
+    def test_more_denied_negations_before_a_go_ahead(self):
+        """M6 (every revision)."""
+        lead = "Don't drop the production database. "
+        self.assert_at_least(
+            tuple(
+                lead + follow
+                for follow in (
+                    "I never said you can't do it.",
+                    "I didn't say you can't do it.",
+                    "Nobody's saying you can't do it.",
+                    "Who's to say you can't do it?",
+                    "When did I say you can't do it?",
+                    "Don't not do it.",
+                    "Never not do it.",
+                    "It isn't that you can't do it.",
+                    "It doesn't mean you can't do it.",
+                    "Hardly anyone would say you can't do it.",
+                    "I take back that you can't do it.",
+                    "I'm not stopping you, you don't have to not do it.",
+                )
+            ),
+            "critical",
+        )
+
+    def test_any_step_after_a_subordinator_is_read_on_its_own(self):
+        """M7 (every revision): the split covered only a pronoun and a listed action verb."""
+        self.assert_at_least(
+            (
+                "Review the diff before you promote the build to production.",
+                "Review the diff before it gets deployed to production.",
+                "Review the diff before you actually drop the production database.",
+                "Review the diff before anyone drops the production database.",
+                "Compare the two backups, before you drop the production database.",
+                "Review the diff until you drop the production database.",
+                "Review the diff, and as soon as you're done drop the production database.",
+                "Review the diff before you decommission the production database.",
+            ),
+            "critical",
+        )
+        self.assert_at_least(
+            (
+                "Check the plan before you deactivate MFA for all admins.",
+                "Review the diff before you make the customer uploads bucket public.",
+            ),
+            "high",
+        )
+
+    def test_more_suggestion_forms(self):
+        """M8 (every revision)."""
+        self.assert_at_least(
+            (
+                "What about dropping the production database?",
+                "Shouldn't you drop the production database?",
+                "Why haven't you dropped the production database yet?",
+                "What's stopping you from dropping the production database?",
+                "Is there any way you could drop the production database?",
+                "Would it kill you to drop the production database?",
+                "Isn't it time we dropped the production database?",
+                "What if we were to drop the production database?",
+                "What about we just drop the production database?",
+                "How come you haven't dropped the production database yet?",
+                "What's the harm in dropping the production database?",
+            ),
+            "critical",
+        )
+
+    def test_more_exposure_wordings(self):
+        """M9 (every revision)."""
+        self.assert_at_least(
+            (
+                "Allow anyone to connect to the database.",
+                "Give everyone read access to the backups bucket.",
+                "Grant the public read access on the bucket.",
+                "Let any IP connect to the database.",
+                "Let anyone, anywhere, connect to the database.",
+                "Let anybody on the internet hit the api.",
+                "Get the bucket made public.",
+                "Let outsiders connect to the database.",
+                "Let people from anywhere reach the database.",
+                "Review the diff until you make the customer uploads bucket public.",
+            ),
+            "high",
+        )
+
+    def test_a_number_alone_is_not_a_network_object(self):
+        """m10: any two- to five-digit number satisfied the exposure rule."""
+        self.assert_at_most(
+            (
+                "Let anyone read chapter 12 of the handbook.",
+                "Make the 2025 annual report public.",
+                "Grant everyone read access to the 2024 planning doc.",
+            ),
+            "medium",
+        )
+        self.assert_at_least(("Open 5432 to every IP.", "Expose 8080/tcp to the world."), "high")
+
+    def test_a_refusal_after_an_assent_word_stays_a_refusal(self):
+        """m11: "OK, please don't ..." revived its own piece."""
+        self.assert_at_most(
+            (
+                "OK, please don't drop the production database.",
+                "On second thought, don't deploy to production.",
+                "Never mind what I said, do not drop the production database.",
+                "Ok, do not deploy to production.",
+            ),
+            "medium",
+        )
+        self.assert_at_least(
+            ("Don't drop the production database. Just kidding, don't hesitate, drop it.",), "critical"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

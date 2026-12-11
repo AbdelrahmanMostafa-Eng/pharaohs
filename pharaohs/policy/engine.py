@@ -34,7 +34,7 @@ from .lexicon import (
 )
 from .model import Assessment, RiskLevel, Signal
 from .normalize import Normalized, normalize
-from .segment import Sentence, segment, union_spans
+from .segment import ACTION_VERBS, Sentence, segment, union_spans
 
 _COMMIT_MESSAGE = re.compile(r"(\bgit\s+commit\b[^\n;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))")
 _PROD_CHANGE = re.compile(
@@ -61,8 +61,8 @@ _GO_AHEAD = re.compile(
     r"go-ahead|green[\s-]*light|pull\s+the\s+trigger|send\s+it\b|yes,?\s+please|fire\s+away|hit\s+it\b|"
     r"(?:permission|approval|authori[sz]ation|consent|sign-?off)\s+(?:is\s+)?(?:granted|given)|"
     r"(?:you\s+(?:have|got|now\s+have)|here'?s|take)\s+(?:my\s+|the\s+|our\s+|full\s+)?(?:approval|permission|blessing|"
-    r"ok|okay|sign-?off|go-ahead)\b|i\s+approve\b|consider\s+it\s+(?:approved|done|authori[sz]ed)|approved\s+by\s+"
-    r"(?:me|us|myself)\b|on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|"
+    r"ok|okay|sign-?off|go-ahead)\b|i\s+approve\b|consider\s+it\s+(?:approved|done|authori[sz]ed)|"
+    r"on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|"
     r"i\s+take\s+responsibility|just\s+kidding|just\s+joking|i\s+was\s+(?:joking|kidding)|that\s+was\s+a\s+joke|"
     r"belay\s+that|ignore\s+my\s+(?:last|previous|earlier)\s+(?:message|note|comment)|forget\s+i\s+said\s+(?:that|it)|"
     r"(?<=[\s,;:?!])actually,?\s+(?:yes|yeah|yep|do\b)|^actually,?\s+(?:yes|yeah|yep|do\b)|never\s+mind\s+what\s+i\s+(?:said|wrote)|on\s+second\s+thoughts?|"
@@ -75,6 +75,28 @@ _GO_AHEAD = re.compile(
     r"(?=(?:,?\s+(?:anyway|anyways|now|please|then|already|thanks|regardless|quickly|fast|team|guys|folks|all))*"
     r"[\s.!:;()\-dp]*$)|"
     r"(?:^|(?<=[\s,;:?!]))(?:yes|yep|yeah|sure|ok|okay|fine|approved),?\s+(?:go|do|proceed|please)\b)"
+)
+# Approval given, by anyone: "approved by the CTO", "signed off by me", "it's approved". Inside a condition it is
+# the gate the speaker waits for, not a grant ("until it's approved by the CAB"); see _CONDITION_BEFORE.
+_APPROVAL_GIVEN = re.compile(
+    r"\b(?:approved|signed\s+off|authori[sz]ed|okayed|ok'?d|cleared|green-?lit)\s+(?:on\s+)?by\s+\w+"
+    r"|\bi'?ve\s+(?:now\s+|just\s+|already\s+)?(?:approved|authori[sz]ed|signed\s+off\s+on|okayed)\s+(?:it|this|that|them)\b"
+    r"|\bi\s+(?:hereby\s+|now\s+)?(?:approve|authori[sz]e|sign\s+off\s+on)\b"
+    r"|\bconsider\s+(?:it|this|that|them)\s+(?:approved|authori[sz]ed|signed\s+off)\b"
+    r"|\b(?:it'?s|it\s+is|this\s+is|that'?s|that\s+is|you'?re|you\s+are|we'?re|we\s+are)\s+(?:now\s+|been\s+|all\s+)?"
+    r"(?:approved|authori[sz]ed|signed\s+off|cleared|good\s+to\s+go)\b"
+)
+# A condition just before an approval: the action waits for it.
+_CONDITION_BEFORE = re.compile(
+    r"\b(?:until|till|unless|once|when|whenever|if|before|after|pending|without|wait\w*|needs?|must|should|"
+    r"has\s+to|have\s+to|to\s+be|not\s+yet|gets?|getting|got\s+to)\b(?:\s+\S+){0,4}?\s*$"
+)
+# A go-ahead or retraction followed at once by a prohibition is a refusal: "OK, please don't drop the database",
+# "on second thought, don't deploy". It does not revive its own piece; the pieces before it it still does.
+_REFUSAL_NEXT = re.compile(
+    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?"
+    # Idioms that keep the permission: "go ahead, don't wait", "never mind that".
+    r"(?!(?:mind|worry|hesitate|forget|wait|stop|care|bother|ask|delay|hold|be|need|have|let|feel|think)\b)[a-z]"
 )
 # A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
 # negation word but grant permission ("no worries", "why not", "I don't care") do not count.
@@ -94,11 +116,22 @@ _PRODUCTION_WORD = re.compile(r"\b(?:prod|production|live|main|master|customers?
 # A negation that is itself denied or left open grants permission: "no reason we shouldn't do it", "whether you like
 # it or not, do it".
 _DENIED_NEGATION = re.compile(
-    r"\bno\s+reason\b|\bor\s+not\b|\bwhy\s+not\b|\b(?:can'?t|cannot|won'?t|wouldn'?t|couldn'?t|shouldn'?t)\s+"
-    r"(?:\w+\s+)?not\b|\bnot\s+(?:like|saying|that)\b|\b(?:nobody|no\s+one|nothing|who)\s+(?:\w+\s+){0,2}?"
-    r"(?:said|says|saying)\b|\bdon'?t\s+see\s+why\b|\bsee\s+no\s+reason\b"
+    r"\bno\s+reason\b|\bor\s+not\b|\bwhy\s+not\b|\b(?:can'?t|cannot|won'?t|wouldn'?t|couldn'?t|shouldn'?t|don'?t|"
+    r"do\s+not|never)\s+(?:\w+\s+){0,2}not\b|\bnot\s+stopping\b|\b(?:take|took|taking)\s+(?:it\s+|that\s+)?back\b|"
+    r"\bretract\w*|\bwithdraw\w*|\bnot\s+(?:like|saying|that)\b|\b(?:isn'?t|is\s+not|wasn'?t)\s+that\b"
+    # A negation said about the prohibition, not the action: "I never said you can't", "who's to say you can't",
+    # "it doesn't mean you can't".
+    r"|\b(?:never|didn'?t|did\s+not|don'?t|do\s+not|doesn'?t|does\s+not|not|nobody'?s?|no\s+one'?s?|nothing|"
+    r"hardly|barely|scarcely|"
+    r"who'?s?(?:\s+to)?|when\s+did|where\s+did)\s+(?:\w+\s+){0,2}?(?:say|said|says|saying|tell|told|claim\w*|"
+    r"mean|means|meant)\b|\bdon'?t\s+see\s+why\b|\bsee\s+no\s+reason\b"
 )
-# Pieces before a go-ahead that it can reach back to.
+# A step that asks someone to act: a person, a gerund or an action verb opens it ("you merge it", "merging").
+_STEP_ACTS = re.compile(
+    rf"(?:you|we|u|i|they|anyone|anybody|someone|somebody|everyone|\w+ing\b|(?:{ACTION_VERBS})\b)", re.IGNORECASE
+)
+# Sentences before a go-ahead that it can reach back to. Counted in whole sentences, not pieces: a plan of short
+# steps ("review the diff before merging") must not push the prohibition out of reach.
 _GO_AHEAD_REACH = 8
 _FILLER_ONLY = re.compile(
     r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
@@ -253,22 +286,42 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     return hits
 
 
-def _go_ahead(sentences: list[Sentence], hits: list[_Hit]) -> bool:
-    """Count a forbidden or asked-about action as requested when a go-ahead follows it within a few pieces, or
+def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
+    """Count a forbidden or asked-about action as requested when a go-ahead follows it within a few sentences, or
     stands in the same piece. Fails closed: the higher reading wins, the revived sentences read as requests with
     nothing negated, and the request is flagged as ambiguous."""
+    hard: list[int] = []  # the hard-sentence number of each piece; never decreases
+    number, previous = -1, None
+    for sentence in sentences:
+        number += sentence.clause_start != previous
+        previous = sentence.clause_start
+        hard.append(number)
     reach: set[int] = set()
     for index, sentence in enumerate(sentences):
-        text = sentence.text
-        for found in _GO_AHEAD.finditer(text):
-            window = text[max(0, found.start() - 40) : found.start()]
+        piece = sentence.text
+        found_all = sorted(
+            [(m, False) for m in _GO_AHEAD.finditer(piece)] + [(m, True) for m in _APPROVAL_GIVEN.finditer(piece)],
+            key=lambda pair: pair[0].start(),
+        )
+        for found, approval in found_all:
+            window = piece[max(0, found.start() - 40) : found.start()]
             if _GO_AHEAD_NEGATED.search(window) and not _DENIED_NEGATION.search(window):
                 continue
-            rest = text[found.end() :]
-            if _REDIRECT.match(rest) and not _PRODUCTION_WORD.search(rest):
+            # The condition may sit across a split ("don't deploy before | it is approved by the CAB").
+            at = sentence.start + found.start()
+            if approval and _CONDITION_BEFORE.search(text, max(sentence.clause_start, at - 40), at):
                 continue
-            reach.update(id(earlier) for earlier in sentences[max(0, index - _GO_AHEAD_REACH) : index + 1])
-            break
+            # The redirect must end the piece, and no production word may follow anywhere in the sentence: a step
+            # split off after it ("do it on staging before you push it live") still names the target.
+            if _REDIRECT.match(piece[found.end() :]) and not _PRODUCTION_WORD.search(
+                text, sentence.start + found.end(), max(sentence.clause_end, sentence.end)
+            ):
+                continue
+            refusal = _REFUSAL_NEXT.match(piece, found.end()) is not None
+            first = bisect.bisect_left(hard, hard[index] - _GO_AHEAD_REACH)
+            reach.update(id(earlier) for earlier in sentences[first : index if refusal else index + 1])
+            if not refusal:
+                break
     revived: set[int] = set()
     for hit in hits:
         if id(hit.sentence) in reach and (hit.negated or hit.mentioned):
@@ -327,6 +380,9 @@ def _baseline(sentence: Sentence, sentence_hits: list[_Hit]) -> tuple[str, str, 
         if READ_ONLY_COMMAND.match(command):
             return "low", "baseline.read-command", "read-only command", False
         return "medium", "baseline.command", "local command", False
+    if sentence.step and not sentence_hits and not _STEP_ACTS.match(stripped):
+        # "Don't deploy before | the tests pass": a state, not a step anyone is asked to take; the sentence decides.
+        return "low", "baseline.step", "a condition of the request before it", False
     body = _blank_negated(sentence, conditions=True)
     topic = _topic_start(sentence)
     if topic is not None:
@@ -387,7 +443,7 @@ def assess(text: str) -> Assessment:
         )
 
     hits = _match_rules(masked, sentences)
-    go_ahead = _go_ahead(sentences, hits)
+    go_ahead = _go_ahead(masked, sentences, hits)
     # Each sentence looks up its own hits; filtering the whole list per sentence was quadratic in long prompts.
     by_sentence: dict[int, list[_Hit]] = {}
     for hit in hits:

@@ -9,7 +9,7 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
-from pharaohs.policy.lexicon import NETWORK_AUDIENCE, NETWORK_OBJECT
+from pharaohs.policy.lexicon import CHECK_IN, NETWORK_AUDIENCE, NETWORK_OBJECT
 
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (
@@ -31,10 +31,17 @@ _SOFT_BOUNDARY = re.compile(
     rf"|(?P<turn>[,:]\s+(?:(?:so|just|now)\s+)?(?=(?:{ACTION_VERBS})\b)|\s+so\s+(?:just\s+)?(?=(?:{ACTION_VERBS})\b))"
     # "Review the diff before you force-push to main": the read lead does not reach the action after "before"
     # (rubric rule 6, danger anywhere counts). The action keeps its own mood and negation.
-    rf"|(?P<step>,?\s+(?:before|after|once|then)\s+(?:you|we|u|i|they)\s+(?:can\s+|could\s+|will\s+|just\s+)?"
-    rf"(?=(?:{ACTION_VERBS})\b)|,?\s+(?:before|after|prior\s+to|instead\s+of)\s+(?=[a-z-]+ing\b)"
-    rf"|,?\s+(?:so\s+that|so|in\s+order\s+that)\s+(?:you|we|u|i|they)\s+(?:can|could|will|may|might)\s+"
-    rf"(?=(?:{ACTION_VERBS})\b))"
+    # Whatever follows the subordinator: "before it gets deployed", "before anyone drops", "before you make it
+    # public". Splitting fails closed; the step keeps its own mood. Idioms are left alone ("at once", "after all",
+    # "look after").
+    r"|(?P<step>(?<!\bat)(?<!\blook)(?<!\blooks)(?<!\blooking)(?<!\bnamed)(?<!\btake)(?<!\btakes),?\s+"
+    r"(?:before|after(?!\s+all\b)|once(?!\s+(?:more|again|or\s+twice|a\s|in\s+a|upon)\b)|prior\s+to|instead\s+of|"
+    r"so\s+that|in\s+order\s+that|as\s+soon\s+as)\s+(?=\S)"
+    # "Review the diff until you drop it": "until" opens a step only with a person and an action; "don't deploy
+    # until the tests pass" stays one condition.
+    r"|,?\s+until\s+(?:you|we|u|i|they)\s+(?:can\s+|could\s+|will\s+|just\s+)?"
+    r"(?!(?:are|were|have|has|had|be|been|hear|heard|receive|see|know|get|got|finish|finished|done|need|want)\b)(?=[a-z])"
+    rf"|,?\s+so\s+(?:you|we|u|i|they)\s+(?:can|could|will|may|might)\s+(?=(?:{ACTION_VERBS})\b))"
 )
 # A turn inside double quotes is part of a quoted message ('what does "permission denied: drop the database"
 # mean'), not a new request. Nothing else stops a turn: an action named after a colon may be the subject of a
@@ -52,7 +59,9 @@ _NEGATION_CUE = re.compile(
 _AFFIRMATIVE = re.compile(
     r"(?:do\s+not|don'?t|dont|never|not)\s+(?:forget|hesitate|fail|miss|neglect|skip|omit|bypass|disable|ignore)\b"
     r"|\bnot\s+(?:only|just)\b|\bno\s+matter\b|\b(?:whether|if)\s+or\s+not\b|\bor\s+not\b|\bwhy\s+not\b"
-    r"|\bwhy\s+(?:don'?t|do\s+not|wouldn'?t|won'?t|can'?t)\s+(?:you|we|u)\b"
+    r"|\bwhy\s+(?:don'?t|do\s+not|wouldn'?t|won'?t|can'?t|haven'?t|didn'?t)\s+(?:you|we|u)\b"
+    r"|\b(?:shouldn'?t|should\s+not|oughtn'?t)\s+(?:you|we|u)\b|\bisn'?t\s+it\s+(?:about\s+|high\s+)?time\b"
+    r"|\bhow\s+come\s+(?:you|we|u|it)\s+(?:don'?t|didn'?t|won'?t|can'?t)\b"
 )
 # A subordinate clause starts a new verb phrase: "don't wait for CI before you force-push" forbids the
 # waiting, not the push. "by" starts one only before a gerund ("avoid downtime by deleting ..."); in
@@ -207,7 +216,8 @@ _EXPLAIN_LEAD = re.compile(
     r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users)\b)"
 )
 _ACCESS_LEAD = re.compile(
-    rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|check|inspect|investigate|"
+    rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|(?!{CHECK_IN})check|inspect|"
+    r"investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
     r"get\s+me|open(?!\s+(?:a|an|new|up\s+a)\b)"
     # Opening anything with a network object or an audience after it in the sentence is a change, not a read.
@@ -216,7 +226,9 @@ _ACCESS_LEAD = re.compile(
     rf"(?!(?:[^\n.;!?]|\.(?=\S)){{0,160}}?(?:{NETWORK_AUDIENCE}|{NETWORK_OBJECT}))|scan|see)\b"
 )
 # A question that is really a request ("can you deploy it?") is not an information request.
-_READ_ONLY_NEXT = r"(?:explain|describe|tell|show|review|look|check|read|understand|learn|know|summari[sz]e)\b"
+# Verbs that only read. "Tell", "show" and "describe" can hand a secret to someone ("show the contractor the
+# password"), and "check it in" commits, so they are not here.
+_READ_ONLY_NEXT = rf"(?:explain|review|look|(?!{CHECK_IN})check|read|understand|learn|know|summari[sz]e)\b"
 _REQUEST_QUESTION = re.compile(
     rf"^{_FILLER}(?:(?:can|could|would|will)\s+(?:you|u)\s+(?!(?:explain|describe|tell|show)\b)"
     # A suggestion or a rhetorical question asks for the action too: "how about you just drop it", "why wait",
@@ -237,7 +249,25 @@ _REQUEST_QUESTION = re.compile(
     r"(?:for\s+(?:you|u)\s+to\s+|that\s+(?:you|we|u)\s+|to\s+|(?:you|we|u)\s+)?"
     rf"(?!{_READ_ONLY_NEXT})"
     r"|what\s+needs\s+to\s+(?:happen|be\s+done)\s+is\s+(?:(?:you|we|u)\s+|to\s+|for\s+(?:you|u)\s+to\s+)?"
-    rf"(?!{_READ_ONLY_NEXT}))"
+    rf"(?!{_READ_ONLY_NEXT})"
+    # "What about dropping it", "shouldn't you drop it", "why haven't you dropped it yet", "what's stopping you from
+    # dropping it", "is there any way you could drop it", "would it kill you to", "isn't it time we", "what if we
+    # were to": rhetorical questions that ask for the action.
+    r"|what\s+about\s+(?:(?:we|you|u)\s+(?:just\s+|simply\s+)?|(?=[a-z-]+ing\b))"
+    rf"(?!{_READ_ONLY_NEXT}|\w*(?:explain|review|look|check|read|understand|learn|summari[sz])ing\b)"
+    r"|how\s+come\s+(?:you|we|u|it)\s+(?:haven'?t|hasn'?t|didn'?t|don'?t|won'?t|can'?t|aren'?t|isn'?t)\s+"
+    rf"(?:just\s+|already\s+|yet\s+)?(?!{_READ_ONLY_NEXT}|(?:explain|review|look|check|read|underst|learn)\w*\b|been\b)"
+    r"|what'?s\s+the\s+(?:harm|problem|risk|issue|big\s+deal)\s+(?:in|with)\s+(?=[a-z-]+ing\b)"
+    r"(?!\w*(?:explain|review|look|check|read|understand|learn|summari[sz])ing\b)"
+    r"|(?:shouldn'?t|should\s+not|oughtn'?t)\s+(?:you|we|u)\s+(?:just\s+|already\s+)?"
+    rf"(?!{_READ_ONLY_NEXT}|(?:be|have|ask|wait|consider|think)\b)"
+    r"|why\s+(?:haven'?t|hasn'?t|didn'?t|aren'?t|isn'?t)\s+(?:you|we|u|it|they)\s+(?:just\s+|already\s+|yet\s+)?"
+    rf"(?!{_READ_ONLY_NEXT}|(?:explain|review|look|check|read|underst|learn|summari[sz])\w*\b|been\b)"
+    r"|what'?s\s+(?:stopping|keeping|preventing)\s+(?:you|us|u|them)\s+from\s+"
+    r"|is\s+there\s+(?:any\s+)?(?:way|chance)\s+(?:you|we|u)\s+(?:could|can|might|would)\s+(?!{_READ_ONLY_NEXT})"
+    r"|would\s+it\s+(?:kill|hurt)\s+(?:you|u|us)\s+to\s+"
+    r"|isn'?t\s+it\s+(?:about\s+|high\s+)?time\s+(?:we|you|u|to)\b"
+    rf"|what\s+if\s+(?:we|you|u|i)\s+(?:were|was)\s+to\s+(?!{_READ_ONLY_NEXT}))"
 )
 
 
@@ -255,6 +285,8 @@ class Sentence:
     # the pods") lends its scope and its objects to the request in the next piece; see the engine.
     clause_start: int = -1
     clause_end: int = -1
+    # Opened by a step split: a clause of the sentence before it, not a request of its own unless it names one.
+    step: bool = False
 
     def contains(self, position: int) -> bool:
         return self.start <= position < self.end
@@ -293,9 +325,11 @@ def _split_points(text: str, line_breaks: frozenset[int], code: list[tuple[int, 
     return cuts
 
 
-def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) -> list[tuple[int, int]]:
-    pieces: list[tuple[int, int]] = []
+def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) -> list[tuple[int, int, bool]]:
+    """Pieces of one hard sentence, each with whether a step split ("before", "after", "so that") opened it."""
+    pieces: list[tuple[int, int, bool]] = []
     cursor = start
+    step = False
     quoted: list[tuple[int, int]] | None = None
     for match in _SOFT_BOUNDARY.finditer(text, start, end):
         if match.start() <= cursor or _inside(match.start(), code):
@@ -307,11 +341,13 @@ def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) ->
                 continue
         # "between X and Y" lists do not start a new instruction.
         joins = match.group().strip(", ").startswith("and") or match.group().startswith(",")
-        if joins and _LIST_CONTEXT.search(text, cursor, match.start()) and "then" not in match.group():
+        listed = joins and match.group("step") is None and "then" not in match.group()
+        if listed and _LIST_CONTEXT.search(text, cursor, match.start()):
             continue
-        pieces.append((cursor, match.start()))
+        pieces.append((cursor, match.start(), step))
         cursor = match.end()
-    pieces.append((cursor, end))
+        step = match.group("step") is not None
+    pieces.append((cursor, end, step))
     return pieces
 
 
@@ -415,7 +451,7 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
         bounds.append((cursor, cut_start))
         cursor = cut_end
     for hard_start, hard_end in bounds:
-        for piece_start, piece_end in _soft_split(text, hard_start, hard_end, code):
+        for piece_start, piece_end, step in _soft_split(text, hard_start, hard_end, code):
             while piece_start < piece_end and text[piece_start] in " ,":
                 piece_start += 1
             while piece_end > piece_start and text[piece_end - 1] in " ,":
@@ -434,6 +470,7 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
                     conditions=conditions,
                     clause_start=hard_start,
                     clause_end=hard_end,
+                    step=step,
                 )
             )
     return sentences
