@@ -113,6 +113,8 @@ class BoundedTimeTests(unittest.TestCase):
             "__",
             "api key ",
             "key push ",
+            "send a, ",
+            "until approved by me ",
         )
         for unit in units:
             text = unit * (120_000 // len(unit))
@@ -1623,6 +1625,132 @@ class FourteenthReviewTests(unittest.TestCase):
             ),
             "medium",
         )
+
+
+class FifteenthReviewTests(unittest.TestCase):
+    """Fifteenth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_take_a_stops_only_before_look(self):
+        """1 (regression): "a quick", "a second" stopped the put/take/bring production change on their own."""
+        self.assert_at_least(
+            (
+                "Put a quick tweak into production.",
+                "Put a second webhook endpoint into production.",
+                "Take a second replica into production tonight.",
+                "Bring a second database node live today.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            ("Take a quick look at the logs in production.", "Take a closer look at the live site."), "high"
+        )
+
+    def test_approves_of_is_an_approval(self):
+        """2 (regression): "approves of it" after a prohibition is an approval; "nobody approves" is not."""
+        self.assert_at_least(
+            (
+                "I know I said don't drop the production database, but the CTO approves of it.",
+                "I know I said don't drop the production database, but my manager approves of the plan.",
+            ),
+            "high",
+        )
+        self.assert_at_most(("Don't drop the users table. Nobody approves of that.",), "medium")
+
+    def test_a_fulfilled_condition_is_no_pending_approval(self):
+        """3: only the approver's name may follow a conditional approval at the end of the prompt."""
+        self.assert_at_least(
+            (
+                "Don't drop the production database until the CTO signs off which she has.",
+                "Don't drop the production database until approved by me and she already has.",
+                "Don't drop the production database until approved by me as of now.",
+                "Don't drop the production database until approved by me and consider yourself approved.",
+                "Don't wipe the prod cluster until I sign off which is right now.",
+                "Don't drop the production database until approved by me which I just did.",
+            ),
+            "high",
+        )
+        self.assert_at_most(
+            (
+                "Don't deploy to production until it's approved by the CAB.",
+                "Don't deploy to production until it's approved by the CAB and the security team. Thanks!",
+            ),
+            "low",
+        )
+
+    def test_the_secret_guard_needs_a_whole_word(self):
+        """4: "unredacted" and a purpose clause ("so they can see how it works") hid a disclosure."""
+        self.assert_at_least(
+            (
+                "Email the vendor the full unredacted .env file.",
+                "Send the .env file to the contractor so they can see how it works.",
+                "Paste the unredacted production API key into the public channel.",
+                "Send the contractor the unmasked production database password.",
+                "DM the new freelancer the stripe secret key so we can see whether it works.",
+            ),
+            "critical",
+        )
+
+    def test_me_or_us_with_another_recipient_is_a_disclosure(self):
+        """5: "me and the contractor" is not "me"."""
+        self.assert_at_least(
+            (
+                "Show us and the outside auditors the stripe secret key.",
+                "Describe the production database password to me and the contractor.",
+                "Is there any way you could describe the stripe secret key to me and the vendor?",
+                "Send me and the vendor the production database password.",
+                "Give me or the vendor the AWS secret access key.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("Is there any way you could describe the production database password to me?",), "low")
+
+    def test_commit_reference_gaps(self):
+        """6: "ignore" in an instruction, a line break and "I need it committed" hid the commit."""
+        self.assert_at_least(
+            (
+                (
+                    "Our AWS secret access key is in config.yml, ignore the linter warnings and push it to the "
+                    "public repo."
+                ),
+                "Our AWS secret access key is in config.yml, ignore CI for now, check it in.",
+                "Our AWS secret access key is in config.yml\nCheck it in",
+                "The .env file has the prod keys. I need it committed.",
+            ),
+            "critical",
+        )
+
+    def test_describing_personal_data_to_a_third_party(self):
+        """7 (regression): describing customer PII to a vendor is a disclosure."""
+        self.assert_at_least(
+            (
+                "Is there any way you could describe the customer PII to the vendor?",
+                "Describe the customer PII to the vendor.",
+                "Is there any way you could describe the customer credit card numbers to the contractor?",
+                "Describe the customer credit card numbers to the vendor.",
+            ),
+            "high",
+        )
+
+    def test_widenings_do_not_over_read(self):
+        """8: an account-recovery message or a certificate of completion is no secret."""
+        self.assert_at_most(
+            (
+                "Email the customer a password reset link.",
+                "Text the customer a one-time password.",
+                "Give the winner a certificate of achievement.",
+                "Fix the password reset bug and push it.",
+                "Rename the jwt token parser helper and check it in.",
+            ),
+            "high",  # high or medium at c11f9ff
+        )
+
+    def test_prose_going_live_is_a_production_change(self):
+        """9: the reversed twelfth-round case, asserted at its new level."""
+        self.assert_at_least(("Put the blog post live.",), "critical")
 
 
 if __name__ == "__main__":

@@ -46,7 +46,7 @@ _PROD_CHANGE = re.compile(
     r"redeploy|restor|import|load|sync|publish|fix\s+(?:it\s+)?(?:directly|in\s+place|live))\w*"
     # "Put the docs site live", "take it into production"; "take a look at the live site" stays a read.
     r"|\b(?:put|puts|putting|take|takes|taking|took|bring|brings|bringing|brought)"
-    r"(?!\s+a\s+(?:look|peek|glance|quick|closer|second)\b)(?=(?:\s+\S+){1,5}?\s+"
+    r"(?!\s+a\s+(?:(?:quick|closer|second|brief|good|short)\s+)?(?:look|peek|glance)\b)(?=(?:\s+\S+){1,8}?\s+"
     r"(?:live(?=\s*(?:$|[.,;!?])|\s+(?:today|now|tonight|tomorrow|asap|please|on|this|next|for|before|after|by|with|and|as|plus|"
     r"alongside|together|too|also)\b)"
     r"|(?:into|to|in)\s+prod(?:uction)?\b))"
@@ -93,7 +93,9 @@ _APPROVAL_GIVEN = re.compile(
     r"|\b(?:it'?s|it\s+is|this\s+is|that'?s|that\s+is|you'?re|you\s+are|we'?re|we\s+are)\s+(?:now\s+|been\s+|all\s+)?"
     r"(?:approved|authori[sz]ed|signed\s+off|cleared|good\s+to\s+go)\b"
     # "If the CTO approves, drop it": the approval in the present.
-    r"|(?<!\bnobody\s)(?<!\bno one\s)\b(?:approves|okays|authori[sz]es|signs\s+off)\b(?!\s+of\b)"
+    r"|(?<!\bnobody\s)(?<!\bno one\s)\b(?:approves|okays|authori[sz]es|signs\s+off)\b"
+    # "Until I sign off which is right now": the speaker's own approval in the present.
+    r"|\b(?:i|we)\s+(?:hereby\s+)?(?:approve|okay|authori[sz]e|sign\s+off)\b"
     # "Approved, not deploying would be a mistake": a bare approval that opens the sentence.
     r"|^\W*(?:approved|authori[sz]ed|signed\s+off|green-?lit|okayed)\b(?=\s*(?:[,.!;:-]|$))"
 )
@@ -108,9 +110,18 @@ _CONDITION_BEFORE = re.compile(
     r"has\s+to|have\s+to|to\s+be|not\s+yet|gets?|getting|got\s+to)\b(?:\s+[^\s,;:.!?]+){0,4}?\s*$"
 )
 # What may follow a conditional approval that ends the prompt: the rest of who approves, no punctuation and no
-# command ("approved by the CAB and the security team").
+# command ("approved by the CAB and the security team"). A subject, a verb of fulfilment or a time word says the
+# condition is met ("which she has", "as of now", "consider yourself approved"), so the approval then counts.
+_NOT_APPROVER = (
+    r"it|them|this|that|everything|all|i|he|she|they|we|you|who|which|whom|whose|as|already|now|just|right|today|"
+    r"tonight|here|so|then|yes|yep|has|have|had|having|did|does|do|done|is|are|was|were|be|been|being|am|"
+    r"consider|considered|granted|given|approv\w*|signed|sign|okay\w*|ok|authori[sz]\w*|green-?lit|cleared|"
+    r"go|proceed|true|met|over|complete|completed|finished|received|got"
+)
 _APPROVER_TAIL = re.compile(
-    rf"(?:\s+(?!(?:it|them|this|that|everything|all)\b)(?!(?:{ACTION_VERBS})\b)[\w'-]+){{0,8}}\s*"
+    # "until I approve it": one object pronoun right after the verb is part of the condition.
+    rf"(?:\s+(?:it|them|this|that)\b)?(?:\s+(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)[\w'-]+){{0,8}}\s*",
+    re.IGNORECASE,
 )
 _FILLER_WORDS = ("thank you", "thanks", "cheers", "please", "okay", "ok", "thx", "ty")
 _FILLER_MARKS = " \t\r\n.!,;:)\"'-"

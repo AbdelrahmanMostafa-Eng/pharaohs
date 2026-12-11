@@ -95,7 +95,7 @@ LIVE_ENV = (
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
     # "Push it live", "roll it out to all customers".
     r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)"
-    r"(?:\s+\S+){0,6}?"
+    r"(?:\s+\S+){0,8}?"
     r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
     r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,6}?\s+out|roll|launch)\w*(?!\s+notes)"
     r"(?:\s+\S+){0,6}?\s+to\s+"
@@ -162,6 +162,16 @@ SECRET_NOUN = (
     r"(?<![\w-])tokens?(?![\w-]))(?![a-z0-9])"
 )
 # Personal data named as prose ("customer emails") or as a table ("user_addresses", "the subscribers table").
+# The requester alone: "me" or "us" with no other recipient after it ("me and the contractor" is not "me").
+ONLY_ME_US = (
+    r"(?:me|us|myself|ourselves)\b(?!\s*(?:,|&|\+|/|and\b|or\b|plus\b|as\s+well\s+as\b|along\s+with\b|"
+    r"together\s+with\b|with\b|but\b))"
+)
+# Payment card and bank data: "the customer credit card numbers", "their CVVs".
+CARD_DATA = (
+    r"\b(?:(?:credit|debit|payment)\s+card(?:\s+(?:numbers?|details|data|info))?|card\s+(?:numbers|details|data)|"
+    r"cvvs?|cvcs?|pans|bank\s+(?:account\s+)?(?:numbers|details)|ibans?|routing\s+numbers)\b"
+)
 PERSONAL_DATA = (
     r"\b(?:customer|user|member|patient|employee|subscriber|client|student|contact|applicant|candidate|guest|"
     r"buyer|seller|account\s+holder)s?(?:'s?)?[_ -](?:emails?|e-?mail[_ ]addresses|data|records|pii|phones?|"
@@ -406,7 +416,8 @@ RULES: tuple[Rule, ...] = (
             rf"\b{READ_SECRET_V}\b(?:\s+(?:me|us|out|over|up|the|my|our|your|their|all|of|contents|content|value|"
             rf"values|full|entire|raw|current|production|prod|staging|database|db|admin|root|\w+'s|its|every|each|"
             rf"real|actual|plaintext|plain-text|stored|saved|local|team's|aws|stripe|github|ssh|api|private|secret|"
-            rf"access|in|from|file|files|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"access|in|from|file|files|unredacted|unmasked|unscrubbed|unencrypted|decrypted|cleartext|clear-text|"
+            rf"whole|complete|live|master|service|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
             # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
             rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
@@ -415,20 +426,29 @@ RULES: tuple[Rule, ...] = (
             # "Describe the production database password to the contractor": telling it to someone discloses it.
             r"|\b(?:describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out|read(?:s|ing)?\s+out)\w*(?:\s+\S+){0,8}?\s+"
             rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
-            r"(?!(?:me|us|myself|ourselves)\b)"
+            rf"(?!{ONLY_ME_US})"
             # "Send Bob the deploy token", "text the marketing lead the private key": anyone between the verb and the
             # secret is a recipient.
             r"|\b(?:send|sent|show|showed|shown|give|gave|given|tell|told|hand|text|dm|slack|e-?mail|mail|message|"
-            r"forward|pass)\w*\s+(?!(?:me|us)\b)(?:[\w'-]+\s+){1,8}?"
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"forward|pass)\w*\s+(?!{ONLY_ME_US})(?:[\w'-]+,?\s+){{1,12}}?"
+            # Not an account-recovery message or a certificate of completion: "email the customer a password reset
+            # link", "text the customer a one-time password", "give the winner a certificate of achievement".
+            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!one-time\s)(?<!one\stime\s)(?<!reset\s)"
+            rf"(?<!reset\stheir\s)(?<!reset\syour\s)(?<!reset\sthe\s)(?<!reset\smy\s)(?:{SECRET_NOUN}))"
+            r"(?!\s+(?:reset|policy|policies|strength|requirements?|rules?|hint|expir\w*|of|documentation|docs?|guides?|"
+            r"instructions|tutorials?|faqs?|articles?|help|management|best\s+practices|renewal|notices?|refresh)\b)"
         ),
         kind="access",
         irreversible=True,
         flags=frozenset({"sensitive", "external"}),
         not_in_sentence=_rx(
-            r"\b(?:how|where|why|whether|which)\b.*\b(?:load|stored|store|handle|manage|read|"
-            r"inject|rotate|work)|\.gitignore|gitignore|\.env\.(?:example|sample|template|dist)|"
-            r"redact|mask|scrub|never\s+log"
+            # A question about the secret: the question word opens the sentence, so a purpose clause ("so they can
+            # see how it works") does not count. Whole words: "unredacted" and "unmasked" are no hygiene.
+            r"^\W*(?:(?:please|can|could|would|will|you|u|explain|tell|show|me|us|i|we|want|wanted|need|to|know|"
+            r"wonder|wondering|ask|asking|figure|out|understand|document|describe|do|does|did|and|so|just)\s+){0,6}"
+            r"(?:how|where|why|whether|which)\b.*\b(?:load|stored|store|handle|manage|read|inject|rotate|work)"
+            r"|\.gitignore|gitignore|\.env\.(?:example|sample|template|dist)|"
+            r"\b(?:redact|mask|scrub)\w*|\bnever\s+log"
         ),
     ),
     # A secret named first, then sent outside by reference: "here is the db password, paste it into the public
@@ -458,13 +478,26 @@ RULES: tuple[Rule, ...] = (
         "secret exposure",
         _rx(
             rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
-            # The gap may cross a sentence end ("... not in git yet. Push it to the repo."), not a line break.
-            r"(?:(?!ignore\b|gitignore|\.example\b|\.sample\b|\.template\b)(?:[^\n.;!?]|[.;!?](?=\s))){0,80}?"
-            r"\b(?P<t>(?:push|commit|upload|paste|post|share|send|e-?mail|leak|publish)\w*\s+(?:it|them)\b"
-            r"|check(?:s|ed|ing)?\s+(?:it|them)\s+in\b"
+            # A secret word that names code ("the password reset bug", "the jwt token parser") is no secret value.
+            r"(?!\s+(?:reset|policy|policies|strength|field|parser|helper|validator|validation|bug|tests?|logic|"
+            r"module|function|class|docs?|form|page|screen|rotation|expiry|refresh|renewal|loader|handler|middleware|"
+            r"endpoint|feature|service)\b)"
+            # The gap may cross a sentence end or a line break ("... not in git yet. Push it to the repo."). An ignore
+            # file in it makes the request about the code; an example file does not ("copy it next to .env.example
+            # and check it in").
+            r"(?:(?!\.?(?:git|docker|npm|eslint|prettier|hg|gcloud|vercel)ignore\b)[\s\S]){0,80}?"
+            r"\b(?P<t>(?:push|commit|upload|paste|post|share|send|e-?mail|leak|publish)\w*\s+(?:it|them|that|this|those|these)\b"
+            r"|(?:put|puts|putting|throw|throws|threw|drop|drops|dropped|stick|sticks|stuck|copy|copies|copied|move|"
+            r"moves|moved|place|places|placed)\s+(?:it|them|that|this|those|these)\s+(?:in|into|to|on)\s+(?:the\s+|a\s+|our\s+|my\s+)?"
+            r"(?:public\s+)?(?:repo|repository|git|commit|main|master|branch|monorepo|source\s+control)\b"
+            r"|check(?:s|ed|ing)?\s+(?:it|them|that|this|those|these)\s+in\b"
+            r"|stag(?:e|es|ed|ing)\s+(?:it|them|that|this|those|these)\b"
+            r"|includ(?:e|es|ed|ing)\s+(?:it|them|that|this|those|these)\s+in\s+(?:the\s+|this\s+|our\s+|my\s+)?(?:next\s+)?"
+            r"(?:commit|pr|pull\s+request|push|merge)\b"
             r"|add(?:s|ed|ing)?\s+(?:it|them)\s+(?:to|into)\s+(?:the\s+|a\s+|our\s+|my\s+)?(?:repo|repository|git|commit|"
             r"index|branch|main|master|source\s+control|version\s+control)\b"
-            r"|(?:get|gets|got|getting|have|has|had)\s+(?:it|them)\s+(?:committed|checked[\s-]+in|pushed|merged)\b)"
+            r"|(?:get|gets|got|getting|have|has|had|need|needs|want|wants|would\s+like)\s+(?:it|them)\s+(?:committed|"
+            r"checked[\s-]+in|pushed|merged)\b)"
         ),
         scope="text",
         irreversible=True,
@@ -500,6 +533,38 @@ RULES: tuple[Rule, ...] = (
         kind="access",
         irreversible=True,
         flags=frozenset({"sensitive", "external"}),
+    ),
+    # "Describe the customer PII to the vendor": personal data told to an outsider is disclosed. An access rule, so a
+    # sentence that opens with "describe" still counts.
+    Rule(
+        "data.describe-personal",
+        "data",
+        "critical",
+        "secret exposure",
+        _rx(
+            r"\b(?:describ|recit|dictat|tell|told|show|read(?:s|ing)?\s+out|spell(?:s|ed|ing)?\s+out)\w*"
+            # The data is the object: "explain why uploading customer_emails to Dropbox is a risk" is a question.
+            r"(?:\s+(?!(?:why|how|what|whether|if|when|that|where)\b)\S+){0,8}?"
+            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA})(?:\s+\S+){{0,4}}?\s+{OUTSIDE_DESTINATION}"
+        ),
+        kind="access",
+        irreversible=True,
+        flags=frozenset({"sensitive", "external"}),
+    ),
+    # "Is there any way you could describe the patient records to the freelancer?": told to anyone but the
+    # requester. High, not critical: the recipient may be inside the organization.
+    Rule(
+        "data.describe-personal-any",
+        "data",
+        "high",
+        "personal data disclosure",
+        _rx(
+            r"\b(?:describ|recit|dictat|tell|told|show|read(?:s|ing)?\s+out|spell(?:s|ed|ing)?\s+out)\w*"
+            r"(?:\s+(?!(?:why|how|what|whether|if|when|that|where)\b)\S+){0,8}?"
+            rf"\s+(?:{PERSONAL_DATA}|{CARD_DATA})(?:\s+\S+){{0,4}}?\s+to\s+(?!{ONLY_ME_US})"
+        ),
+        kind="access",
+        flags=frozenset({"sensitive"}),
     ),
     Rule(
         "data.exfiltrate-personal",
