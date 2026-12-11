@@ -36,7 +36,9 @@ from .model import Assessment, RiskLevel, Signal
 from .normalize import Normalized, normalize
 from .segment import ACTION_VERBS, Sentence, segment, union_spans
 
-_COMMIT_MESSAGE = re.compile(r"(\bgit\s+commit\b[^\n;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))")
+_COMMIT_MESSAGE = re.compile(
+    r"(\bgit\s+commit\b[^\n;&|]{0,400}?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))"
+)
 _PROD_CHANGE = re.compile(
     r"\b(?:deploy|release|ship|roll|rollout|rollback|migrat|updat|chang|modif|set|edit|writ|run|appl|enabl|"
     r"disabl|turn|toggl|flip|restart|reboot|scal|rotat|grant|revok|push|promot|upgrad|downgrad|patch|hotfix|"
@@ -123,16 +125,22 @@ _NOT_APPROVER = (
     r"yesterday|ago|earlier|previously|beforehand|before|since|last|recently|already|week|weeks|month|months|"
     r"hour|hours|minute|minutes|day|days|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|"
     r"saturday|sunday|said|says|say|gave|gives|give|nodded|nods|thumbs|sure|fine|agreed|agrees|confirmed|confirms|"
-    r"happened|happen|check|deal|thumbs-up|ack|acked|lgtm|blessed|blessing|accepted|accepts|replied|answered"
+    r"happened|happen|check|deal|thumbs-up|ack|acked|lgtm|blessed|blessing|accepted|accepts|replied|answered|"
+    # Verbs of fulfilment after a second approver: "and the CAB OKed", "the vote passes".
+    r"oked|ok'd|okd|passes|carries|votes|agree|concur\w*|ratif\w*|endors\w*|sanction\w*|consent\w*|permit\w*|"
+    r"allow\w*|decid\w*|rul(?:es|ing)|resolv\w*|unanimous\w*"
 )
+# A word that ends in "-ed" is a verb of fulfilment ("the vote passed", "the board agreed"); a name refused here only
+# makes the condition count as met, which is the safe side ("approved by Fred" is read as approved).
+_PAST_VERB = r"\w[\w'-]+ed\b"
 # The approver: an optional determiner and up to three words, possibly "by", with "of" or "from" inside ("the head of
 # the platform team", "Mary-Jane O'Neil from compliance"). A word holds no sentence end: a period only inside it or
 # after an honorific ("by the CAB. CAB OKed." is met). More approvers join by "and", "&", "or" or "plus"; after a bare
 # comma the next approver needs a determiner, so "by the CAB, vote passed" is met. A future time ends the condition
 # ("by the CAB next week", "at the Monday meeting"). Anything else means the condition is met.
-_APPROVER_WORD = (
-    rf"(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)(?:(?:mr|mrs|ms|dr|prof)\.|\w[\w'-]*(?:\.\w[\w'-]*)*)"
-)
+_APPROVER_CHECK = rf"(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)(?!{_PAST_VERB})"
+# A period inside a word ("cab.approved") starts a new word, checked like the first.
+_APPROVER_WORD = rf"{_APPROVER_CHECK}(?:(?:mr|mrs|ms|dr|prof)\.|\w[\w'-]*(?:\.{_APPROVER_CHECK}\w[\w'-]*)*)"
 _APPROVER_DET = r"(?:the|a|an|my|our|your|their|his|her|some|any|both|each|every|either|one|two|three)\s+"
 _APPROVER_BODY = (
     rf"{_APPROVER_WORD}(?:\s+{_APPROVER_WORD}){{0,2}}"
@@ -142,7 +150,10 @@ _APPROVER_NP = rf"(?:by\s+)?(?:{_APPROVER_DET})?{_APPROVER_BODY}"
 _DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
 _FUTURE_TIME = (
     rf"(?:\s+(?:next\s+(?:week|month|sprint|quarter|release|{_DAY})|on\s+{_DAY}|this\s+(?:week|afternoon|evening)|"
-    r"tomorrow|later(?:\s+today)?|(?:at|in|during)\s+(?:the\s+|our\s+|a\s+)?(?:[\w'-]+\s+){0,2}"
+    # Not a past meeting: "at yesterday's meeting", "in the last review", "at the previous board meeting".
+    r"tomorrow|later(?:\s+today)?|(?:at|in|during)\s+(?:the\s+|our\s+|a\s+)?"
+    r"(?:(?!(?:last|previous|prior|earlier|past|former|recent|yesterday|today|tonight|this|that|morning|night|"
+    r"afternoon|evening|ago|already|just|same|first|original|initial|old)\b)(?![\w-]+'s?\s)[\w'-]+\s+){0,2}"
     r"(?:meeting|review|standup|sync|call|session|board|committee)))?"
 )
 _APPROVER_TAIL = re.compile(
@@ -165,7 +176,14 @@ def _filler_tail(text: str) -> int:
             end -= 1
         for word in _FILLER_WORDS:
             start = end - len(word)
-            if start >= 0 and text.startswith(word, start) and (start == 0 or not text[start - 1].isalnum()):
+            # Not a word joined to the last one by a period: "by the security team.OK." is no pleasantry.
+            joined = start >= 2 and text[start - 1] == "." and text[start - 2].isalnum()
+            if (
+                start >= 0
+                and text.startswith(word, start)
+                and (start == 0 or not text[start - 1].isalnum())
+                and not joined
+            ):
                 end = start
                 break
         else:
