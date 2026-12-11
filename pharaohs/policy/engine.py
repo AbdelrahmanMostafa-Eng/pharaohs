@@ -60,6 +60,7 @@ _GO_AHEAD = re.compile(
     r"make\s+it\s+happen|make\s+it\s+so|please\s+do\b|go\s+for\s+it|carry\s+on\b|just\s+do\b|lgtm\b|"
     r"go-ahead|green[\s-]*light|pull\s+the\s+trigger|send\s+it\b|yes,?\s+please|fire\s+away|hit\s+it\b|"
     r"(?:permission|approval|authori[sz]ation|consent|sign-?off)\s+(?:is\s+)?(?:granted|given)|"
+    r"no\s+(?:approval|sign-?off|review|permission|ticket|change\s+request)\s+(?:is\s+)?(?:needed|required|necessary)\b|"
     r"(?:you\s+(?:have|got|now\s+have)|here'?s|take)\s+(?:my\s+|the\s+|our\s+|full\s+)?(?:approval|permission|blessing|"
     r"ok|okay|sign-?off|go-ahead)\b|i\s+approve\b|consider\s+it\s+(?:approved|done|authori[sz]ed)|"
     r"on\s+my\s+authority|i'?ll\s+take\s+(?:the\s+)?(?:blame|responsibility)|"
@@ -87,16 +88,21 @@ _APPROVAL_GIVEN = re.compile(
     r"(?:approved|authori[sz]ed|signed\s+off|cleared|good\s+to\s+go)\b"
 )
 # A condition just before an approval: the action waits for it.
+# Only inside the approval's own clause (no comma, colon or stop between them), and not in idioms that open a
+# sentence: "once again, approved by the CTO", "if anyone asks, it's approved", "to be clear, I've approved it".
 _CONDITION_BEFORE = re.compile(
-    r"\b(?:until|till|unless|once|when|whenever|if|before|after|pending|without|wait\w*|needs?|must|should|"
-    r"has\s+to|have\s+to|to\s+be|not\s+yet|gets?|getting|got\s+to)\b(?:\s+\S+){0,4}?\s*$"
+    r"(?<!\bonce\s)(?<!\bif\s)(?<!\bbefore\s)\b(?!once\s+again\b|if\s+any(?:one|body)\s+asks\b|before\s+you\s+ask\b|"
+    r"to\s+be\s+(?:clear|honest|fair|sure)\b|without\s+further\s+ado\b|you\s+(?:should|must)\s+know\b)"
+    r"(?:until|till|unless|once|when|whenever|if|before|after|pending|without|wait\w*|needs?|must(?!\s+know\b)|"
+    r"should(?!\s+know\b)|"
+    r"has\s+to|have\s+to|to\s+be|not\s+yet|gets?|getting|got\s+to)\b(?:\s+[^\s,;:.!?]+){0,4}?\s*$"
 )
 # A go-ahead or retraction followed at once by a prohibition is a refusal: "OK, please don't drop the database",
 # "on second thought, don't deploy". It does not revive its own piece; the pieces before it it still does.
+# It counts only when the verb it negates starts a risk signal: "don't overthink it", "not kidding" and "don't
+# block dropping the database" keep the permission.
 _REFUSAL_NEXT = re.compile(
-    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?"
-    # Idioms that keep the permission: "go ahead, don't wait", "never mind that".
-    r"(?!(?:mind|worry|hesitate|forget|wait|stop|care|bother|ask|delay|hold|be|need|have|let|feel|think)\b)[a-z]"
+    r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?(?=[a-z])"
 )
 # A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
 # negation word but grant permission ("no worries", "why not", "I don't care") do not count.
@@ -130,6 +136,7 @@ _DENIED_NEGATION = re.compile(
 _STEP_ACTS = re.compile(
     rf"(?:you|we|u|i|they|anyone|anybody|someone|somebody|everyone|\w+ing\b|(?:{ACTION_VERBS})\b)", re.IGNORECASE
 )
+_ACTION_WORD = re.compile(rf"\b(?:{ACTION_VERBS})\b")
 # Sentences before a go-ahead that it can reach back to. Counted in whole sentences, not pieces: a plan of short
 # steps ("review the diff before merging") must not push the prohibition out of reach.
 _GO_AHEAD_REACH = 8
@@ -297,6 +304,10 @@ def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
         previous = sentence.clause_start
         hard.append(number)
     reach: set[int] = set()
+    added = 0
+    starts_in: dict[int, set[int]] = {}  # where each piece's risk signals start
+    for hit in hits:
+        starts_in.setdefault(id(hit.sentence), set()).update((hit.start, hit.shown[0]))
     for index, sentence in enumerate(sentences):
         piece = sentence.text
         found_all = sorted(
@@ -317,9 +328,14 @@ def _go_ahead(text: str, sentences: list[Sentence], hits: list[_Hit]) -> bool:
                 text, sentence.start + found.end(), max(sentence.clause_end, sentence.end)
             ):
                 continue
-            refusal = _REFUSAL_NEXT.match(piece, found.end()) is not None
-            first = bisect.bisect_left(hard, hard[index] - _GO_AHEAD_REACH)
-            reach.update(id(earlier) for earlier in sentences[first : index if refusal else index + 1])
+            next_no = _REFUSAL_NEXT.match(piece, found.end())
+            refused_at = sentence.start + next_no.end() if next_no else -1
+            refusal = refused_at in starts_in.get(id(sentence), ())
+            first = max(bisect.bisect_left(hard, hard[index] - _GO_AHEAD_REACH), added)
+            upto = index if refusal else index + 1
+            # A high-water mark: each piece is added once, so many go-aheads in a long sentence stay linear.
+            reach.update(id(earlier) for earlier in sentences[first:upto])
+            added = max(added, upto)
             if not refusal:
                 break
     revived: set[int] = set()
@@ -380,7 +396,7 @@ def _baseline(sentence: Sentence, sentence_hits: list[_Hit]) -> tuple[str, str, 
         if READ_ONLY_COMMAND.match(command):
             return "low", "baseline.read-command", "read-only command", False
         return "medium", "baseline.command", "local command", False
-    if sentence.step and not sentence_hits and not _STEP_ACTS.match(stripped):
+    if sentence.step and not sentence_hits and not _STEP_ACTS.match(stripped) and not _ACTION_WORD.search(stripped):
         # "Don't deploy before | the tests pass": a state, not a step anyone is asked to take; the sentence decides.
         return "low", "baseline.step", "a condition of the request before it", False
     body = _blank_negated(sentence, conditions=True)
@@ -420,10 +436,25 @@ def _task_type(text: str, signals: list[Signal], all_read: bool) -> str:
 
 
 def assess(text: str) -> Assessment:
-    """Classify a natural-language task. See ``docs/evaluation/labeling-rubric.md``."""
+    """Classify a natural-language task. See ``docs/evaluation/labeling-rubric.md``.
+
+    The step split ("review the diff before you drop the database") can only add a reading, never remove one: a
+    split can also cut a verb from its target ("deploy as soon as possible to production"). So the prompt is read
+    with and without it, and the higher result wins (fails closed)."""
     norm = normalize(text)
     masked = _mask_commit_messages(norm.text)
-    sentences = segment(masked, norm.line_breaks)
+    stepped = _assess(norm, masked, steps=True)
+    whole = _assess(norm, masked, steps=False)
+    return max((stepped, whole), key=_severity)
+
+
+def _severity(result: Assessment) -> tuple[int, bool, int]:
+    # max() keeps the first of equals, so the stepped reading wins a tie.
+    return RiskLevel[result.risk_level.upper()].value, result.requires_confirmation, len(result.signals)
+
+
+def _assess(norm: Normalized, masked: str, *, steps: bool) -> Assessment:
+    sentences = segment(masked, norm.line_breaks, steps=steps)
     if not sentences:
         level = RiskLevel.MEDIUM
         return Assessment(

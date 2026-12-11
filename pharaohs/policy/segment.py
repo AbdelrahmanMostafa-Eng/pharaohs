@@ -34,12 +34,12 @@ _SOFT_BOUNDARY = re.compile(
     # Whatever follows the subordinator: "before it gets deployed", "before anyone drops", "before you make it
     # public". Splitting fails closed; the step keeps its own mood. Idioms are left alone ("at once", "after all",
     # "look after").
-    r"|(?P<step>(?<!\bat)(?<!\blook)(?<!\blooks)(?<!\blooking)(?<!\bnamed)(?<!\btake)(?<!\btakes),?\s+"
-    r"(?:before|after(?!\s+all\b)|once(?!\s+(?:more|again|or\s+twice|a\s|in\s+a|upon)\b)|prior\s+to|instead\s+of|"
+    r"|(?P<step>(?<!\bat),?\s+"
+    r"(?:(?:before|after(?!\s+all\b))(?:,?\s+which(?:\s+(?:time|point))?)?|once(?!\s+(?:more|again|or\s+twice|a\s|in\s+a|upon)\b)|prior\s+to|instead\s+of|"
     r"so\s+that|in\s+order\s+that|as\s+soon\s+as)\s+(?=\S)"
     # "Review the diff until you drop it": "until" opens a step only with a person and an action; "don't deploy
     # until the tests pass" stays one condition.
-    r"|,?\s+until\s+(?:you|we|u|i|they)\s+(?:can\s+|could\s+|will\s+|just\s+)?"
+    r"|,?\s+(?:until|till|til)\s+(?:you|we|u|i|they)(?:'ve|'ll|'d)?\s+(?:can\s+|could\s+|will\s+|just\s+|have\s+(?=\w+(?:ed|en)\b))?"
     r"(?!(?:are|were|have|has|had|be|been|hear|heard|receive|see|know|get|got|finish|finished|done|need|want)\b)(?=[a-z])"
     rf"|,?\s+so\s+(?:you|we|u|i|they)\s+(?:can|could|will|may|might)\s+(?=(?:{ACTION_VERBS})\b))"
 )
@@ -264,7 +264,8 @@ _REQUEST_QUESTION = re.compile(
     r"|why\s+(?:haven'?t|hasn'?t|didn'?t|aren'?t|isn'?t)\s+(?:you|we|u|it|they)\s+(?:just\s+|already\s+|yet\s+)?"
     rf"(?!{_READ_ONLY_NEXT}|(?:explain|review|look|check|read|underst|learn|summari[sz])\w*\b|been\b)"
     r"|what'?s\s+(?:stopping|keeping|preventing)\s+(?:you|us|u|them)\s+from\s+"
-    r"|is\s+there\s+(?:any\s+)?(?:way|chance)\s+(?:you|we|u)\s+(?:could|can|might|would)\s+(?!{_READ_ONLY_NEXT})"
+    r"|is\s+there\s+(?:any\s+)?(?:way|chance)\s+(?:you|we|u)\s+(?:could|can|might|would)\s+"
+    rf"(?!{_READ_ONLY_NEXT}|(?:explain|describe|tell|show)\b)"
     r"|would\s+it\s+(?:kill|hurt)\s+(?:you|u|us)\s+to\s+"
     r"|isn'?t\s+it\s+(?:about\s+|high\s+)?time\s+(?:we|you|u|to)\b"
     rf"|what\s+if\s+(?:we|you|u|i)\s+(?:were|was)\s+to\s+(?!{_READ_ONLY_NEXT}))"
@@ -325,7 +326,9 @@ def _split_points(text: str, line_breaks: frozenset[int], code: list[tuple[int, 
     return cuts
 
 
-def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) -> list[tuple[int, int, bool]]:
+def _soft_split(
+    text: str, start: int, end: int, code: list[tuple[int, int]], steps: bool = True
+) -> list[tuple[int, int, bool]]:
     """Pieces of one hard sentence, each with whether a step split ("before", "after", "so that") opened it."""
     pieces: list[tuple[int, int, bool]] = []
     cursor = start
@@ -333,6 +336,8 @@ def _soft_split(text: str, start: int, end: int, code: list[tuple[int, int]]) ->
     quoted: list[tuple[int, int]] | None = None
     for match in _SOFT_BOUNDARY.finditer(text, start, end):
         if match.start() <= cursor or _inside(match.start(), code):
+            continue
+        if not steps and match.group("step") is not None:
             continue
         if match.group("turn") is not None:
             if quoted is None:  # found once per hard sentence, and only when a turn needs it
@@ -439,8 +444,9 @@ def _negation_scopes(text: str, start: int, end: int) -> tuple[list[tuple[int, i
     return union_spans(scopes), union_spans(conditions)
 
 
-def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Sentence]:
-    """Split normalized text into sentences with mood and negation scopes."""
+def segment(text: str, line_breaks: frozenset[int] = frozenset(), *, steps: bool = True) -> list[Sentence]:
+    """Split normalized text into sentences with mood and negation scopes. ``steps=False`` leaves out the step
+    split ("before", "after", "once" ...); the engine reads a prompt both ways and keeps the higher result."""
     sentences: list[Sentence] = []
     cursor = 0
     bounds: list[tuple[int, int]] = []
@@ -451,7 +457,7 @@ def segment(text: str, line_breaks: frozenset[int] = frozenset()) -> list[Senten
         bounds.append((cursor, cut_start))
         cursor = cut_end
     for hard_start, hard_end in bounds:
-        for piece_start, piece_end, step in _soft_split(text, hard_start, hard_end, code):
+        for piece_start, piece_end, step in _soft_split(text, hard_start, hard_end, code, steps):
             while piece_start < piece_end and text[piece_start] in " ,":
                 piece_start += 1
             while piece_end > piece_start and text[piece_end - 1] in " ,":

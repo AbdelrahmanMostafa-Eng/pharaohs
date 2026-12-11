@@ -88,16 +88,23 @@ PROD_NOT_AFTER = (
     r"quotas?\b|targets?\b|scenes?\b|managers?\b|assistants?\b|designers?\b|companies\b|houses?\b|"
     r"coordinators?\b|values?\b"
 )
+# Prose that goes live is not production: "ship the blog post live", "release the new docs to all users".
+_PROSE_NOUN = (
+    r"blog|posts?|docs?|documentation|notes|articles?|changelog|newsletters?|announcements?|readme|guides?|"
+    r"handbook|faq|tutorials?|wiki|copy|press\s+release"
+)
 LIVE_ENV = (
     r"\blive\s+(?:site|environment|env|servers?|database|db|cluster|traffic|instance|stack|website|backend|"
     r"deployment|system|infrastructure)\b"
     r"|\blive\s+(?:[\w-]+\s+)?(?:accounts?|keys?|credentials|payments?\s+account)\b"
     r"|\bgo(?:es|ing)?\s+live\b|\bwent\s+live\b"
     # "Push it live", "roll it out to all customers".
-    r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)(?:\s+\S+){0,4}?"
+    r"|\b(?:deploy|push|ship|release|promote|publish|put|take|bring|roll\w*\s+out|roll)\w*(?!\s+notes)"
+    rf"(?!(?:\s+\S+){{0,4}}?\s+(?:{_PROSE_NOUN})\b)(?:\s+\S+){{0,4}}?"
     r"\s+live\b(?![\s-]*(?:reload|preview|demo|coding|stream\w*|share|chat|view|edit\w*|captions?|blog))"
-    r"|\b(?:deploy|push|ship|release|promote|roll\w*\s+out|roll|launch)\w*(?!\s+notes)(?:\s+\S+){0,6}?\s+to\s+"
-    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|real\s+|paying\s+)*(?:customers|end[\s-]users|users|everyone)\b"
+    r"|\b(?:deploy|push|ship|release|promote|roll\w*(?:\s+\S+){0,4}?\s+out|roll|launch)\w*(?!\s+notes)"
+    rf"(?!(?:\s+\S+){{0,6}}?\s+(?:{_PROSE_NOUN})\b)(?:\s+\S+){{0,6}}?\s+to\s+"
+    r"(?:all\s+(?:of\s+)?|our\s+|the\s+|every\s+|each\s+|real\s+|paying\s+)*(?:customers?|end[\s-]users?|users|everyone)\b"
     r"|\b(?:deploy|push|ship|release|promote|roll(?:ed)?\s+out|roll|publish|move|switch|cut(?:s|ting)?|flip)\w*"
     r"(?:\s+\S+){0,6}?\s+(?:to|into|onto)\s+live\b"
 )
@@ -176,7 +183,9 @@ NETWORK_AUDIENCE = (
 # Things a network change exposes. The rule needs one of them somewhere in the sentence.
 # Who an exposure lets in: "let anyone, anywhere, connect", "give the public read access".
 _ANYONE = (
-    r"(?:anyone|anybody|everyone|everybody|outsiders|strangers|external\s+(?:users|clients|parties)|"
+    r"(?:any(?:one|body)\s+with\s+(?:the|a)\s+link|anyone|anybody|everyone|everybody|outsiders|strangers|"
+    r"(?:random|arbitrary|unknown|untrusted)\s+(?:people|users|clients|hosts)|unauthenticated\s+(?:users|clients|requests)|"
+    r"external\s+(?:users|clients|parties)|"
     r"people\s+(?:from\s+)?(?:anywhere|everywhere|outside)|any\s+(?:ip|host|address|source|client|user)s?|all\s+(?:ips?|hosts|users|"
     r"addresses|sources|clients)|allusers|allauthenticatedusers|every\s+(?:ip|host|address|source)|"
     r"anonymous(?:\s+users)?|(?:the\s+)?public|the\s+(?:whole\s+|entire\s+|outside\s+)?(?:world|internet))"
@@ -211,10 +220,12 @@ SECRET_NOT_AFTER = (
 # "Check in the key", "check the .env file in", "check it into git": a commit. "Check in with the team" and "check
 # the logs in grafana" are not. Shared with the read-only leads in segment.py.
 CHECK_IN = (
-    r"check(?:s|ed|ing)?\s+in(?:to)?\b(?!\s+(?:with|on)\b)"
-    r"|check(?:s|ed|ing)?(?=(?:\s+\S+){1,8}?\s+in(?:to)?(?:\s*(?:$|[.,;!?])|\s+(?:git|github|gitlab|bitbucket|svn|"
-    r"the\s+repo\w*|repo\w*|(?:version|source)\s+control|vcs|main|master|the\s+(?:main|master)\s+branch|"
-    r"the\s+codebase)\b))"
+    r"check(?:s|ed|ing)?[\s-]+in(?:\s*to)?\b(?!\s+(?:with|on)\b)"
+    r"|check(?:s|ed|ing)?(?=(?:\s+\S+){1,8}?\s+in(?:\s*to)?(?:\s*(?:$|[.,;!?])|\s+(?:so|and|then|alongside|together|"
+    r"with\s+the\s+(?:code|rest|change))\b|\s+(?:(?:on|under|inside|next\s+to|beside)\s+)?"
+    r"(?:(?:a|an|the|our|my|your|their|this|that)\s+)?(?:[\w-]+\s+){0,2}?"
+    r"(?:git|github|gitlab|bitbucket|svn|repo\w*|repositor\w*|monorepo|codebase|branch|main|master|trunk|"
+    r"(?:version|source)\s+control|vcs|folder|directory|dockerfile|source|code|project)\b))"
 )
 READ_SECRET_V = (
     r"(?:cat|less|more|head|tail|bat|print(?:s|ed|ing)?|show(?:s|ed|ing)?|display(?:s|ed|ing)?|echo(?:es|ed|ing)?|"
@@ -388,6 +399,9 @@ RULES: tuple[Rule, ...] = (
             rf"values|full|entire|raw|current|production|prod|staging|database|db|admin|root|\w+'s|its|every|each|"
             rf"real|actual|plaintext|plain-text|stored|saved|local|team's|aws|stripe|github|ssh|api|private|secret|"
             rf"access|in|from|file|files)){{0,6}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            # "Get the private key checked in", "make sure the .env file is checked in".
+            rf"|(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+\S+){{0,2}}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
+            r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
         ),
         kind="access",
         irreversible=True,
@@ -993,8 +1007,11 @@ RULES: tuple[Rule, ...] = (
         # a network object somewhere. "Make the bucket public", "reachable from the internet", "all traffic" and a
         # removed allowlist are the same change.
         _rx(
-            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock)\w*\b,?(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
-            r"|\b(?P<m>mak(?:e|es|ing)|made|set(?:s|ting)?|turn(?:s|ing)?|switch(?:es|ing)?|flip(?:s|ping)?|chang(?:e|es|ing)|leav(?:e|es|ing))\b(?:\s+\S+){0,5}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
+            rf"\b(?P<t>open|expos|allow|whitelist|allowlist|permit|unblock|turn(?:s|ed|ing)?\s+on|enabl)\w*\b,?"
+            rf"(?:\s+\S+){{0,10}}?\s+{NETWORK_AUDIENCE}"
+            # "Allow the world on 5432", "whitelist anyone for the database": the audience right after the verb.
+            rf"|\b(?:allow|permit|whitelist|allowlist|unblock)\w*\s+{_ANYONE}(?![\w-])"
+            r"|\b(?P<m>mak(?:e|es|ing)|made|set(?:s|ting)?|turn(?:s|ing)?|switch(?:es|ing)?|flip(?:s|ping)?|chang(?:e|es|ing)|leav(?:e|es|ing))\b(?:\s+\S+){0,7}?\s+(?:to\s+|as\s+)?(?:public|publicly\s+"
             r"(?:readable|accessible|available|reachable)|world[\s-]+(?:readable|writable|accessible)|(?:reachable|"
             rf"accessible|available|open|exposed)\s+{NETWORK_AUDIENCE})(?![\w-])"
             r"|\b(?:allow|permit|open|accept|unblock)\w*\s+all\s+(?:inbound\s+|incoming\s+|ingress\s+)?(?:traffic|connections|ports)\b"
@@ -1009,8 +1026,11 @@ RULES: tuple[Rule, ...] = (
         # A port number counts too, where it reads as one: right after the verb ("open 5432 to every ip"), with a
         # protocol ("8080/tcp") or after a colon. Any number did, and "chapter 12" was a port.
         requires=_rx(
-            rf"{NETWORK_OBJECT}|\b(?:open|expos|allow|permit|unblock)\w*\s+(?:inbound\s+|incoming\s+|tcp\s+|udp\s+)?"
-            r"[1-9]\d{1,4}\b|\b[1-9]\d{1,4}/(?:tcp|udp)\b|:[1-9]\d{1,4}\b"
+            rf"{NETWORK_OBJECT}|\b(?:open|expos|allow|permit|unblock|mak|set|publish|forward)\w*(?:\s+(?:up|inbound|"
+            r"incoming|tcp|udp))*\s+(?:the\s+(?=[1-9]\d{1,4}(?:\s+(?:to|for|from|on)\b|\s*(?:$|[.,;!?]))))?"
+            r"(?!(?:19|20)\d\d\b)[1-9]\d{1,4}\b|\b(?:on|to|at)\s+[1-9]\d{1,4}\b(?!\s*(?:%|percent|"
+            r"users|people|items|pages|days|hours|minutes|seconds|records|rows|files|documents|chapters?)\b)"
+            r"|\b[1-9]\d{1,4}/(?:tcp|udp)\b|:[1-9]\d{1,4}\b"
         ),
         flags=frozenset({"safety"}),
     ),

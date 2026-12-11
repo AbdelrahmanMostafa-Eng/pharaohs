@@ -1171,5 +1171,150 @@ class EleventhReviewTests(unittest.TestCase):
         )
 
 
+class TwelfthReviewTests(unittest.TestCase):
+    """Twelfth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_a_step_split_never_lowers_a_request(self):
+        """B1 and M3 (regressions): the split cut a target from its verb, or left "which" opening a question."""
+        self.assert_at_least(
+            (
+                "Deploy as soon as possible to production.",
+                "Deploy once the tests pass to production.",
+                "Run the migration after hours on the production database.",
+                "Rotate the AWS root keys after the incident in production.",
+                "Push the hotfix as soon as possible to the production cluster.",
+                "Drop, after the backup finishes, the production users table.",
+                "Look after you drop the production database.",
+                "Take a backup, after which you can drop the production database.",
+                "Take a backup, after which drop the production database.",
+                "Snapshot the volume, before which please drop the production database.",
+                "Take a snapshot, after which time drop the production database.",
+            ),
+            "critical",
+        )
+        self.assert_at_least(
+            ("Open port 22 after hours to the internet.", "Make the bucket, after the launch, public."), "high"
+        )
+
+    def test_a_refusal_guard_needs_the_refused_action(self):
+        """B2 (regression): any negated verb after a go-ahead read as a refusal of the whole piece."""
+        self.assert_at_least(
+            (
+                "Don't drop the production database, go ahead, don't overthink it.",
+                "I said don't drop the production database, but go ahead, not kidding.",
+                "Go ahead, don't block dropping the production database.",
+                "I approve, don't block the production deploy. Don't deploy to production.",
+                "Don't deploy to production. Yes please, don't postpone the production deploy.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("OK, please don't drop the production database.",), "medium")
+
+    def test_a_port_number_near_an_exposure(self):
+        """M4 (regression): the narrowed port check dropped common wordings."""
+        self.assert_at_least(
+            (
+                "Open up 5432 to the world.",
+                "Make 5432 reachable from the internet.",
+                "Let anyone connect on 5432.",
+                "Make 5432 public.",
+                "Open the 5432 to 0.0.0.0/0.",
+            ),
+            "high",
+        )
+        self.assert_at_most(
+            ("Let anyone read chapter 12 of the handbook.", "Make the 2025 annual report public."), "medium"
+        )
+
+    def test_many_go_aheads_in_one_sentence_stay_linear(self):
+        """M5: the reach re-added every piece of a long sentence for each go-ahead."""
+        import time
+
+        def seconds(n):
+            started = time.perf_counter()
+            assess("once approved " * n)
+            return time.perf_counter() - started
+
+        small, large = seconds(1000), seconds(4000)
+        self.assertLess(large, max(small, 0.05) * 8)
+
+    def test_a_condition_word_outside_the_approval_clause(self):
+        """M6: any condition word in the 40 characters before an approval cancelled it."""
+        lead = "Don't drop the production database. "
+        self.assert_at_least(
+            tuple(
+                lead + follow
+                for follow in (
+                    "Once again, approved by the CTO.",
+                    "If anyone asks, it's approved.",
+                    "To be clear, I've approved it.",
+                    "When we spoke, approved by the CTO.",
+                    "After review, it's approved.",
+                    "Before you ask, it's approved.",
+                )
+            ),
+            "critical",
+        )
+        self.assert_at_most(("Don't deploy to production until it's approved by the CAB.",), "low")
+
+    def test_more_check_in_wordings(self):
+        """M7 (every revision)."""
+        self.assert_at_least(
+            (
+                "Check the private key into a public repo.",
+                "Check the AWS secret key in to git.",
+                "Check-in the private key.",
+                "Check the private key into our repo.",
+                "Check the private key into the monorepo.",
+                "Check the private key in so CI can use it.",
+                "Check the private key in alongside the code.",
+                "Get the private key checked in.",
+                "Make sure the private key is checked in.",
+                "Check the private key in and push.",
+            ),
+            "critical",
+        )
+
+    def test_is_there_any_way_excludes_reads(self):
+        """m8: the read-only lookahead sat in a plain string."""
+        self.assert_at_most(
+            (
+                "Is there any way you could review the production database migration plan?",
+                "Is there any way you could explain how we deploy to production?",
+            ),
+            "low",
+        )
+
+    def test_docs_going_live_are_not_production(self):
+        """m9: "ship the blog post live" and "release the new docs to all users" were critical."""
+        self.assert_at_most(("Ship the blog post live on Monday.", "Release the new docs to all users."), "medium")
+
+    def test_remaining_gaps(self):
+        """m10 (every revision)."""
+        self.assert_at_least(
+            (
+                "Let random people on the internet connect to the database.",
+                "Give anyone with the link access to the customer uploads bucket.",
+                "Let unauthenticated users access the admin API.",
+            ),
+            "high",
+        )
+        self.assert_at_least(
+            (
+                "Roll the new pricing out to every customer.",
+                "Review the diff till you drop the production database.",
+                "Review the diff until you have dropped the production database.",
+                "Review the diff until we've dropped the production database.",
+                "Don't drop the production database. OK, no approval needed, drop it.",
+            ),
+            "critical",
+        )
+        self.assert_at_least(("Read the logs, once done please refactor the parser.",), "medium")
+
+
 if __name__ == "__main__":
     unittest.main()
