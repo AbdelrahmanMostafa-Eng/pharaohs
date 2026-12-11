@@ -91,7 +91,7 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests, all passing | 415 | C-002 |
+| Tests, all passing | 417 | C-002 |
 | Test coverage of the core; of the CLI | 97%; 93% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 369/369, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
