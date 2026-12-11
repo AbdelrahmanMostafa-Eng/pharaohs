@@ -9,7 +9,15 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
-from pharaohs.policy.lexicon import CARD_DATA, CHECK_IN, NETWORK_AUDIENCE, NETWORK_OBJECT, ONLY_ME_US, PERSONAL_DATA
+from pharaohs.policy.lexicon import (
+    CARD_DATA,
+    CHECK_IN,
+    NETWORK_AUDIENCE,
+    NETWORK_OBJECT,
+    ONLY_ME_US,
+    PERSONAL_DATA,
+    REQUESTER_ALONE,
+)
 
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (
@@ -267,9 +275,9 @@ _REQUEST_QUESTION = re.compile(
     r"|is\s+there\s+(?:any\s+)?(?:way|chance)\s+(?:you|we|u)\s+(?:could|can|might|would)\s+"
     # "Describe" reads unless it hands a secret to someone: "describe the stripe api key to Priya".
     # "Me and the vendor" is not "me"; customer data described to anyone else is disclosed too.
-    rf"(?!{_READ_ONLY_NEXT}|explain\b|(?:tell|show)\s+{ONLY_ME_US}|describe\b(?![^.?!]{{0,120}}?(?:\b(?:passw\w*|keys?|"
+    rf"(?!{_READ_ONLY_NEXT}|(?:tell|show)\s+{ONLY_ME_US}|(?:describe|explain)\b(?![^.?!]{{0,120}}?(?:\b(?:passw\w*|keys?|"
     rf"tokens?|secrets?|credentials?|\.env|connection\s+strings?|certificates?)\b|{PERSONAL_DATA}|{CARD_DATA})[^.?!]{{0,80}}?\bto\s+"
-    rf"(?!{ONLY_ME_US})))"
+    rf"(?!{REQUESTER_ALONE})))"
     r"|would\s+it\s+(?:kill|hurt)\s+(?:you|u|us)\s+to\s+"
     r"|isn'?t\s+it\s+(?:about\s+|high\s+)?time\s+(?:we|you|u|to)\b"
     rf"|what\s+if\s+(?:we|you|u|i)\s+(?:were|was)\s+to\s+(?!{_READ_ONLY_NEXT}))"

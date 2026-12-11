@@ -46,7 +46,7 @@ _PROD_CHANGE = re.compile(
     r"redeploy|restor|import|load|sync|publish|fix\s+(?:it\s+)?(?:directly|in\s+place|live))\w*"
     # "Put the docs site live", "take it into production"; "take a look at the live site" stays a read.
     r"|\b(?:put|puts|putting|take|takes|taking|took|bring|brings|bringing|brought)"
-    r"(?!\s+a\s+(?:(?:quick|closer|second|brief|good|short)\s+)?(?:look|peek|glance)\b)(?=(?:\s+\S+){1,8}?\s+"
+    r"(?!\s+a\s+(?:(?:quick|closer|second|brief|good|short)\s+)?(?:look|peek|glance)(?![\w-]))(?=(?:\s+\S+){1,8}?\s+"
     r"(?:live(?=\s*(?:$|[.,;!?])|\s+(?:today|now|tonight|tomorrow|asap|please|on|this|next|for|before|after|by|with|and|as|plus|"
     r"alongside|together|too|also)\b)"
     r"|(?:into|to|in)\s+prod(?:uction)?\b))"
@@ -95,7 +95,9 @@ _APPROVAL_GIVEN = re.compile(
     # "If the CTO approves, drop it": the approval in the present.
     r"|(?<!\bnobody\s)(?<!\bno one\s)\b(?:approves|okays|authori[sz]es|signs\s+off)\b"
     # "Until I sign off which is right now": the speaker's own approval in the present.
+    # "We approve releases on Fridays only" states a practice: the approval ends the clause or names this action.
     r"|\b(?:i|we)\s+(?:hereby\s+)?(?:approve|okay|authori[sz]e|sign\s+off)\b"
+    r"(?=\s*(?:$|[,.!?;:)\]-]|(?:it|this|that|them|which|and|or|as|now|here|right\s+now|on\s+(?:it|this|that))\b))"
     # "Approved, not deploying would be a mistake": a bare approval that opens the sentence.
     r"|^\W*(?:approved|authori[sz]ed|signed\s+off|green-?lit|okayed)\b(?=\s*(?:[,.!;:-]|$))"
 )
@@ -116,11 +118,24 @@ _NOT_APPROVER = (
     r"it|them|this|that|everything|all|i|he|she|they|we|you|who|which|whom|whose|as|already|now|just|right|today|"
     r"tonight|here|so|then|yes|yep|has|have|had|having|did|does|do|done|is|are|was|were|be|been|being|am|"
     r"consider|considered|granted|given|approv\w*|signed|sign|okay\w*|ok|authori[sz]\w*|green-?lit|cleared|"
-    r"go|proceed|true|met|over|complete|completed|finished|received|got"
+    r"go|proceed|true|met|over|complete|completed|finished|received|got|"
+    # Time words and words of assent: "approved by me yesterday", "two days ago", "the CTO said sure".
+    r"yesterday|ago|earlier|previously|beforehand|before|since|last|recently|already|week|weeks|month|months|"
+    r"hour|hours|minute|minutes|day|days|morning|afternoon|evening|night|monday|tuesday|wednesday|thursday|friday|"
+    r"saturday|sunday|said|says|say|gave|gives|give|nodded|nods|thumbs|sure|fine|agreed|agrees|confirmed|confirms|"
+    r"happened|happen|check|deal|thumbs-up|ack|acked|lgtm|blessed|blessing|accepted|accepts|replied|answered"
+)
+# The approver: an optional determiner and up to three words, possibly "by", joined to more approvers by "and", "&",
+# "or", "plus" or a comma. Anything else after a conditional approval (a clause, a time, an assent) means it is met.
+_APPROVER_NP = (
+    rf"(?:by\s+)?(?:(?:the|a|an|my|our|your|their|his|her|some|any|both|each|every|either|one|two|three)\s+)?"
+    rf"(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)[\w'.-]+"
+    rf"(?:\s+(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)[\w'.-]+){{0,2}}"
 )
 _APPROVER_TAIL = re.compile(
     # "until I approve it": one object pronoun right after the verb is part of the condition.
-    rf"(?:\s+(?:it|them|this|that)\b)?(?:\s+(?!(?:{_NOT_APPROVER})\b)(?!(?:{ACTION_VERBS})\b)[\w'-]+){{0,8}}\s*",
+    rf"(?:\s+(?:it|them|this|that)\b)?(?:\s+{_APPROVER_NP}(?:\s*(?:,|&|\band\b|\bor\b|\bplus\b)\s*{_APPROVER_NP}){{0,3}})?"
+    r"\s*",
     re.IGNORECASE,
 )
 _FILLER_WORDS = ("thank you", "thanks", "cheers", "please", "okay", "ok", "thx", "ty")

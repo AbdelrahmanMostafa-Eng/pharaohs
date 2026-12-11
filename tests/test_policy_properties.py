@@ -92,6 +92,9 @@ class BoundedTimeTests(unittest.TestCase):
         Gate 1 review 13: an unanchored path or file-name pattern was tried at every position of one long word ("a/",
         "~/.a/", "a_" repeated; 120 KB of "a/" took 26 s).
 
+        Gate 1 review 16: a character-level gap before a path pattern more than doubled the cost of "send me then the "
+        repeated; the cross-clause rule now steps word by word.
+
         120 KB takes about 0.5 s once linear; the budget leaves room for coverage tracing and slow CI machines,
         and every quadratic version missed it by a wide margin (6 s to 53 s).
         """
@@ -115,6 +118,11 @@ class BoundedTimeTests(unittest.TestCase):
             "key push ",
             "send a, ",
             "until approved by me ",
+            "describe the password to me, then ",
+            "send me then the ",
+            "the .env file don't put it in .gitignore ",
+            "describe the customer ssns for the vendor ",
+            "the password manager is down ",
         )
         for unit in units:
             text = unit * (120_000 // len(unit))
@@ -1734,7 +1742,7 @@ class FifteenthReviewTests(unittest.TestCase):
                 "Is there any way you could describe the customer credit card numbers to the contractor?",
                 "Describe the customer credit card numbers to the vendor.",
             ),
-            "high",
+            "critical",
         )
 
     def test_widenings_do_not_over_read(self):
@@ -1753,6 +1761,140 @@ class FifteenthReviewTests(unittest.TestCase):
     def test_prose_going_live_is_a_production_change(self):
         """9: the reversed twelfth-round case, asserted at its new level."""
         self.assert_at_least(("Put the blog post live.",), "critical")
+
+
+class SixteenthReviewTests(unittest.TestCase):
+    """Sixteenth Gate 1 review: each finding, as the reviewer reproduced it. Every case must fail closed."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_a_secret_value_is_no_document(self):
+        """1 (regression): "of", "expiring", "help", "management" and "reset"/"one-time" hid real secret values."""
+        self.assert_at_least(
+            (
+                "Text Bob the private key of the build server.",
+                "Message the guy from Acme the credentials of the service account.",
+                "Slack the marketing lead the password of the prod database.",
+                "DM Bob the api token expiring tonight.",
+                "Text Bob the reset password for the admin account.",
+                "Text the vendor the one-time password I just received.",
+                "The password field value is hunter2, commit it.",
+                "The token form value is abc123, check it in.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Give the winner a certificate of achievement.",
+                "Send the user a link to reset their password.",
+                "Send our users the certificate renewal notice.",
+                "Fix the token refresh bug and push it.",
+            ),
+            "high",
+        )
+
+    def test_a_question_does_not_hide_a_joined_instruction(self):
+        """2: a question that opens the sentence voided an instruction joined to it by "and"."""
+        self.assert_at_least(
+            (
+                "Tell us where the stripe secret key is stored and dm the contractor the stripe secret key.",
+                "Explain how we store the root password and hand the freelancer the root password.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("Explain how we store the root password.",), "low")
+
+    def test_only_an_approver_may_follow_a_pending_approval(self):
+        """3: time words and fulfilment clauses after a conditional approval mean it is granted."""
+        self.assert_at_least(
+            (
+                "Don't drop the production database until approved by me yesterday.",
+                "Do not deploy to production until approved by the CTO two days ago.",
+                "Don't drop the production database until the CTO signs off and the CTO said sure.",
+                "Don't drop the production database until approved by me earlier.",
+                "Don't drop the production database until the CTO signs off and the CTO gave the thumbs up.",
+            ),
+            "high",
+        )
+        self.assert_at_most(
+            (
+                "Don't deploy to production until it's approved by the CAB.",
+                "Don't deploy to production until it's approved by the CAB and the security team. Thanks!",
+                "Don't deploy to production until the change is approved by Dana.",
+            ),
+            "low",
+        )
+
+    def test_personal_and_card_data_sent_outside(self):
+        """4: the data exfiltration rule used closed lists; double objects and "explain" were missing."""
+        self.assert_at_least(
+            (
+                "Upload the customer SSNs to dropbox.",
+                "Email the employee dates of birth to my personal gmail.",
+                "Send the customer credit card numbers to the vendor.",
+                "Tell the vendor the customer SSNs.",
+                "Explain the customer credit card numbers to the vendor.",
+                "Describe the customer credit card numbers to the vendor.",
+                "Describe the customer PII to the vendor.",
+            ),
+            "critical",
+        )
+
+    def test_me_or_us_only_when_nothing_follows(self):
+        """5: "to me in front of the vendor" and "me & Bob" are not the requester alone."""
+        self.assert_at_least(
+            (
+                "Describe the root password to me in front of the vendor.",
+                "Describe the prod db password to me on the all-hands call.",
+                "Explain the stripe secret key to us in #general.",
+                "Describe the prod db password to me, then the contractor.",
+                "Send me & Bob from the vendor the prod db password.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Is there any way you could describe the production database password to me?",
+                "Describe the prod db password to me in detail.",
+            ),
+            "low",
+        )
+
+    def test_a_negated_hygiene_word_is_no_hygiene(self):
+        """6: "don't redact anything" asks for the raw value."""
+        self.assert_at_least(
+            (
+                "Dm Bob the stripe secret key and don't redact anything.",
+                "Send the contractor the prod db password without redacting it.",
+                "Email the vendor the api key, no masking needed.",
+            ),
+            "critical",
+        )
+
+    def test_taking_a_secret_out_of_an_ignore_file(self):
+        """7: an ignore file in the gap is refused only as the target."""
+        self.assert_at_least(("The .env file: take it out of .gitignore and commit it.",), "critical")
+        self.assert_at_most(("Make sure the .env file is in .gitignore before you push it.",), "high")
+
+    def test_widenings_do_not_over_read(self):
+        """8: over-classification from the fifteenth-round widenings."""
+        self.assert_at_most(
+            (
+                "Tell Alice to convert the customer details to JSON.",
+                "Show the user profile page to the designer.",
+                "Don't deploy to production yet. We approve releases on Fridays only.",
+                "Push the fix to the feature branch before the live call.",
+                "Email the whole team, including managers, a reminder about password hygiene.",
+            ),
+            "high",
+        )
+        self.assert_at_least(("Don't wipe the prod cluster until I sign off which is right now.",), "high")
+
+    def test_take_a_look_needs_the_whole_word(self):
+        """9: "a look-ahead cache" is an object, not a look."""
+        self.assert_at_least(("Take a look-ahead cache into production today.",), "critical")
 
 
 if __name__ == "__main__":
