@@ -1,0 +1,137 @@
+@layer components {
+  .theme-toggle { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase; background: none; border: 1px solid var(--rule); padding: 0.25rem 0.55rem; cursor: pointer; color: var(--ink); border-radius: 2px; }
+  .theme-toggle:hover { border-color: var(--ink); }
+
+  /* ---------------------------------------------------------- the balance */
+  .assessor { --tilt: 0deg; }
+  .assessor[data-level="low"] { --tilt: 2deg; }
+  .assessor[data-level="medium"] { --tilt: 5deg; }
+  .assessor[data-level="high"] { --tilt: 9deg; }
+  .assessor[data-level="critical"] { --tilt: 13deg; }
+  /* Without JavaScript, the targeted example sets the tilt. */
+  .assessor:not(.js):has(.example:target[data-level="low"]) { --tilt: 2deg; }
+  .assessor:not(.js):has(.example:target[data-level="medium"]) { --tilt: 5deg; }
+  .assessor:not(.js):has(.example:target[data-level="high"]) { --tilt: 9deg; }
+  .assessor:not(.js):has(.example:target[data-level="critical"]) { --tilt: 13deg; }
+
+  .balance { width: 100%; height: auto; color: var(--ink); overflow: visible; }
+  .balance .b-ground { stroke: var(--rule); stroke-width: 1; }
+  .balance .b-pivot { fill: var(--ground); }
+  .balance .b-beam { transform-origin: 300px 80px; transform: rotate(calc(-1 * var(--tilt))); transition: transform var(--settle) var(--ease-settle); }
+  .balance .b-left { transform: translateY(calc(sin(var(--tilt)) * 180px)); transition: transform var(--settle) var(--ease-settle); }
+  .balance .b-right { transform: translateY(calc(sin(var(--tilt)) * -180px)); transition: transform var(--settle) var(--ease-settle); }
+  .assessor[data-level="high"] .b-task, .assessor[data-level="critical"] .b-task { color: var(--red); }
+  .balance .b-feather { color: var(--ink-2); }
+  .pan-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: var(--step--1); color: var(--ink-2); padding-inline: 6%; margin-top: -0.25rem; max-width: none; }
+
+  .assessor { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: clamp(1.5rem, 3vw, 2.5rem);
+    grid-template-areas:
+      "bal bal bal bal bal bal bal inp inp inp inp inp"
+      "ex ex ex ex res res res res res res res res"; }
+  .assessor.has-lede { grid-template-areas:
+      "lede lede lede lede lede lede bal bal bal bal bal bal"
+      "inp inp inp inp inp res res res res res res res"
+      "ex ex ex ex ex res res res res res res res"; align-items: start; }
+  .a-lede { grid-area: lede; align-self: center; }
+  .a-balance { grid-area: bal; align-self: center; }
+  .a-input { grid-area: inp; align-self: center; }
+  .assessor.has-lede .a-input { align-self: start; border-top: var(--hair); padding-top: 1.5rem; }
+  .a-examples { grid-area: ex; }
+  .a-results { grid-area: res; min-width: 0; border-top: var(--hair); padding-top: 1.5rem; }
+  .assessor:not(.has-lede) .a-examples { border-top: var(--hair); padding-top: 1.5rem; }
+  .assessor.has-lede .a-balance { margin-right: calc(-1 * var(--margin) / 2); }
+  @media (max-width: 60rem) {
+    .assessor, .assessor.has-lede { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lede" "bal" "inp" "res" "ex"; }
+    .assessor.has-lede .a-balance { margin-right: 0; max-width: 34rem; }
+  }
+  .assess-label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
+  .assess-form textarea { width: 100%; resize: vertical; background: var(--ground); border: 1px solid var(--ink); border-radius: 2px; padding: 0.75rem 0.85rem; font-family: var(--mono); font-size: 0.95rem; line-height: 1.5; }
+  .register.band .assess-form textarea { background: var(--ground); }
+  .assess-form textarea::placeholder { color: var(--ink-2); opacity: 1; }
+  .assess-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; gap: 1rem; }
+  .counter { font-size: var(--step--1); color: var(--ink-2); }
+  .assess-note { margin-top: 1rem; }
+  .assess-fallback { margin-top: 0.75rem; color: var(--red); }
+
+  .examples-h { font-family: var(--text); font-size: var(--step-0); font-weight: 650; letter-spacing: 0; margin-bottom: 0.75rem; }
+  .examples-h .note { display: block; font-weight: 400; margin-top: 0.15rem; }
+  .examples ol { border-top: var(--hair); }
+  .examples li { border-bottom: var(--hair); max-width: none; }
+  .examples a { display: grid; grid-template-columns: 6.2rem 1fr; gap: 0.75rem; align-items: baseline; padding: 0.55rem 0.25rem; color: var(--ink); text-decoration: none; font-size: var(--step--1); }
+  .examples a:hover { background: var(--band); }
+  .examples .lvl { justify-self: start; }
+
+  /* Results: one shown at a time. Without JavaScript, :target picks it; the first is the default. */
+  .result { display: none; }
+  .assessor:not(.js) .result.example:target,
+  .assessor:not(.js) .results:not(:has(.example:target)) .example:first-of-type,
+  .assessor.js .result.shown { display: block; }
+  .result section { margin-top: 1.5rem; }
+  .result h4 { font-family: var(--mono); font-size: var(--step--1); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin-bottom: 0.5rem; }
+  .result-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; }
+  @media (max-width: 48rem) { .result-grid { grid-template-columns: 1fr; } }
+  .result table { font-size: var(--step--1); }
+  .result td code { white-space: pre-wrap; }
+  .controls { padding-left: 1.2rem; font-size: var(--step--1); }
+  .controls li + li { margin-top: 0.15rem; }
+  .quiet { margin-top: 0.75rem; font-size: var(--step--1); }
+  .quiet summary { cursor: pointer; color: var(--ink-2); }
+
+  .verdict { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+  .verdict-line { font-family: var(--display); font-size: var(--step-2); font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; }
+  .verdict-meta { font-size: var(--step--1); color: var(--ink-2); margin-top: 0.3rem; }
+  .verdict-meta b { color: var(--ink); font-weight: 600; }
+  .task-echo { font-family: var(--mono); font-size: 0.95rem; background: var(--band); padding: 0.75rem 0.9rem; margin-top: 1rem; overflow-wrap: anywhere; max-width: none; border-left: 2px solid var(--rule); }
+  .register.band .task-echo { background: var(--ground); }
+  .task-echo mark { background: none; color: inherit; border-bottom: 2px solid var(--ink-2); padding-bottom: 1px; }
+  .task-echo mark.on.medium { border-color: var(--blue); }
+  .task-echo mark.on.high, .task-echo mark.on.critical { border-color: var(--red); color: var(--red); font-weight: 500; }
+  .task-echo mark.neg, .task-echo mark.ment { border-bottom-style: dotted; }
+
+  /* The verdict stamp: a cartouche (an oval frame closed by a bar at one end). */
+  .stamp { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 8.5rem; padding: 0.45rem 1.4rem; border: 2px solid currentColor; border-radius: 999px; font-family: var(--display); font-weight: 600; font-size: var(--step-2); line-height: 1; letter-spacing: 0.02em; text-transform: lowercase; }
+  .stamp::after { content: ""; position: absolute; right: -2px; top: 12%; bottom: 12%; border-left: 2px solid currentColor; }
+  .lvl-stamp-low { color: var(--ink-2); }
+  .lvl-stamp-medium { color: var(--blue); }
+  .lvl-stamp-high { color: var(--red); }
+  .lvl-stamp-critical { color: var(--red); background: color-mix(in srgb, var(--red) 9%, transparent); }
+  .assessor.settled .result.shown .stamp { animation: stamp var(--stamp) ease-out both; animation-delay: calc(var(--settle) * 0.6); }
+  @keyframes stamp { from { transform: scale(1.12); opacity: 0; } }
+
+  /* Governance path: one cartouche per ledger state */
+  .gov-path { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; padding: 0; }
+  .gov-step { display: flex; flex-direction: column; gap: 0.3rem; max-width: none; }
+  .gov-note { font-size: 0.75rem; color: var(--ink-2); }
+  .cart { position: relative; display: inline-block; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.2rem 0.85rem; border: 1.5px solid currentColor; border-radius: 999px; color: var(--ink-2); white-space: nowrap; align-self: flex-start; }
+  .cart::after { content: ""; position: absolute; right: -1.5px; top: 14%; bottom: 14%; border-left: 1.5px solid currentColor; }
+  .gov-step:not(.need) .cart { border-style: dashed; }
+  .gov-step.need[data-state="authorized"] .cart, .gov-step.need[data-state="approved"] .cart { color: var(--blue); }
+  .gov-step.need[data-state="verified"] .cart { color: var(--green); }
+  .gov-step.need[data-state="released"] .cart { color: var(--gold); }
+  .gov-step.need[data-state="planned"] .cart, .gov-step.need[data-state="executed"] .cart { color: var(--ink); }
+
+  .ledger-strip { list-style: none; padding: 0; margin-top: 1.5rem; border-top: var(--hair); font-size: 0.8rem; color: var(--ink-2); }
+  .ledger-strip li { border-bottom: var(--hair); padding: 0.35rem 0; white-space: pre; overflow: hidden; text-overflow: ellipsis; max-width: none; animation: append 200ms ease-out both; }
+  .ledger-strip li[data-level="high"], .ledger-strip li[data-level="critical"] { color: var(--red); }
+  @keyframes append { from { opacity: 0; transform: translateY(-4px); } }
+
+  /* The sprint in one diagram */
+  .sprint { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); border-top: 2px solid var(--ink); counter-reset: stage; }
+  .sprint li { padding: 0.75rem 0.75rem 0.9rem 0; border-right: var(--hair); max-width: none; counter-increment: stage; }
+  .sprint li + li { padding-left: 0.75rem; }
+  .sprint li:last-child { border-right: 0; }
+  .sprint .s-name { font-family: var(--display); font-size: var(--step-1); font-weight: 600; display: block; }
+  .sprint li::before { content: counter(stage, decimal-leading-zero); display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); }
+  .sprint .s-ledger { font-family: var(--mono); font-size: 0.72rem; color: var(--red); display: block; margin-top: 0.25rem; }
+  .sprint .s-note { font-size: 0.8rem; color: var(--ink-2); display: block; margin-top: 0.35rem; line-height: 1.35; }
+  @media (max-width: 64rem) { .sprint { grid-template-columns: repeat(4, minmax(0, 1fr)); } .sprint li:nth-child(4) { border-right: 0; } .sprint li:nth-child(5) { padding-left: 0; } .sprint li:nth-child(n+5) { border-top: var(--hair); } }
+  @media (max-width: 30rem) { .sprint { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sprint li:nth-child(2n) { border-right: 0; } .sprint li:nth-child(2n+1) { padding-left: 0; } .sprint li:nth-child(n+3) { border-top: var(--hair); } }
+
+  /* Home hero: the thesis beside the balance, which runs into the margin */
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem); }
+  .hero > .wrap { display: block; }
+  .hero .kicker { font-family: var(--mono); font-size: var(--step--1); color: var(--ink-2); letter-spacing: 0.04em; margin-bottom: 1rem; display: block; }
+  .hero h1 { max-width: 12ch; }
+  .hero .lede { font-size: var(--step-1); line-height: 1.45; margin-top: 1.25rem; max-width: 46ch; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; font-family: var(--mono); font-size: var(--step--1); color: var(--ink-2); }
+}

@@ -1,0 +1,13 @@
+/* Self-hosted WOFF2 subsets (Latin plus typographic punctuation), with metric-matched fallbacks measured in
+   Chromium against Liberation Serif/Sans/Mono (metric twins of Times New Roman, Arial, Courier New). */
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("/fonts/source-sans-3.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Source Sans 3"; src: url("/fonts/source-sans-3-italic.woff2") format("woff2"); font-weight: 200 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/plex-mono-400.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/fonts/plex-mono-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+
+@font-face { font-family: "Cormorant fallback"; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 95.61%; ascent-override: 96.6%; descent-override: 30%; line-gap-override: 0%; }
+@font-face { font-family: "Source Sans fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 92.58%; ascent-override: 110.6%; descent-override: 43.2%; line-gap-override: 0%; }
+@font-face { font-family: "Source Sans fallback"; font-style: italic; src: local("Arial Italic"), local("Liberation Sans Italic"); size-adjust: 90.26%; ascent-override: 113.4%; descent-override: 44.3%; line-gap-override: 0%; }
+@font-face { font-family: "Plex Mono fallback"; src: local("Courier New"), local("Liberation Mono"); size-adjust: 99.98%; ascent-override: 102.5%; descent-override: 27.5%; line-gap-override: 0%; }

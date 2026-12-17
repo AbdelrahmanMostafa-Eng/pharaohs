@@ -1,0 +1,8 @@
+---
+interface Props { lines: string[]; label?: string }
+const { lines, label } = Astro.props;
+---
+<div class="cmd">
+  <pre aria-label={label}><code>{lines.join("\n")}</code></pre>
+  <button type="button" class="copy" data-copy hidden>Copy</button>
+</div>

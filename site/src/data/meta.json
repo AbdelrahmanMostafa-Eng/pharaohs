@@ -1,5 +1,15 @@
 {
   "name": "pharaohs",
   "version": "1.0.0rc1",
-  "python": ">=3.11"
+  "python": ">=3.11",
+  "install": [
+    [
+      "git clone https://github.com/AbdelrahmanMostafa-Eng/pharaohs.git",
+      "cd pharaohs",
+      "python -m venv .venv"
+    ],
+    [
+      "python -m pip install ."
+    ]
+  ]
 }

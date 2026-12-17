@@ -208,7 +208,17 @@ def meta() -> dict[str, Any]:
     import tomllib
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-    return {"name": project["name"], "version": project["version"], "python": project["requires-python"]}
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    section = re.search(r"^## Install\n(.*?)^## ", readme, re.S | re.M)
+    blocks = re.findall(r"^```bash\n(.*?)^```", section.group(1), re.S | re.M) if section else []
+    if not blocks:
+        raise SystemExit("README.md: no bash block under ## Install")
+    return {
+        "name": project["name"],
+        "version": project["version"],
+        "python": project["requires-python"],
+        "install": [block.rstrip("\n").splitlines() for block in blocks],
+    }
 
 
 def generated() -> dict[Path, bytes]:

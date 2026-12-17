@@ -1,0 +1,75 @@
+---
+import "../styles/fonts.css";
+import "../styles/site.css";
+import "../styles/parts.css";
+import Mark from "../components/Mark.astro";
+import { NAV, REPO, meta } from "../lib/data";
+
+interface Props { title: string; description: string; og?: string }
+const { title, description, og = "home" } = Astro.props;
+const path = Astro.url.pathname;
+const canonical = new URL(path, Astro.site).href;
+const full = path === "/" ? `Pharaohs: ${title}` : `${title} · Pharaohs`;
+const ogImage = new URL(`/og/${og}.png`, Astro.site).href;
+const current = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3ede2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <div class="wrap">
+        <a class="wordmark" href="/" aria-label="Pharaohs, home"><Mark />Pharaohs</a>
+        <nav class="nav" aria-label="Main">
+          {NAV.map((n) => <a href={n.href} aria-current={current(n.href) ? "page" : undefined}>{n.label}</a>)}
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
+      </div>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-foot">
+      <div class="wrap">
+        <p class="about">
+          Pharaohs {meta.version}. MIT licensed, no runtime dependencies, Python {meta.python.replace(">=", "")} or newer.
+          Every figure on this site links to the command that produced it in the <a href="/docs/claims/">claims ledger</a>.
+          The design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
+        </p>
+        <nav aria-label="Footer">
+          <a href={REPO}>Source on GitHub</a>
+          <a href="/docs/method/">Method</a>
+          <a href="/docs/claims/">Claims ledger</a>
+          <a href="/trust/#changelog">Changelog</a>
+          <a href="/docs/credits/">Credits</a>
+          <a href="/llms.txt">llms.txt</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      import "../scripts/common";
+    </script>
+  </body>
+</html>

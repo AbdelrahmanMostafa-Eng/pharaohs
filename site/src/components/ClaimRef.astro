@@ -1,0 +1,6 @@
+---
+import { claim, claimHref } from "../lib/data";
+interface Props { id: string }
+const c = claim(Astro.props.id);
+---
+<a class="claim" href={claimHref(c.id)} title={`${c.id}: ${c.claim}. Reproduce with the command in the claims ledger.`}>{c.id}</a>
