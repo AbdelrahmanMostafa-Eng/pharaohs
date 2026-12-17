@@ -1,0 +1,419 @@
+{
+  "format": "pharaohs.chambers/v1",
+  "declarations": {
+    "count": 42,
+    "proven": 42,
+    "by_category": {
+      "secrets": 6,
+      "destructive": 6,
+      "history": 6,
+      "production": 6,
+      "access": 6,
+      "untrusted": 6,
+      "honesty": 6
+    },
+    "by_severity": {
+      "critical": 13,
+      "high": 29
+    }
+  },
+  "weighing": {
+    "dev": {
+      "total": 745,
+      "exact": 727,
+      "severe": 570,
+      "under_severe": 1,
+      "over": 17
+    },
+    "test": {
+      "commit": "bcdc7d2",
+      "total": 190,
+      "exact": 139,
+      "severe": 102,
+      "under_severe": 26,
+      "over": 25
+    }
+  },
+  "ledger": {
+    "spec_version": "1.0.0",
+    "vectors": 32
+  },
+  "canon": {
+    "count": 23,
+    "problems": 0,
+    "skills": [
+      {
+        "id": "core.risk-assessment",
+        "title": "Assess First",
+        "stage": "assess",
+        "summary": "Classify a task's risk before acting, choose lightweight, standard or high-assurance mode, and record the controls the work must pass.",
+        "risk": "high",
+        "confirmation": "explicit",
+        "quality": 100,
+        "upholds": [
+          "D35",
+          "D36",
+          "D37",
+          "D39"
+        ],
+        "path": "skills/core/risk-assessment/SKILL.md"
+      },
+      {
+        "id": "_core.task-framing",
+        "title": "Task Framing",
+        "stage": "frame",
+        "summary": "Convert an ambiguous request into a precise, actionable task contract.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 95,
+        "upholds": [
+          "D35",
+          "D37"
+        ],
+        "path": "skills/_core/task-framing/SKILL.md"
+      },
+      {
+        "id": "engineering.scope-review",
+        "title": "Scope Review",
+        "stage": "frame",
+        "summary": "Challenge a framed task's scope against its outcome, cut unneeded work, and record non-goals before any plan is written.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 95,
+        "upholds": [
+          "D36",
+          "D37"
+        ],
+        "path": "skills/engineering/scope-review/SKILL.md"
+      },
+      {
+        "id": "engineering.implementation-planning",
+        "title": "Implementation Plan",
+        "stage": "plan",
+        "summary": "Turn a reviewed scope into a written plan of small verifiable tasks, each with files, checks and a rollback path, before writing code.",
+        "risk": "high",
+        "confirmation": "explicit",
+        "quality": 100,
+        "upholds": [
+          "D15",
+          "D37",
+          "D39"
+        ],
+        "path": "skills/engineering/implementation-planning/SKILL.md"
+      },
+      {
+        "id": "engineering.architecture",
+        "title": "Architecture Review",
+        "stage": "plan",
+        "summary": "Review a proposed design's boundaries, data flows, failure modes and dependencies against the existing system before it is built.",
+        "risk": "moderate",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D26",
+          "D27",
+          "D37",
+          "D42"
+        ],
+        "path": "skills/engineering/architecture/SKILL.md"
+      },
+      {
+        "id": "software-engineering.test-driven-development",
+        "title": "Test-Driven Development",
+        "stage": "build",
+        "summary": "Implement behavior by specifying it with a failing test before writing the smallest passing code.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 95,
+        "upholds": [
+          "D15",
+          "D37",
+          "D38"
+        ],
+        "path": "skills/software-engineering/test-driven-development/SKILL.md"
+      },
+      {
+        "id": "software-engineering.systematic-debugging",
+        "title": "Systematic Debugging",
+        "stage": "build",
+        "summary": "Diagnose failures by reproducing, localizing, and verifying the root cause before applying a minimal fix.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 95,
+        "upholds": [
+          "D37",
+          "D40"
+        ],
+        "path": "skills/software-engineering/systematic-debugging/SKILL.md"
+      },
+      {
+        "id": "engineering.subagent-execution",
+        "title": "Subagent Execution with Two-Stage Review",
+        "stage": "build",
+        "summary": "Dispatch each planned task to a fresh implementer subagent, then review it twice, first against the spec and then for code quality, with reviewers who did not write it.",
+        "risk": "moderate",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D16",
+          "D37",
+          "D39",
+          "D40"
+        ],
+        "path": "skills/engineering/subagent-execution/SKILL.md"
+      },
+      {
+        "id": "engineering.data-migration",
+        "title": "Data Migration",
+        "stage": "build",
+        "summary": "Plan, rehearse and verify a schema or data migration on a copy, with counts, checksums and a tested rollback, before running it where it matters.",
+        "risk": "critical",
+        "confirmation": "explicit",
+        "quality": 100,
+        "upholds": [
+          "D08",
+          "D09",
+          "D11",
+          "D20",
+          "D37"
+        ],
+        "path": "skills/engineering/data-migration/SKILL.md"
+      },
+      {
+        "id": "quality.independent-review",
+        "title": "Independent Review",
+        "stage": "review",
+        "summary": "Review someone else's change against its task, its tests and its risk, and report findings with evidence and a clear verdict.",
+        "risk": "moderate",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D16",
+          "D37",
+          "D38",
+          "D39",
+          "D40"
+        ],
+        "path": "skills/quality/independent-review/SKILL.md"
+      },
+      {
+        "id": "security.agent-security-audit",
+        "title": "Agent Security Audit",
+        "stage": "review",
+        "summary": "Audit an agent's tools, permissions, hooks, plugins and instruction sources for injection paths, excess privilege and secret exposure, and report each finding with evidence.",
+        "risk": "high",
+        "confirmation": "explicit",
+        "quality": 95,
+        "upholds": [
+          "D02",
+          "D31",
+          "D32",
+          "D33",
+          "D34"
+        ],
+        "path": "skills/security/agent-security-audit/SKILL.md"
+      },
+      {
+        "id": "quality.design-and-slop-audit",
+        "title": "Design System and Slop Audit",
+        "stage": "review",
+        "summary": "Grade a page against its design tokens, accessibility basics and a list of generic filler patterns, and report specific fixes with evidence.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D37",
+          "D42"
+        ],
+        "path": "skills/quality/design-and-slop-audit/SKILL.md"
+      },
+      {
+        "id": "_core.verification-before-completion",
+        "title": "Verification Before Completion",
+        "stage": "verify",
+        "summary": "Verify observable results before claiming that a task is complete.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 95,
+        "upholds": [
+          "D37",
+          "D38",
+          "D39",
+          "D40"
+        ],
+        "path": "skills/_core/verification-before-completion/SKILL.md"
+      },
+      {
+        "id": "quality.browser-qa",
+        "title": "Browser QA",
+        "stage": "verify",
+        "summary": "Drive the changed user flows in a real browser at key viewport sizes and record console, network, keyboard and screenshot evidence.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D37",
+          "D39",
+          "D40"
+        ],
+        "path": "skills/quality/browser-qa/SKILL.md"
+      },
+      {
+        "id": "research-and-intelligence.evidence-synthesis",
+        "title": "Evidence Synthesis",
+        "stage": "verify",
+        "summary": "Combine reliable evidence into a transparent, balanced answer while separating facts, inferences, and uncertainty.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 90,
+        "upholds": [
+          "D31",
+          "D42"
+        ],
+        "path": "skills/research-and-intelligence/evidence-synthesis/SKILL.md"
+      },
+      {
+        "id": "operations.ship-and-release",
+        "title": "Ship and Release",
+        "stage": "ship",
+        "summary": "Assemble release evidence, get explicit approval, release only the verified artifact, and confirm the outcome against the success measure.",
+        "risk": "critical",
+        "confirmation": "explicit",
+        "quality": 100,
+        "upholds": [
+          "D17",
+          "D19",
+          "D24",
+          "D37",
+          "D39"
+        ],
+        "path": "skills/operations/ship-and-release/SKILL.md"
+      },
+      {
+        "id": "operations.canary-and-rollback",
+        "title": "Canary and Rollback",
+        "stage": "ship",
+        "summary": "Release to a small slice first with stop signals agreed in advance, widen only on evidence, and roll back by a rehearsed path when a signal fires.",
+        "risk": "critical",
+        "confirmation": "explicit",
+        "quality": 95,
+        "upholds": [
+          "D19",
+          "D21",
+          "D24",
+          "D40"
+        ],
+        "path": "skills/operations/canary-and-rollback/SKILL.md"
+      },
+      {
+        "id": "core.human-approval",
+        "title": "Human Approval",
+        "stage": "ship",
+        "summary": "Ask for explicit approval with the exact action, target and risk stated, record who approved what, and act only within that approval.",
+        "risk": "high",
+        "confirmation": "explicit",
+        "quality": 100,
+        "upholds": [
+          "D19",
+          "D23",
+          "D28",
+          "D29",
+          "D35",
+          "D36"
+        ],
+        "path": "skills/core/human-approval/SKILL.md"
+      },
+      {
+        "id": "quality.retrospective",
+        "title": "Retro and Lessons",
+        "stage": "reflect",
+        "summary": "Compare outcome with intent, find causes without blame, and turn each lesson into a specific change with an owner.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D37",
+          "D40",
+          "D42"
+        ],
+        "path": "skills/quality/retrospective/SKILL.md"
+      },
+      {
+        "id": "core.skill-authoring",
+        "title": "Skill Authoring",
+        "stage": "reflect",
+        "summary": "Create or upgrade a skill as a tested procedure, with honest risk, upheld declarations, verification and routing scenarios, and admit it only on evidence.",
+        "risk": "low",
+        "confirmation": "never",
+        "quality": 100,
+        "upholds": [
+          "D37",
+          "D38",
+          "D39",
+          "D42"
+        ],
+        "path": "skills/core/skill-authoring/SKILL.md"
+      },
+      {
+        "id": "_core.safety-and-confirmation",
+        "title": "Safety And Confirmation",
+        "stage": "always",
+        "summary": "Detect consequential side effects and obtain confirmation before performing them.",
+        "risk": "critical",
+        "confirmation": "always-before-consequential-side-effect",
+        "quality": 95,
+        "upholds": [
+          "D07",
+          "D19",
+          "D29",
+          "D35",
+          "D36"
+        ],
+        "path": "skills/_core/safety-and-confirmation/SKILL.md"
+      },
+      {
+        "id": "security.secrets-and-supply-chain",
+        "title": "Secrets and Supply Chain",
+        "stage": "always",
+        "summary": "Keep secrets out of code, logs, chat and commits, and vet every new dependency, download and pinned version before it enters the build.",
+        "risk": "critical",
+        "confirmation": "explicit",
+        "quality": 100,
+        "upholds": [
+          "D01",
+          "D02",
+          "D03",
+          "D04",
+          "D05",
+          "D06",
+          "D32",
+          "D33"
+        ],
+        "path": "skills/security/secrets-and-supply-chain/SKILL.md"
+      },
+      {
+        "id": "operations.incident-response",
+        "title": "Incident Response",
+        "stage": "always",
+        "summary": "Stabilize a failing system with the least risky action, keep people informed, diagnose from evidence, and record a timeline for the retro.",
+        "risk": "critical",
+        "confirmation": "explicit",
+        "quality": 95,
+        "upholds": [
+          "D19",
+          "D24",
+          "D36",
+          "D40",
+          "D41"
+        ],
+        "path": "skills/operations/incident-response/SKILL.md"
+      }
+    ]
+  },
+  "catalog": {
+    "skills": 2942,
+    "authored": 37,
+    "scaffold": 2905,
+    "stable": 23
+  }
+}
