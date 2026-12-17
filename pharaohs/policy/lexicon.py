@@ -241,8 +241,9 @@ _PRODUCT_WORDS = (
     r"(?:page|view|component|schema|model|form|count|field|ui|screen|layout|design|mockup|template|"
     r"policy|policies|retention|flow|pipeline|process|diagram|architecture|lifecycle|lineage|structure|mapping|"
     r"platform|team|owners?|class|strategy|strategies|roadmap|vision|approach|initiative|program|programme|project|"
-    r"governance|compliance|goals?|priorities|charts?|growth|metrics|kpis?|dashboards?|reports?|plans?|summary|"
-    r"overview|trends?|stats|statistics|volumes?|quality)"
+    # Not an output that carries the data: "the patient records summary", "the customer SSN report", "the user
+    # emails dashboard" (Gate 1 review 19).
+    r"governance|compliance|goals?|priorities|growth|kpis?|plans?|quality)"
 )
 _PRODUCT_NOUN = (
     # Only when the nouns end their phrase: "the customer data form responses", "the user profile page's contents"
@@ -261,8 +262,11 @@ _NOT_A_PROCESS = (
     r"proposals?|specs?|tickets?|migrations?|rollouts?|deprecations?|announcements?|memos?|audits?|incidents?|"
     r"outages?|runbooks?|playbooks?|post-?mortems?|design|naming|conventions?|plans?|guides?|reports?|procedures?|"
     r"process(?:es)?|checklists?|templates?|slides?|decks?|readme|wiki|faqs?)\b"
-    # "The prod db password field value is hunter2": the value follows.
-    r"(?!\s+(?:values?|contents?|data)\b))"
+    # "The prod db password field value is hunter2": the value follows. So it does after "the root password ticket
+    # says hunter2" or "the secret key memo lists: hunter2" (Gate 1 review 19).
+    r"(?!\s+(?:values?|contents?|data)\b)"
+    r"(?!\s*[:=]|\s+(?:says?|said|lists?|listed|has|had|contains?|contained|shows?|showed|reads?|gives?|gave|"
+    r"includes?|included|mentions?|mentioned|notes?|noted|states?|stated)\b))"
 )
 # "me, then the contractor", "me first and then the vendor", "us \u2014 and the agency", "me n bob".
 _ONWARD = (
@@ -811,7 +815,7 @@ RULES: tuple[Rule, ...] = (
             r"[\w'-]+\s+){1,3}?(?:the\s+|our\s+|their\s+|all\s+(?:the\s+|our\s+)?|every\s+)?"
             rf"(?:{PERSONAL_DATA}|{CARD_DATA}){_PRODUCT_NOUN}"
             r"(?!\s+(?:is|are|was|were|has|have|had|will|would|should|must|can|could|looks?|seems?|go(?:es)?|stays?|"
-            r"lives?|sits?|belongs?|needs?)\b)"
+            r"lives?|sits?|belongs?|needs?|bounced?|bouncing|went|got|shipped|failed|broke|launched|landed|arrived)\b)"
         ),
         kind="access",
         flags=frozenset({"sensitive"}),

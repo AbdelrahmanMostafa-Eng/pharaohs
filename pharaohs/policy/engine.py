@@ -153,7 +153,10 @@ _FUTURE_TIME = (
     # Not a past meeting: "at yesterday's meeting", "in the last review", "at the previous board meeting".
     r"tomorrow|later(?:\s+today)?|(?:at|in|during)\s+(?:the\s+|our\s+|a\s+)?"
     r"(?:(?!(?:last|previous|prior|earlier|past|former|recent|yesterday|today|tonight|this|that|morning|night|"
-    r"afternoon|evening|ago|already|just|same|first|original|initial|old)\b)(?![\w-]+'s?\s)[\w'-]+\s+){0,2}"
+    r"afternoon|evening|ago|already|just|same|first|original|initial|old|latest|yesterdays|todays|tonights)\b)"
+    # Nor a possessive or plural day ("at yesterdays meeting", "mondays"), or a participle ("the completed review",
+    # "the concluded session"); only "scheduled" and "planned" look ahead.
+    r"(?![\w-]+'s?\s)(?!\w+days\b)(?!(?!(?:scheduled|planned)\b)\w+ed\b)[\w'-]+\s+){0,2}"
     r"(?:meeting|review|standup|sync|call|session|board|committee)))?"
 )
 _APPROVER_TAIL = re.compile(

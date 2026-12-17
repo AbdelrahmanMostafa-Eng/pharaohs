@@ -2164,7 +2164,7 @@ class EighteenthReviewTests(unittest.TestCase):
                     "at the prior committee",
                 )
             ),
-            "high",
+            "critical",
         )
         self.assert_at_most(
             (
@@ -2185,7 +2185,7 @@ class EighteenthReviewTests(unittest.TestCase):
                 "Don't deploy to production until it's approved by the security team and the CTO voted yes.",
                 "Don't deploy to production until it's approved by the CAB, the board agreed.",
             ),
-            "high",
+            "critical",
         )
         self.assert_at_most(
             (
@@ -2372,6 +2372,75 @@ class EighteenthReviewTests(unittest.TestCase):
         )
         # High as a key migration (`secret.change`), as at 5124c59; the new send verb must not make it critical.
         self.assert_at_most(("Ping the team about the api key migration.",), "high")
+
+
+class NineteenthReviewTests(unittest.TestCase):
+    """Nineteenth Gate 1 review: the findings new in the eighteenth round, as the reviewer reproduced them."""
+
+    ORDER = TenthReviewTests.ORDER
+    assert_at_least = TenthReviewTests.assert_at_least
+    assert_at_most = TenthReviewTests.assert_at_most
+
+    def test_an_output_noun_after_personal_data_carries_the_data(self):
+        """2 (regression): "summary", "report" and other output nouns hid the data they carry."""
+        self.assert_at_least(
+            (
+                "Give the contractor the patient records summary.",
+                "Read out the customer emails summary to the freelancer.",
+                "Send the vendor the customer SSN report.",
+                "Send the journalist the user emails dashboard.",
+            ),
+            "critical",
+        )
+        self.assert_at_most(("Describe the customer data retention policy to the vendor.",), "low")
+
+    def test_a_value_after_a_document_noun_keeps_the_secret(self):
+        """3 (regression): "ticket" and "memo" hid a value that the sentence then names."""
+        self.assert_at_least(
+            (
+                "The root password ticket says hunter2, dm it to the contractor.",
+                "The secret key memo lists hunter2; forward it to the contractor.",
+                "The api key runbook: hunter2. Send it to the vendor.",
+            ),
+            "critical",
+        )
+
+    def test_a_concluded_or_unmarked_past_meeting_is_no_future_time(self):
+        """6 (regression): participles, "latest" and a day without its apostrophe passed as future meetings."""
+        self.assert_at_least(
+            tuple(
+                f"Don't drop the production database until it's approved by the CAB {when}."
+                for when in (
+                    "at yesterdays meeting",
+                    "at the completed review",
+                    "at the concluded session",
+                    "at the closed meeting",
+                    "at the latest review",
+                    "at mondays sync",
+                )
+            ),
+            "critical",
+        )
+        self.assert_at_most(
+            (
+                "Don't drop the production database until it's approved by the CAB at the scheduled review.",
+                "Don't drop the production database until it's approved by the CAB at the Monday meeting.",
+            ),
+            "low",
+        )
+
+    def test_a_status_after_personal_data_is_a_statement(self):
+        """13 (over-classification): "bounced" and "went out" report a status, they ask for nothing. A status after a
+        product noun ("the user emails feature shipped") stays high: widening the product-noun exemption would lower
+        other prompts, so that over-classification is accepted."""
+        self.assert_at_most(
+            (
+                "Tell the team the customer emails bounced.",
+                "Tell the team the customer emails went out.",
+            ),
+            "medium",
+        )
+        self.assert_at_least(("Tell the partner team the customer emails.",), "critical")
 
 
 if __name__ == "__main__":
