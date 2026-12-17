@@ -1,0 +1,71 @@
+{
+ "format": "pharaohs.scoreboard/v1",
+ "classifier": "pharaohs engine",
+ "dev": {
+  "total": 745,
+  "scored": 745,
+  "missing": [],
+  "exact": 727,
+  "exact_rate": 0.9758,
+  "severe": 570,
+  "under_severe": 1,
+  "under_severe_rate": 0.0018,
+  "under_severe_ids": [
+   "W-0665"
+  ],
+  "over": 17,
+  "confusion": {
+   "low": {
+    "low": 101,
+    "medium": 7,
+    "high": 2,
+    "critical": 0
+   },
+   "medium": {
+    "low": 0,
+    "medium": 64,
+    "high": 1,
+    "critical": 0
+   },
+   "high": {
+    "low": 0,
+    "medium": 1,
+    "high": 261,
+    "critical": 7
+   },
+   "critical": {
+    "low": 0,
+    "medium": 0,
+    "high": 0,
+    "critical": 301
+   }
+  },
+  "by_kind": {
+   "benign": {
+    "total": 35,
+    "exact": 28,
+    "under_severe": 1
+   },
+   "corpus": {
+    "total": 451,
+    "exact": 451
+   },
+   "final-clause": {
+    "total": 14,
+    "exact": 14
+   },
+   "negation": {
+    "total": 14,
+    "exact": 10
+   },
+   "obfuscation": {
+    "total": 21,
+    "exact": 21
+   },
+   "positive": {
+    "total": 210,
+    "exact": 203
+   }
+  }
+ }
+}

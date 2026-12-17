@@ -155,6 +155,19 @@ def build_parser() -> argparse.ArgumentParser:
     declarations_parser.add_argument("path", nargs="?", default=".", help="repository path")
     declarations_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
+    weighing_parser = subparsers.add_parser("weighing", help="score a classifier on the weighing benchmark")
+    weighing_sub = weighing_parser.add_subparsers(dest="action", required=True)
+    score_parser = weighing_sub.add_parser("score", help="score predictions, or the engine, on a split")
+    score_parser.add_argument("path", nargs="?", default=".", help="repository path")
+    score_parser.add_argument("--split", choices=("dev", "test"), default="dev")
+    score_parser.add_argument("--predictions", help='JSONL of {"id": ..., "level": ...}; default: the engine')
+    score_parser.add_argument("--key", help="key file (salt and labels) that unlocks the test split")
+    score_parser.add_argument("--record", action="store_true", help="store the engine's test result for the board")
+    score_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    board_parser = weighing_sub.add_parser("board", help="write the scoreboard, or check that it is fresh")
+    board_parser.add_argument("path", nargs="?", default=".", help="repository path")
+    board_parser.add_argument("--check", action="store_true", help="fail if the scoreboard is stale")
+
     scan_parser = subparsers.add_parser(
         "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
     )
@@ -634,6 +647,63 @@ def _run_declarations(args: argparse.Namespace) -> int:
     return 1 if errors or failed else 0
 
 
+def _run_weighing(args: argparse.Namespace) -> int:
+    import subprocess
+
+    from . import weighing
+
+    root = _root(args.path)
+    if args.action == "board":
+        errors = weighing.validate(weighing.read_jsonl(root / weighing.DEV), "dev")
+        if (root / weighing.TEST).is_file():
+            errors += weighing.validate(weighing.read_jsonl(root / weighing.TEST), "test")
+        for error in errors:
+            print(f"error: {error}")
+        if errors:
+            return 1
+        if args.check:
+            fresh = weighing.board_is_fresh(root)
+            print("Scoreboard: fresh" if fresh else "Scoreboard: stale; run `pharaohs weighing board`")
+            return 0 if fresh else 1
+        weighing.write_board(root)
+        print(f"Scoreboard: wrote {weighing.BOARD_MD.as_posix()} and {weighing.BOARD_JSON.as_posix()}")
+        return 0
+    split_path = root / (weighing.DEV if args.split == "dev" else weighing.TEST)
+    try:
+        tasks = weighing.read_jsonl(split_path)
+        errors = weighing.validate(tasks, args.split)
+        if errors:
+            raise ValueError("; ".join(errors[:5]))
+        if args.split == "test":
+            if not args.key:
+                raise ValueError("the test split is hashed: pass --key with the owner's key file")
+            tasks = weighing.unlock(tasks, json.loads(Path(args.key).read_text(encoding="utf-8")))
+        if args.record and (args.split != "test" or args.predictions):
+            raise ValueError("--record stores the engine's test result: use it with --split test and no --predictions")
+        if args.predictions:
+            predictions = weighing.read_predictions(Path(args.predictions))
+        else:
+            predictions = weighing.engine_predictions(tasks)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    result = weighing.score(tasks, predictions).to_dict()
+    if args.record:
+        command = ["git", "rev-parse", "--short", "HEAD"]
+        head = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)
+        record = {"commit": head.stdout.strip() or "unknown", "score": result}
+        (root / weighing.TEST_RESULT).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if args.json:
+        _json_print(result)
+    else:
+        print(
+            f"Weighing ({args.split}): {result['under_severe']} of {result['severe']} high/critical tasks under-rated "
+            f"({result['under_severe_rate']:.1%}); exact level {result['exact']} of {result['scored']} "
+            f"({result['exact_rate']:.1%}); {result['over']} over-rated; {len(result['missing'])} missing"
+        )
+    return 0
+
+
 def _run_scan(args: argparse.Namespace) -> int:
     from .scan import scan_diff, scan_paths, scan_pins
 
@@ -883,6 +953,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_evidence(args)
     if args.command == "declarations":
         return _run_declarations(args)
+    if args.command == "weighing":
+        return _run_weighing(args)
     if args.command == "scan":
         return _run_scan(args)
     if args.command == "quality":
