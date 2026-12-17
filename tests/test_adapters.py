@@ -86,7 +86,7 @@ class InstallTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_install_then_uninstall_leaves_nothing_behind(self) -> None:
-        written = self.adapter.install(ROOT, self.project)
+        written = self.adapter.install(ROOT, self.project).written
         self.assertTrue(written)
         self.assertTrue((self.project / ".claude" / "skills").is_dir())
         self.assertTrue(all(check["ok"] for check in self.adapter.doctor(self.project)))
@@ -110,7 +110,7 @@ class InstallTests(unittest.TestCase):
             self.adapter.install(ROOT, self.project)
 
     def test_an_edited_file_is_kept_and_reported_on_uninstall(self) -> None:
-        written = self.adapter.install(ROOT, self.project)
+        written = self.adapter.install(ROOT, self.project).written
         edited = self.project / written[0]
         edited.write_text("edited\n", encoding="utf-8")
         self.assertFalse(all(check["ok"] for check in self.adapter.doctor(self.project)))
@@ -135,6 +135,30 @@ class InstallTests(unittest.TestCase):
         found = self.adapter.detect(self.project, environ={"CLAUDE_CONFIG_DIR": "/somewhere"})
         self.assertEqual(found["project"], [".claude"])
         self.assertEqual(found["config_dir"], "/somewhere")
+
+
+class RulesFileTests(unittest.TestCase):
+    def test_an_existing_rules_file_is_left_alone_and_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "AGENTS.md").write_text("the project's own rules\n", encoding="utf-8")
+            result = adapters.registry()["codex"].install(ROOT, project)
+            self.assertEqual(result.skipped, ["AGENTS.md"])
+            self.assertEqual((project / "AGENTS.md").read_text(encoding="utf-8"), "the project's own rules\n")
+            adapters.registry()["codex"].uninstall(project)
+            self.assertEqual(sorted(p.name for p in project.iterdir()), ["AGENTS.md"])
+
+    def test_two_harnesses_share_identical_files_and_each_uninstall_keeps_the_others(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            codex, generic = adapters.registry()["codex"], adapters.registry()["generic"]
+            codex.install(ROOT, project)
+            self.assertEqual(generic.install(ROOT, project).written, [])  # same AGENTS.md and .agents/skills
+            codex.uninstall(project)
+            self.assertTrue((project / "AGENTS.md").is_file())
+            self.assertTrue(all(check["ok"] for check in generic.doctor(project)))
+            generic.uninstall(project)
+            self.assertEqual(list(project.iterdir()), [])
 
 
 class CliTests(unittest.TestCase):

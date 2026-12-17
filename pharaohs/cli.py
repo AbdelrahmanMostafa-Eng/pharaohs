@@ -617,8 +617,13 @@ def _run_install(args: argparse.Namespace) -> int:
         return 2
     try:
         if args.command == "install":
-            written = adapter.install(_root(args.root), project)
-            print(f"Installed {len(written)} file(s) for {args.agent} in {project}")
+            result = adapter.install(_root(args.root), project)
+            print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
+            for path in result.skipped:
+                print(
+                    f"  left alone (not written by Pharaohs): {_printable(path)}; "
+                    f"`{NAME} export --agent {args.agent}` writes the rules for you to merge by hand"
+                )
         else:
             removed, kept = adapter.uninstall(project)
             print(f"Removed {len(removed)} file(s) for {args.agent} from {project}")

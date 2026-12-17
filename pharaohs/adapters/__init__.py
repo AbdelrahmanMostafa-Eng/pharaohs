@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any
 
+from .. import rules
 from ..schema import load_schema, validate_payload
 from ..skilllib.frontmatter import read_skill_file
 
@@ -68,6 +69,7 @@ class Harness:
 class RenderedFile:
     path: str  # POSIX path relative to the project root
     content: bytes
+    optional: bool = False  # if another file is already there, leave it alone and report it instead of refusing
 
     @property
     def sha256(self) -> str:
@@ -134,6 +136,12 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+@dataclass(frozen=True)
+class InstallResult:
+    written: list[str]
+    skipped: list[str]  # optional files left alone because a file Pharaohs did not write was already there
+
+
 @dataclass
 class Adapter:
     harness: Harness
@@ -158,7 +166,24 @@ class Adapter:
         }
 
     def render(self, root: Path) -> list[RenderedFile]:
-        """The files this harness gets, from the canon in ``root``. Subclasses extend this."""
+        """The files this harness gets, from the canon and rules in ``root``. Subclasses extend this."""
+        return self.render_rules(root) + self.render_skills(root)
+
+    def render_rules(self, root: Path) -> list[RenderedFile]:
+        """The rules text in the harness's rules file; Claude Code's ``CLAUDE.md`` imports ``AGENTS.md``."""
+        rules_file = self.harness.capabilities["rules_file"]
+        if not rules_file:
+            return []
+        text = rules.render(root).encode("utf-8")
+        if rules_file == "CLAUDE.md":
+            return [
+                RenderedFile("AGENTS.md", text, optional=True),
+                RenderedFile("CLAUDE.md", rules.CLAUDE_MD.encode("utf-8"), optional=True),
+            ]
+        return [RenderedFile(rules_file, text, optional=True)]
+
+    def render_skills(self, root: Path) -> list[RenderedFile]:
+        """The canon skills, byte for byte, in the harness's skills directory."""
         skills_dir = self.harness.capabilities["skills_dir"]
         if not skills_dir:
             return []
@@ -193,8 +218,8 @@ class Adapter:
                     owned[entry["path"]] = entry["sha256"]
         return owned
 
-    def install(self, root: Path, project: Path) -> list[str]:
-        """Write the rendered files into ``project``; returns the paths written. Checks everything first."""
+    def install(self, root: Path, project: Path) -> InstallResult:
+        """Write the rendered files into ``project``. Checks everything before writing anything."""
         record_path = self._record_path(project)
         if record_path.exists():
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
@@ -202,12 +227,16 @@ class Adapter:
         others = self._others(project)
         to_write: list[tuple[RenderedFile, Path]] = []
         shared: list[RenderedFile] = []
+        skipped: list[str] = []
         for item in files:
             target = _inside(project, item.path)
             if target.exists() or target.is_symlink():
                 same = target.is_file() and not target.is_symlink() and _digest(target) == item.sha256
                 if same and others.get(item.path) == item.sha256:
                     shared.append(item)  # written, identically, by another harness's install
+                    continue
+                if item.optional:
+                    skipped.append(item.path)
                     continue
                 raise AdapterError(f"{item.path} exists and was not written by Pharaohs; refusing to change it")
             to_write.append((item, target))
@@ -231,7 +260,7 @@ class Adapter:
         for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(item.content)
-        return [item.path for item, _ in to_write]
+        return InstallResult([item.path for item, _ in to_write], skipped)
 
     def _record(self, project: Path) -> dict[str, Any]:
         path = self._record_path(project)
@@ -258,11 +287,31 @@ class Adapter:
             else:
                 kept.append(entry["path"])
         self._record_path(project).unlink()
-        for directory in [*record["dirs"], RECORDS.as_posix(), RECORDS.parent.as_posix()]:
+        leftover: list[str] = []
+        for directory in record["dirs"]:
             path = project / PurePosixPath(directory)
             if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
                 path.rmdir()
+            elif path.is_dir():
+                leftover.append(directory)
+        self._hand_over(project, leftover)
+        for directory in (RECORDS, RECORDS.parent):
+            path = project / directory
+            if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
+                path.rmdir()
         return removed, kept
+
+    def _hand_over(self, project: Path, directories: list[str]) -> None:
+        """Give directories this install created, still holding another install's files, to that install."""
+        records = project / RECORDS
+        for path in sorted(records.glob("*.json")) if records.is_dir() and directories else []:
+            other = json.loads(path.read_text(encoding="utf-8"))
+            mine = [d for d in directories if any(e["path"].startswith(d + "/") for e in other.get("files", []))]
+            if mine:
+                dirs = sorted(set(other.get("dirs", [])) | set(mine), key=lambda d: (-d.count("/"), d))
+                other["dirs"] = dirs
+                path.write_text(json.dumps(other, indent=2) + "\n", encoding="utf-8", newline="\n")
+                directories = [d for d in directories if d not in mine]
 
     def doctor(self, project: Path) -> list[dict[str, Any]]:
         """Checks of one harness in one project: the install record and each file it lists."""
