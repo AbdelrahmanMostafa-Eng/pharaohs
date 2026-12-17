@@ -75,6 +75,7 @@ jobs:
           pharaohs canon check
           python tools/build_summaries.py --check
           python tools/build_prefilter.py --check
+          python tools/hook_rates.py --check
 
       - name: Browser ledger verifier agrees on every vector (Node preinstalled on the runner)
         run: |

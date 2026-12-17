@@ -34,6 +34,7 @@ weighing:
 summaries:
 	PYTHONPATH=. python3 tools/build_summaries.py --check
 	PYTHONPATH=. python3 tools/build_prefilter.py --check
+	PYTHONPATH=. python3 tools/hook_rates.py --check
 
 canon:
 	PYTHONPATH=. python3 -m pharaohs canon check
