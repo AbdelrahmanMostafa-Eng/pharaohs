@@ -7,7 +7,7 @@ from enum import StrEnum
 from typing import Iterable
 
 from .evidence import EvidenceLedger
-from .policy import Assessment
+from .policy import Assessment, controls_for_level
 
 
 class WorkState(StrEnum):
@@ -73,14 +73,7 @@ class WorkRecord:
         return GovernanceDecision(True, self.state, f"transitioned to {target}")
 
     def required_controls(self) -> tuple[str, ...]:
-        controls: list[str] = ["task framing", "observable verification"]
-        if self.assessment.risk_level in {"medium", "high", "critical"}:
-            controls.append("additional verification")
-        if self.assessment.risk_level in {"high", "critical"}:
-            controls.extend(("explicit authorization", "rollback or recovery plan", "independent review"))
-        if self.assessment.risk_level == "critical":
-            controls.extend(("release evidence", "human approval"))
-        return tuple(dict.fromkeys(controls))
+        return controls_for_level(self.assessment.risk_level)
 
 
 def controls_for(assessment: Assessment) -> tuple[str, ...]:

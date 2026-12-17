@@ -1,0 +1,22 @@
+Name                                 Stmts   Miss Branch BrPart  Cover
+----------------------------------------------------------------------
+aegisforge/__init__.py                   5      0      0      0   100%
+aegisforge/__main__.py                   3      3      2      0     0%
+aegisforge/catalog.py                   27      2     10      2    89%
+aegisforge/cli.py                      311    167    118     19    40%
+aegisforge/evaluation.py                65      9     12      5    82%
+aegisforge/evidence.py                  90     10     30     10    83%
+aegisforge/governance.py                59     14     22      3    72%
+aegisforge/intelligence.py              65      1     32      6    93%
+aegisforge/packs.py                     17      2      8      2    84%
+aegisforge/policy.py                    88      4     30      4    93%
+aegisforge/quality.py                   39      6      6      3    80%
+aegisforge/schema.py                    64     15     50     19    70%
+aegisforge/skilllib/__init__.py          4      0      0      0   100%
+aegisforge/skilllib/cli.py              59     59     18      0     0%
+aegisforge/skilllib/frontmatter.py     112     28     64     21    71%
+aegisforge/skilllib/registry.py        189     33     72     20    77%
+aegisforge/skilllib/router.py           68     10     22      6    78%
+aegisforge/validator.py                 45      7     18      6    79%
+----------------------------------------------------------------------
+TOTAL                                 1310    370    514    126    67%

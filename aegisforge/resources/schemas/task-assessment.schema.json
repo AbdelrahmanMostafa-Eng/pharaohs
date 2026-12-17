@@ -5,6 +5,7 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "schema_version",
     "risk_level",
     "workflow",
     "task_type",
@@ -16,9 +17,11 @@
     "ambiguity",
     "reasons",
     "required_controls",
-    "requires_confirmation"
+    "requires_confirmation",
+    "signals"
   ],
   "properties": {
+    "schema_version": {"const": "2.0.0"},
     "risk_level": {"enum": ["low", "medium", "high", "critical"]},
     "workflow": {"enum": ["lightweight", "standard", "high-assurance"]},
     "task_type": {"type": "string", "minLength": 1},
@@ -30,6 +33,23 @@
     "ambiguity": {"type": "boolean"},
     "reasons": {"type": "array", "items": {"type": "string"}, "minItems": 1},
     "required_controls": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-    "requires_confirmation": {"type": "boolean"}
+    "requires_confirmation": {"type": "boolean"},
+    "signals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "level", "span", "text", "negated", "mentioned"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "category": {"type": "string", "minLength": 1},
+          "level": {"enum": ["low", "medium", "high", "critical"]},
+          "span": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2},
+          "text": {"type": "string"},
+          "negated": {"type": "boolean"},
+          "mentioned": {"type": "boolean"}
+        }
+      }
+    }
   }
 }

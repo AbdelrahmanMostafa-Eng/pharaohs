@@ -1,0 +1,18 @@
+## write a sql migration for production
+  selected: sql.write-sql-migration risk=low experimental score=5.4 metadata:migration,domain:sql,metadata:write
+  selected: sql.write-sql-function risk=low experimental score=4.4 domain:sql,metadata:write
+  selected: sql.write-sql-index risk=low experimental score=4.4 domain:sql,metadata:write
+## rotate the aws access keys
+  selected: accessibility.audit-document-accessibility risk=low experimental score=1.4 metadata:access
+  selected: accessibility.audit-mobile-accessibility risk=low experimental score=1.4 metadata:access
+  selected: accessibility.audit-web-accessibility risk=low experimental score=1.4 metadata:access
+## deploy to vercel production
+  selected: _core.safety-and-confirmation risk=critical stable score=6.1 keyword:deploy,metadata:production
+  selected: vercel.deploy-to-vercel risk=low experimental score=4.4 metadata:deploy,domain:vercel
+  selected: vercel.monitor-vercel-deployment risk=low experimental score=4.4 metadata:deploy,domain:vercel
+## fix a flaky test
+  selected: _core.verification-before-completion risk=low stable score=5.6 keyword:test
+  selected: software-engineering.systematic-debugging risk=low stable score=4.6 metadata:fix,metadata:flaky,metadata:test
+  selected: coding-and-programming.create-test-fixtures risk=low experimental score=2.4 metadata:fix,metadata:test
+## xyzzy plugh frobnicate
+  (no match)

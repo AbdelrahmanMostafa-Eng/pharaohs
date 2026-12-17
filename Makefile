@@ -19,7 +19,7 @@ index:
 	PYTHONPATH=. python3 -m aegisforge index .
 
 evaluate:
-	PYTHONPATH=. python3 -m aegisforge evaluate evaluation/scenarios.json --json
+	PYTHONPATH=. python3 -m aegisforge evaluate evaluation/scenarios.json evaluation/policy/dev.json evaluation/policy/probes.json --min-agreement 0.95 --max-under 0
 
 doctor:
 	PYTHONPATH=. python3 -m aegisforge doctor .

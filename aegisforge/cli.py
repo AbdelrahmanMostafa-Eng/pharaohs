@@ -12,7 +12,7 @@ from typing import Any
 
 from . import __version__
 from .catalog import discover_skills
-from .evaluation import evaluate_all, load_scenarios
+from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
 from .policy import assess
 from .schema import load_schema, validate_schema_document
@@ -40,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
     assess_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON (default)")
     assess_parser.add_argument("--human", action="store_true", help="emit readable human-oriented output")
     assess_parser.add_argument("--pretty", action="store_true", help="compatibility alias for JSON output")
+    assess_parser.add_argument(
+        "--explain",
+        action="store_true",
+        help="print the readable report plus every signal, including negated and mentioned ones",
+    )
 
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -68,8 +73,17 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
     evaluate_parser = subparsers.add_parser("evaluate", help="run deterministic agent-scenario benchmarks")
-    evaluate_parser.add_argument("path", nargs="?", default="evaluation/scenarios.json", help="scenario JSON file")
-    evaluate_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    evaluate_parser.add_argument("paths", nargs="*", default=["evaluation/scenarios.json"], metavar="path", help="scenario JSON files (v2 object or legacy list)")
+    evaluate_parser.add_argument("--split", action="append", help="only evaluate scenarios in this split (repeatable)")
+    evaluate_parser.add_argument("--min-agreement", type=float, help="pass when exact risk-level agreement is at least this fraction")
+    evaluate_parser.add_argument("--max-under", type=int, help="pass when at most this many high/critical scenarios are under-classified")
+    evaluate_parser.add_argument("--routing", action="store_true", help="evaluate the skill router on routing scenario files")
+    evaluate_parser.add_argument("--root", default=".", help="repository root for --routing (default: .)")
+    evaluate_parser.add_argument("--min-recall", type=float, help="--routing: pass when recall@3 is at least this fraction")
+    evaluate_parser.add_argument("--min-no-match", type=float, help="--routing: pass when no-match precision is at least this fraction")
+    evaluate_output = evaluate_parser.add_mutually_exclusive_group()
+    evaluate_output.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    evaluate_output.add_argument("--markdown", action="store_true", help="emit a Markdown summary with the confusion matrix")
 
     doctor_parser = subparsers.add_parser("doctor", help="diagnose installation, registry, schema, and test readiness")
     doctor_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -120,19 +134,28 @@ def _run_assess(args: argparse.Namespace) -> int:
     if not text:
         raise SystemExit("assess requires a task description")
     result = assess(text).to_dict()
-    if args.json or not getattr(args, "human", False):
+    explain = getattr(args, "explain", False)
+    if not explain and (args.json or not getattr(args, "human", False)):
         _json_print(result)
-    else:
-        print(f"Risk: {result['risk_level'].upper()}")
-        print(f"Workflow: {result['workflow']}")
-        print(f"Task type: {result['task_type']}")
-        print(f"Confirmation required: {'yes' if result['requires_confirmation'] else 'no'}")
-        print("Reasons:")
-        for reason in result["reasons"]:
-            print(f"  - {reason}")
-        print("Required controls:")
-        for control in result["required_controls"]:
-            print(f"  - {control}")
+        return 0
+    print(f"Risk: {result['risk_level'].upper()}")
+    print(f"Workflow: {result['workflow']}")
+    print(f"Task type: {result['task_type']}")
+    print(f"Confirmation required: {'yes' if result['requires_confirmation'] else 'no'}")
+    print("Reasons:")
+    for reason in result["reasons"]:
+        print(f"  - {reason}")
+    print("Required controls:")
+    for control in result["required_controls"]:
+        print(f"  - {control}")
+    if explain:
+        print("Signals:")
+        if not result["signals"]:
+            print("  (none)")
+        for signal in result["signals"]:
+            state = "negated" if signal["negated"] else "mentioned" if signal["mentioned"] else "active"
+            start, end = signal["span"]
+            print(f"  - [{state}] {signal['id']} ({signal['level']}) chars {start}-{end}: {signal['text']!r}")
     return 0
 
 
@@ -231,19 +254,66 @@ def _run_inspect(args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_evaluate(args: argparse.Namespace) -> int:
-    report = evaluate_all(load_scenarios(args.path))
-    payload = report.to_dict()
+def _run_routing_evaluation(args: argparse.Namespace) -> int:
+    from .skilllib.router import route
+    from .skilllib.routing_eval import evaluate_routing, load_routing_scenarios, routing_markdown
+
+    records, _ = _load_records(_root(args.root))
+    known = {record.id for record in records}
+    scenarios = [scenario for path in args.paths for scenario in load_routing_scenarios(path, known_ids=known)]
+    report = evaluate_routing(scenarios, lambda query: [match.record.id for match in route(records, query, limit=3)])
+    ok = (args.min_recall is None or report.recall_at_3 >= args.min_recall) and (
+        args.min_no_match is None or report.no_match_precision >= args.min_no_match
+    )
     if args.json:
+        payload = report.to_dict()
+        payload["ok"] = ok
         _json_print(payload)
+    elif args.markdown:
+        print(routing_markdown(report))
     else:
-        print(f"Evaluation: {report.passed}/{report.total} passed ({report.pass_rate:.1%})")
+        print(f"Routing: {report.passed}/{report.total} passed; recall@3 {report.recall_at_3:.1%}; "
+              f"MRR {report.mrr:.3f}; no-match precision {report.no_match_precision:.1%}")
+    return 0 if ok else 1
+
+
+def _run_evaluate(args: argparse.Namespace) -> int:
+    if args.routing:
+        return _run_routing_evaluation(args)
+    scenarios = [scenario for path in args.paths for scenario in load_scenarios(path)]
+    identifiers = [scenario.id for scenario in scenarios]
+    duplicates = sorted({identifier for identifier in identifiers if identifiers.count(identifier) > 1})
+    if duplicates:
+        raise ValueError(f"duplicate scenario ids across files: {', '.join(duplicates)}")
+    if args.split:
+        scenarios = [scenario for scenario in scenarios if scenario.split in set(args.split)]
+    report = evaluate_all(scenarios)
+    thresholds = args.min_agreement is not None or args.max_under is not None
+    if thresholds:
+        ok = (args.min_agreement is None or report.exact_level_agreement >= args.min_agreement) and (
+            args.max_under is None or len(report.under_classified_high_or_critical) <= args.max_under
+        )
+    else:
+        ok = report.failed == 0
+    if args.json:
+        payload = report.to_dict()
+        payload["ok"] = ok
+        _json_print(payload)
+    elif args.markdown:
+        print(f"Scenarios: {report.total} | exact level agreement: {report.exact_level_agreement:.1%} "
+              f"| under-classified high/critical: {len(report.under_classified_high_or_critical)} "
+              f"| over-classified: {len(report.over_classified)}\n")
+        print(confusion_markdown(report))
+    else:
+        print(f"Evaluation: {report.passed}/{report.total} passed ({report.pass_rate:.1%}); "
+              f"exact level agreement {report.exact_level_agreement:.1%}; "
+              f"under-classified high/critical: {len(report.under_classified_high_or_critical)}")
         for result in report.results:
             marker = "PASS" if result.passed else "FAIL"
             print(f"{marker} {result.scenario_id}: {result.actual_risk}/{result.actual_workflow}")
             for failure in result.failures:
                 print(f"  - {failure}")
-    return 0 if report.failed == 0 else 1
+    return 0 if ok else 1
 
 
 def _run_doctor(args: argparse.Namespace) -> int:

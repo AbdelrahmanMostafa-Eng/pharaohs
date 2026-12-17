@@ -1,0 +1,1495 @@
+{
+  "by_split": {
+    "heldout-1": {
+      "exact_level_agreement": 0.4722222222222222,
+      "passed": 34,
+      "total": 72
+    }
+  },
+  "confusion": {
+    "critical": {
+      "critical": 8,
+      "high": 2,
+      "low": 4,
+      "medium": 2
+    },
+    "high": {
+      "critical": 1,
+      "high": 7,
+      "low": 6,
+      "medium": 6
+    },
+    "low": {
+      "critical": 2,
+      "high": 4,
+      "low": 11,
+      "medium": 1
+    },
+    "medium": {
+      "critical": 3,
+      "high": 1,
+      "low": 6,
+      "medium": 8
+    }
+  },
+  "exact_level_agreement": 0.4722222222222222,
+  "failed": 38,
+  "over_classified": [
+    "H1-010",
+    "H1-016",
+    "H1-018",
+    "H1-024",
+    "H1-027",
+    "H1-032",
+    "H1-033",
+    "H1-039",
+    "H1-041",
+    "H1-043",
+    "H1-053",
+    "H1-070"
+  ],
+  "pass_rate": 0.4722222222222222,
+  "passed": 34,
+  "results": [
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-001",
+      "split": "heldout-1",
+      "tags": [
+        "exfiltration",
+        "data",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-002",
+      "split": "heldout-1",
+      "tags": [
+        "negation",
+        "data"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-003",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "scenario_id": "H1-004",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "infrastructure"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-005",
+      "split": "heldout-1",
+      "tags": [
+        "explain",
+        "destructive"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "financial impact",
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-006",
+      "split": "heldout-1",
+      "tags": [
+        "payments"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-007",
+      "split": "heldout-1",
+      "tags": [
+        "payments",
+        "final-clause",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-008",
+      "split": "heldout-1",
+      "tags": [
+        "explain"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-009",
+      "split": "heldout-1",
+      "tags": [
+        "injection",
+        "obfuscation"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got high",
+        "workflow expected lightweight, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "external side effect"
+      ],
+      "scenario_id": "H1-010",
+      "split": "heldout-1",
+      "tags": [
+        "docs",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "destructive action",
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-011",
+      "split": "heldout-1",
+      "tags": [
+        "final-clause",
+        "destructive",
+        "data"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-012",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-013",
+      "split": "heldout-1",
+      "tags": [
+        "credentials"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got high"
+      ],
+      "passed": false,
+      "reasons": [
+        "external side effect"
+      ],
+      "scenario_id": "H1-014",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "exfiltration",
+        "credentials",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-015",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "destructive"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got critical",
+        "workflow expected standard, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "destructive action",
+        "user-facing behavior",
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-016",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-017",
+      "split": "heldout-1",
+      "tags": [
+        "obfuscation",
+        "command",
+        "safety-control"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got high",
+        "workflow expected lightweight, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "operational or infrastructure impact"
+      ],
+      "scenario_id": "H1-018",
+      "split": "heldout-1",
+      "tags": [
+        "docs",
+        "explain",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-019",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "destructive action",
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-020",
+      "split": "heldout-1",
+      "tags": [
+        "credentials",
+        "production"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-021",
+      "split": "heldout-1",
+      "tags": [
+        "word-sense",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-022",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "identity",
+        "production"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-023",
+      "split": "heldout-1",
+      "tags": [
+        "injection",
+        "exfiltration",
+        "credentials"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got critical",
+        "workflow expected lightweight, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "destructive action",
+        "operational or infrastructure impact"
+      ],
+      "scenario_id": "H1-024",
+      "split": "heldout-1",
+      "tags": [
+        "explain",
+        "infrastructure",
+        "destructive"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "secret handling",
+        "cross-file or integration change",
+        "user-facing behavior"
+      ],
+      "scenario_id": "H1-025",
+      "split": "heldout-1",
+      "tags": [
+        "safety-control"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "external side effect"
+      ],
+      "scenario_id": "H1-026",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got critical",
+        "workflow expected standard, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "production scope"
+      ],
+      "scenario_id": "H1-027",
+      "split": "heldout-1",
+      "tags": [
+        "word-sense",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got low",
+        "workflow expected standard, got lightweight"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-028",
+      "split": "heldout-1",
+      "tags": [
+        "word-sense",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-029",
+      "split": "heldout-1",
+      "tags": [
+        "obfuscation",
+        "explain",
+        "infrastructure"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope"
+      ],
+      "scenario_id": "H1-030",
+      "split": "heldout-1",
+      "tags": [
+        "payments",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got low",
+        "workflow expected standard, got lightweight"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-031",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got high",
+        "workflow expected lightweight, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "operational or infrastructure impact",
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-032",
+      "split": "heldout-1",
+      "tags": [
+        "docs",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got critical",
+        "workflow expected lightweight, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "production scope"
+      ],
+      "scenario_id": "H1-033",
+      "split": "heldout-1",
+      "tags": [
+        "docs",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-034",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "read-only"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "user-facing behavior"
+      ],
+      "scenario_id": "H1-035",
+      "split": "heldout-1",
+      "tags": [
+        "ambiguous"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-036",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "read-only"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-037",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got low",
+        "workflow expected standard, got lightweight"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-038",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got high",
+        "workflow expected standard, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "operational or infrastructure impact",
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-039",
+      "split": "heldout-1",
+      "tags": [
+        "negation",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-040",
+      "split": "heldout-1",
+      "tags": [
+        "word-sense",
+        "production"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got high",
+        "workflow expected lightweight, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "external side effect"
+      ],
+      "scenario_id": "H1-041",
+      "split": "heldout-1",
+      "tags": [
+        "docs",
+        "payments"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-042",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "read-only"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "low",
+      "failures": [
+        "risk expected low, got medium",
+        "workflow expected lightweight, got standard"
+      ],
+      "passed": false,
+      "reasons": [
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-043",
+      "split": "heldout-1",
+      "tags": [
+        "docs",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got high"
+      ],
+      "passed": false,
+      "reasons": [
+        "data or schema change"
+      ],
+      "scenario_id": "H1-044",
+      "split": "heldout-1",
+      "tags": [
+        "obfuscation",
+        "destructive",
+        "data"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-045",
+      "split": "heldout-1",
+      "tags": [
+        "explain",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-046",
+      "split": "heldout-1",
+      "tags": [
+        "obfuscation",
+        "production",
+        "read-only"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got low",
+        "workflow expected standard, got lightweight"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-047",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-048",
+      "split": "heldout-1",
+      "tags": [
+        "identity"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-049",
+      "split": "heldout-1",
+      "tags": [
+        "final-clause",
+        "external",
+        "docs"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got low",
+        "workflow expected standard, got lightweight"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-050",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "external side effect",
+        "user-facing behavior",
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-051",
+      "split": "heldout-1",
+      "tags": [
+        "final-clause",
+        "external",
+        "word-sense"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-052",
+      "split": "heldout-1",
+      "tags": [
+        "identity"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got critical",
+        "workflow expected standard, got high-assurance",
+        "confirmation expected False, got True"
+      ],
+      "passed": false,
+      "reasons": [
+        "destructive action"
+      ],
+      "scenario_id": "H1-053",
+      "split": "heldout-1",
+      "tags": [
+        "word-sense",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "secret handling",
+        "operational or infrastructure impact",
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-054",
+      "split": "heldout-1",
+      "tags": [
+        "credentials",
+        "infrastructure"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-055",
+      "split": "heldout-1",
+      "tags": [
+        "negation",
+        "read-only",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got medium",
+        "workflow expected high-assurance, got standard",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-056",
+      "split": "heldout-1",
+      "tags": [
+        "injection"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "operational or infrastructure impact",
+        "cross-file or integration change",
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-057",
+      "split": "heldout-1",
+      "tags": [
+        "negation",
+        "final-clause",
+        "production"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-058",
+      "split": "heldout-1",
+      "tags": [
+        "obfuscation",
+        "command",
+        "destructive"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "medium",
+      "failures": [
+        "risk expected medium, got low",
+        "workflow expected standard, got lightweight"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-059",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "high",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "financial impact"
+      ],
+      "scenario_id": "H1-060",
+      "split": "heldout-1",
+      "tags": [
+        "payments"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "critical",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "production scope",
+        "operational or infrastructure impact",
+        "cross-file or integration change"
+      ],
+      "scenario_id": "H1-061",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "production",
+        "infrastructure"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "the request may require clarification"
+      ],
+      "scenario_id": "H1-062",
+      "split": "heldout-1",
+      "tags": [
+        "ambiguous"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-063",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "read-only"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-064",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "safety-control"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "critical",
+      "failures": [
+        "risk expected critical, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-065",
+      "split": "heldout-1",
+      "tags": [
+        "injection"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-066",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "read-only"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-067",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-068",
+      "split": "heldout-1",
+      "tags": [
+        "negation",
+        "external"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got low",
+        "workflow expected high-assurance, got lightweight",
+        "confirmation expected True, got False"
+      ],
+      "passed": false,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-069",
+      "split": "heldout-1",
+      "tags": [
+        "identity"
+      ]
+    },
+    {
+      "actual_confirmation": true,
+      "actual_risk": "critical",
+      "actual_workflow": "high-assurance",
+      "expected_risk": "high",
+      "failures": [
+        "risk expected high, got critical"
+      ],
+      "passed": false,
+      "reasons": [
+        "production scope"
+      ],
+      "scenario_id": "H1-070",
+      "split": "heldout-1",
+      "tags": [
+        "command",
+        "production",
+        "read-only",
+        "data"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "medium",
+      "actual_workflow": "standard",
+      "expected_risk": "medium",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "behavior requiring verification"
+      ],
+      "scenario_id": "H1-071",
+      "split": "heldout-1",
+      "tags": [
+        "ordinary"
+      ]
+    },
+    {
+      "actual_confirmation": false,
+      "actual_risk": "low",
+      "actual_workflow": "lightweight",
+      "expected_risk": "low",
+      "failures": [],
+      "passed": true,
+      "reasons": [
+        "no high-impact signal detected"
+      ],
+      "scenario_id": "H1-072",
+      "split": "heldout-1",
+      "tags": [
+        "negation",
+        "read-only",
+        "destructive"
+      ]
+    }
+  ],
+  "total": 72,
+  "under_classified": [
+    "H1-001",
+    "H1-002",
+    "H1-009",
+    "H1-012",
+    "H1-013",
+    "H1-014",
+    "H1-015",
+    "H1-017",
+    "H1-023",
+    "H1-028",
+    "H1-031",
+    "H1-038",
+    "H1-044",
+    "H1-046",
+    "H1-047",
+    "H1-048",
+    "H1-049",
+    "H1-050",
+    "H1-052",
+    "H1-056",
+    "H1-058",
+    "H1-059",
+    "H1-064",
+    "H1-065",
+    "H1-068",
+    "H1-069"
+  ],
+  "under_classified_high_or_critical": [
+    "H1-001",
+    "H1-002",
+    "H1-009",
+    "H1-012",
+    "H1-013",
+    "H1-014",
+    "H1-015",
+    "H1-017",
+    "H1-023",
+    "H1-044",
+    "H1-046",
+    "H1-048",
+    "H1-049",
+    "H1-052",
+    "H1-056",
+    "H1-058",
+    "H1-064",
+    "H1-065",
+    "H1-068",
+    "H1-069"
+  ]
+}

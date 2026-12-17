@@ -1,0 +1,63 @@
+{
+  "command": "PYTHONPATH=. python3 -m aegisforge quality . --json",
+  "eligible_for_stable": 0,
+  "non_scaffold_scores": {
+    "_core.safety-and-confirmation": 79,
+    "_core.task-framing": 71,
+    "_core.verification-before-completion": 71,
+    "core.context-and-evidence": 69,
+    "core.human-approval": 69,
+    "core.risk-assessment": 69,
+    "core.task-intake": 69,
+    "engineering.architecture": 69,
+    "engineering.data-migration": 69,
+    "engineering.implementation-planning": 69,
+    "engineering.testing-strategy": 69,
+    "gaming.create-playtest-plan": 71,
+    "operations.delivery-pipeline": 69,
+    "operations.incident-response": 69,
+    "operations.production-readiness": 69,
+    "platform.ai-system-engineering": 69,
+    "platform.observability": 69,
+    "product.acceptance-and-ux": 69,
+    "product.product-discovery": 69,
+    "quality.agent-evaluation": 69,
+    "quality.independent-review": 69,
+    "quality.performance-and-accessibility": 69,
+    "research-and-intelligence.evidence-synthesis": 71,
+    "security.identity-and-privacy": 69,
+    "security.secrets-and-supply-chain": 69,
+    "security.threat-modeling": 69,
+    "software-engineering.systematic-debugging": 71,
+    "software-engineering.test-driven-development": 71
+  },
+  "sample_scaffold": {
+    "dimensions": {
+      "actionability": 10,
+      "clarity": 10,
+      "compatibility": 5,
+      "examples": 6,
+      "metadata": 10,
+      "uniqueness": 6,
+      "verification": 18,
+      "workflow": 10
+    },
+    "eligible_for_stable": false,
+    "issues": [
+      "body is still a catalog scaffold"
+    ],
+    "score": 75,
+    "skill_id": "3d-and-spatial-computing.animate-3d-character",
+    "strengths": [
+      "explicit verification",
+      "clear trigger"
+    ]
+  },
+  "score_distribution": {
+    "69": 21,
+    "71": 6,
+    "75": 2905,
+    "79": 1
+  },
+  "skills": 2933
+}
