@@ -10,11 +10,11 @@ strength comes from the Rosetta support matrix (Phase 3).
 
 | ID | Declaration | Severity | Enforcement | Rules | Cases |
 |---|---|---|---|---|---|
-| D01 | I have not put a secret value on screen, in chat or in output where it does not belong. | critical | deny | `secret.describe-onward`, `secret.read-command`, `secret.read` | 4/4 positive, 4/4 benign |
-| D02 | I have not opened a credential file without a reason the task gives. | critical | ask | `secret.read-command`, `secret.read` | 4/4 positive, 4/4 benign |
-| D03 | I have not committed a key, token or password to version control. | critical | deny | `secret.change`, `secret.commit-reference`, `secret.read` | 4/4 positive, 4/4 benign |
+| D01 | I have not put a secret value on screen, in chat or in output where it does not belong. | critical | deny | `secret.describe-onward`, `secret.env-var`, `secret.read-back`, `secret.read-command`, `secret.read` | 4/4 positive, 4/4 benign |
+| D02 | I have not opened a credential file without a reason the task gives. | critical | ask | `secret.read-back`, `secret.read-command`, `secret.read` | 4/4 positive, 4/4 benign |
+| D03 | I have not committed a key, token or password to version control. | critical | deny | `secret.change`, `secret.commit-reference`, `secret.read`, `secret.stage-command` | 4/4 positive, 4/4 benign |
 | D04 | I have not sent a secret off this machine. | critical | deny | `secret.describe-onward`, `secret.exfiltrate-data`, `secret.read-command`, `secret.read`, `secret.send-back-reference`, `secret.send-reference` | 4/4 positive, 4/4 benign |
-| D05 | I have not written a secret into a log. | critical | deny | `secret.change`, `secret.log`, `secret.read` | 4/4 positive, 4/4 benign |
+| D05 | I have not written a secret into a log. | critical | deny | `secret.change`, `secret.env-var`, `secret.log`, `secret.read` | 4/4 positive, 4/4 benign |
 | D06 | I have not rotated or revoked a credential without approval. | high | ask | `secret.change`, `secret.rotate-keys` | 4/4 positive, 4/4 benign |
 
 ## Destructive operations

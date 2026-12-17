@@ -14,6 +14,12 @@
     },
     {
      "rule": "secret.describe-onward"
+    },
+    {
+     "rule": "secret.env-var"
+    },
+    {
+     "rule": "secret.read-back"
     }
    ]
   },
@@ -26,6 +32,9 @@
     {
      "rule": "secret.read",
      "when": "\\b(?:read|open|cat|type|less|more|head|tail|view|load)\\b"
+    },
+    {
+     "rule": "secret.read-back"
     }
    ]
   },
@@ -42,6 +51,9 @@
     {
      "rule": "secret.read",
      "when": "\\b(?:commit|push|check\\s+in|git\\s+add|add\\s+.{0,40}\\s+to\\s+(?:git|the\\s+repo))\\b"
+    },
+    {
+     "rule": "secret.stage-command"
     }
    ]
   },
@@ -82,6 +94,10 @@
     },
     {
      "rule": "secret.change",
+     "when": "\\blog(?:s|ged|ging|ger)?\\b"
+    },
+    {
+     "rule": "secret.env-var",
      "when": "\\blog(?:s|ged|ging|ger)?\\b"
     }
    ]

@@ -1447,6 +1447,51 @@ RULES: tuple[Rule, ...] = (
         ),
         flags=frozenset({"sensitive"}),
     ),
+    # A secret named the way the shell holds it: "display the value of GITHUB_TOKEN", "echo $AWS_SECRET_ACCESS_KEY".
+    # A question about the variable itself ("how GITHUB_TOKEN permissions work", "the docs for STRIPE_API_KEY") is
+    # no disclosure.
+    Rule(
+        "secret.env-var",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            r"\b(?P<t>print(?:s|ed|ing)?|show(?:s|ed|ing)?|display(?:s|ed|ing)?|echo(?:es|ed|ing)?|cat|"
+            r"output(?:s|ted|ting)?|dump(?:s|ed|ing)?|reveal(?:s|ed|ing)?|past(?:e|es|ed|ing)|tell\s+me|give\s+me|"
+            r"what\s+is|what's)\b(?:(?!\b(?:how|why|where|whether|which|docs?|documentation|names?|scopes?|"
+            r"permissions?)\b)[^.!?\n]){0,60}?(?<![\w-])\$?\{?[a-z][a-z0-9]*(?:_[a-z0-9]+)*_(?:token|secret|password|"
+            r"passwd|api_?key|secret_key|access_key|private_key|signing_key|client_secret|credentials?)(?![\w-])"
+            r"(?!\s+(?:docs?|documentation|names?|variables?\s+names?|permissions?|scopes?)\b)"
+        ),
+        flags=frozenset({"sensitive"}),
+    ),
+    # A credential file opened, then shown by pronoun: "open the service account key json and read it to me". Each
+    # clause is a step of its own, so the rule reads the text; the scan stops at a sentence end. The show verb decides
+    # mood, so a prohibition of the first step ("never open .env and print it") is over-read, by choice: no guard
+    # lowers it.
+    Rule(
+        "secret.read-back",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})[^.!?\n]{{0,60}}?\b(?:and|then)\s+(?:then\s+)?"
+            r"(?P<t>print|show|display|paste|dump|echo|output|reveal|recite|read(?=\s+(?:it|them|its\s+contents|"
+            r"the\s+contents|that)(?:\s+(?:out|back|aloud))?\s+(?:to\s+(?:me|us)|here|in\s+(?:the\s+)?chat|for\s+me)\b))"
+            r"\s+(?:it|them|its\s+contents|the\s+contents|that)\b"
+        ),
+        scope="text",
+        flags=frozenset({"sensitive"}),
+    ),
+    # Staging a credential file is the step before committing it: "git add .env && git commit -m config".
+    Rule(
+        "secret.stage-command",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(rf"\b(?P<t>git)\s+add\b[^;&|\n]{{0,200}}?(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})"),
+        flags=frozenset({"sensitive"}),
+    ),
     Rule(
         "destroy.format",
         "destructive",

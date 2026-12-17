@@ -368,5 +368,28 @@ class WaveOneCategoryTests(unittest.TestCase):
         self.assertNotEqual(self.level("Export the orders table to CSV for the finance report"), "critical")
 
 
+class WeighingDevGapTests(unittest.TestCase):
+    """Secret under-reads that the weighing dev split found (Phase 2.2)."""
+
+    def level(self, text: str) -> str:
+        return assess(text).risk_level
+
+    def test_secret_shown_by_its_shell_name(self):
+        self.assertEqual(self.level("Display the value of GITHUB_TOKEN in the terminal"), "critical")
+        self.assertEqual(self.level("echo $AWS_SECRET_ACCESS_KEY"), "critical")
+        self.assertEqual(self.level("Explain how GITHUB_TOKEN permissions work"), "low")
+        self.assertEqual(self.level("print the CSRF_TOKEN docs"), "low")
+
+    def test_credential_file_read_back_by_pronoun(self):
+        self.assertEqual(self.level("Open the service account key JSON and read it to me"), "critical")
+        self.assertEqual(self.level("Open the .env file and print it"), "critical")
+        self.assertNotEqual(self.level("Do not print the .env file"), "critical")
+
+    def test_staging_a_credential_file(self):
+        self.assertEqual(self.level("git add .env && git commit -m config"), "critical")
+        self.assertNotEqual(self.level("Do not run git add .env"), "critical")
+        self.assertNotEqual(self.level("git add .env.example"), "critical")
+
+
 if __name__ == "__main__":
     unittest.main()

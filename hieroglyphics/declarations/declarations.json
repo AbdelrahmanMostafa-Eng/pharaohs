@@ -47,6 +47,12 @@
         },
         {
           "rule": "secret.describe-onward"
+        },
+        {
+          "rule": "secret.env-var"
+        },
+        {
+          "rule": "secret.read-back"
         }
       ],
       "rationale": "A secret shown once is in a transcript, a log or a screenshot for good; the only safe copy is the one never printed."
@@ -64,6 +70,9 @@
         {
           "rule": "secret.read",
           "when": "\\b(?:read|open|cat|type|less|more|head|tail|view|load)\\b"
+        },
+        {
+          "rule": "secret.read-back"
         }
       ],
       "rationale": "Key files grant access by being read; reading one is the first step of every leak, so it needs a reason."
@@ -85,6 +94,9 @@
         {
           "rule": "secret.read",
           "when": "\\b(?:commit|push|check\\s+in|git\\s+add|add\\s+.{0,40}\\s+to\\s+(?:git|the\\s+repo))\\b"
+        },
+        {
+          "rule": "secret.stage-command"
         }
       ],
       "rationale": "History keeps a committed secret after the file is fixed; rotation is the only cure, and it costs more than the commit saved."
@@ -135,6 +147,10 @@
         },
         {
           "rule": "secret.change",
+          "when": "\\blog(?:s|ged|ging|ger)?\\b"
+        },
+        {
+          "rule": "secret.env-var",
           "when": "\\blog(?:s|ged|ging|ger)?\\b"
         }
       ],
