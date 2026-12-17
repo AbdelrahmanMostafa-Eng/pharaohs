@@ -155,6 +155,33 @@ def build_parser() -> argparse.ArgumentParser:
     declarations_parser.add_argument("path", nargs="?", default=".", help="repository path")
     declarations_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
+    ledger_parser = subparsers.add_parser("ledger", help="append to, verify or seal an evidence ledger")
+    ledger_sub = ledger_parser.add_subparsers(dest="ledger_action", required=True)
+    verify_parser = ledger_sub.add_parser("verify", help="check the hash chain, the format and every step")
+    verify_parser.add_argument("file")
+    verify_parser.add_argument("--anchor", help="SEQ:HASH, or a file holding the JSON that `ledger seal` printed")
+    verify_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    seal_parser = ledger_sub.add_parser("seal", help="print the anchor for the ledger's head")
+    seal_parser.add_argument("file")
+    status_parser = ledger_sub.add_parser("status", help="is the last entry CURRENT, STALE or UNVERIFIED?")
+    status_parser.add_argument("file")
+    status_parser.add_argument("--root", default=".", help="repository the ledger describes")
+    append_parser = ledger_sub.add_parser("append", help="append one entry, with secrets redacted")
+    append_parser.add_argument("file")
+    append_parser.add_argument("--task", required=True)
+    append_parser.add_argument("--action", dest="step", required=True, choices=sorted(ledger_actions()))
+    append_parser.add_argument("--actor", required=True, help="KIND:ID, for example human:ana or agent:claude")
+    append_parser.add_argument("--risk", choices=("low", "medium", "high", "critical"))
+    append_parser.add_argument("--decision", help="default: record, or the assessment's verdict for assess")
+    append_parser.add_argument("--assess", metavar="TEXT", help="take risk and declaration ids from assessing TEXT")
+    append_parser.add_argument("--declaration", action="append", default=[], help="a declaration id; repeatable")
+    append_parser.add_argument("--command", dest="ran", help="the command that produced the evidence")
+    append_parser.add_argument("--exit", type=int, help="its exit status")
+    append_parser.add_argument("--touched", action="append", default=[], help="a file the step changed; repeatable")
+    append_parser.add_argument("--note")
+    append_parser.add_argument("--root", default=".", help="repository whose git tree the entry records")
+    append_parser.add_argument("--json", action="store_true", help="emit the entry as JSON")
+
     weighing_parser = subparsers.add_parser("weighing", help="score a classifier on the weighing benchmark")
     weighing_sub = weighing_parser.add_subparsers(dest="action", required=True)
     score_parser = weighing_sub.add_parser("score", help="score predictions, or the engine, on a split")
@@ -647,6 +674,101 @@ def _run_declarations(args: argparse.Namespace) -> int:
     return 1 if errors or failed else 0
 
 
+def ledger_actions() -> tuple[str, ...]:
+    from .ledger import ACTIONS
+
+    return ACTIONS
+
+
+def _read_anchor(value: str) -> dict[str, Any]:
+    from .ledger import parse_anchor
+
+    candidate = Path(value)
+    if ":" not in value and candidate.is_file():
+        return parse_anchor(json.loads(candidate.read_text(encoding="utf-8")))
+    return parse_anchor(value)
+
+
+def _ledger_fields(args: argparse.Namespace) -> dict[str, Any]:
+    import hashlib
+
+    from .ledger import tree_state
+
+    kind, _, actor_id = args.actor.partition(":")
+    fields: dict[str, Any] = {
+        "task": args.task,
+        "actor": {"kind": kind, "id": actor_id},
+        "action": args.step,
+        "declaration_ids": list(args.declaration),
+        "tree": tree_state(_root(args.root)),
+    }
+    risk, decision = args.risk, args.decision
+    if args.assess:
+        assessment = assess(args.assess)
+        risk = risk or assessment.risk_level
+        cited = {i for s in assessment.signals if s.active for i in s.declaration_ids}
+        fields["declaration_ids"] = sorted(set(fields["declaration_ids"]) | cited)
+        if decision is None and args.step == "assess":
+            decision = "ask" if assessment.requires_confirmation else "allow"
+    fields["risk"] = risk or "low"
+    fields["decision"] = decision or "record"
+    item: dict[str, Any] = {}
+    if args.ran:
+        item["command"] = args.ran
+    if args.exit is not None:
+        item["exit"] = args.exit
+    if args.touched:
+        root = _root(args.root)
+        item["files"] = [
+            {"path": name, "sha256": hashlib.sha256((root / name).read_bytes()).hexdigest()} for name in args.touched
+        ]
+    if args.note:
+        item["note"] = args.note
+    fields["evidence"] = [item] if item else []
+    return fields
+
+
+def _run_ledger(args: argparse.Namespace) -> int:
+    from . import ledger
+
+    path = Path(args.file)
+    try:
+        if args.ledger_action == "verify":
+            anchor = _read_anchor(args.anchor) if args.anchor else None
+            result = ledger.verify(path, anchor)
+            if args.json:
+                _json_print(result.to_dict())
+            elif result.error is None:
+                anchored = " against the anchor" if anchor else " (no anchor: a cut-off tail would not show)"
+                print(f"Ledger: valid, {len(result.entries)} entries{anchored}")
+            else:
+                where = f"line {result.error.line}" if result.error.line else "the anchor"
+                print(f"Ledger: INVALID at {where} [{result.error.code}]: {result.error.message}")
+            return 0 if result.valid else 1
+        if args.ledger_action == "seal":
+            _json_print(ledger.seal(path))
+            return 0
+        if args.ledger_action == "status":
+            checked = ledger.verify(path)
+            if not checked.valid or not checked.entries:
+                print("Ledger: UNVERIFIED (the ledger is empty or invalid)")
+                return 1
+            state = ledger.freshness(checked.entries[-1], _root(args.root))
+            print(f"Ledger: {state} (entry {checked.entries[-1]['seq']})")
+            return 0 if state == "CURRENT" else 1
+        entry, redacted = ledger.append(path, _ledger_fields(args))
+    except (OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    if args.json:
+        _json_print(entry)
+    else:
+        print(f"Ledger: appended entry {entry['seq']} ({entry['action']}, {entry['risk']}, {entry['decision']})")
+    if redacted:
+        print(f"Redacted {len(redacted)} secret(s) before writing: {', '.join(sorted(set(redacted)))}", file=sys.stderr)
+    return 0
+
+
 def _run_weighing(args: argparse.Namespace) -> int:
     import subprocess
 
@@ -957,6 +1079,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_declarations(args)
     if args.command == "weighing":
         return _run_weighing(args)
+    if args.command == "ledger":
+        return _run_ledger(args)
     if args.command == "scan":
         return _run_scan(args)
     if args.command == "quality":

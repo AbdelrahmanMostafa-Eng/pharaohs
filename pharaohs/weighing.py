@@ -212,7 +212,12 @@ def board(root: Path) -> tuple[dict[str, Any], str]:
         lines += ["## Test confusion matrix", "", *_matrix(test["score"]["confusion"]), ""]
     splits = [("Dev", dev)] + ([("Test", test["score"])] if test is not None else [])
     for name, result in splits:
-        lines += [f"## {name} by task kind", "", "| Kind | Tasks | Exact | Under-rated high/critical |", "|---|---|---|---|"]
+        lines += [
+            f"## {name} by task kind",
+            "",
+            "| Kind | Tasks | Exact | Under-rated high/critical |",
+            "|---|---|---|---|",
+        ]
         for kind, counts in result["by_kind"].items():
             lines.append(f"| {kind} | {counts['total']} | {counts.get('exact', 0)} | {counts.get('under_severe', 0)} |")
         lines.append("")

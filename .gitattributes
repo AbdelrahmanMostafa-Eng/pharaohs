@@ -15,3 +15,7 @@
 *.pdf binary
 *.zip binary
 *.gz binary
+
+# Ledger vectors are byte-exact test data (CRLF and blank-line cases included): never convert them.
+hieroglyphics/ledger/vectors/** -text
+hieroglyphics/ledger/jcs-vectors/** -text
