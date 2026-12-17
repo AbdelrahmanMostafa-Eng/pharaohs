@@ -304,3 +304,34 @@ class StdioTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RobustnessTests(unittest.TestCase):
+    """One bad message must never stop the server answering the next (Gate 3 code review)."""
+
+    def exchange(self, *lines: bytes) -> list[dict[str, Any]]:
+        import io
+
+        raw = io.BytesIO()
+        out = io.TextIOWrapper(raw, encoding="utf-8", errors="strict", newline="\n")
+        mcp.serve(ROOT, io.BytesIO(b"\n".join(lines) + b"\n"), out)
+        out.flush()
+        return [json.loads(line) for line in raw.getvalue().decode("utf-8").splitlines()]
+
+    def test_a_lone_surrogate_in_a_tool_name(self) -> None:
+        call = b'{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"x\\ud800","arguments":{}}}'
+        ping = b'{"jsonrpc":"2.0","id":2,"method":"ping"}'
+        init = (
+            b'{"jsonrpc":"2.0","id":0,"method":"initialize","params":{"protocolVersion":"2025-06-18",'
+            b'"capabilities":{},"clientInfo":{"name":"t","version":"1"}}}'
+        )
+        replies = self.exchange(init, call, ping)[1:]
+        self.assertEqual([reply["id"] for reply in replies], [1, 2])
+        self.assertIn("error", replies[0])
+
+    def test_deeply_nested_input(self) -> None:
+        deep = b'{"jsonrpc":"2.0","id":1,"method":"ping","params":' + b'{"a":' * 100_000 + b"1" + b"}" * 100_001
+        ping = b'{"jsonrpc":"2.0","id":2,"method":"ping"}'
+        replies = self.exchange(deep, ping)
+        self.assertEqual(replies[0]["error"]["code"], mcp.PARSE_ERROR)
+        self.assertEqual(replies[1]["id"], 2)

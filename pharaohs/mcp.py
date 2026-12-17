@@ -331,11 +331,17 @@ def serve(
             continue
         try:
             message = json.loads(line.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError):
+        except (UnicodeDecodeError, ValueError, RecursionError):
             response: dict[str, Any] | None = _error(None, PARSE_ERROR, "Parse error")
         else:
-            response = server.handle(message)
+            try:
+                response = server.handle(message)
+            except Exception:  # one bad message must not stop the server answering the next
+                ident = message.get("id") if isinstance(message, dict) else None
+                ident = ident if isinstance(ident, (str, int)) and not isinstance(ident, bool) else None
+                response = _error(ident, INTERNAL_ERROR, "Internal error")
         if response is not None:
-            writer.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n")
+            # ASCII escapes keep a lone surrogate echoed from the request from failing the UTF-8 write.
+            writer.write(json.dumps(response, ensure_ascii=True, separators=(",", ":")) + "\n")
             writer.flush()
     return 0
