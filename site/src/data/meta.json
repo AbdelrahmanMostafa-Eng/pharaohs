@@ -1,0 +1,5 @@
+{
+  "name": "pharaohs",
+  "version": "1.0.0rc1",
+  "python": ">=3.11"
+}

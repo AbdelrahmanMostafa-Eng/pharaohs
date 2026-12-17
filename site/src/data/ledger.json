@@ -1,0 +1,430 @@
+{
+  "sample": "{\"format\": \"pharaohs.ledger/v1\", \"seq\": 0, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"agent\", \"id\": \"claude\"}, \"action\": \"assess\", \"risk\": \"high\", \"decision\": \"ask\", \"declaration_ids\": [\"D19\"], \"evidence\": [{\"note\": \"assessed by pharaohs\"}], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"hash\": \"0b17f597cfd382901fb2ea50831de76cc4d0129afe1aa0147aa35c65690119a8\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 1, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"agent\", \"id\": \"claude\"}, \"action\": \"plan\", \"risk\": \"high\", \"decision\": \"record\", \"declaration_ids\": [], \"evidence\": [], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"0b17f597cfd382901fb2ea50831de76cc4d0129afe1aa0147aa35c65690119a8\", \"hash\": \"2052dfa8573baa2f829082e3378540ea4d267f5cc8aef6be6699fc44b8852213\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 2, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"human\", \"id\": \"ana\"}, \"action\": \"authorize\", \"risk\": \"high\", \"decision\": \"allow\", \"declaration_ids\": [], \"evidence\": [], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"2052dfa8573baa2f829082e3378540ea4d267f5cc8aef6be6699fc44b8852213\", \"hash\": \"83271e60854905d281b81b812624d59627779a0f0a32c045073452d14ff57b37\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 3, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"agent\", \"id\": \"claude\"}, \"action\": \"execute\", \"risk\": \"high\", \"decision\": \"record\", \"declaration_ids\": [], \"evidence\": [{\"command\": \"pytest -q\", \"exit\": 0, \"files\": [{\"path\": \"src/app.py\", \"sha256\": \"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\"}]}], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"83271e60854905d281b81b812624d59627779a0f0a32c045073452d14ff57b37\", \"hash\": \"f74fc56f0d7b7aa90e868e99ead727be8d5f1e2a71c8422eadd081a52cd4e09d\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 4, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"tool\", \"id\": \"ci\"}, \"action\": \"verify\", \"risk\": \"high\", \"decision\": \"record\", \"declaration_ids\": [], \"evidence\": [{\"command\": \"make check\", \"exit\": 0}], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"f74fc56f0d7b7aa90e868e99ead727be8d5f1e2a71c8422eadd081a52cd4e09d\", \"hash\": \"d90be7267d63309fe822b7324247df1332a5103b5fd49c5341a304036f8b14f3\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 5, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"human\", \"id\": \"ana\"}, \"action\": \"approve\", \"risk\": \"high\", \"decision\": \"allow\", \"declaration_ids\": [], \"evidence\": [], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"d90be7267d63309fe822b7324247df1332a5103b5fd49c5341a304036f8b14f3\", \"hash\": \"9b688974c501c1f258b723f24f529973486532b2392db9c4539e4023ec225b69\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 6, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"human\", \"id\": \"ana\"}, \"action\": \"release\", \"risk\": \"critical\", \"decision\": \"allow\", \"declaration_ids\": [\"D19\", \"D20\"], \"evidence\": [], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"9b688974c501c1f258b723f24f529973486532b2392db9c4539e4023ec225b69\", \"hash\": \"2bf93b7074d47561403462dad639e92bea1a534f2608b3f551e05df4ee817004\"}\n{\"format\": \"pharaohs.ledger/v1\", \"seq\": 7, \"time\": \"2026-12-17T10:00:00Z\", \"task\": \"T-1\", \"actor\": {\"kind\": \"agent\", \"id\": \"claude\"}, \"action\": \"note\", \"risk\": \"high\", \"decision\": \"record\", \"declaration_ids\": [], \"evidence\": [{\"note\": \"café ✓ — 漢字 😀 \\\"q\\\" \\\\ \\t\\n\"}], \"tree\": {\"hash\": \"4b825dc642cb6eb9a060e54bf8d69288fbee4904\", \"dirty\": false}, \"prev_hash\": \"2bf93b7074d47561403462dad639e92bea1a534f2608b3f551e05df4ee817004\", \"hash\": \"5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b\"}\n",
+  "vectors": [
+    {
+      "name": "valid",
+      "about": "A full lifecycle: assess, plan, authorize, execute, verify, approve, release, note.",
+      "file": "valid.jsonl",
+      "anchor": {
+        "seq": 7,
+        "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+      },
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "valid-crlf",
+      "about": "The same ledger with Windows line endings.",
+      "file": "valid-crlf.jsonl",
+      "anchor": {
+        "seq": 7,
+        "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+      },
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "empty",
+      "about": "No entries.",
+      "file": "empty.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "edited",
+      "about": "Line 3 names another approver; its hash was not recomputed.",
+      "file": "edited.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "hash",
+        "line": 3
+      }
+    },
+    {
+      "name": "edited-rehashed",
+      "about": "Line 4's exit status changed and its hash was recomputed; line 5 still links the old one.",
+      "file": "edited-rehashed.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "link",
+        "line": 5
+      }
+    },
+    {
+      "name": "reordered",
+      "about": "Lines 4 and 5 swapped.",
+      "file": "reordered.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "seq",
+        "line": 4
+      }
+    },
+    {
+      "name": "reordered-renumbered",
+      "about": "Lines 4 and 5 swapped and renumbered.",
+      "file": "reordered-renumbered.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "link",
+        "line": 4
+      }
+    },
+    {
+      "name": "truncated",
+      "about": "The last two lines removed; the anchor names the original head.",
+      "file": "truncated.jsonl",
+      "anchor": {
+        "seq": 7,
+        "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+      },
+      "expect": {
+        "valid": false,
+        "code": "anchor",
+        "line": null
+      }
+    },
+    {
+      "name": "truncated-unanchored",
+      "about": "The last two lines removed and no anchor given: a hash chain alone cannot see this.",
+      "file": "truncated-unanchored.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "inserted",
+      "about": "A well-formed entry inserted after line 3.",
+      "file": "inserted.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "seq",
+        "line": 5
+      }
+    },
+    {
+      "name": "rechained",
+      "about": "An entry inserted and every later hash recomputed; only the anchor exposes it.",
+      "file": "rechained.jsonl",
+      "anchor": {
+        "seq": 7,
+        "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+      },
+      "expect": {
+        "valid": false,
+        "code": "anchor",
+        "line": 8
+      }
+    },
+    {
+      "name": "deleted",
+      "about": "Line 4 removed.",
+      "file": "deleted.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "seq",
+        "line": 4
+      }
+    },
+    {
+      "name": "broken-link",
+      "about": "Line 5 points at a previous hash that does not exist.",
+      "file": "broken-link.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "link",
+        "line": 5
+      }
+    },
+    {
+      "name": "not-json",
+      "about": "Line 2 is not JSON.",
+      "file": "not-json.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "parse",
+        "line": 2
+      }
+    },
+    {
+      "name": "duplicate-key",
+      "about": "Line 2 has two risk members.",
+      "file": "duplicate-key.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "parse",
+        "line": 2
+      }
+    },
+    {
+      "name": "lone-surrogate",
+      "about": "Line 8 holds an unpaired UTF-16 surrogate.",
+      "file": "lone-surrogate.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "parse",
+        "line": 8
+      }
+    },
+    {
+      "name": "blank-line",
+      "about": "An empty line between entries.",
+      "file": "blank-line.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "parse",
+        "line": 3
+      }
+    },
+    {
+      "name": "not-an-object",
+      "about": "Line 1 is a JSON array.",
+      "file": "not-an-object.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 1
+      }
+    },
+    {
+      "name": "extra-field",
+      "about": "Line 2 has a member the format does not define.",
+      "file": "extra-field.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 2
+      }
+    },
+    {
+      "name": "bad-declaration-id",
+      "about": "Line 1 cites D1 instead of D01.",
+      "file": "bad-declaration-id.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 1
+      }
+    },
+    {
+      "name": "unsorted-declarations",
+      "about": "Line 1's declaration ids are out of order.",
+      "file": "unsorted-declarations.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 1
+      }
+    },
+    {
+      "name": "unsafe-integer",
+      "about": "Line 4's exit status is beyond 2^53.",
+      "file": "unsafe-integer.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 4
+      }
+    },
+    {
+      "name": "bad-time",
+      "about": "Line 1's time is not UTC RFC 3339.",
+      "file": "bad-time.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 1
+      }
+    },
+    {
+      "name": "bad-decision",
+      "about": "An execute step that claims to allow.",
+      "file": "bad-decision.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 4
+      }
+    },
+    {
+      "name": "integral-float",
+      "about": "Line 2 writes seq as 1.0, which is the number 1 in JSON.",
+      "file": "integral-float.jsonl",
+      "anchor": {
+        "seq": 7,
+        "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+      },
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "bom",
+      "about": "The valid ledger with one leading byte order mark, which readers ignore.",
+      "file": "bom.jsonl",
+      "anchor": {
+        "seq": 7,
+        "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+      },
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "two-boms",
+      "about": "Two leading byte order marks: readers ignore only the first, so line 1 starts with U+FEFF.",
+      "file": "two-boms.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "parse",
+        "line": 1
+      }
+    },
+    {
+      "name": "non-ascii-digits",
+      "about": "Line 1's time uses Arabic-Indic digits; only ASCII digits are allowed.",
+      "file": "non-ascii-digits.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 1
+      }
+    },
+    {
+      "name": "too-deep",
+      "about": "Line 1 nests 66 levels; more than 64 is a parse problem.",
+      "file": "too-deep.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "parse",
+        "line": 1
+      }
+    },
+    {
+      "name": "huge-integer",
+      "about": "Line 1's seq has 5,000 digits: outside the double range, so not an integer.",
+      "file": "huge-integer.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "schema",
+        "line": 1
+      }
+    },
+    {
+      "name": "skipped-authorization",
+      "about": "Execute straight after plan.",
+      "file": "skipped-authorization.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "transition",
+        "line": 3
+      }
+    },
+    {
+      "name": "agent-approves",
+      "about": "An agent approves.",
+      "file": "agent-approves.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "actor",
+        "line": 6
+      }
+    },
+    {
+      "name": "self-verified",
+      "about": "The executor verifies its own work.",
+      "file": "self-verified.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "actor",
+        "line": 5
+      }
+    },
+    {
+      "name": "released-twice",
+      "about": "A second release of a released task.",
+      "file": "released-twice.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "transition",
+        "line": 8
+      }
+    },
+    {
+      "name": "denied-then-allowed",
+      "about": "A refused authorization, then a granted one.",
+      "file": "denied-then-allowed.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    },
+    {
+      "name": "run-after-denial",
+      "about": "Execution after a refused authorization.",
+      "file": "run-after-denial.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": false,
+        "code": "transition",
+        "line": 4
+      }
+    },
+    {
+      "name": "two-tasks",
+      "about": "Two tasks interleaved; each follows its own steps.",
+      "file": "two-tasks.jsonl",
+      "anchor": null,
+      "expect": {
+        "valid": true,
+        "code": null,
+        "line": null
+      }
+    }
+  ]
+}

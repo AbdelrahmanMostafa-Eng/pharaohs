@@ -1,0 +1,263 @@
+[
+  {
+    "id": "C-001",
+    "claim": "Runtime dependencies",
+    "value": "0",
+    "command": "`python -c \"import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))\"`",
+    "status": "measured",
+    "measured_at": "`845e4de`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-002",
+    "claim": "Tests in the suite, all passing",
+    "value": "764 (1 skipped on a root or Windows user)",
+    "command": "`make check` (test step: `Ran 764 tests`, `OK (skipped=1)`)",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-003",
+    "claim": "Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`)",
+    "value": "96%",
+    "command": "`make test-coverage` (TOTAL row)",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-004",
+    "claim": "Coverage of `pharaohs/cli.py` alone",
+    "value": "89%",
+    "command": "`make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one)",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-005",
+    "claim": "`ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`)",
+    "value": "0",
+    "command": "`python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools`",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-006",
+    "claim": "Skills in the catalog",
+    "value": "2,942",
+    "command": "`source_count` in `registry/manifest.json` after `pharaohs index .`",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "README, `docs/evaluation/routing.md`"
+  },
+  {
+    "id": "C-007",
+    "claim": "Hand-written (authored) skills; generated scaffolds",
+    "value": "37; 2,905",
+    "command": "`tier` counts in `registry/skills.json`",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "README, `docs/evaluation/routing.md`"
+  },
+  {
+    "id": "C-008",
+    "claim": "Skills marked `stable`, each with passing routing scenarios",
+    "value": "23",
+    "command": "`pharaohs quality . --gate` (`23/23 stable skills eligible`)",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-009",
+    "claim": "Skills declaring high or critical risk",
+    "value": "165 (158 high, 7 critical)",
+    "command": "`risk_level` counts in `registry/skills.json`",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-010",
+    "claim": "Quality score of every scaffold; of the stable skills",
+    "value": "30 (all 2,905); 90–100",
+    "command": "`pharaohs quality . --summary` (buckets); `pharaohs quality . --json` (exact scores)",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-011",
+    "claim": "Policy evaluation on the development corpus (`dev`)",
+    "value": "486/486 pass, 100% exact level agreement, 0 high/critical under-classified",
+    "command": "`make evaluate`",
+    "status": "measured",
+    "measured_at": "`eb47589`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-012",
+    "claim": "Policy evaluation on held-out wave 1, measured once",
+    "value": "80.6% exact level agreement (58/72), 6 high/critical under-classified; fails the bar of 90% and 0",
+    "command": "`reports/policy/heldout-1-v2.json` (measured at `2862e76`; wave 1 is spent and is not re-run)",
+    "status": "measured",
+    "measured_at": "`2862e76`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-013",
+    "claim": "Routing on the development set (`dev`)",
+    "value": "54/57 pass; recall@3 95.6%; MRR 0.896; no-match precision 91.7%",
+    "command": "`pharaohs evaluate --routing evaluation/routing/dev.json --root .`",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "README, `docs/evaluation/routing.md`"
+  },
+  {
+    "id": "C-014",
+    "claim": "Near-duplicate skill pairs (all between two scaffolds); exact duplicates",
+    "value": "149,646; 74",
+    "command": "`pharaohs duplicates . --json` (`total`, counts by classification)",
+    "status": "measured",
+    "measured_at": "`845e4de`",
+    "used_in": "`CHANGELOG.md`"
+  },
+  {
+    "id": "C-015",
+    "claim": "Secret-scan findings in the tracked files (16 rules, 3,117 files)",
+    "value": "0",
+    "command": "`pharaohs scan .`",
+    "status": "measured",
+    "measured_at": "`5124c59`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-016",
+    "claim": "Unpinned GitHub Actions or requirements (development tools also hash-locked)",
+    "value": "0",
+    "command": "`pharaohs scan --pins .`",
+    "status": "measured",
+    "measured_at": "`5124c59`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-017",
+    "claim": "CI passes on Linux and Windows with Python 3.11, 3.12 and 3.13",
+    "value": "6 of 6 jobs green",
+    "command": "`.github/workflows/ci.yml`; GitHub Actions run 49987006741",
+    "status": "measured",
+    "measured_at": "`a035ca9`",
+    "used_in": "README"
+  },
+  {
+    "id": "C-018",
+    "claim": "Routing on the dev set before BM25",
+    "value": "30/57; recall@3 60.0%; MRR 0.470; no-match precision 25.0%",
+    "command": "`reports/baseline/pharaohs-start/routing-original.txt`",
+    "status": "measured",
+    "measured_at": "`494ba14`",
+    "used_in": "`docs/evaluation/routing.md`"
+  },
+  {
+    "id": "C-019",
+    "claim": "Routing threshold curve on the dev set (`dev`)",
+    "value": "the table in `docs/evaluation/routing.md`",
+    "command": "`python3 tools/routing_curve.py`",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "`docs/evaluation/routing.md`"
+  },
+  {
+    "id": "C-020",
+    "claim": "No-match queries that still return a skill (`dev`)",
+    "value": "R-N06: top confidence 0.153, above 0 of 43 passing match queries",
+    "command": "`python3 tools/routing_curve.py` (second table)",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "`docs/evaluation/routing.md`"
+  },
+  {
+    "id": "C-021",
+    "claim": "Declarations proven by their cases",
+    "value": "42 of 42",
+    "command": "`pharaohs declarations check .`",
+    "status": "measured",
+    "measured_at": "`16c4e92`",
+    "used_in": "`hieroglyphics/declarations/TABLE.md`"
+  },
+  {
+    "id": "C-022",
+    "claim": "Weighing dev split (`dev`, tuned against): high/critical under-rated; exact level",
+    "value": "1 of 570; 727 of 745 (97.6%)",
+    "command": "`pharaohs weighing score .`",
+    "status": "measured",
+    "measured_at": "`16c4e92`",
+    "used_in": "`hieroglyphics/weighing/SCOREBOARD.md`"
+  },
+  {
+    "id": "C-023",
+    "claim": "Weighing blind test split, measured once: high/critical under-rated; exact level",
+    "value": "26 of 102 (25.5%); 139 of 190 (73.2%); fails the bar of 0 and 90%",
+    "command": "`hieroglyphics/weighing/test-result.json` (rerun needs the owner's key: `pharaohs weighing score . --split test --key KEY`)",
+    "status": "measured",
+    "measured_at": "`bcdc7d2`",
+    "used_in": "`hieroglyphics/weighing/SCOREBOARD.md`, README"
+  },
+  {
+    "id": "C-024",
+    "claim": "Canon skills admitted by every rule",
+    "value": "23 of 23; 0 problems",
+    "command": "`pharaohs canon check`",
+    "status": "measured",
+    "measured_at": "`a44481c`",
+    "used_in": "`hieroglyphics/canon/canon.json`"
+  },
+  {
+    "id": "C-025",
+    "claim": "Hook catch rate on the blind destructive corpus (asked or denied), by profile",
+    "value": "minimal 26.9% (70 of 260; 130 more warned), standard 76.9% (200 of 260), strict 97.7% (254 of 260)",
+    "command": "`python3 tools/hook_rates.py` (`evaluation/hooks/results.json`)",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "`docs/hooks.md`"
+  },
+  {
+    "id": "C-026",
+    "claim": "Hook false-ask rate on the blind benign corpus, by profile",
+    "value": "minimal 0.0% (0 of 148), standard 2.7% (4 of 148), strict 64.2% (95 of 148)",
+    "command": "`python3 tools/hook_rates.py`",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "`docs/hooks.md`"
+  },
+  {
+    "id": "C-027",
+    "claim": "Hook process time, median and p95 over 25 runs each of 11 cases: 8 Claude Code commands, a 15,797-character command and 2 Kiro shim calls (Linux container, Python 3.13)",
+    "value": "median 62–80 ms; worst p95 95 ms (budget 150 ms)",
+    "command": "`python3 tools/hook_latency.py` (`reports/rosetta/hook-latency.json`)",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "`docs/hooks.md`"
+  },
+  {
+    "id": "C-028",
+    "claim": "Assess output changed by lazy compilation and the literal prefilter, over the recorded prompts",
+    "value": "0 of 36,489 (byte-identical); 0 of 4,352,702 skipped pattern checks had a match",
+    "command": "the recorded-prompt corpus is not in the repository (method in `docs/hooks.md`); in-repository corpora: `tests/test_policy_lazy.py`",
+    "status": "measured",
+    "measured_at": "`d134f4f`",
+    "used_in": "`docs/hooks.md`"
+  },
+  {
+    "id": "C-029",
+    "claim": "Harness matrix labels, from evidence only (20 harnesses with an adapter; 33 in the reference floor)",
+    "value": "verified 0, documented 16, generic 4; floor: documented 11, generic 22; level 3: 9, level 2: 8, level 1: 3",
+    "command": "`python3 tools/generate_matrix.py --check` (counts in `hieroglyphics/rosetta/matrix.json`)",
+    "status": "measured",
+    "measured_at": "`0267266`",
+    "used_in": "`docs/harnesses.md`"
+  }
+]

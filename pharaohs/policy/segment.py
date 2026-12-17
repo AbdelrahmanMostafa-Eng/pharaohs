@@ -9,7 +9,8 @@ import bisect
 import re
 from dataclasses import dataclass, field
 
-from pharaohs.policy.lexicon import (
+from ._lazy import compile as _compile
+from .lexicon import (
     CARD_DATA,
     CHECK_IN,
     NETWORK_AUDIENCE,
@@ -18,8 +19,6 @@ from pharaohs.policy.lexicon import (
     PERSONAL_DATA,
     REQUESTER_ALONE,
 )
-
-from ._lazy import compile as _compile
 
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (

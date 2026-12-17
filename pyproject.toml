@@ -53,7 +53,7 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py311"
 line-length = 120
-extend-exclude = ["site", "evaluation", "skills", "registry", "reports"]
+extend-exclude = ["site/api/_engine", "site/node_modules", "evaluation", "skills", "registry", "reports"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RUF", "ISC", "EXE"]
