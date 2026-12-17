@@ -277,11 +277,19 @@ def build_parser() -> argparse.ArgumentParser:
             verb_parser.add_argument(
                 "--hooks", action="store_true", help="also create the harness's own hook file, where it has one"
             )
+            verb_parser.add_argument(
+                "--mcp", action="store_true", help="also register the MCP server, where the harness has its own file"
+            )
     hook_config_parser = subparsers.add_parser(
         "hook-config", help="print a harness's pre-tool hook registration, for files Pharaohs does not write"
     )
     hook_config_parser.add_argument("--agent", required=True, choices=sorted(_hook_agents()))
     hook_config_parser.add_argument("--python", default="python3", help="the interpreter the hook runs (python3)")
+    mcp_config_parser = subparsers.add_parser(
+        "mcp-config", help="print a harness's MCP server registration, for files Pharaohs does not write"
+    )
+    mcp_config_parser.add_argument("--agent", required=True, choices=sorted(_mcp_agents()))
+    mcp_config_parser.add_argument("--python", default="python3", help="the interpreter the server runs (python3)")
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
@@ -673,6 +681,23 @@ def _run_hook_config(args: argparse.Namespace) -> int:
     return 0
 
 
+def _mcp_agents() -> list[str]:
+    from .adapters import mcp_files
+
+    return list(mcp_files.CONFIGS)
+
+
+def _run_mcp_config(args: argparse.Namespace) -> int:
+    from .adapters import mcp_files
+
+    files = [
+        {"path": item.path, "scope": item.scope, "content": item.text}
+        for item in mcp_files.configs(args.agent, args.python)
+    ]
+    print(json.dumps({"agent": args.agent, "files": files}, indent=2))
+    return 0
+
+
 def _run_plugin(args: argparse.Namespace) -> int:
     from .adapters import claude_code
 
@@ -697,11 +722,12 @@ def _run_install(args: argparse.Namespace) -> int:
         return 2
     try:
         if args.command == "install":
-            result = adapter.install(_root(args.root), project, hooks=args.hooks)
+            result = adapter.install(_root(args.root), project, hooks=args.hooks, mcp=args.mcp)
             print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
             hook_paths = {item.path for item in adapter.render_hooks()}
+            mcp_paths = {item.path for item in adapter.render_mcp()}
             for path in result.skipped:
-                verb = "hook-config" if path in hook_paths else "export"
+                verb = "hook-config" if path in hook_paths else "mcp-config" if path in mcp_paths else "export"
                 print(
                     f"  left alone (not written by Pharaohs): {_printable(path)}; "
                     f"`{NAME} {verb} --agent {args.agent}` writes it for you to merge by hand"
@@ -1292,6 +1318,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_plugin(args)
     if args.command == "hook-config":
         return _run_hook_config(args)
+    if args.command == "mcp-config":
+        return _run_mcp_config(args)
     if args.command == "hook":
         from .hooks import main as hook_main
 

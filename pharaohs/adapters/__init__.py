@@ -23,7 +23,7 @@ from typing import Any
 from .. import rules
 from ..schema import load_schema, validate_payload
 from ..skilllib.frontmatter import read_skill_file
-from . import hook_files
+from . import hook_files, mcp_files
 
 RESOURCES = Path(__file__).resolve().parent.parent / "resources"
 DATA = RESOURCES / "rosetta" / "capabilities.json"
@@ -166,9 +166,20 @@ class Adapter:
             "config_dir": environ.get(variable) if variable else None,
         }
 
-    def render(self, root: Path, *, hooks: bool = False) -> list[RenderedFile]:
-        """The files this harness gets, from the canon and rules in ``root``; with ``hooks``, its hook files too."""
-        return self.render_rules(root) + self.render_skills(root) + (self.render_hooks() if hooks else [])
+    def render(self, root: Path, *, hooks: bool = False, mcp: bool = False) -> list[RenderedFile]:
+        """The files this harness gets, from the canon and rules in ``root``; optionally its hook and MCP files."""
+        extra = (self.render_hooks() if hooks else []) + (self.render_mcp() if mcp else [])
+        return self.render_rules(root) + self.render_skills(root) + extra
+
+    def render_mcp(self, python: str = mcp_files.DEFAULT_PYTHON) -> list[RenderedFile]:
+        """The MCP registration, where the harness reads it from a file of its own; never a settings file."""
+        if self.id not in mcp_files.CONFIGS:
+            return []
+        return [
+            RenderedFile(item.path, item.text.encode("utf-8"), optional=True)
+            for item in mcp_files.configs(self.id, python)
+            if item.scope == "file"
+        ]
 
     def render_hooks(self, python: str = hook_files.DEFAULT_PYTHON) -> list[RenderedFile]:
         """Hook files the harness reads for hooks alone; never a settings file another tool owns."""
@@ -229,12 +240,12 @@ class Adapter:
                     owned[entry["path"]] = entry["sha256"]
         return owned
 
-    def install(self, root: Path, project: Path, *, hooks: bool = False) -> InstallResult:
+    def install(self, root: Path, project: Path, *, hooks: bool = False, mcp: bool = False) -> InstallResult:
         """Write the rendered files into ``project``. Checks everything before writing anything."""
         record_path = self._record_path(project)
         if record_path.exists():
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
-        files = self.render(root, hooks=hooks)
+        files = self.render(root, hooks=hooks, mcp=mcp)
         others = self._others(project)
         to_write: list[tuple[RenderedFile, Path]] = []
         shared: list[RenderedFile] = []
