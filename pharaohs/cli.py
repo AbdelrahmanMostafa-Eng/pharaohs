@@ -12,7 +12,7 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Never
 
 from . import __version__
 from ._identity import NAME
@@ -53,8 +53,23 @@ def _int_at_least(minimum: int) -> Callable[[str], int]:
 _positive_int = _int_at_least(1)
 
 
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> Never:
+        import difflib
+        import re
+
+        unknown = re.search(r"invalid choice: '([^']+)'", message)
+        if unknown:
+            for item in self._actions:
+                if isinstance(item, argparse._SubParsersAction):
+                    near = difflib.get_close_matches(unknown[1], sorted(item.choices), n=1)
+                    if near:
+                        message += f". Did you mean {near[0]!r}?"
+        super().error(message)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog=NAME,
         description="Risk-aware workflow assessment and searchable skill operations for software agents.",
     )
@@ -83,6 +98,18 @@ def build_parser() -> argparse.ArgumentParser:
     audit_parser.add_argument("path")
     audit_parser.add_argument("--allowlist", help="justified JSON exceptions")
     audit_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+
+    for name, description in (
+        ("init", "initialize local project policy"),
+        ("selftest", "run fast offline checks"),
+        ("completions", "generate shell completion definitions"),
+    ):
+        utility = subparsers.add_parser(name, help=description)
+        utility.add_argument("--json", action="store_true", help="emit versioned JSON")
+        if name == "init":
+            utility.add_argument("--root", default=".", help="existing project directory")
+        if name == "completions":
+            utility.add_argument("shell", choices=("powershell", "bash", "zsh"))
 
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -158,6 +185,7 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
     index_parser = subparsers.add_parser("index", help="write generated registry indexes")
+    index_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
     index_parser.add_argument("path", nargs="?", default=".", help="repository path")
 
     evidence_parser = subparsers.add_parser("evidence", help="validate a structured evidence ledger")
@@ -208,10 +236,12 @@ def build_parser() -> argparse.ArgumentParser:
             )
             p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
+    export_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
     export_parser.add_argument("--agent", required=True, choices=("claude-code", "cursor", "codex", "generic"))
     export_parser.add_argument("--root", default=".")
     export_parser.add_argument("--output", required=True)
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
+    create_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
     create_parser.add_argument("--name")
@@ -625,7 +655,10 @@ def _run_index(args: argparse.Namespace) -> int:
         print("cannot index repository with validation errors", file=sys.stderr)
         return 1
     output = write_registry(root, records)
-    print(f"Wrote {len(records)} skills to {output}")
+    if args.json:
+        _json_print({"schema_version": 1, "count": len(records), "path": str(output)})
+    else:
+        print(f"Wrote {len(records)} skills to {output}")
     return 0
 
 
@@ -774,7 +807,10 @@ def _run_export(args: argparse.Namespace) -> int:
         encoding="utf-8",
         newline="\n",
     )
-    print(f"Exported {len(records)} skills for {args.agent} to {output}")
+    if args.json:
+        _json_print({"schema_version": 1, "agent": args.agent, "count": len(records), "output": str(output)})
+    else:
+        print(f"Exported {len(records)} skills for {args.agent} to {output}")
     return 0
 
 
@@ -811,7 +847,10 @@ def _run_create_skill(args: argparse.Namespace) -> int:
         encoding="utf-8",
         newline="\n",
     )
-    print(path)
+    if getattr(args, "json", False):
+        _json_print({"schema_version": 1, "path": str(path)})
+    else:
+        print(path)
     return 0
 
 
@@ -885,6 +924,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> int:
+    if args.command in {"init", "selftest", "completions"}:
+        from .cli_tools import run as run_utility
+
+        try:
+            return run_utility(args, build_parser())
+        except (OSError, ValueError) as exc:
+            print(f"{args.command}: {_printable(str(exc))}", file=sys.stderr)
+            return 1
     if args.command == "audit-skill":
         from .skill_audit import audit
 

@@ -96,6 +96,12 @@ def resolve_pack(name: str, root: Path) -> dict[str, Any]:
         builtins = builtin_packs()
         if name in builtins:
             return validate_pack(builtins[name])
+        if not (root / name).exists():
+            import difflib
+
+            choices = difflib.get_close_matches(name, sorted(builtins), n=1)
+            suggestion = f" Did you mean {choices[0]!r}?" if choices else ""
+            raise ValueError(f"unknown pack {name!r}.{suggestion}")
     return load_pack(root / local_path(name))
 
 

@@ -74,3 +74,28 @@ Run pharaohs audit-skill PATH with an optional justified allowlist. The scanner 
 - `schemas/skill-audit.schema.json`
 - `tests/fixtures/skill-audit/corpus.json`
 - `tests/test_skill_audit.py`
+
+## D. CLI contracts and setup
+
+Init, selftest and completions are available offline. The cold-start tests exercise three platform settings. PowerShell, Bash and zsh accepted their generated syntax on Windows. Real macOS and Linux runs remain unverified. The full suite and scorer passed.
+
+- `docs/changes/codex-premium-v1.md`
+- `docs/decisions/codex-cli-contract.md`
+- `docs/reference/exit-codes.md`
+- `pharaohs/cli.py`
+- `pharaohs/cli_tools.py`
+- `pharaohs/project_policy.py`
+- `pharaohs/resources/schemas/completions.schema.json`
+- `pharaohs/resources/schemas/create-skill-output.schema.json`
+- `pharaohs/resources/schemas/export-output.schema.json`
+- `pharaohs/resources/schemas/index-output.schema.json`
+- `pharaohs/resources/schemas/init.schema.json`
+- `pharaohs/resources/schemas/selftest.schema.json`
+- `reports/codex-premium/track-d.json`
+- `schemas/completions.schema.json`
+- `schemas/create-skill-output.schema.json`
+- `schemas/export-output.schema.json`
+- `schemas/index-output.schema.json`
+- `schemas/init.schema.json`
+- `schemas/selftest.schema.json`
+- `tests/test_premium_cli.py`

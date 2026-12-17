@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/init.schema.json",
+  "title": "init",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "created"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "created": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

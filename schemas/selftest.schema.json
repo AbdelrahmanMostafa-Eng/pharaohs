@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/selftest.schema.json",
+  "title": "selftest",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "ok",
+    "checks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "checks": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}
