@@ -97,8 +97,13 @@ class SubjectTests(unittest.TestCase):
     def test_tools_without_a_subject(self) -> None:
         self.assertIsNone(hooks.subject("Grep", {"pattern": "x"}))
         self.assertIsNone(hooks.subject("TodoWrite", {"todos": []}))
-        self.assertIsNone(hooks.subject("Bash", {"command": 3}))
-        self.assertIsNone(hooks.subject("Bash", "not an object"))
+
+    def test_a_judged_tool_without_its_argument_is_unreadable(self) -> None:
+        # Before Gate 3 these returned None, which let the call through.
+        for tool, payload in (("Bash", {"command": 3}), ("Read", {}), ("Write", "a.py")):
+            with self.assertRaises(hooks.Unreadable):
+                hooks.subject(tool, payload)
+        self.assertEqual(hooks.subject("Bash", "rm -rf ~"), "rm -rf ~")
 
 
 class ClaudeCodeTests(unittest.TestCase):

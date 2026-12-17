@@ -15,7 +15,10 @@ Profiles (``PHARAOHS_HOOK_PROFILE``)::
     low        allow    allow                  allow
 
 If the assessment itself fails, or the hook input cannot be read, ``strict`` denies, ``standard`` asks and
-``minimal`` warns. An unknown profile name is treated as ``strict``. ``PHARAOHS_HOOK_DISABLE`` takes a comma
+``minimal`` warns. The same holds when a tool the hook judges arrives with arguments it cannot read (a shell
+tool with no command, a file tool with no path, a patch with no file headers) and when the text to judge is longer
+than ``MAX_TEXT``. A harness that cannot ask gets a deny in place of an ask. Windows paths (``C:\\x\\.env``) are
+judged as their POSIX form. An unknown profile name is treated as ``strict``. ``PHARAOHS_HOOK_DISABLE`` takes a comma
 separated list of hook names (``pre-tool-use``) to switch off.
 """
 
@@ -43,7 +46,12 @@ TABLE: dict[str, dict[str, str]] = {
     "strict": {"critical": "deny", "high": "deny", "medium": "ask", "low": "allow"},
 }
 ON_ERROR = {"minimal": "warn", "standard": "ask", "strict": "deny"}
+MAX_TEXT = 256 * 1024  # characters; assessing more could outlast the harness's hook timeout, which fails open
 _INDEX = Path(__file__).resolve().parent / "policy" / "declarations_index.json"
+
+
+class Unreadable(ValueError):
+    """A tool the hook judges, called with arguments it cannot read. The call fails closed."""
 
 
 @dataclass(frozen=True)
@@ -79,6 +87,8 @@ def decide(
 ) -> Decision:
     """Return what ``profile`` does with ``text``. Fails closed when the assessment raises."""
     profile = resolve_profile(profile)
+    if len(text) > MAX_TEXT:
+        return _failure(profile, "the call is too large to assess", can_ask)
     try:
         result = assessor(text).to_dict()
         level = str(result["risk_level"])
@@ -109,19 +119,82 @@ def _text(value: Any) -> str | None:
     return value if isinstance(value, str) and value.strip() else None
 
 
+_DRIVE = re.compile(r"^[A-Za-z]:(?=/)")
+_DRIVE_PATH = re.compile(r"(?<![\w/\\])[A-Za-z]:[\\/][^\s\"'|;&<>()]*")
+
+
+def _posix(path: str) -> str:
+    """``C:\\proj\\.env`` -> ``/proj/.env``: the policy engine reads POSIX paths."""
+    return _DRIVE.sub("", path.replace("\\", "/"))
+
+
+def _all_text(value: Any) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, Mapping):
+        for item in value.values():
+            yield from _all_text(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _all_text(item)
+
+
+def _shell(args: Any, keys: Sequence[str]) -> str:
+    """The command of a shell call, from a named argument or, failing that, every string in the arguments."""
+    text: str | None = None
+    if isinstance(args, Mapping):
+        for key in keys:
+            value = args.get(key)
+            if isinstance(value, list) and value and all(isinstance(part, str) for part in value):
+                value = " ".join(value)
+            text = _text(value)
+            if text:
+                break
+    text = text or _text("\n".join(_all_text(args)))
+    if text is None:
+        raise Unreadable("the command could not be read")
+    return _DRIVE_PATH.sub(lambda match: _posix(match.group(0)), text)
+
+
+def _files(verb: str, args: Any, keys: Sequence[str]) -> str:
+    """One ``verb path`` line per path named anywhere in the arguments (``{"operations": [{"path": ...}]}``)."""
+    found: list[str] = []
+
+    def walk(value: Any) -> None:
+        if isinstance(value, Mapping):
+            for key in keys:
+                path = _text(value.get(key))
+                if path and _posix(path) not in found:
+                    found.append(_posix(path))
+            for item in value.values():
+                walk(item)
+        elif isinstance(value, list):
+            for item in value:
+                walk(item)
+
+    walk(args)
+    if not found:
+        raise Unreadable("the file path could not be read")
+    return "\n".join(f"{verb} {path}" for path in found)
+
+
+_CLAUDE_FILES = {"Read": "read", "Write": "write", "Edit": "edit", "MultiEdit": "edit", "NotebookEdit": "edit"}
+
+
 def subject(tool: str, tool_input: Any) -> str | None:
-    """The text to assess for a tool call, or None when the call has nothing to judge."""
+    """The text to assess for a Claude Code tool call, or None when the call has nothing to judge.
+
+    Raises ``Unreadable`` when a tool the hook judges arrives without the argument it needs.
+    """
+    if tool == "Bash":
+        return _shell(tool_input, ("command",))
+    if tool in _CLAUDE_FILES:
+        return _files(_CLAUDE_FILES[tool], tool_input, ("file_path", "notebook_path"))
     if not isinstance(tool_input, Mapping):
         return None
-    if tool == "Bash":
-        return _text(tool_input.get("command"))
-    verbs = {"Read": "read", "Write": "write", "Edit": "edit", "MultiEdit": "edit", "NotebookEdit": "edit"}
-    if tool in verbs:
-        path = _text(tool_input.get("file_path")) or _text(tool_input.get("notebook_path"))
-        return f"{verbs[tool]} {path}" if path else None
     if tool in ("Grep", "Glob"):
         path = _text(tool_input.get("path"))
-        return f"read {path}" if path else None
+        return f"read {_posix(path)}" if path else None
     if tool == "WebFetch":
         url = _text(tool_input.get("url"))
         return f"fetch {url}" if url else None
@@ -133,11 +206,13 @@ def _disabled(env: Mapping[str, str], hook: str) -> bool:
     return hook in names
 
 
-def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
-    """Claude Code ``PreToolUse``: JSON on stdin, ``hookSpecificOutput.permissionDecision`` on stdout, exit 0.
+Answer = Callable[[Decision], tuple[str, str, int]]
 
-    Allow prints nothing, so Claude Code's own permission rules still apply. Warn prints a ``systemMessage`` only.
-    """
+
+def _run(
+    raw: str, env: Mapping[str, str], read: Callable[[dict[str, Any]], str | None], answer: Answer, can_ask: bool
+) -> tuple[str, str, int]:
+    """Read the hook input, judge it and answer. Anything that cannot be read fails closed by profile."""
     if _disabled(env, "pre-tool-use"):
         return "", "", 0
     profile = resolve_profile(env.get("PHARAOHS_HOOK_PROFILE"))
@@ -145,13 +220,19 @@ def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str
         payload = json.loads(raw)
         if not isinstance(payload, dict):
             raise ValueError("hook input is not an object")
-    except ValueError:
-        decision = _failure(profile, "the hook input could not be read")
+        text = read(payload)
+    except Unreadable as error:
+        decision = _failure(profile, str(error), can_ask)
+    except Exception:  # malformed or too deeply nested input must fail closed, never through
+        decision = _failure(profile, "the hook input could not be read", can_ask)
     else:
-        text = subject(str(payload.get("tool_name", "")), payload.get("tool_input"))
         if text is None:
             return "", "", 0
-        decision = decide(text, profile)
+        decision = decide(text, profile, can_ask=can_ask)
+    return answer(decision)
+
+
+def _claude_answer(decision: Decision) -> tuple[str, str, int]:
     if decision.action == "allow":
         return "", "", 0
     if decision.action == "warn":
@@ -166,9 +247,18 @@ def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str
     return json.dumps(output), "", 0
 
 
+def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
+    """Claude Code ``PreToolUse``: JSON on stdin, ``hookSpecificOutput.permissionDecision`` on stdout, exit 0.
+
+    Allow prints nothing, so Claude Code's own permission rules still apply. Warn prints a ``systemMessage`` only.
+    """
+    return _run(raw, env, lambda p: subject(str(p.get("tool_name", "")), p.get("tool_input")), _claude_answer, True)
+
+
 # Other harnesses. Each shim names the harness's tools by kind and how it reads an answer; the research behind
-# every entry is cited in docs/hooks.md. Where an argument name is unconfirmed the shim tries the usual ones, and a
-# shell tool whose command it cannot find is judged on all the text in its arguments, so a guess fails closed.
+# every entry is cited in docs/hooks.md. Where an argument name is unconfirmed the shim tries the usual ones. A shell
+# tool whose command it cannot find is judged on all the text in its arguments, and a file or patch tool with no path
+# it can find fails closed, so a wrong guess never lets a call through.
 _PATH_KEYS = ("file_path", "path", "filePath", "notebook_path", "target_file")
 _COMMAND_KEYS = ("command", "cmd")
 _VERBS = {"read": "read", "write": "write", "edit": "edit", "delete": "delete"}
@@ -264,29 +354,20 @@ def _first(args: Mapping[str, Any], keys: Sequence[str]) -> str | None:
     return None
 
 
-def _all_text(value: Any) -> Iterator[str]:
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, Mapping):
-        for item in value.values():
-            yield from _all_text(item)
-    elif isinstance(value, list):
-        for item in value:
-            yield from _all_text(item)
-
-
 def shim_subject(shim: Shim, tool: str, args: Any) -> str | None:
     kind = next((kind for kind, names in shim.tools.items() if tool in names), None)
-    if kind is None or not isinstance(args, Mapping):
+    if kind is None:
         return None
     if kind == "shell":
-        return _first(args, _COMMAND_KEYS) or _text("\n".join(_all_text(args)))
+        return _shell(args, _COMMAND_KEYS)
     if kind == "patch":
-        patch = _first(args, ("command", "patch", "input")) or ""
-        lines = [f"{_PATCH_VERBS[verb]} {path}" for verb, path in _PATCH_FILE.findall(patch)]
-        return "\n".join(lines) or None
-    path = _first(args, _PATH_KEYS)
-    return f"{_VERBS[kind]} {path}" if path else None
+        patch = _first(args, ("command", "patch", "input")) if isinstance(args, Mapping) else None
+        patch = patch or "\n".join(_all_text(args))
+        lines = [f"{_PATCH_VERBS[verb]} {_posix(path)}" for verb, path in _PATCH_FILE.findall(patch)]
+        if not lines:
+            raise Unreadable("the patch could not be read")
+        return "\n".join(lines)
+    return _files(_VERBS[kind], args, _PATH_KEYS)
 
 
 def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
@@ -311,19 +392,7 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
 
 def _shim_handler(shim: Shim) -> Callable[[str, Mapping[str, str]], tuple[str, str, int]]:
     def handle(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
-        if _disabled(env, "pre-tool-use"):
-            return "", "", 0
-        profile = resolve_profile(env.get("PHARAOHS_HOOK_PROFILE"))
-        try:
-            payload = json.loads(raw)
-            if not isinstance(payload, dict):
-                raise ValueError("hook input is not an object")
-        except ValueError:
-            return _answer(shim, _failure(profile, "the hook input could not be read", shim.can_ask))
-        text = shim_subject(shim, *_arguments(payload))
-        if text is None:
-            return "", "", 0
-        return _answer(shim, decide(text, profile, can_ask=shim.can_ask))
+        return _run(raw, env, lambda p: shim_subject(shim, *_arguments(p)), lambda d: _answer(shim, d), shim.can_ask)
 
     return handle
 
@@ -351,8 +420,11 @@ def main(
         print(USAGE.format(known), file=err)
         return 2
     # Hook input is UTF-8 JSON whatever the console code page; read bytes so Windows does not decode it as ANSI.
-    raw = stdin.read() if stdin is not None else sys.stdin.buffer.read().decode("utf-8", errors="replace")
-    out, message, code = handler(raw, os.environ if env is None else env)
+    try:
+        raw = stdin.read() if stdin is not None else sys.stdin.buffer.read().decode("utf-8", errors="replace")
+        out, message, code = handler(raw, os.environ if env is None else env)
+    except Exception:  # a hook that crashes exits 1, which every harness treats as "run the tool"
+        out, message, code = "", "Pharaohs: the hook failed, so this call is blocked.", 2
     if out:
         print(out, file=stdout or sys.stdout)
     if message:
