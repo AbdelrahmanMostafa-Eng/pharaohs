@@ -78,6 +78,17 @@ class SurveyTests(unittest.TestCase):
         self.assertTrue(report["hooks"][0]["overlap"])
         self.assertEqual([c["name"] for c in doctor.checks(report) if not c["ok"]], ["pharaohs-hooks"])
 
+    def test_files_that_install_hooks_writes_are_found_once_each(self) -> None:
+        from pharaohs.adapters import hook_files
+
+        for agent in ("codex", "copilot", "goose", "windsurf", "kiro"):
+            for item in hook_files.configs(agent):
+                write(self.project / item.path, json.dumps(item.data))
+        found = {entry["agent"]: entry for entry in doctor.survey(self.project)["hooks"]}
+        self.assertEqual(sorted(found), ["codex", "copilot", "goose", "kiro", "windsurf"])
+        for agent, entry in found.items():
+            self.assertFalse(entry["overlap"], agent)  # Copilot's bash and powershell keys are one hook
+
     def test_other_hooks_and_unreadable_files_are_ignored(self) -> None:
         write(self.project / ".claude/settings.json", settings({"type": "command", "command": "npm run lint"}))
         write(self.project / ".codex/hooks.json", "{broken")

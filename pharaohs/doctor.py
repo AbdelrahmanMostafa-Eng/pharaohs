@@ -34,19 +34,11 @@ HOOK_FILES: dict[str, tuple[str, ...]] = {
     "qwen-code": (".qwen/settings.json",),
     "copilot": (".github/hooks/*.json",),
     "cursor": (".cursor/hooks.json",),
+    "goose": (".agents/plugins/*/hooks/hooks.json",),
+    "windsurf": (".devin/hooks.v1.json", ".devin/config.json", ".devin/config.local.json", ".windsurf/hooks.json"),
     "kiro": (".kiro/hooks/*.json",),
 }
-
-
-def _strings(value: Any, key: str = "") -> Iterator[tuple[str, str]]:
-    if isinstance(value, Mapping):
-        for name, item in value.items():
-            yield from _strings(item, str(name))
-    elif isinstance(value, list):
-        for item in value:
-            yield from _strings(item, key)
-    elif isinstance(value, str):
-        yield key, value
+_COMMAND_KEYS = ("command", "bash", "powershell")
 
 
 def _pharaohs_hooks(path: Path) -> int | None:
@@ -55,7 +47,19 @@ def _pharaohs_hooks(path: Path) -> int | None:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError):
         return None
-    return sum(1 for key, text in _strings(data) if key in {"command", "bash", "powershell"} and "pharaohs" in text)
+    return sum(1 for entry in _objects(data) if any("pharaohs" in str(entry.get(key, "")) for key in _COMMAND_KEYS))
+
+
+def _objects(value: Any) -> Iterator[Mapping[str, Any]]:
+    """Every JSON object in ``value`` that names a command: one hook, however many shells it gives a command for."""
+    if isinstance(value, Mapping):
+        if any(isinstance(value.get(key), str) for key in _COMMAND_KEYS):
+            yield value
+        for item in value.values():
+            yield from _objects(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _objects(item)
 
 
 def survey(project: Path, adapters: Mapping[str, Adapter] | None = None) -> dict[str, Any]:

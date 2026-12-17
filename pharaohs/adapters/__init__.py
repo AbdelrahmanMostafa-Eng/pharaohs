@@ -23,6 +23,7 @@ from typing import Any
 from .. import rules
 from ..schema import load_schema, validate_payload
 from ..skilllib.frontmatter import read_skill_file
+from . import hook_files
 
 RESOURCES = Path(__file__).resolve().parent.parent / "resources"
 DATA = RESOURCES / "rosetta" / "capabilities.json"
@@ -165,9 +166,19 @@ class Adapter:
             "config_dir": environ.get(variable) if variable else None,
         }
 
-    def render(self, root: Path) -> list[RenderedFile]:
-        """The files this harness gets, from the canon and rules in ``root``. Subclasses extend this."""
-        return self.render_rules(root) + self.render_skills(root)
+    def render(self, root: Path, *, hooks: bool = False) -> list[RenderedFile]:
+        """The files this harness gets, from the canon and rules in ``root``; with ``hooks``, its hook files too."""
+        return self.render_rules(root) + self.render_skills(root) + (self.render_hooks() if hooks else [])
+
+    def render_hooks(self, python: str = hook_files.DEFAULT_PYTHON) -> list[RenderedFile]:
+        """Hook files the harness reads for hooks alone; never a settings file another tool owns."""
+        if self.id not in hook_files.CONFIGS:
+            return []
+        return [
+            RenderedFile(item.path, (json.dumps(item.data, indent=2) + "\n").encode("utf-8"), optional=True)
+            for item in hook_files.configs(self.id, python)
+            if item.scope == "file"
+        ]
 
     def render_rules(self, root: Path) -> list[RenderedFile]:
         """The rules text in the harness's rules file; Claude Code's ``CLAUDE.md`` imports ``AGENTS.md``."""
@@ -218,12 +229,12 @@ class Adapter:
                     owned[entry["path"]] = entry["sha256"]
         return owned
 
-    def install(self, root: Path, project: Path) -> InstallResult:
+    def install(self, root: Path, project: Path, *, hooks: bool = False) -> InstallResult:
         """Write the rendered files into ``project``. Checks everything before writing anything."""
         record_path = self._record_path(project)
         if record_path.exists():
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
-        files = self.render(root)
+        files = self.render(root, hooks=hooks)
         others = self._others(project)
         to_write: list[tuple[RenderedFile, Path]] = []
         shared: list[RenderedFile] = []

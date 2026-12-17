@@ -1,0 +1,115 @@
+"""Hook registrations for harnesses other than Claude Code (whose hooks ship in its plugin).
+
+Each entry says where the harness reads a pre-tool hook and what to put there. ``scope`` decides what Pharaohs may
+do with it:
+
+* ``file``: a file the harness reads only for hooks, so ``install --hooks`` may create it when it is absent. An
+  existing file is left alone and reported, never edited.
+* ``merge``: the harness reads hooks from its general settings file. Pharaohs never edits another tool's settings;
+  ``hook-config`` prints the block for you to merge.
+* ``user``: the harness ignores project hooks, so the block belongs in your user configuration, by hand.
+
+Every command is ``<python> -m pharaohs hook <agent> pre-tool-use``, so the ``pharaohs`` package must be importable
+by that interpreter. Where the harness offers a fail-closed switch (Codex ``onFailure``, Qwen Code ``onFailure``,
+goose ``on_failure``, Junie ``blockOnError``) it is set, so a hook that cannot start blocks the call instead of
+letting it through. Sources for each format are listed in docs/hooks.md.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+DEFAULT_PYTHON = "python3"
+TIMEOUT = 30  # seconds; Gemini CLI takes milliseconds
+
+
+@dataclass(frozen=True)
+class HookConfig:
+    path: str  # POSIX path, relative to the project ("file", "merge") or to the user's config directory ("user")
+    data: dict[str, Any]
+    scope: str
+
+
+def _command(agent: str, python: str) -> str:
+    return f"{python} -m pharaohs hook {agent} pre-tool-use"
+
+
+def _nested(event: str, matcher: str, command: str, **extra: Any) -> dict[str, Any]:
+    """The ``{event: [{matcher, hooks: [{type, command, timeout}]}]}`` shape most harnesses share."""
+    return {event: [{"matcher": matcher, "hooks": [{"type": "command", "command": command, **extra}]}]}
+
+
+def _codex(cmd: str) -> list[HookConfig]:
+    data = {"hooks": _nested("PreToolUse", "^(Bash|apply_patch)$", cmd, timeout=TIMEOUT, onFailure="block")}
+    return [HookConfig(".codex/hooks.json", data, "file")]
+
+
+def _gemini(cmd: str) -> list[HookConfig]:
+    matcher = "^(run_shell_command|read_file|write_file|replace)$"
+    hooks = _nested("BeforeTool", matcher, cmd, name="pharaohs", timeout=TIMEOUT * 1000)
+    return [HookConfig(".gemini/settings.json", {"hooks": hooks}, "merge")]
+
+
+def _qwen(cmd: str) -> list[HookConfig]:
+    matcher = "^(run_shell_command|read_file|write_file|edit)$"
+    hooks = _nested("PreToolUse", matcher, cmd, timeout=TIMEOUT, onFailure="block")
+    return [HookConfig(".qwen/settings.json", {"hooks": hooks}, "merge")]
+
+
+def _copilot(cmd: str) -> list[HookConfig]:
+    entry = {
+        "type": "command",
+        "matcher": "bash|powershell|Bash|view|create|edit|str_replace_editor|apply_patch",
+        "bash": cmd,
+        "powershell": cmd,
+        "timeoutSec": TIMEOUT,
+    }
+    return [HookConfig(".github/hooks/pharaohs.json", {"version": 1, "hooks": {"preToolUse": [entry]}}, "file")]
+
+
+def _goose(cmd: str) -> list[HookConfig]:
+    hooks = _nested("PreToolUse", "^(shell|write|edit)$", cmd, timeout=TIMEOUT, on_failure="block")
+    return [
+        HookConfig(".agents/plugins/pharaohs/plugin.json", {"name": "pharaohs"}, "file"),
+        HookConfig(".agents/plugins/pharaohs/hooks/hooks.json", {"hooks": hooks}, "file"),
+    ]
+
+
+def _windsurf(cmd: str) -> list[HookConfig]:
+    data = _nested("PreToolUse", "^(exec|read|write|edit|apply_patch)$", cmd, timeout=TIMEOUT)
+    return [HookConfig(".devin/hooks.v1.json", data, "file")]
+
+
+def _kiro(cmd: str) -> list[HookConfig]:
+    hook = {
+        "name": "pharaohs-pre-tool-use",
+        "trigger": "PreToolUse",
+        "matcher": "^(execute_bash|execute_pwsh|read_file|fs_write|fs_append|str_replace|delete_file)$",
+        "action": {"type": "command", "command": cmd},
+        "timeout": TIMEOUT,
+    }
+    return [HookConfig(".kiro/hooks/pharaohs.json", {"version": "v1", "hooks": [hook]}, "file")]
+
+
+def _junie(cmd: str) -> list[HookConfig]:
+    hooks = _nested("PreToolUse", "^(Bash|Read|Write|Edit|apply_patch)$", cmd, timeout=TIMEOUT, blockOnError=True)
+    return [HookConfig("config.json", {"hooks": hooks}, "user")]
+
+
+CONFIGS: dict[str, Callable[[str], list[HookConfig]]] = {
+    "codex": _codex,
+    "gemini-cli": _gemini,
+    "qwen-code": _qwen,
+    "copilot": _copilot,
+    "goose": _goose,
+    "windsurf": _windsurf,
+    "kiro": _kiro,
+    "junie": _junie,
+}
+
+
+def configs(agent: str, python: str = DEFAULT_PYTHON) -> list[HookConfig]:
+    """The hook registrations for ``agent``. Raises KeyError for a harness without a shim."""
+    return CONFIGS[agent](_command(agent, python))

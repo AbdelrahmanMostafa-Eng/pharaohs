@@ -23,8 +23,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -161,8 +162,171 @@ def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str
     return json.dumps(output), "", 0
 
 
+# Other harnesses. Each shim names the harness's tools by kind and how it reads an answer; the research behind
+# every entry is cited in docs/hooks.md. Where an argument name is unconfirmed the shim tries the usual ones, and a
+# shell tool whose command it cannot find is judged on all the text in its arguments, so a guess fails closed.
+_PATH_KEYS = ("file_path", "path", "filePath", "notebook_path", "target_file")
+_COMMAND_KEYS = ("command", "cmd")
+_VERBS = {"read": "read", "write": "write", "edit": "edit", "delete": "delete"}
+_PATCH_FILE = re.compile(r"^\*\*\* (Add|Update|Delete) File: (.+?)\s*$", re.MULTILINE)
+_PATCH_VERBS = {"Add": "write", "Update": "edit", "Delete": "delete"}
+
+
+@dataclass(frozen=True)
+class Shim:
+    """How one harness's pre-tool hook speaks.
+
+    ``answer`` is one of ``hook-specific`` (Claude-style ``hookSpecificOutput``), ``permission`` (top-level
+    ``permissionDecision``), ``decision`` (``{"decision", "reason"}`` with ``deny_word`` for a block) and ``exit``
+    (exit status 2 with the reason on stderr). A harness that cannot ask gets a block instead: the documented
+    behaviour of an unsupported answer is to let the call through.
+    """
+
+    tools: Mapping[str, frozenset[str]]
+    answer: str
+    can_ask: bool
+    deny_word: str = "deny"
+
+
+def _kinds(**names: str) -> dict[str, frozenset[str]]:
+    return {kind: frozenset(value.split()) for kind, value in names.items()}
+
+
+SHIMS: dict[str, Shim] = {
+    "codex": Shim(_kinds(shell="Bash", patch="apply_patch"), "hook-specific", can_ask=False),
+    "gemini-cli": Shim(
+        _kinds(shell="run_shell_command", read="read_file", write="write_file", edit="replace"),
+        "decision",
+        can_ask=False,
+    ),
+    "qwen-code": Shim(
+        _kinds(shell="run_shell_command", read="read_file", write="write_file", edit="edit"),
+        "hook-specific",
+        can_ask=True,
+    ),
+    "copilot": Shim(
+        _kinds(
+            shell="bash powershell Bash",
+            read="view",
+            write="create",
+            edit="edit str_replace_editor",
+            patch="apply_patch",
+        ),
+        "permission",
+        can_ask=True,
+    ),
+    "goose": Shim(_kinds(shell="shell", write="write", edit="edit"), "decision", can_ask=False, deny_word="block"),
+    "windsurf": Shim(
+        _kinds(shell="exec", read="read", write="write", edit="edit", patch="apply_patch"),
+        "decision",
+        can_ask=False,
+        deny_word="block",
+    ),
+    "kiro": Shim(
+        _kinds(
+            shell="execute_bash execute_pwsh",
+            read="read_file",
+            write="fs_write fs_append str_replace",
+            delete="delete_file",
+        ),
+        "exit",
+        can_ask=False,
+    ),
+    "junie": Shim(
+        _kinds(shell="Bash", read="Read", write="Write", edit="Edit", patch="apply_patch"), "decision", can_ask=True
+    ),
+}
+
+
+def _arguments(payload: Mapping[str, Any]) -> tuple[str, Any]:
+    """Tool name and arguments, from snake_case (``tool_name``) or camelCase (``toolName``, ``toolArgs``) input."""
+    if "toolName" in payload:
+        name, args = payload.get("toolName"), payload.get("toolArgs")
+    else:
+        name, args = payload.get("tool_name"), payload.get("tool_input")
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except ValueError:
+            args = {"command": args}
+    return str(name or ""), args
+
+
+def _first(args: Mapping[str, Any], keys: Sequence[str]) -> str | None:
+    for key in keys:
+        found = _text(args.get(key))
+        if found:
+            return found
+    return None
+
+
+def _all_text(value: Any) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, Mapping):
+        for item in value.values():
+            yield from _all_text(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _all_text(item)
+
+
+def shim_subject(shim: Shim, tool: str, args: Any) -> str | None:
+    kind = next((kind for kind, names in shim.tools.items() if tool in names), None)
+    if kind is None or not isinstance(args, Mapping):
+        return None
+    if kind == "shell":
+        return _first(args, _COMMAND_KEYS) or _text("\n".join(_all_text(args)))
+    if kind == "patch":
+        patch = _first(args, ("command", "patch", "input")) or ""
+        lines = [f"{_PATCH_VERBS[verb]} {path}" for verb, path in _PATCH_FILE.findall(patch)]
+        return "\n".join(lines) or None
+    path = _first(args, _PATH_KEYS)
+    return f"{_VERBS[kind]} {path}" if path else None
+
+
+def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
+    action = decision.action
+    if action == "ask" and not shim.can_ask:
+        action = "deny"
+    if action == "allow":
+        return "", "", 0
+    if action == "warn":
+        return "", decision.reason, 0
+    if shim.answer == "exit":
+        return "", decision.reason, 2
+    if shim.answer == "hook-specific":
+        body = {"hookEventName": "PreToolUse", "permissionDecision": action}
+        body["permissionDecisionReason"] = decision.reason
+        return json.dumps({"hookSpecificOutput": body}), "", 0
+    if shim.answer == "permission":
+        return json.dumps({"permissionDecision": action, "permissionDecisionReason": decision.reason}), "", 0
+    word = shim.deny_word if action == "deny" else action
+    return json.dumps({"decision": word, "reason": decision.reason}), "", 0
+
+
+def _shim_handler(shim: Shim) -> Callable[[str, Mapping[str, str]], tuple[str, str, int]]:
+    def handle(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
+        if _disabled(env, "pre-tool-use"):
+            return "", "", 0
+        profile = resolve_profile(env.get("PHARAOHS_HOOK_PROFILE"))
+        try:
+            payload = json.loads(raw)
+            if not isinstance(payload, dict):
+                raise ValueError("hook input is not an object")
+        except ValueError:
+            return _answer(shim, _failure(profile, "the hook input could not be read"))
+        text = shim_subject(shim, *_arguments(payload))
+        if text is None:
+            return "", "", 0
+        return _answer(shim, decide(text, profile))
+
+    return handle
+
+
 HANDLERS: dict[tuple[str, str], Callable[[str, Mapping[str, str]], tuple[str, str, int]]] = {
     ("claude-code", "pre-tool-use"): claude_code_pre_tool_use,
+    **{(name, "pre-tool-use"): _shim_handler(shim) for name, shim in SHIMS.items()},
 }
 USAGE = "usage: python -m pharaohs.hooks HARNESS EVENT  (known: {})"
 

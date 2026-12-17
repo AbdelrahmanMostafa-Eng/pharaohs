@@ -274,6 +274,14 @@ def build_parser() -> argparse.ArgumentParser:
         verb_parser.add_argument("--project", default=".", help="the project to change (default: .)")
         if verb == "install":
             verb_parser.add_argument("--root", default=".", help="the Pharaohs repository holding the canon")
+            verb_parser.add_argument(
+                "--hooks", action="store_true", help="also create the harness's own hook file, where it has one"
+            )
+    hook_config_parser = subparsers.add_parser(
+        "hook-config", help="print a harness's pre-tool hook registration, for files Pharaohs does not write"
+    )
+    hook_config_parser.add_argument("--agent", required=True, choices=sorted(_hook_agents()))
+    hook_config_parser.add_argument("--python", default="python3", help="the interpreter the hook runs (python3)")
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
@@ -648,6 +656,23 @@ def _run_harness_doctor(args: argparse.Namespace) -> int:
     return 0 if payload["ok"] else 1
 
 
+def _hook_agents() -> list[str]:
+    from .adapters import hook_files
+
+    return list(hook_files.CONFIGS)
+
+
+def _run_hook_config(args: argparse.Namespace) -> int:
+    from .adapters import hook_files
+
+    files = [
+        {"path": item.path, "scope": item.scope, "content": item.data}
+        for item in hook_files.configs(args.agent, args.python)
+    ]
+    print(json.dumps({"agent": args.agent, "files": files}, indent=2))
+    return 0
+
+
 def _run_plugin(args: argparse.Namespace) -> int:
     from .adapters import claude_code
 
@@ -672,12 +697,14 @@ def _run_install(args: argparse.Namespace) -> int:
         return 2
     try:
         if args.command == "install":
-            result = adapter.install(_root(args.root), project)
+            result = adapter.install(_root(args.root), project, hooks=args.hooks)
             print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
+            hook_paths = {item.path for item in adapter.render_hooks()}
             for path in result.skipped:
+                verb = "hook-config" if path in hook_paths else "export"
                 print(
                     f"  left alone (not written by Pharaohs): {_printable(path)}; "
-                    f"`{NAME} export --agent {args.agent}` writes the rules for you to merge by hand"
+                    f"`{NAME} {verb} --agent {args.agent}` writes it for you to merge by hand"
                 )
         else:
             removed, kept = adapter.uninstall(project)
@@ -1263,6 +1290,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return serve(Path(args.root))
     if args.command == "plugin":
         return _run_plugin(args)
+    if args.command == "hook-config":
+        return _run_hook_config(args)
     if args.command == "hook":
         from .hooks import main as hook_main
 
