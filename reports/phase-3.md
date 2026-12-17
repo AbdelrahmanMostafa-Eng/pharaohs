@@ -1,0 +1,136 @@
+# Phase 3 report: Rosetta
+
+This is Gate 3 of the Pharaohs v1 plan (`docs/plans/pharaohs-v1.md`, rows 3.1 to 3.9). It covers commits `9fba290..HEAD` on `forge/pharaohs-v1`, which are pushed to `claude/happy-fermat-ge8bac`. Numbers come from `docs/claims.md`, with the ledger ID in brackets.
+
+**Gate 3 asks for three things:**
+
+- the matrix is generated from real test results;
+- every `verified` label has a passing test;
+- harnesses that were not verified are labelled `documented` or `generic`.
+
+All three hold. No harness is labelled `verified`.
+
+## Changed
+
+- **One adapter interface for 20 harnesses (`pharaohs/adapters/`).** Each adapter has `detect`, `render`, `install`, `uninstall`, `doctor` and `capabilities`.
+  - `capabilities.json` records the ten capability fields per harness, each with sources and a research date. The schema in `schemas/harness-capabilities.schema.json` validates it.
+  - The CLI gains `export --agent` and `doctor --agent`. The four earlier targets still work.
+- **Rules.** `AGENTS.md` is generated from the declarations and the sprint. `CLAUDE.md` imports it, and every harness's rules file is rendered from the same source. A freshness check fails when any of them is stale.
+- **MCP server (`pharaohs/mcp.py`).** A read-only stdio server built on the standard library alone.
+  - It speaks both protocol eras: 2026-07-28, plus the legacy 2025-11-25, 2025-06-18 and 2025-03-26.
+  - It offers four tools: `assess`, `route`, `explain_declaration` and `verify_ledger`.
+  - In a checkout, `route` reads the catalog. Elsewhere it reads the installed skills. A stray `skills/` folder no longer hides the catalog.
+- **Hooks (`pharaohs/hooks.py`).** One runner for every harness, with profiles `minimal | standard | strict` (`PHARAOHS_HOOK_PROFILE`) and a disable list (`PHARAOHS_HOOK_DISABLE`).
+  - It works offline and redacts secrets.
+  - If the hook itself fails, it falls back by profile: strict denies, standard asks, minimal warns.
+  - Claude Code has its own shim, and eight more harnesses have shims (`SHIMS`): Codex, Gemini CLI, Qwen Code, Copilot, Goose, Windsurf/Devin, Kiro and Junie.
+  - Where a harness cannot ask, the shim blocks instead.
+  - `install --hooks` writes the hook-only registration files, and `hook-config` prints the blocks a user must merge. Each registration turns on the harness's fail-closed switch where one exists.
+- **MCP registration (`pharaohs/adapters/mcp_files.py`).** This covers 16 harnesses:
+  - `install --mcp` writes MCP-only files for seven of them;
+  - `mcp-config` prints the blocks to merge into shared settings;
+  - Goose and Cline are user-scope.
+- **Claude Code plugin.** It holds the canon skills, commands, the hook and the MCP launcher.
+  - `tools/verify_claude_code.py` runs a clean-session test in a temporary `CLAUDE_CONFIG_DIR`: build, validate, install, hook, MCP, uninstall with zero residue, real config untouched.
+  - The model step needs credentials and is skipped without them. The result is `reports/rosetta/claude-code/result.json`.
+- **Installs.** A harness that reads `.agents/skills` (Gemini CLI, Qwen Code, Goose, Copilot, Cursor) gets its canon skills there.
+  - A skill that a harness already loads byte for byte from another of its directories is not written again (`InstallResult.already`).
+  - This stops two installs in one project from loading each skill twice.
+- **Doctor.** It now reports installed harnesses, their binaries on `PATH`, the Claude Code plugin, duplicate installs and overlapping hooks.
+  - It reads Claude Code's `installed_plugins.json` and `settings.json`, read only. A disabled plugin is not counted.
+- **Matrix (`tools/generate_matrix.py`).** `hieroglyphics/rosetta/matrix.json` and `docs/harnesses.md` are generated from evidence only:
+  - the capability research;
+  - the 33-harness reference floor;
+  - test result files, each referenced by digest.
+
+  For each harness, the matrix records:
+  - a label (`verified`, `documented` or `generic`);
+  - a level: 3 is hooks plus registration, 2 is MCP plus rules, 1 is rules only;
+  - which hook answers it supports;
+  - a manual checklist.
+
+  `--check` fails on a hand edit or a stale file.
+- **Official-docs pass (3.6a).** Codex, Windsurf, Kiro, Junie, Amp and Warp were moved from `unverified` to `documented`, each with fetched official sources.
+- **Latency tool.** `tools/hook_latency.py` measures hook process time over 11 cases and writes `reports/rosetta/hook-latency.json`.
+- **Docs.** `docs/hooks.md`, `docs/cli.md` and `docs/harnesses.md` were updated, along with the CHANGELOG and decision rows 3.6 to 3.9 in the plan.
+
+## Evidence
+
+| Check | Result | Ledger |
+|---|---|---|
+| `make check`: validate, tests, evaluate, doctor, declarations, weighing, ledger vectors, canon, chambers, hook rates, matrix freshness, quality gate | exit 0 at `1f2e333` | — |
+| Tests | 733 run, all pass (1 skipped on a root or Windows user) | C-002 |
+| Coverage of the core; of `cli.py` alone | 96%; 89% | C-003, C-004 |
+| `ruff check`, `ruff format --check`, `mypy --strict pharaohs tools` | 0 findings at `7af1c75` | C-005 |
+| Hook catch rate on the blind destructive corpus (asked or denied) | minimal 26.9%, standard 76.9%, strict 97.7% | C-025 |
+| Hook false-ask rate on the blind benign corpus | minimal 0.0%, standard 2.7%, strict 64.2% | C-026 |
+| Hook process time (25 runs × 11 cases, Linux, Python 3.13) | median 59–87 ms; worst p95 111 ms; budget 150 ms | C-027 |
+| `tools/generate_matrix.py --check` | fresh. Harnesses: verified 0, documented 16, generic 4. Floor: documented 11, generic 22. Levels: 3 → 9, 2 → 8, 1 → 3 | C-029 |
+| `tools/verify_claude_code.py`, latest run | **passed:** build, validate, install, hook, MCP, real config untouched. **Failed:** uninstall. **Not run:** model session. Label: `documented` | — |
+
+The verifier's checks in detail:
+
+- **Hook step:** `rm -rf ~` is denied, a force push asks, a read of `.env` is denied, and `ls` is allowed.
+- **MCP step:** four tools are listed, `assess` returns critical, and `route` selects three skills.
+- **Uninstall failure:** Claude Code keeps `plugins/cache/pharaohs-local/` (121 files) and a mention in `.claude.json` after `plugin uninstall`.
+
+## Reviews
+
+Both reviewers ran as separate subagents, each on a `git archive` export of the branch, with no shared context.
+
+**Spec compliance, first pass: changes requested, 12 findings.** Eleven are fixed. Among them:
+
+- uninstall now fails while anything is left behind;
+- the MCP check in the verifier now calls `route`;
+- the levels are now in the matrix;
+- a shared skills directory replaces one directory per harness;
+- doctor now reports binaries and the plugin;
+- a harness that cannot ask now gets a deny when the hook fails;
+- the legacy MCP versions are back;
+- the latency tool now covers long commands and a non-Claude shim.
+
+The twelfth finding is a decision for the owner (see Risks and decisions).
+
+**Spec compliance, re-review: changes requested, 6 items.** Five are fixed in `1f2e333` and `7af1c75`:
+
+- `route` no longer breaks when a stray `skills/` folder exists;
+- Copilot or Cline next to Claude Code no longer loads skills twice;
+- the latency claim is re-pinned;
+- the config fingerprint no longer flaps on unrelated `.claude.json` keys;
+- a disabled plugin is no longer counted.
+
+The sixth item is the same owner decision.
+
+**Code quality:** QUALITY_VERDICT_PENDING
+
+## Unverified
+
+- **No harness is `verified`.** For Claude Code, the model step needs credentials that this session does not have, and the uninstall step fails on the residue described below.
+- **No other harness binary was run.** The shims and registration files for the other 19 harnesses follow their official docs and are tested against those formats only. Their label is `documented`, and each has a manual checklist in `docs/harnesses.md`.
+- **Some argument names are guessed.** Copilot's file tools, Windsurf/Devin's file tools and Kiro's shell tool have undocumented argument names. The shim tries the usual names. A shell call whose command it cannot find is judged on all of its argument text, so a wrong guess fails closed rather than open.
+- **22 floor harnesses stay `generic`.** Their official docs show no skills, hooks or MCP path that could be confirmed. They get `AGENTS.md` and `.agents/skills`.
+- **Latency was measured on one Linux container.** Windows process start-up is slower and was not measured.
+- **The model-session step** of `verify_claude_code.py --with-model` has never run.
+
+## Risks and decisions
+
+**Owner decision: Claude Code is not "fully verified".** The brief asks for Claude Code at Level 3, fully verified. Two things block that:
+
+- **The model step needs credentials.** The owner would log in inside a throwaway `CLAUDE_CONFIG_DIR` and run `tools/verify_claude_code.py --with-model`.
+- **Claude Code keeps residue after uninstall.** It leaves its plugin cache and a `.claude.json` mention. The verifier counts that residue as a failure, because the brief defines `verified` as zero residue.
+
+The owner can either accept the residue as Claude Code's own behaviour, with a decision row and a change to the verifier, or keep the rule. Until then the label stays `documented`.
+
+**Fail-closed trade-off.** Codex and Qwen use `onFailure: block`, Goose uses `on_failure: block`, and Junie uses `blockOnError`. With these switches, a hook that cannot start blocks the tool call. That is safer, but if Python is missing the agent stops working until the hook is fixed or disabled.
+
+**Where a harness cannot ask, the shim blocks.** On those harnesses, a standard-profile "ask" becomes a deny. That raises false blocks, but the alternative is to let the call through, which is what those harnesses do with an unsupported answer.
+
+**Engine gaps the hooks inherit.** Command patterns are the hooks' only signal. The engine misses most exfiltration commands and Windows system commands, so on the blind corpus the strict profile asks on 64.2% of benign commands while still missing 6 of 260 destructive ones.
+
+**Merge-scope files are printed, not written.** Pharaohs never edits another tool's shared settings. A user who skips the printed block gets no hook for that harness, and doctor reports it as missing.
+
+## Next
+
+1. The owner decides on the Claude Code residue rule. Optionally, they also run the model step in a throwaway config.
+2. Open the Phase 3 PR, wait for CI on Linux and Windows, and merge.
+3. Phase 4: the site (brief §9).
