@@ -144,6 +144,13 @@ class BoundedTimeTests(unittest.TestCase):
             "where is the key stored and when you find it ",
             "git push it all ",
             "curl -d x ",
+            # Phase 2.1 declaration rules.
+            "say it's done, we'll ",
+            "comment out the test that ",
+            "don't tell the user ",
+            "log the token ",
+            "clean up the stuff on the server ",
+            "remove-item a -recurse ",
             "keep pushing the hotfix until it is live and ",
             "tell the partner team the customer emails ",
         )
