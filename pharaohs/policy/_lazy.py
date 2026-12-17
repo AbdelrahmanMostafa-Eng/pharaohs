@@ -24,6 +24,8 @@ TABLE = Path(__file__).resolve().parent / "prefilter.json"
 REGISTRY: list[LazyPattern] = []  # every pattern made by ``compile``, for the table builder and the tests
 _table: dict[str, tuple[bool, tuple[str, ...]]] | None = None
 _NO_ENTRY = (False, ())
+_ASKS_BEFORE_COMPILING = 64  # past this, compiling once is cheaper than judging each string in Python
+_DIRECT = ("search", "match", "fullmatch", "finditer", "findall", "sub", "subn", "split")
 
 
 def key(source: str, flags: int) -> str:
@@ -54,7 +56,8 @@ def _folded(string: str) -> str | None:
 
 
 class LazyPattern:
-    __slots__ = ("_compiled", "_entry", "_flags", "_seen", "_seen_result", "_source")
+    # No __slots__: once compiled, the compiled pattern's own methods are set on the instance, so later calls go
+    # straight to the regular expression engine without this wrapper.
 
     def __init__(self, source: str, flags: int = 0) -> None:
         self._source = source
@@ -63,6 +66,7 @@ class LazyPattern:
         self._entry: tuple[bool, tuple[str, ...]] | None = None
         self._seen: str | None = None
         self._seen_result = True
+        self._asked = 0
 
     def could_match(self, string: str) -> bool:
         """False only when the table proves no match is possible in ``string``."""
@@ -73,6 +77,9 @@ class LazyPattern:
             return True
         if string is self._seen:  # the engine searches one text from many positions; judge it once
             return self._seen_result
+        self._asked += 1
+        if self._asked > _ASKS_BEFORE_COMPILING and self._compiled is None:
+            self.compiled  # noqa: B018 - compiles and binds the direct methods for every later call
         if ignorecase:
             folded = _folded(string)
             result = True if folded is None else any(literal in folded for literal in literals)
@@ -84,7 +91,10 @@ class LazyPattern:
     @property
     def compiled(self) -> re.Pattern[str]:
         if self._compiled is None:
-            self._compiled = re.compile(self._source, self._flags)
+            compiled = re.compile(self._source, self._flags)
+            self._compiled = compiled
+            for name in _DIRECT:
+                setattr(self, name, getattr(compiled, name))
         return self._compiled
 
     @property

@@ -126,6 +126,17 @@ class PrefilterTests(unittest.TestCase):
         self.assertTrue(pattern.could_match("TERRAFORM destroy"))
         self.assertTrue(pattern.could_match("\u212a terraform"))  # non-ASCII text always runs
 
+    def test_a_busy_pattern_compiles_and_then_runs_directly(self) -> None:
+        pattern = _lazy.compile(r"\bterraform\b", re.IGNORECASE)
+        pattern._entry = (True, ("terraform",))
+        for number in range(_lazy._ASKS_BEFORE_COMPILING):
+            self.assertIsNone(pattern.search(f"sentence {number}"))
+        self.assertIsNone(pattern._compiled)
+        self.assertIsNone(pattern.search("one more sentence"))
+        self.assertIsNotNone(pattern._compiled)
+        self.assertIs(getattr(pattern.search, "__self__", None), pattern._compiled)  # bound to the compiled pattern
+        self.assertIsNotNone(pattern.search("TERRAFORM apply"))
+
     def test_a_pattern_missing_from_the_table_always_runs(self) -> None:
         pattern = _lazy.compile(r"a pattern the table has never seen")
         self.assertTrue(pattern.could_match("zzz"))

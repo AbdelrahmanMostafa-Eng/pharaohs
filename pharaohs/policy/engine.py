@@ -369,6 +369,8 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     checks = _SentenceChecks()
     for rule in RULES:
         last: _Hit | None = None  # matches of one rule arrive in order, so only the last can overlap
+        if not rule.pattern.could_match(text):
+            continue  # every sentence is a slice of ``text``, so a literal missing here is missing in each
         if rule.scope == "text":
             spans = [(m.start(), m.end(), _trigger(m, 0)) for m in rule.pattern.finditer(text) if m.end() > m.start()]
         else:
