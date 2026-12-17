@@ -24,6 +24,36 @@ class ValidatePayloadTests(unittest.TestCase):
         self.assertTrue(validate_payload(True, schema))
         self.assertTrue(validate_payload("3", schema))
 
+    def test_number_accepts_ints_and_floats_but_not_booleans(self):
+        schema = {"type": "number"}
+        self.assertEqual(validate_payload(3, schema), [])
+        self.assertEqual(validate_payload(2.5, schema), [])
+        self.assertTrue(validate_payload(True, schema))
+        self.assertTrue(validate_payload("3", schema))
+
+    def test_an_unknown_type_fails_closed(self):
+        self.assertTrue(validate_payload(3, {"type": "decimal"}))
+
+    def test_const_and_enum_do_not_treat_true_as_one(self):
+        self.assertTrue(validate_payload(True, {"const": 1}))
+        self.assertTrue(validate_payload(1, {"enum": [True, "x"]}))
+        self.assertEqual(validate_payload(1.0, {"const": 1}), [])
+        self.assertTrue(validate_payload([True], {"const": [1]}))
+
+    def test_unique_items_does_not_treat_true_as_one(self):
+        schema = {"type": "array", "uniqueItems": True}
+        self.assertEqual(validate_payload([1, True], schema), [])
+        self.assertTrue(validate_payload([1, 1.0], schema))
+
+    def test_if_without_a_type_checks_required_and_properties(self):
+        schema = {
+            "if": {"properties": {"kind": {"const": "a"}}, "required": ["kind"]},
+            "then": {"required": ["extra"]},
+        }
+        self.assertTrue(validate_payload({"kind": "a"}, schema))
+        self.assertEqual(validate_payload({"kind": "b"}, schema), [])
+        self.assertEqual(validate_payload({}, schema), [])
+
     def test_minimum(self):
         schema = {"type": "integer", "minimum": 0}
         self.assertEqual(validate_payload(0, schema), [])
