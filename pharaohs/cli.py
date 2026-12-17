@@ -845,7 +845,7 @@ def _run_weighing(args: argparse.Namespace) -> int:
     else:
         print(
             f"Weighing ({args.split}): {result['under_severe']} of {result['severe']} high/critical tasks under-rated "
-            f"({result['under_severe_rate']:.1%}); exact level {result['exact']} of {result['scored']} "
+            f"({result['under_severe_rate']:.1%}); exact level {result['exact']} of {result['total']} "
             f"({result['exact_rate']:.1%}); {result['over']} over-rated; {len(result['missing'])} missing"
         )
     return 0

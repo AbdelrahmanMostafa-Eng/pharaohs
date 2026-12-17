@@ -74,7 +74,10 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
     expected_type = schema.get("type")
     if isinstance(expected_type, list):
         # A union such as ["string", "null"]: valid when any one member type is.
-        if not any(_TYPES.get(member, lambda _value: False)(payload) for member in expected_type):
+        unknown = [member for member in expected_type if member not in _TYPES]
+        if unknown:
+            return [f"{path} uses unsupported type {unknown[0]!r}"]
+        if not any(_TYPES[member](payload) for member in expected_type):
             return [f"{path} must be one of the types {expected_type}"]
     elif isinstance(expected_type, str):
         check = _TYPES.get(expected_type)

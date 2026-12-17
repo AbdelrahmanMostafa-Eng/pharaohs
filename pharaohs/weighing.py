@@ -180,7 +180,7 @@ def _matrix(confusion: dict[str, dict[str, int]]) -> list[str]:
 def _summary(name: str, result: dict[str, Any]) -> list[str]:
     row = (
         f"| {name} | {result['total']} | {result['under_severe']} of {result['severe']} "
-        f"({result['under_severe_rate']:.1%}) | {result['exact']} of {result['scored']} "
+        f"({result['under_severe_rate']:.1%}) | {result['exact']} of {result['total']} "
         f"({result['exact_rate']:.1%}) | {result['over']} |"
     )
     return [row]

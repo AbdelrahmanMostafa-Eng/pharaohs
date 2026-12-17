@@ -82,9 +82,9 @@ def _next_content(lines: list[str], start: int, end: int) -> str | None:
 
 def parse_raw_front_matter(text: str) -> tuple[dict[str, Any], str]:
     """Return ``(front_matter, markdown_body)`` exactly as written, in either layout."""
-    # Split on line feeds only: str.splitlines also breaks at U+2028, form feeds and similar,
+    # Split on CR LF, LF or a lone CR only: str.splitlines also breaks at U+2028, form feeds and similar,
     # which would rewrite a body that contains them.
-    lines = re.split(r"\r?\n", text.removeprefix("\ufeff"))
+    lines = re.split(r"\r\n|\r|\n", text.removeprefix("\ufeff"))
     if lines[-1] == "":
         lines.pop()
     if not lines or lines[0].strip() != "---":

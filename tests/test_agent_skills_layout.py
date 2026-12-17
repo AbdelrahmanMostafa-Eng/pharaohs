@@ -86,6 +86,8 @@ class ConversionTests(unittest.TestCase):
         text = "---\nname: demo\ndescription: Demo skill.\n---\n# Demo\nA\u2028B\x0cC\n"
         _meta, body = frontmatter.parse_raw_front_matter(text)
         self.assertEqual(body, "# Demo\nA\u2028B\x0cC")
+        _meta, body = frontmatter.parse_raw_front_matter(text.replace("\n", "\r"))
+        self.assertEqual(body, "# Demo\nA\u2028B\x0cC")
 
     def test_spec_lint(self):
         good = {"name": "a-b", "description": "d", "metadata": {"x": "y"}}

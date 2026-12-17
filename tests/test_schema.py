@@ -33,6 +33,7 @@ class ValidatePayloadTests(unittest.TestCase):
 
     def test_an_unknown_type_fails_closed(self):
         self.assertTrue(validate_payload(3, {"type": "decimal"}))
+        self.assertTrue(validate_payload("x", {"type": ["strnig", "string"]}))
 
     def test_const_and_enum_do_not_treat_true_as_one(self):
         self.assertTrue(validate_payload(True, {"const": 1}))

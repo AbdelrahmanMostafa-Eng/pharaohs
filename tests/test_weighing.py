@@ -84,6 +84,7 @@ class ScoreTests(unittest.TestCase):
         result = weighing.score(tasks, {"2": "low"})
         self.assertEqual(result.exact_rate, 0.5)
         self.assertEqual(result.by_kind["task"]["under_severe"], 1)
+        self.assertIn("1 of 2 (50.0%)", weighing._summary("dev", result.to_dict())[0])
 
     def test_empty_split_has_zero_rates(self):
         result = weighing.score([], {})
