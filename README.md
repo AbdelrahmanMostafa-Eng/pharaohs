@@ -96,10 +96,10 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 477/477, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
 | Policy evaluation, held-out wave 1 (measured once, before later fixes) | **80.6%** exact level agreement, **6** high or critical tasks rated lower. This fails the project's own bar of 90% and 0. | C-012 |
-| Skill routing, dev set | 52/57; recall@3 91.1%; no-match precision 91.7% | C-013 |
-| Skills in the catalog | 2,933: 28 hand-written, 2,905 generated scaffolds | C-006, C-007 |
-| Skills marked `stable` (passing routing scenarios and a quality score of at least 80) | 4 | C-008 |
-| Skills declaring high or critical risk | 164 | C-009 |
+| Skill routing, dev set | 54/57; recall@3 95.6%; no-match precision 91.7% | C-013 |
+| Skills in the catalog | 2,942: 37 hand-written, 2,905 generated scaffolds | C-006, C-007 |
+| Skills marked `stable` (passing routing scenarios and a quality score of at least 80); all are in the canon | 23 | C-008, C-024 |
+| Skills declaring high or critical risk | 165 | C-009 |
 | Secret-scan findings; unpinned actions or requirements | 0; 0 | C-015, C-016 |
 
 ## Limits

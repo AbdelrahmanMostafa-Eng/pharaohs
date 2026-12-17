@@ -28,48 +28,46 @@ The dev set is `evaluation/routing/dev.json`: 57 queries, of which 45 expect a s
 | Router | Command | Passed | recall@3 | MRR | no-match precision |
 |---|---|---|---|---|---|
 | Before BM25 (commit `494ba14`, ledger C-018) | `reports/baseline/pharaohs-start/routing-original.txt` | 30/57 | 60.0% | 0.470 | 25.0% |
-| Now (ledger C-013) | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | 52/57 | 91.1% | 0.841 | 91.7% |
+| Now, with the canon (ledger C-013) | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | 54/57 | 95.6% | 0.896 | 91.7% |
 
 ### Threshold curve
 
-`python3 tools/routing_curve.py` sweeps the threshold over the dev set (ledger C-019; regenerated after the re-tiering and the scenario changes in Phase 1):
+`python3 tools/routing_curve.py` sweeps the threshold over the dev set (ledger C-019; regenerated after the canon was added in Phase 2):
 
 | threshold | passed | recall@3 | MRR | no-match precision |
 |---|---|---|---|---|
-| 0.000 | 52/57 | 91.1% | 0.841 | 91.7% |
-| 0.025 | 52/57 | 91.1% | 0.841 | 91.7% |
-| 0.050 | 52/57 | 91.1% | 0.841 | 91.7% |
-| 0.075 (current) | 52/57 | 91.1% | 0.841 | 91.7% |
-| 0.100 | 50/57 | 86.7% | 0.811 | 91.7% |
-| 0.125 | 48/57 | 82.2% | 0.778 | 91.7% |
-| 0.150 | 45/57 | 75.6% | 0.722 | 91.7% |
-| 0.200 | 41/57 | 66.7% | 0.644 | 91.7% |
-| 0.250 | 41/57 | 64.4% | 0.633 | 100.0% |
-| 0.300 | 37/57 | 55.6% | 0.544 | 100.0% |
+| 0.000 | 54/57 | 95.6% | 0.896 | 91.7% |
+| 0.025 | 54/57 | 95.6% | 0.896 | 91.7% |
+| 0.050 | 54/57 | 95.6% | 0.896 | 91.7% |
+| 0.075 (current) | 54/57 | 95.6% | 0.896 | 91.7% |
+| 0.100 | 54/57 | 95.6% | 0.896 | 91.7% |
+| 0.125 | 54/57 | 95.6% | 0.896 | 91.7% |
+| 0.150 | 53/57 | 93.3% | 0.885 | 91.7% |
+| 0.200 | 49/57 | 84.4% | 0.811 | 91.7% |
+| 0.250 | 48/57 | 80.0% | 0.767 | 100.0% |
+| 0.300 | 45/57 | 73.3% | 0.711 | 100.0% |
 
 What the curve says:
 
-- **On this dev set the threshold does nothing up to 0.075.** The 11 no-match queries that pass score zero (greetings, filler, unknown words), so any threshold rejects them. The threshold is a guard for queries the dev set does not contain; its value is not yet supported by evidence.
-- Raising it costs recall at once: at 0.100 two correct queries are lost and no no-match query is gained.
-- No-match precision only reaches 100% at 0.250, where recall@3 falls to 64.4%.
+- **On this dev set the threshold does nothing up to 0.125.** The 11 no-match queries that pass score zero (greetings, filler, unknown words), so any threshold rejects them. The threshold is a guard for queries the dev set does not contain; its value is not yet supported by evidence.
+- Raising it further costs recall: at 0.150 one correct query is lost and no no-match query is gained.
+- No-match precision only reaches 100% at 0.250, where recall@3 falls to 80.0%.
 
 The same command lists the no-match queries that still return a skill (ledger C-020):
 
 | no-match query returning a skill | top confidence | passing match queries below it |
 |---|---|---|
-| R-N06 | 0.152 | 6 of 41 |
+| R-N06 | 0.153 | 0 of 43 |
 
-A threshold high enough to reject R-N06 would also reject six queries that route correctly today.
+No passing match query now has a lower top confidence than R-N06, but the curve shows one correct query lost at 0.150 (its expected skill is not its top match). The threshold stays at 0.075 rather than being tuned on one item.
 
 ### Known failures (dev)
 
 | ID | Query | Returned | Expected, and why |
 |---|---|---|---|
-| R-003 | before you say it's done, prove it works | independent-review, implementation-planning, threat-modeling | Expected `_core.verification-before-completion`; not in the top 3. |
-| R-009 | design the service boundaries for the new billing system | ai-system-engineering, performance-and-accessibility, observability | Expected `engineering.architecture`; not in the top 3. |
-| R-035 | github actions workflow for deploys | safety-and-confirmation, human-approval, identity-and-privacy | Expected `operations.delivery-pipeline`; not in the top 3. |
-| R-040 | turn the spec into tasks | create-playtest-plan | Expected `engineering.implementation-planning`. No authored skill uses "spec", and "task" is too common to lift it. |
-| R-N06 | what's 17 times 23 | create-playtest-plan, evidence-synthesis | "times" stems to "time"; top confidence is 0.152, above 6 of the 41 passing match queries, so no threshold separates it (C-020). Left as a known false positive rather than tuned on one item. |
+| R-035 | github actions workflow for deploys | human-approval, safety-and-confirmation, risk-assessment | Expected `operations.delivery-pipeline`; not in the top 3. |
+| R-040 | turn the spec into tasks | subagent-execution, retrospective, create-playtest-plan | Expected `engineering.implementation-planning`. No authored skill uses "spec"; "tasks" now lifts the canon's subagent skill, whose subject is dispatching planned tasks. |
+| R-N06 | what's 17 times 23 | create-playtest-plan, evidence-synthesis | "times" stems to "time"; top confidence is 0.153 (C-020); see the curve above for why the threshold was not raised. Left as a known false positive rather than tuned on one item. |
 
 ## Abbreviations
 
@@ -120,6 +118,6 @@ The router expands these abbreviations before stemming (`SYNONYMS` in `pharaohs/
 ## Limits
 
 - 57 dev queries written by the same team that tuned the router. Expect lower numbers on unseen queries.
-- The catalog has 2,933 skills, of which 2,905 are generated scaffolds and 28 are authored (`registry/skills.json`; ledger C-006, C-007). Routing quality is mostly the quality of those 28.
+- The catalog has 2,942 skills, of which 2,905 are generated scaffolds and 37 are authored (`registry/skills.json`; ledger C-006, C-007). Routing quality is mostly the quality of those 37.
 - The stemmer is a suffix stripper, not a full Porter stemmer; some words collide (`times` → `time`).
 - Confidence is relative to the query: a short query with one common word can look confident.

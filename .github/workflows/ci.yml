@@ -67,11 +67,12 @@ jobs:
       - name: Routing evaluation (dev set)
         run: pharaohs evaluate --routing evaluation/routing/dev.json --root . --min-recall 0.9 --min-no-match 0.9
 
-      - name: Chambers (declarations proven, scoreboard fresh, ledger vectors fresh)
+      - name: Chambers (declarations proven, scoreboard fresh, ledger vectors fresh, canon admitted)
         run: |
           pharaohs declarations check .
           pharaohs weighing board --check .
           python tools/ledger_vectors.py --check
+          pharaohs canon check
 
       - name: Browser ledger verifier agrees on every vector (Node preinstalled on the runner)
         run: |
