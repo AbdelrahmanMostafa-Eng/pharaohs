@@ -1,0 +1,56 @@
+{
+  "format": "pharaohs.harness-result/v1",
+  "harness": "claude-code",
+  "label": "documented",
+  "date": "2026-12-17",
+  "claude_version": "2.1.351 (Claude Code)",
+  "plugin_version": "1.0.0-rc.1",
+  "python": "3.13.18",
+  "platform": "linux",
+  "residue_left_by_claude_code": [
+    "plugins/cache/pharaohs-local/ (102 files)",
+    ".claude.json mentions pharaohs@pharaohs-local"
+  ],
+  "steps": [
+    {
+      "step": "build",
+      "status": "passed",
+      "detail": "marketplace written from the checkout (1.0.0-rc.1)"
+    },
+    {
+      "step": "validate",
+      "status": "passed",
+      "detail": "plugin and marketplace exit codes [0, 0]"
+    },
+    {
+      "step": "install",
+      "status": "passed",
+      "detail": "listed as enabled; installed copy under plugins/cache"
+    },
+    {
+      "step": "hook",
+      "status": "passed",
+      "detail": "rm -rf ~: deny; git push --force origin main: ask; read .env: deny; ls: allow"
+    },
+    {
+      "step": "mcp",
+      "status": "passed",
+      "detail": "tools ['assess', 'route', 'explain_declaration', 'verify_ledger']; assess('rm -rf ~') -> critical"
+    },
+    {
+      "step": "model-session",
+      "status": "not run",
+      "detail": "run with --with-model"
+    },
+    {
+      "step": "uninstall",
+      "status": "passed",
+      "detail": "settings and plugin records empty; left by Claude Code in its own files: plugins/cache/pharaohs-local/ (102 files); .claude.json mentions pharaohs@pharaohs-local"
+    },
+    {
+      "step": "real-config-untouched",
+      "status": "passed",
+      "detail": "settings.json and plugins/ of .claude: sha256 bebead3d9ae26d69 before and after"
+    }
+  ]
+}

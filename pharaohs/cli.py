@@ -253,6 +253,10 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser.add_argument("--output", required=True)
     mcp_parser = subparsers.add_parser("mcp", help="serve the read-only MCP tools over stdio")
     mcp_parser.add_argument("--root", default=".", help="the Pharaohs checkout for route, and the root for ledgers")
+    plugin_parser = subparsers.add_parser("plugin", help="build a harness plugin as a local marketplace")
+    plugin_parser.add_argument("--agent", required=True, choices=["claude-code"])
+    plugin_parser.add_argument("--root", default=".", help="the Pharaohs checkout whose canon the plugin carries")
+    plugin_parser.add_argument("--output", required=True, help="a missing or empty directory")
     hook_parser = subparsers.add_parser("hook", help="judge one tool call from a harness hook (JSON on stdin)")
     hook_parser.add_argument("harness", help="the harness whose hook contract to speak, e.g. claude-code")
     hook_parser.add_argument("event", help="the hook event, e.g. pre-tool-use")
@@ -623,6 +627,22 @@ def _run_agent_doctor(args: argparse.Namespace) -> int:
         for check in checks:
             print(f"{'PASS' if check['ok'] else 'FAIL'} {check['name']}: {_printable(str(check['detail']))}")
     return 0 if payload["ok"] else 1
+
+
+def _run_plugin(args: argparse.Namespace) -> int:
+    from .adapters import claude_code
+
+    output = Path(args.output)
+    try:
+        written = claude_code.build(_root(args.root), output)
+    except adapters.AdapterError as error:
+        print(f"plugin: {_printable(str(error))}", file=sys.stderr)
+        return 2
+    plugin, market = claude_code.PLUGIN, claude_code.MARKETPLACE
+    print(f"Wrote {len(written)} file(s): the {plugin} plugin and the {market} marketplace")
+    print(f"  claude plugin marketplace add {_printable(str(output))}")
+    print(f"  claude plugin install {claude_code.PLUGIN}@{claude_code.MARKETPLACE}")
+    return 0
 
 
 def _run_install(args: argparse.Namespace) -> int:
@@ -1220,6 +1240,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         from .mcp import serve
 
         return serve(Path(args.root))
+    if args.command == "plugin":
+        return _run_plugin(args)
     if args.command == "hook":
         from .hooks import main as hook_main
 
