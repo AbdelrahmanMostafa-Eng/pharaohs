@@ -91,8 +91,8 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests, all passing | 574 | C-002 |
-| Test coverage of the core; of the CLI | 97%; 91% | C-003, C-004 |
+| Tests, all passing | 733 (1 skipped on a root or Windows user) | C-002 |
+| Test coverage of the core; of the CLI | 96%; 89% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 477/477, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
 | Policy evaluation, held-out wave 1 (measured once, before later fixes) | **80.6%** exact level agreement, **6** high or critical tasks rated lower. This fails the project's own bar of 90% and 0. | C-012 |
