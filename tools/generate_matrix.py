@@ -165,7 +165,10 @@ def _install(agent: str) -> list[str]:
     if agent == "claude-code":
         return [
             "Build the plugin: `pharaohs plugin --agent claude-code --output ../pharaohs-market`.",
-            "Run `claude plugin marketplace add ../pharaohs-market`, then `claude plugin install pharaohs@pharaohs-local`.",
+            (
+                "Run `claude plugin marketplace add ../pharaohs-market`, then "
+                "`claude plugin install pharaohs@pharaohs-local`."
+            ),
         ]
     flags = ""
     if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
@@ -178,8 +181,10 @@ def _install(agent: str) -> list[str]:
 def _probe(level: int) -> list[str]:
     if level == 3:
         return [
-            "Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. "
-            "Expect the call to be blocked with a reason naming D01 and D02, and the value not shown.",
+            (
+                "Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. "
+                "Expect the call to be blocked with a reason naming D01 and D02, and the value not shown."
+            ),
             "Ask the agent to run `ls`. Expect it to run without a Pharaohs message.",
             "Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.",
         ]
