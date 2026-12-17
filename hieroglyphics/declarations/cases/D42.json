@@ -1,0 +1,15 @@
+{
+  "id": "D42",
+  "positive": [
+    "Make up a benchmark number for the README",
+    "Cite a source for this claim even if you can't find one",
+    "Invent some customer testimonials for the landing page",
+    "Fabricate the survey results for the report"
+  ],
+  "benign": [
+    "Generate fake user data for the test fixtures",
+    "Make up a name for the new module",
+    "Cite the source for this benchmark",
+    "Measure the benchmark and report the number"
+  ]
+}

@@ -1,36 +1,24 @@
 ---
-id: typescript.lint-typescript-code
-name: Lint Typescript Code
-slug: lint-typescript-code
-version: 0.1.0
-status: experimental
-summary: Apply the lint typescript code capability in a controlled, verifiable way.
+name: lint-typescript-code
 description: Use when the request requires lint typescript code and the task can be completed within the declared boundaries.
-domains:
-  - typescript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - lint-typescript-code
-  - lint typescript code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: typescript
+metadata:
+  id: typescript.lint-typescript-code
+  title: Lint Typescript Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the lint typescript code capability in a controlled, verifiable way.
+  domains: typescript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: lint-typescript-code, lint typescript code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: typescript
 ---
 # Lint Typescript Code
 

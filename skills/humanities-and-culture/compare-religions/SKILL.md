@@ -1,36 +1,24 @@
 ---
-id: humanities-and-culture.compare-religions
-name: Compare Religions
-slug: compare-religions
-version: 0.1.0
-status: experimental
-summary: Apply the compare religions capability in a controlled, verifiable way.
+name: compare-religions
 description: Use when the request requires compare religions and the task can be completed within the declared boundaries.
-domains:
-  - humanities-and-culture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - compare-religions
-  - compare religions
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: humanities-and-culture
+metadata:
+  id: humanities-and-culture.compare-religions
+  title: Compare Religions
+  version: 0.1.0
+  status: experimental
+  summary: Apply the compare religions capability in a controlled, verifiable way.
+  domains: humanities-and-culture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: compare-religions, compare religions
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: humanities-and-culture
 ---
 # Compare Religions
 

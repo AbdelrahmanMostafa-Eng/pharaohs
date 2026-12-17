@@ -1,36 +1,24 @@
 ---
-id: kubernetes.create-kubernetes-deployment
-name: Create Kubernetes Deployment
-slug: create-kubernetes-deployment
-version: 0.1.0
-status: experimental
-summary: Apply the create kubernetes deployment capability in a controlled, verifiable way.
+name: create-kubernetes-deployment
 description: Use when the request requires create kubernetes deployment and the task can be completed within the declared boundaries.
-domains:
-  - kubernetes
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kubernetes-deployment
-  - create kubernetes deployment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kubernetes
+metadata:
+  id: kubernetes.create-kubernetes-deployment
+  title: Create Kubernetes Deployment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kubernetes deployment capability in a controlled, verifiable way.
+  domains: kubernetes
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kubernetes-deployment, create kubernetes deployment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kubernetes
 ---
 # Create Kubernetes Deployment
 

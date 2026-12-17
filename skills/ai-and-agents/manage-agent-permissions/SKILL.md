@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.manage-agent-permissions
-name: Manage Agent Permissions
-slug: manage-agent-permissions
-version: 0.1.0
-status: experimental
-summary: Apply the manage agent permissions capability in a controlled, verifiable way.
+name: manage-agent-permissions
 description: Use when the request requires manage agent permissions and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-agent-permissions
-  - manage agent permissions
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.manage-agent-permissions
+  title: Manage Agent Permissions
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage agent permissions capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-agent-permissions, manage agent permissions
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Manage Agent Permissions
 

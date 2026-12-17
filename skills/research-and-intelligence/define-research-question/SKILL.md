@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.define-research-question
-name: Define Research Question
-slug: define-research-question
-version: 0.1.0
-status: experimental
-summary: Apply the define research question capability in a controlled, verifiable way.
+name: define-research-question
 description: Use when the request requires define research question and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - define-research-question
-  - define research question
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.define-research-question
+  title: Define Research Question
+  version: 0.1.0
+  status: experimental
+  summary: Apply the define research question capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: define-research-question, define research question
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Define Research Question
 

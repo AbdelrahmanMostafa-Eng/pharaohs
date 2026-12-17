@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.create-wildlife-monitoring-plan
-name: Create Wildlife Monitoring Plan
-slug: create-wildlife-monitoring-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create wildlife monitoring plan capability in a controlled, verifiable way.
+name: create-wildlife-monitoring-plan
 description: Use when the request requires create wildlife monitoring plan and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-wildlife-monitoring-plan
-  - create wildlife monitoring plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.create-wildlife-monitoring-plan
+  title: Create Wildlife Monitoring Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create wildlife monitoring plan capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-wildlife-monitoring-plan, create wildlife monitoring plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Create Wildlife Monitoring Plan
 

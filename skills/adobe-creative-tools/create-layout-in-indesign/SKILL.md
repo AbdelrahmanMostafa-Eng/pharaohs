@@ -1,36 +1,24 @@
 ---
-id: adobe-creative-tools.create-layout-in-indesign
-name: Create Layout In Indesign
-slug: create-layout-in-indesign
-version: 0.1.0
-status: experimental
-summary: Apply the create layout in indesign capability in a controlled, verifiable way.
+name: create-layout-in-indesign
 description: Use when the request requires create layout in indesign and the task can be completed within the declared boundaries.
-domains:
-  - adobe-creative-tools
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-layout-in-indesign
-  - create layout in indesign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: adobe-creative-tools
+metadata:
+  id: adobe-creative-tools.create-layout-in-indesign
+  title: Create Layout In Indesign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create layout in indesign capability in a controlled, verifiable way.
+  domains: adobe-creative-tools
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-layout-in-indesign, create layout in indesign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: adobe-creative-tools
 ---
 # Create Layout In Indesign
 

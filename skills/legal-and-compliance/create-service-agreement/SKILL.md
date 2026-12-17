@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.create-service-agreement
-name: Create Service Agreement
-slug: create-service-agreement
-version: 0.1.0
-status: experimental
-summary: Apply the create service agreement capability in a controlled, verifiable way.
+name: create-service-agreement
 description: Use when the request requires create service agreement and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-service-agreement
-  - create service agreement
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.create-service-agreement
+  title: Create Service Agreement
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create service agreement capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-service-agreement, create service agreement
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Create Service Agreement
 

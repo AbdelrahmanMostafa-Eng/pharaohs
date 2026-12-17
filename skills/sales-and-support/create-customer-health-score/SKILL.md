@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.create-customer-health-score
-name: Create Customer Health Score
-slug: create-customer-health-score
-version: 0.1.0
-status: experimental
-summary: Apply the create customer health score capability in a controlled, verifiable way.
+name: create-customer-health-score
 description: Use when the request requires create customer health score and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-customer-health-score
-  - create customer health score
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.create-customer-health-score
+  title: Create Customer Health Score
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create customer health score capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-customer-health-score, create customer health score
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Create Customer Health Score
 

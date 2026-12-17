@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.unwrap-3d-uv
-name: Unwrap 3D Uv
-slug: unwrap-3d-uv
-version: 0.1.0
-status: experimental
-summary: Apply the unwrap 3d uv capability in a controlled, verifiable way.
+name: unwrap-3d-uv
 description: Use when the request requires unwrap 3d uv and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - unwrap-3d-uv
-  - unwrap 3d uv
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.unwrap-3d-uv
+  title: Unwrap 3D Uv
+  version: 0.1.0
+  status: experimental
+  summary: Apply the unwrap 3d uv capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: unwrap-3d-uv, unwrap 3d uv
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Unwrap 3D Uv
 

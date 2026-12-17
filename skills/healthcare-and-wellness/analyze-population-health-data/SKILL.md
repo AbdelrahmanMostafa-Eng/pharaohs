@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.analyze-population-health-data
-name: Analyze Population Health Data
-slug: analyze-population-health-data
-version: 0.1.0
-status: experimental
-summary: Apply the analyze population health data capability in a controlled, verifiable way.
+name: analyze-population-health-data
 description: Use when the request requires analyze population health data and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-population-health-data
-  - analyze population health data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.analyze-population-health-data
+  title: Analyze Population Health Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze population health data capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-population-health-data, analyze population health data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Analyze Population Health Data
 

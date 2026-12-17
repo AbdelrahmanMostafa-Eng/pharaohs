@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.analyze-government-data
-name: Analyze Government Data
-slug: analyze-government-data
-version: 0.1.0
-status: experimental
-summary: Apply the analyze government data capability in a controlled, verifiable way.
+name: analyze-government-data
 description: Use when the request requires analyze government data and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-government-data
-  - analyze government data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.analyze-government-data
+  title: Analyze Government Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze government data capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-government-data, analyze government data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Analyze Government Data
 

@@ -1,36 +1,24 @@
 ---
-id: adobe-creative-tools.create-vector-art-in-illustrator
-name: Create Vector Art In Illustrator
-slug: create-vector-art-in-illustrator
-version: 0.1.0
-status: experimental
-summary: Apply the create vector art in illustrator capability in a controlled, verifiable way.
+name: create-vector-art-in-illustrator
 description: Use when the request requires create vector art in illustrator and the task can be completed within the declared boundaries.
-domains:
-  - adobe-creative-tools
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-vector-art-in-illustrator
-  - create vector art in illustrator
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: adobe-creative-tools
+metadata:
+  id: adobe-creative-tools.create-vector-art-in-illustrator
+  title: Create Vector Art In Illustrator
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create vector art in illustrator capability in a controlled, verifiable way.
+  domains: adobe-creative-tools
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-vector-art-in-illustrator, create vector art in illustrator
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: adobe-creative-tools
 ---
 # Create Vector Art In Illustrator
 

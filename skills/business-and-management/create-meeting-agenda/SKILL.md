@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-meeting-agenda
-name: Create Meeting Agenda
-slug: create-meeting-agenda
-version: 0.1.0
-status: experimental
-summary: Apply the create meeting agenda capability in a controlled, verifiable way.
+name: create-meeting-agenda
 description: Use when the request requires create meeting agenda and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-meeting-agenda
-  - create meeting agenda
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-meeting-agenda
+  title: Create Meeting Agenda
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create meeting agenda capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-meeting-agenda, create meeting agenda
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Meeting Agenda
 

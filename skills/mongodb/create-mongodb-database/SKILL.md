@@ -1,36 +1,24 @@
 ---
-id: mongodb.create-mongodb-database
-name: Create Mongodb Database
-slug: create-mongodb-database
-version: 0.1.0
-status: experimental
-summary: Apply the create mongodb database capability in a controlled, verifiable way.
+name: create-mongodb-database
 description: Use when the request requires create mongodb database and the task can be completed within the declared boundaries.
-domains:
-  - mongodb
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-mongodb-database
-  - create mongodb database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mongodb
+metadata:
+  id: mongodb.create-mongodb-database
+  title: Create Mongodb Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create mongodb database capability in a controlled, verifiable way.
+  domains: mongodb
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-mongodb-database, create mongodb database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mongodb
 ---
 # Create Mongodb Database
 

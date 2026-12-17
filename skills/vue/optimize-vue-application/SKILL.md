@@ -1,36 +1,24 @@
 ---
-id: vue.optimize-vue-application
-name: Optimize Vue Application
-slug: optimize-vue-application
-version: 0.1.0
-status: experimental
-summary: Apply the optimize vue application capability in a controlled, verifiable way.
+name: optimize-vue-application
 description: Use when the request requires optimize vue application and the task can be completed within the declared boundaries.
-domains:
-  - vue
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-vue-application
-  - optimize vue application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vue
+metadata:
+  id: vue.optimize-vue-application
+  title: Optimize Vue Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize vue application capability in a controlled, verifiable way.
+  domains: vue
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-vue-application, optimize vue application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vue
 ---
 # Optimize Vue Application
 

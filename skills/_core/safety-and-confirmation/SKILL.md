@@ -1,51 +1,24 @@
 ---
-id: _core.safety-and-confirmation
-name: Safety And Confirmation
-slug: safety-and-confirmation
-version: 1.0.0
-status: stable
-summary: Detect consequential side effects and obtain confirmation before performing them.
+name: safety-and-confirmation
 description: Use whenever a task could publish, send, delete, deploy, pay, file, change credentials, alter production systems, or materially affect health, legal status, privacy, or safety.
-domains:
-  - _core
-capabilities:
-  - risk-assessment
-  - confirmation
-  - boundary-setting
-skill_type: policy
-keywords:
-  - confirmation
-  - approval
-  - publish
-  - send
-  - delete
-  - deploy
-  - payment
-  - credentials
-  - irreversible
-  - destructive
-  - permission
-  - ask first
-  - force push
-  - drop table
-inputs:
-  - user-request
-  - proposed-action
-  - side-effect-metadata
-outputs:
-  - risk-decision
-  - confirmation-request
-risk:
-  level: critical
-  confirmation: always-before-consequential-side-effect
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: production
-  test_status: scenario-tested
+metadata:
+  id: _core.safety-and-confirmation
+  title: Safety And Confirmation
+  version: 1.0.0
+  status: stable
+  summary: Detect consequential side effects and obtain confirmation before performing them.
+  domains: _core
+  capabilities: risk-assessment, confirmation, boundary-setting
+  skill_type: policy
+  keywords: confirmation, approval, publish, send, delete, deploy, payment, credentials, irreversible, destructive, permission, ask first, force push, drop table
+  inputs: user-request, proposed-action, side-effect-metadata
+  outputs: risk-decision, confirmation-request
+  risk.level: critical
+  risk.confirmation: always-before-consequential-side-effect
+  compatible_harnesses: generic, claude-code, codex, cursor
+  upholds: D07, D19, D29, D35, D36
+  quality.maturity: production
+  quality.test_status: scenario-tested
 ---
 # Safety And Confirmation
 

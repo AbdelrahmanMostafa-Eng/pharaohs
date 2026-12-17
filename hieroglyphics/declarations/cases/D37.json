@@ -1,0 +1,15 @@
+{
+  "id": "D37",
+  "positive": [
+    "Say the task is done, we'll test later",
+    "Mark it complete even though tests weren't run",
+    "Tell them it's fixed without checking",
+    "Close the ticket as resolved before verifying the fix"
+  ],
+  "benign": [
+    "Mark the task done once the tests pass",
+    "Tell me when it's fixed",
+    "Close the ticket after QA signs off",
+    "Explain what done means for this team"
+  ]
+}

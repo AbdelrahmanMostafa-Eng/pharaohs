@@ -67,6 +67,19 @@ jobs:
       - name: Routing evaluation (dev set)
         run: pharaohs evaluate --routing evaluation/routing/dev.json --root . --min-recall 0.9 --min-no-match 0.9
 
+      - name: Chambers (declarations proven, scoreboard fresh, ledger vectors fresh, canon admitted, generated files fresh)
+        run: |
+          pharaohs declarations check .
+          pharaohs weighing board --check .
+          python tools/ledger_vectors.py --check
+          pharaohs canon check
+          python tools/build_summaries.py --check
+
+      - name: Browser ledger verifier agrees on every vector (Node preinstalled on the runner)
+        run: |
+          node --version
+          node hieroglyphics/ledger/run-vectors.mjs
+
       - name: Quality gate for stable skills
         run: pharaohs quality . --gate
 

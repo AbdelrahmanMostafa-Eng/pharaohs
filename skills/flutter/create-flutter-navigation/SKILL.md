@@ -1,36 +1,24 @@
 ---
-id: flutter.create-flutter-navigation
-name: Create Flutter Navigation
-slug: create-flutter-navigation
-version: 0.1.0
-status: experimental
-summary: Apply the create flutter navigation capability in a controlled, verifiable way.
+name: create-flutter-navigation
 description: Use when the request requires create flutter navigation and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-flutter-navigation
-  - create flutter navigation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.create-flutter-navigation
+  title: Create Flutter Navigation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create flutter navigation capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-flutter-navigation, create flutter navigation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Create Flutter Navigation
 

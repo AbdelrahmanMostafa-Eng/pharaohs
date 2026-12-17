@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.prepare-discovery-call
-name: Prepare Discovery Call
-slug: prepare-discovery-call
-version: 0.1.0
-status: experimental
-summary: Apply the prepare discovery call capability in a controlled, verifiable way.
+name: prepare-discovery-call
 description: Use when the request requires prepare discovery call and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - prepare-discovery-call
-  - prepare discovery call
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.prepare-discovery-call
+  title: Prepare Discovery Call
+  version: 0.1.0
+  status: experimental
+  summary: Apply the prepare discovery call capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: prepare-discovery-call, prepare discovery call
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Prepare Discovery Call
 

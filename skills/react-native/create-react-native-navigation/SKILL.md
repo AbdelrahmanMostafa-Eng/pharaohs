@@ -1,36 +1,24 @@
 ---
-id: react-native.create-react-native-navigation
-name: Create React Native Navigation
-slug: create-react-native-navigation
-version: 0.1.0
-status: experimental
-summary: Apply the create react native navigation capability in a controlled, verifiable way.
+name: create-react-native-navigation
 description: Use when the request requires create react native navigation and the task can be completed within the declared boundaries.
-domains:
-  - react-native
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-native-navigation
-  - create react native navigation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react-native
+metadata:
+  id: react-native.create-react-native-navigation
+  title: Create React Native Navigation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react native navigation capability in a controlled, verifiable way.
+  domains: react-native
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-native-navigation, create react native navigation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react-native
 ---
 # Create React Native Navigation
 

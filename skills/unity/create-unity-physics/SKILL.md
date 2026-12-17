@@ -1,36 +1,24 @@
 ---
-id: unity.create-unity-physics
-name: Create Unity Physics
-slug: create-unity-physics
-version: 0.1.0
-status: experimental
-summary: Apply the create unity physics capability in a controlled, verifiable way.
+name: create-unity-physics
 description: Use when the request requires create unity physics and the task can be completed within the declared boundaries.
-domains:
-  - unity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-unity-physics
-  - create unity physics
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: unity
+metadata:
+  id: unity.create-unity-physics
+  title: Create Unity Physics
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create unity physics capability in a controlled, verifiable way.
+  domains: unity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-unity-physics, create unity physics
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: unity
 ---
 # Create Unity Physics
 

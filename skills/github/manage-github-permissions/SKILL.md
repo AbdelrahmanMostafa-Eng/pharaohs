@@ -1,36 +1,24 @@
 ---
-id: github.manage-github-permissions
-name: Manage Github Permissions
-slug: manage-github-permissions
-version: 0.1.0
-status: experimental
-summary: Apply the manage github permissions capability in a controlled, verifiable way.
+name: manage-github-permissions
 description: Use when the request requires manage github permissions and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-github-permissions
-  - manage github permissions
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.manage-github-permissions
+  title: Manage Github Permissions
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage github permissions capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-github-permissions, manage github permissions
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Manage Github Permissions
 

@@ -1,36 +1,24 @@
 ---
-id: religion-and-spirituality.create-prayer-guide
-name: Create Prayer Guide
-slug: create-prayer-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create prayer guide capability in a controlled, verifiable way.
+name: create-prayer-guide
 description: Use when the request requires create prayer guide and the task can be completed within the declared boundaries.
-domains:
-  - religion-and-spirituality
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-prayer-guide
-  - create prayer guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: religion-and-spirituality
+metadata:
+  id: religion-and-spirituality.create-prayer-guide
+  title: Create Prayer Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create prayer guide capability in a controlled, verifiable way.
+  domains: religion-and-spirituality
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-prayer-guide, create prayer guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: religion-and-spirituality
 ---
 # Create Prayer Guide
 

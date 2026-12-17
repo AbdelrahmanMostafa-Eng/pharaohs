@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.create-water-management-plan
-name: Create Water Management Plan
-slug: create-water-management-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create water management plan capability in a controlled, verifiable way.
+name: create-water-management-plan
 description: Use when the request requires create water management plan and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-water-management-plan
-  - create water management plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.create-water-management-plan
+  title: Create Water Management Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create water management plan capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-water-management-plan, create water management plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Create Water Management Plan
 

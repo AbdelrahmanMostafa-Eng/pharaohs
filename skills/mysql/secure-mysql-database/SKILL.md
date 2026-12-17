@@ -1,36 +1,24 @@
 ---
-id: mysql.secure-mysql-database
-name: Secure Mysql Database
-slug: secure-mysql-database
-version: 0.1.0
-status: experimental
-summary: Apply the secure mysql database capability in a controlled, verifiable way.
+name: secure-mysql-database
 description: Use when the request requires secure mysql database and the task can be completed within the declared boundaries.
-domains:
-  - mysql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - secure-mysql-database
-  - secure mysql database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mysql
+metadata:
+  id: mysql.secure-mysql-database
+  title: Secure Mysql Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the secure mysql database capability in a controlled, verifiable way.
+  domains: mysql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: secure-mysql-database, secure mysql database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mysql
 ---
 # Secure Mysql Database
 

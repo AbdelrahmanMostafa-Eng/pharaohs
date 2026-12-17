@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.create-meeting-follow-up
-name: Create Meeting Follow Up
-slug: create-meeting-follow-up
-version: 0.1.0
-status: experimental
-summary: Apply the create meeting follow up capability in a controlled, verifiable way.
+name: create-meeting-follow-up
 description: Use when the request requires create meeting follow up and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-meeting-follow-up
-  - create meeting follow up
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.create-meeting-follow-up
+  title: Create Meeting Follow Up
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create meeting follow up capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-meeting-follow-up, create meeting follow up
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Create Meeting Follow Up
 

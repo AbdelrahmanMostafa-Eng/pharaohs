@@ -1,36 +1,24 @@
 ---
-id: unity.optimize-unity-game
-name: Optimize Unity Game
-slug: optimize-unity-game
-version: 0.1.0
-status: experimental
-summary: Apply the optimize unity game capability in a controlled, verifiable way.
+name: optimize-unity-game
 description: Use when the request requires optimize unity game and the task can be completed within the declared boundaries.
-domains:
-  - unity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-unity-game
-  - optimize unity game
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: unity
+metadata:
+  id: unity.optimize-unity-game
+  title: Optimize Unity Game
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize unity game capability in a controlled, verifiable way.
+  domains: unity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-unity-game, optimize unity game
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: unity
 ---
 # Optimize Unity Game
 

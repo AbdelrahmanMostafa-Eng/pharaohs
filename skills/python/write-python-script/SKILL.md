@@ -1,36 +1,24 @@
 ---
-id: python.write-python-script
-name: Write Python Script
-slug: write-python-script
-version: 0.1.0
-status: experimental
-summary: Apply the write python script capability in a controlled, verifiable way.
+name: write-python-script
 description: Use when the request requires write python script and the task can be completed within the declared boundaries.
-domains:
-  - python
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-python-script
-  - write python script
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: python
+metadata:
+  id: python.write-python-script
+  title: Write Python Script
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write python script capability in a controlled, verifiable way.
+  domains: python
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-python-script, write python script
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: python
 ---
 # Write Python Script
 

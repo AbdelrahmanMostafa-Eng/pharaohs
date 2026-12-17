@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.evaluate-ai-model
-name: Evaluate Ai Model
-slug: evaluate-ai-model
-version: 0.1.0
-status: experimental
-summary: Apply the evaluate ai model capability in a controlled, verifiable way.
+name: evaluate-ai-model
 description: Use when the request requires evaluate ai model and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - evaluate-ai-model
-  - evaluate ai model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.evaluate-ai-model
+  title: Evaluate Ai Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the evaluate ai model capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: evaluate-ai-model, evaluate ai model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Evaluate Ai Model
 

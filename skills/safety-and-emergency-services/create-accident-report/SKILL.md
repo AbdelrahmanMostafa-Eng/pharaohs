@@ -1,36 +1,24 @@
 ---
-id: safety-and-emergency-services.create-accident-report
-name: Create Accident Report
-slug: create-accident-report
-version: 0.1.0
-status: experimental
-summary: Apply the create accident report capability in a controlled, verifiable way.
+name: create-accident-report
 description: Use when the request requires create accident report and the task can be completed within the declared boundaries.
-domains:
-  - safety-and-emergency-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-accident-report
-  - create accident report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: safety-and-emergency-services
+metadata:
+  id: safety-and-emergency-services.create-accident-report
+  title: Create Accident Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create accident report capability in a controlled, verifiable way.
+  domains: safety-and-emergency-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-accident-report, create accident report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: safety-and-emergency-services
 ---
 # Create Accident Report
 

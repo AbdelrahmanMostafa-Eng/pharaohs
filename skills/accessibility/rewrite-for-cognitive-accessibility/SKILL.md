@@ -1,36 +1,24 @@
 ---
-id: accessibility.rewrite-for-cognitive-accessibility
-name: Rewrite For Cognitive Accessibility
-slug: rewrite-for-cognitive-accessibility
-version: 0.1.0
-status: experimental
-summary: Apply the rewrite for cognitive accessibility capability in a controlled, verifiable way.
+name: rewrite-for-cognitive-accessibility
 description: Use when the request requires rewrite for cognitive accessibility and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - rewrite-for-cognitive-accessibility
-  - rewrite for cognitive accessibility
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.rewrite-for-cognitive-accessibility
+  title: Rewrite For Cognitive Accessibility
+  version: 0.1.0
+  status: experimental
+  summary: Apply the rewrite for cognitive accessibility capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: rewrite-for-cognitive-accessibility, rewrite for cognitive accessibility
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Rewrite For Cognitive Accessibility
 

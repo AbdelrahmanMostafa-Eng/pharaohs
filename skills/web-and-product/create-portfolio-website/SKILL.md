@@ -1,36 +1,24 @@
 ---
-id: web-and-product.create-portfolio-website
-name: Create Portfolio Website
-slug: create-portfolio-website
-version: 0.1.0
-status: experimental
-summary: Apply the create portfolio website capability in a controlled, verifiable way.
+name: create-portfolio-website
 description: Use when the request requires create portfolio website and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-portfolio-website
-  - create portfolio website
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.create-portfolio-website
+  title: Create Portfolio Website
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create portfolio website capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-portfolio-website, create portfolio website
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Create Portfolio Website
 

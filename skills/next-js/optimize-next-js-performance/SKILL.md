@@ -1,36 +1,24 @@
 ---
-id: next-js.optimize-next-js-performance
-name: Optimize Next Js Performance
-slug: optimize-next-js-performance
-version: 0.1.0
-status: experimental
-summary: Apply the optimize next js performance capability in a controlled, verifiable way.
+name: optimize-next-js-performance
 description: Use when the request requires optimize next js performance and the task can be completed within the declared boundaries.
-domains:
-  - next-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-next-js-performance
-  - optimize next js performance
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: next-js
+metadata:
+  id: next-js.optimize-next-js-performance
+  title: Optimize Next Js Performance
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize next js performance capability in a controlled, verifiable way.
+  domains: next-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-next-js-performance, optimize next js performance
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: next-js
 ---
 # Optimize Next Js Performance
 

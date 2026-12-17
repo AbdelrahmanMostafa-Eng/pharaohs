@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.render-3d-scene
-name: Render 3D Scene
-slug: render-3d-scene
-version: 0.1.0
-status: experimental
-summary: Apply the render 3d scene capability in a controlled, verifiable way.
+name: render-3d-scene
 description: Use when the request requires render 3d scene and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - render-3d-scene
-  - render 3d scene
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.render-3d-scene
+  title: Render 3D Scene
+  version: 0.1.0
+  status: experimental
+  summary: Apply the render 3d scene capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: render-3d-scene, render 3d scene
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Render 3D Scene
 

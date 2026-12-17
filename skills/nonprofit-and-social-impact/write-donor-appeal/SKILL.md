@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.write-donor-appeal
-name: Write Donor Appeal
-slug: write-donor-appeal
-version: 0.1.0
-status: experimental
-summary: Apply the write donor appeal capability in a controlled, verifiable way.
+name: write-donor-appeal
 description: Use when the request requires write donor appeal and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-donor-appeal
-  - write donor appeal
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.write-donor-appeal
+  title: Write Donor Appeal
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write donor appeal capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-donor-appeal, write donor appeal
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Write Donor Appeal
 

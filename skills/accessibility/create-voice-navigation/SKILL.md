@@ -1,36 +1,24 @@
 ---
-id: accessibility.create-voice-navigation
-name: Create Voice Navigation
-slug: create-voice-navigation
-version: 0.1.0
-status: experimental
-summary: Apply the create voice navigation capability in a controlled, verifiable way.
+name: create-voice-navigation
 description: Use when the request requires create voice navigation and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-voice-navigation
-  - create voice navigation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.create-voice-navigation
+  title: Create Voice Navigation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create voice navigation capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-voice-navigation, create voice navigation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Create Voice Navigation
 

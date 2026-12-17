@@ -1,36 +1,24 @@
 ---
-id: google-workspace.analyze-google-sheet
-name: Analyze Google Sheet
-slug: analyze-google-sheet
-version: 0.1.0
-status: experimental
-summary: Apply the analyze google sheet capability in a controlled, verifiable way.
+name: analyze-google-sheet
 description: Use when the request requires analyze google sheet and the task can be completed within the declared boundaries.
-domains:
-  - google-workspace
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-google-sheet
-  - analyze google sheet
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-workspace
+metadata:
+  id: google-workspace.analyze-google-sheet
+  title: Analyze Google Sheet
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze google sheet capability in a controlled, verifiable way.
+  domains: google-workspace
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-google-sheet, analyze google sheet
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-workspace
 ---
 # Analyze Google Sheet
 

@@ -1,36 +1,24 @@
 ---
-id: swift.create-swift-package
-name: Create Swift Package
-slug: create-swift-package
-version: 0.1.0
-status: experimental
-summary: Apply the create swift package capability in a controlled, verifiable way.
+name: create-swift-package
 description: Use when the request requires create swift package and the task can be completed within the declared boundaries.
-domains:
-  - swift
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-swift-package
-  - create swift package
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: swift
+metadata:
+  id: swift.create-swift-package
+  title: Create Swift Package
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create swift package capability in a controlled, verifiable way.
+  domains: swift
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-swift-package, create swift package
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: swift
 ---
 # Create Swift Package
 

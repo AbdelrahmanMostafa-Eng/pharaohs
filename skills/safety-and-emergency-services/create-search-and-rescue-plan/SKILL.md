@@ -1,36 +1,24 @@
 ---
-id: safety-and-emergency-services.create-search-and-rescue-plan
-name: Create Search And Rescue Plan
-slug: create-search-and-rescue-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create search and rescue plan capability in a controlled, verifiable way.
+name: create-search-and-rescue-plan
 description: Use when the request requires create search and rescue plan and the task can be completed within the declared boundaries.
-domains:
-  - safety-and-emergency-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-search-and-rescue-plan
-  - create search and rescue plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: safety-and-emergency-services
+metadata:
+  id: safety-and-emergency-services.create-search-and-rescue-plan
+  title: Create Search And Rescue Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create search and rescue plan capability in a controlled, verifiable way.
+  domains: safety-and-emergency-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-search-and-rescue-plan, create search and rescue plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: safety-and-emergency-services
 ---
 # Create Search And Rescue Plan
 

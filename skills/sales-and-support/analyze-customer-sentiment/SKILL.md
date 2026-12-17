@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.analyze-customer-sentiment
-name: Analyze Customer Sentiment
-slug: analyze-customer-sentiment
-version: 0.1.0
-status: experimental
-summary: Apply the analyze customer sentiment capability in a controlled, verifiable way.
+name: analyze-customer-sentiment
 description: Use when the request requires analyze customer sentiment and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-customer-sentiment
-  - analyze customer sentiment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.analyze-customer-sentiment
+  title: Analyze Customer Sentiment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze customer sentiment capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-customer-sentiment, analyze customer sentiment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Analyze Customer Sentiment
 

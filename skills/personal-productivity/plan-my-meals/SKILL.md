@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.plan-my-meals
-name: Plan My Meals
-slug: plan-my-meals
-version: 0.1.0
-status: experimental
-summary: Apply the plan my meals capability in a controlled, verifiable way.
+name: plan-my-meals
 description: Use when the request requires plan my meals and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - plan-my-meals
-  - plan my meals
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.plan-my-meals
+  title: Plan My Meals
+  version: 0.1.0
+  status: experimental
+  summary: Apply the plan my meals capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: plan-my-meals, plan my meals
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Plan My Meals
 

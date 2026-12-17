@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.perform-international-seo-audit
-name: Perform International Seo Audit
-slug: perform-international-seo-audit
-version: 0.1.0
-status: experimental
-summary: Apply the perform international seo audit capability in a controlled, verifiable way.
+name: perform-international-seo-audit
 description: Use when the request requires perform international seo audit and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-international-seo-audit
-  - perform international seo audit
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.perform-international-seo-audit
+  title: Perform International Seo Audit
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform international seo audit capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-international-seo-audit, perform international seo audit
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Perform International Seo Audit
 

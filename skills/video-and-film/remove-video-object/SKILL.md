@@ -1,36 +1,24 @@
 ---
-id: video-and-film.remove-video-object
-name: Remove Video Object
-slug: remove-video-object
-version: 0.1.0
-status: experimental
-summary: Apply the remove video object capability in a controlled, verifiable way.
+name: remove-video-object
 description: Use when the request requires remove video object and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - remove-video-object
-  - remove video object
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.remove-video-object
+  title: Remove Video Object
+  version: 0.1.0
+  status: experimental
+  summary: Apply the remove video object capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: remove-video-object, remove video object
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Remove Video Object
 

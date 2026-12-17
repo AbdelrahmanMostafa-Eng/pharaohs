@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "security.agent-security-audit",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "audit my agent configuration for prompt injection risks",
+    "review the permissions of this mcp server before I enable it",
+    "check this claude code plugin and its hooks for security problems"
+  ],
+  "negative": [
+    "bake a chocolate cake",
+    "write a sales pitch",
+    "sort this list alphabetically"
+  ]
+}

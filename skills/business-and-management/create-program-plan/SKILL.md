@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-program-plan
-name: Create Program Plan
-slug: create-program-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create program plan capability in a controlled, verifiable way.
+name: create-program-plan
 description: Use when the request requires create program plan and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-program-plan
-  - create program plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-program-plan
+  title: Create Program Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create program plan capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-program-plan, create program plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Program Plan
 

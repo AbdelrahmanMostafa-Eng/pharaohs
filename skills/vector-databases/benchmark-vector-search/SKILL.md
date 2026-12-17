@@ -1,36 +1,24 @@
 ---
-id: vector-databases.benchmark-vector-search
-name: Benchmark Vector Search
-slug: benchmark-vector-search
-version: 0.1.0
-status: experimental
-summary: Apply the benchmark vector search capability in a controlled, verifiable way.
+name: benchmark-vector-search
 description: Use when the request requires benchmark vector search and the task can be completed within the declared boundaries.
-domains:
-  - vector-databases
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - benchmark-vector-search
-  - benchmark vector search
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vector-databases
+metadata:
+  id: vector-databases.benchmark-vector-search
+  title: Benchmark Vector Search
+  version: 0.1.0
+  status: experimental
+  summary: Apply the benchmark vector search capability in a controlled, verifiable way.
+  domains: vector-databases
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: benchmark-vector-search, benchmark vector search
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vector-databases
 ---
 # Benchmark Vector Search
 

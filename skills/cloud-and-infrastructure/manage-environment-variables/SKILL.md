@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.manage-environment-variables
-name: Manage Environment Variables
-slug: manage-environment-variables
-version: 0.1.0
-status: experimental
-summary: Apply the manage environment variables capability in a controlled, verifiable way.
+name: manage-environment-variables
 description: Use when the request requires manage environment variables and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-environment-variables
-  - manage environment variables
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.manage-environment-variables
+  title: Manage Environment Variables
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage environment variables capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-environment-variables, manage environment variables
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Manage Environment Variables
 

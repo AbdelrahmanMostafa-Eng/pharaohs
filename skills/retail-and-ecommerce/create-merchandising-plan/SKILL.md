@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-merchandising-plan
-name: Create Merchandising Plan
-slug: create-merchandising-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create merchandising plan capability in a controlled, verifiable way.
+name: create-merchandising-plan
 description: Use when the request requires create merchandising plan and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-merchandising-plan
-  - create merchandising plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-merchandising-plan
+  title: Create Merchandising Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create merchandising plan capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-merchandising-plan, create merchandising plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Merchandising Plan
 

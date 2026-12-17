@@ -1,36 +1,24 @@
 ---
-id: human-resources.create-onboarding-plan
-name: Create Onboarding Plan
-slug: create-onboarding-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create onboarding plan capability in a controlled, verifiable way.
+name: create-onboarding-plan
 description: Use when the request requires create onboarding plan and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-onboarding-plan
-  - create onboarding plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.create-onboarding-plan
+  title: Create Onboarding Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create onboarding plan capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-onboarding-plan, create onboarding plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Create Onboarding Plan
 

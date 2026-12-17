@@ -1,36 +1,24 @@
 ---
-id: google-cloud.create-gcp-deployment-manager-stack
-name: Create Gcp Deployment Manager Stack
-slug: create-gcp-deployment-manager-stack
-version: 0.1.0
-status: experimental
-summary: Apply the create gcp deployment manager stack capability in a controlled, verifiable way.
+name: create-gcp-deployment-manager-stack
 description: Use when the request requires create gcp deployment manager stack and the task can be completed within the declared boundaries.
-domains:
-  - google-cloud
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-gcp-deployment-manager-stack
-  - create gcp deployment manager stack
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-cloud
+metadata:
+  id: google-cloud.create-gcp-deployment-manager-stack
+  title: Create Gcp Deployment Manager Stack
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create gcp deployment manager stack capability in a controlled, verifiable way.
+  domains: google-cloud
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-gcp-deployment-manager-stack, create gcp deployment manager stack
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-cloud
 ---
 # Create Gcp Deployment Manager Stack
 

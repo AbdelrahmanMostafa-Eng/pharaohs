@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.create-3d-scene
-name: Create 3D Scene
-slug: create-3d-scene
-version: 0.1.0
-status: experimental
-summary: Apply the create 3d scene capability in a controlled, verifiable way.
+name: create-3d-scene
 description: Use when the request requires create 3d scene and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-3d-scene
-  - create 3d scene
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.create-3d-scene
+  title: Create 3D Scene
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create 3d scene capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-3d-scene, create 3d scene
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Create 3D Scene
 

@@ -1,36 +1,24 @@
 ---
-id: accessibility.check-screen-reader-compatibility
-name: Check Screen Reader Compatibility
-slug: check-screen-reader-compatibility
-version: 0.1.0
-status: experimental
-summary: Apply the check screen reader compatibility capability in a controlled, verifiable way.
+name: check-screen-reader-compatibility
 description: Use when the request requires check screen reader compatibility and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - check-screen-reader-compatibility
-  - check screen reader compatibility
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.check-screen-reader-compatibility
+  title: Check Screen Reader Compatibility
+  version: 0.1.0
+  status: experimental
+  summary: Apply the check screen reader compatibility capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: check-screen-reader-compatibility, check screen reader compatibility
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Check Screen Reader Compatibility
 

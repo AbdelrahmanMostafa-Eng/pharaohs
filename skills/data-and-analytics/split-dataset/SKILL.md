@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.split-dataset
-name: Split Dataset
-slug: split-dataset
-version: 0.1.0
-status: experimental
-summary: Apply the split dataset capability in a controlled, verifiable way.
+name: split-dataset
 description: Use when the request requires split dataset and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - split-dataset
-  - split dataset
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.split-dataset
+  title: Split Dataset
+  version: 0.1.0
+  status: experimental
+  summary: Apply the split dataset capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: split-dataset, split dataset
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Split Dataset
 

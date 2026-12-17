@@ -1,36 +1,24 @@
 ---
-id: react.create-react-context
-name: Create React Context
-slug: create-react-context
-version: 0.1.0
-status: experimental
-summary: Apply the create react context capability in a controlled, verifiable way.
+name: create-react-context
 description: Use when the request requires create react context and the task can be completed within the declared boundaries.
-domains:
-  - react
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-context
-  - create react context
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react
+metadata:
+  id: react.create-react-context
+  title: Create React Context
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react context capability in a controlled, verifiable way.
+  domains: react
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-context, create react context
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react
 ---
 # Create React Context
 

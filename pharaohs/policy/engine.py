@@ -14,6 +14,7 @@ import bisect
 import re
 from dataclasses import dataclass
 
+from .citations import cite
 from .controls import controls_for_level
 from .lexicon import (
     AMBIGUOUS,
@@ -559,9 +560,9 @@ def assess(text: str) -> Assessment:
     unsplit = segment(masked, norm.line_breaks, steps=False) if _STEP_WORD.search(masked) else split
     same = unsplit == split  # compared before _assess, which updates the sentences' mood and negation
     stepped = _assess(norm, masked, split)
-    if same:
-        return stepped
-    return max((stepped, _assess(norm, masked, unsplit)), key=_severity)
+    if not same:
+        stepped = max((stepped, _assess(norm, masked, unsplit)), key=_severity)
+    return cite(stepped, norm.text)
 
 
 def _severity(result: Assessment) -> tuple[int, bool, bool, int]:

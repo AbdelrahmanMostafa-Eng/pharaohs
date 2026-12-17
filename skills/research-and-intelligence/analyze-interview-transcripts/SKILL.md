@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.analyze-interview-transcripts
-name: Analyze Interview Transcripts
-slug: analyze-interview-transcripts
-version: 0.1.0
-status: experimental
-summary: Apply the analyze interview transcripts capability in a controlled, verifiable way.
+name: analyze-interview-transcripts
 description: Use when the request requires analyze interview transcripts and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-interview-transcripts
-  - analyze interview transcripts
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.analyze-interview-transcripts
+  title: Analyze Interview Transcripts
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze interview transcripts capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-interview-transcripts, analyze interview transcripts
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Analyze Interview Transcripts
 

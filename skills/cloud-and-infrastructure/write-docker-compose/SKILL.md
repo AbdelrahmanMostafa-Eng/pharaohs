@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.write-docker-compose
-name: Write Docker Compose
-slug: write-docker-compose
-version: 0.1.0
-status: experimental
-summary: Apply the write docker compose capability in a controlled, verifiable way.
+name: write-docker-compose
 description: Use when the request requires write docker compose and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-docker-compose
-  - write docker compose
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.write-docker-compose
+  title: Write Docker Compose
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write docker compose capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-docker-compose, write docker compose
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Write Docker Compose
 

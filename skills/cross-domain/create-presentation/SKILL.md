@@ -1,36 +1,24 @@
 ---
-id: cross-domain.create-presentation
-name: Create Presentation
-slug: create-presentation
-version: 0.1.0
-status: experimental
-summary: Apply the create presentation capability in a controlled, verifiable way.
+name: create-presentation
 description: Use when the request requires create presentation and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-presentation
-  - create presentation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.create-presentation
+  title: Create Presentation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create presentation capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-presentation, create presentation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Create Presentation
 

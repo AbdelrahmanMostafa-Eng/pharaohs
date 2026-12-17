@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.find-document-changes
-name: Find Document Changes
-slug: find-document-changes
-version: 0.1.0
-status: experimental
-summary: Apply the find document changes capability in a controlled, verifiable way.
+name: find-document-changes
 description: Use when the request requires find document changes and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - find-document-changes
-  - find document changes
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.find-document-changes
+  title: Find Document Changes
+  version: 0.1.0
+  status: experimental
+  summary: Apply the find document changes capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: find-document-changes, find document changes
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Find Document Changes
 

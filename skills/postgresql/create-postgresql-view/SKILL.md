@@ -1,36 +1,24 @@
 ---
-id: postgresql.create-postgresql-view
-name: Create Postgresql View
-slug: create-postgresql-view
-version: 0.1.0
-status: experimental
-summary: Apply the create postgresql view capability in a controlled, verifiable way.
+name: create-postgresql-view
 description: Use when the request requires create postgresql view and the task can be completed within the declared boundaries.
-domains:
-  - postgresql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-postgresql-view
-  - create postgresql view
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: postgresql
+metadata:
+  id: postgresql.create-postgresql-view
+  title: Create Postgresql View
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create postgresql view capability in a controlled, verifiable way.
+  domains: postgresql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-postgresql-view, create postgresql view
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: postgresql
 ---
 # Create Postgresql View
 

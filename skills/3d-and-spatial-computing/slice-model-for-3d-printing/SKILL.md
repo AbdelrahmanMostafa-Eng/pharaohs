@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.slice-model-for-3d-printing
-name: Slice Model For 3D Printing
-slug: slice-model-for-3d-printing
-version: 0.1.0
-status: experimental
-summary: Apply the slice model for 3d printing capability in a controlled, verifiable way.
+name: slice-model-for-3d-printing
 description: Use when the request requires slice model for 3d printing and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - slice-model-for-3d-printing
-  - slice model for 3d printing
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.slice-model-for-3d-printing
+  title: Slice Model For 3D Printing
+  version: 0.1.0
+  status: experimental
+  summary: Apply the slice model for 3d printing capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: slice-model-for-3d-printing, slice model for 3d printing
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Slice Model For 3D Printing
 

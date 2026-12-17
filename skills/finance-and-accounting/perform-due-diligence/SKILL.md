@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.perform-due-diligence
-name: Perform Due Diligence
-slug: perform-due-diligence
-version: 0.1.0
-status: experimental
-summary: Apply the perform due diligence capability in a controlled, verifiable way.
+name: perform-due-diligence
 description: Use when the request requires perform due diligence and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-due-diligence
-  - perform due diligence
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.perform-due-diligence
+  title: Perform Due Diligence
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform due diligence capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-due-diligence, perform due diligence
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Perform Due Diligence
 

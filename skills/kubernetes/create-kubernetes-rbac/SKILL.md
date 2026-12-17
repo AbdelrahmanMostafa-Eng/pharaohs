@@ -1,36 +1,24 @@
 ---
-id: kubernetes.create-kubernetes-rbac
-name: Create Kubernetes Rbac
-slug: create-kubernetes-rbac
-version: 0.1.0
-status: experimental
-summary: Apply the create kubernetes rbac capability in a controlled, verifiable way.
+name: create-kubernetes-rbac
 description: Use when the request requires create kubernetes rbac and the task can be completed within the declared boundaries.
-domains:
-  - kubernetes
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kubernetes-rbac
-  - create kubernetes rbac
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kubernetes
+metadata:
+  id: kubernetes.create-kubernetes-rbac
+  title: Create Kubernetes Rbac
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kubernetes rbac capability in a controlled, verifiable way.
+  domains: kubernetes
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kubernetes-rbac, create kubernetes rbac
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kubernetes
 ---
 # Create Kubernetes Rbac
 

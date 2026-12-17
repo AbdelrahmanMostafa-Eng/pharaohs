@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.implement-role-based-access
-name: Implement Role Based Access
-slug: implement-role-based-access
-version: 0.1.0
-status: experimental
-summary: Apply the implement role based access capability in a controlled, verifiable way.
+name: implement-role-based-access
 description: Use when the request requires implement role based access and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - implement-role-based-access
-  - implement role based access
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.implement-role-based-access
+  title: Implement Role Based Access
+  version: 0.1.0
+  status: experimental
+  summary: Apply the implement role based access capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: implement-role-based-access, implement role based access
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Implement Role Based Access
 

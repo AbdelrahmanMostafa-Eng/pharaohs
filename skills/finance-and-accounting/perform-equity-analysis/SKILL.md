@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.perform-equity-analysis
-name: Perform Equity Analysis
-slug: perform-equity-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform equity analysis capability in a controlled, verifiable way.
+name: perform-equity-analysis
 description: Use when the request requires perform equity analysis and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-equity-analysis
-  - perform equity analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.perform-equity-analysis
+  title: Perform Equity Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform equity analysis capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-equity-analysis, perform equity analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Perform Equity Analysis
 

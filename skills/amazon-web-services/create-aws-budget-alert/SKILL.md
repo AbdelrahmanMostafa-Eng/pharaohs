@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-budget-alert
-name: Create Aws Budget Alert
-slug: create-aws-budget-alert
-version: 0.1.0
-status: experimental
-summary: Apply the create aws budget alert capability in a controlled, verifiable way.
+name: create-aws-budget-alert
 description: Use when the request requires create aws budget alert and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-budget-alert
-  - create aws budget alert
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-budget-alert
+  title: Create Aws Budget Alert
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws budget alert capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-budget-alert, create aws budget alert
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Budget Alert
 

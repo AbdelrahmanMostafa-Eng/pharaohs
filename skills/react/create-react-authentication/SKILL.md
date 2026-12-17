@@ -1,36 +1,24 @@
 ---
-id: react.create-react-authentication
-name: Create React Authentication
-slug: create-react-authentication
-version: 0.1.0
-status: experimental
-summary: Apply the create react authentication capability in a controlled, verifiable way.
+name: create-react-authentication
 description: Use when the request requires create react authentication and the task can be completed within the declared boundaries.
-domains:
-  - react
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-authentication
-  - create react authentication
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react
+metadata:
+  id: react.create-react-authentication
+  title: Create React Authentication
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react authentication capability in a controlled, verifiable way.
+  domains: react
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-authentication, create react authentication
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react
 ---
 # Create React Authentication
 

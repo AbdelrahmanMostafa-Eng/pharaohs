@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.qualify-lead
-name: Qualify Lead
-slug: qualify-lead
-version: 0.1.0
-status: experimental
-summary: Apply the qualify lead capability in a controlled, verifiable way.
+name: qualify-lead
 description: Use when the request requires qualify lead and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - qualify-lead
-  - qualify lead
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.qualify-lead
+  title: Qualify Lead
+  version: 0.1.0
+  status: experimental
+  summary: Apply the qualify lead capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: qualify-lead, qualify lead
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Qualify Lead
 

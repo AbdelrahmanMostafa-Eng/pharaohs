@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.train-time-series-model
-name: Train Time Series Model
-slug: train-time-series-model
-version: 0.1.0
-status: experimental
-summary: Apply the train time series model capability in a controlled, verifiable way.
+name: train-time-series-model
 description: Use when the request requires train time series model and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - train-time-series-model
-  - train time series model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.train-time-series-model
+  title: Train Time Series Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the train time series model capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: train-time-series-model, train time series model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Train Time Series Model
 

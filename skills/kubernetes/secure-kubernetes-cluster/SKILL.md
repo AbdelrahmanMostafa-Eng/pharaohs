@@ -1,36 +1,24 @@
 ---
-id: kubernetes.secure-kubernetes-cluster
-name: Secure Kubernetes Cluster
-slug: secure-kubernetes-cluster
-version: 0.1.0
-status: experimental
-summary: Apply the secure kubernetes cluster capability in a controlled, verifiable way.
+name: secure-kubernetes-cluster
 description: Use when the request requires secure kubernetes cluster and the task can be completed within the declared boundaries.
-domains:
-  - kubernetes
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - secure-kubernetes-cluster
-  - secure kubernetes cluster
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kubernetes
+metadata:
+  id: kubernetes.secure-kubernetes-cluster
+  title: Secure Kubernetes Cluster
+  version: 0.1.0
+  status: experimental
+  summary: Apply the secure kubernetes cluster capability in a controlled, verifiable way.
+  domains: kubernetes
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: secure-kubernetes-cluster, secure kubernetes cluster
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kubernetes
 ---
 # Secure Kubernetes Cluster
 

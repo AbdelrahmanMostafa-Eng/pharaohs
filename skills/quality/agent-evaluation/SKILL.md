@@ -1,35 +1,24 @@
 ---
-id: quality.agent-evaluation
 name: agent-evaluation
-slug: agent-evaluation
-version: 0.1.0
-status: experimental
-summary: Evaluate an agent workflow or skill with reproducible scenarios, evidence-based scoring, cost and latency measures, and human-correction analysis. Use when changing prompts, orchestration, model routing, or framework behavior.
 description: Evaluate an agent workflow or skill with reproducible scenarios, evidence-based scoring, cost and latency measures, and human-correction analysis. Use when changing prompts, orchestration, model routing, or framework behavior.
-domains:
-  - quality
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - agent-evaluation
-  - quality
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: quality.agent-evaluation
+  title: agent-evaluation
+  version: 0.1.0
+  status: experimental
+  summary: Evaluate an agent workflow or skill with reproducible scenarios, evidence-based scoring, cost and latency measures, and human-correction analysis. Use when changing prompts, orchestration, model routing, or framework behavior.
+  domains: quality
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: agent-evaluation, quality
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Agent evaluation
 

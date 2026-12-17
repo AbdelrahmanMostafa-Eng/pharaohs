@@ -1,36 +1,24 @@
 ---
-id: rust.create-rust-cli
-name: Create Rust Cli
-slug: create-rust-cli
-version: 0.1.0
-status: experimental
-summary: Apply the create rust cli capability in a controlled, verifiable way.
+name: create-rust-cli
 description: Use when the request requires create rust cli and the task can be completed within the declared boundaries.
-domains:
-  - rust
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-rust-cli
-  - create rust cli
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: rust
+metadata:
+  id: rust.create-rust-cli
+  title: Create Rust Cli
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create rust cli capability in a controlled, verifiable way.
+  domains: rust
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-rust-cli, create rust cli
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: rust
 ---
 # Create Rust Cli
 

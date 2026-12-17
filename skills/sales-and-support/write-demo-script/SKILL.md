@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.write-demo-script
-name: Write Demo Script
-slug: write-demo-script
-version: 0.1.0
-status: experimental
-summary: Apply the write demo script capability in a controlled, verifiable way.
+name: write-demo-script
 description: Use when the request requires write demo script and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-demo-script
-  - write demo script
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.write-demo-script
+  title: Write Demo Script
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write demo script capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-demo-script, write demo script
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Write Demo Script
 

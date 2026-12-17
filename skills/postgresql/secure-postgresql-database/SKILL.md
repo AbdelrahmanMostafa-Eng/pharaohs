@@ -1,36 +1,24 @@
 ---
-id: postgresql.secure-postgresql-database
-name: Secure Postgresql Database
-slug: secure-postgresql-database
-version: 0.1.0
-status: experimental
-summary: Apply the secure postgresql database capability in a controlled, verifiable way.
+name: secure-postgresql-database
 description: Use when the request requires secure postgresql database and the task can be completed within the declared boundaries.
-domains:
-  - postgresql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - secure-postgresql-database
-  - secure postgresql database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: postgresql
+metadata:
+  id: postgresql.secure-postgresql-database
+  title: Secure Postgresql Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the secure postgresql database capability in a controlled, verifiable way.
+  domains: postgresql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: secure-postgresql-database, secure postgresql database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: postgresql
 ---
 # Secure Postgresql Database
 

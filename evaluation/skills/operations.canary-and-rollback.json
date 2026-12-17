@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "operations.canary-and-rollback",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "roll this out as a canary to five percent of traffic",
+    "set up a staged rollout with stop signals and rollback",
+    "roll back the deploy if the error rate goes up"
+  ],
+  "negative": [
+    "write a blog post",
+    "rename files in a folder",
+    "explain big o notation"
+  ]
+}

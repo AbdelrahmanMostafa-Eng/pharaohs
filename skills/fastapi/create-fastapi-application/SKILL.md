@@ -1,36 +1,24 @@
 ---
-id: fastapi.create-fastapi-application
-name: Create Fastapi Application
-slug: create-fastapi-application
-version: 0.1.0
-status: experimental
-summary: Apply the create fastapi application capability in a controlled, verifiable way.
+name: create-fastapi-application
 description: Use when the request requires create fastapi application and the task can be completed within the declared boundaries.
-domains:
-  - fastapi
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-fastapi-application
-  - create fastapi application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fastapi
+metadata:
+  id: fastapi.create-fastapi-application
+  title: Create Fastapi Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create fastapi application capability in a controlled, verifiable way.
+  domains: fastapi
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-fastapi-application, create fastapi application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fastapi
 ---
 # Create Fastapi Application
 

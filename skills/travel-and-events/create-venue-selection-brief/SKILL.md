@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-venue-selection-brief
-name: Create Venue Selection Brief
-slug: create-venue-selection-brief
-version: 0.1.0
-status: experimental
-summary: Apply the create venue selection brief capability in a controlled, verifiable way.
+name: create-venue-selection-brief
 description: Use when the request requires create venue selection brief and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-venue-selection-brief
-  - create venue selection brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-venue-selection-brief
+  title: Create Venue Selection Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create venue selection brief capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-venue-selection-brief, create venue selection brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Venue Selection Brief
 

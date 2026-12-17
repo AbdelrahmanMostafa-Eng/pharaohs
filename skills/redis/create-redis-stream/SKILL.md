@@ -1,36 +1,24 @@
 ---
-id: redis.create-redis-stream
-name: Create Redis Stream
-slug: create-redis-stream
-version: 0.1.0
-status: experimental
-summary: Apply the create redis stream capability in a controlled, verifiable way.
+name: create-redis-stream
 description: Use when the request requires create redis stream and the task can be completed within the declared boundaries.
-domains:
-  - redis
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-redis-stream
-  - create redis stream
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: redis
+metadata:
+  id: redis.create-redis-stream
+  title: Create Redis Stream
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create redis stream capability in a controlled, verifiable way.
+  domains: redis
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-redis-stream, create redis stream
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: redis
 ---
 # Create Redis Stream
 

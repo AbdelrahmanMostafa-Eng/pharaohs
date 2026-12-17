@@ -1,36 +1,24 @@
 ---
-id: cross-domain.create-chart
-name: Create Chart
-slug: create-chart
-version: 0.1.0
-status: experimental
-summary: Apply the create chart capability in a controlled, verifiable way.
+name: create-chart
 description: Use when the request requires create chart and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-chart
-  - create chart
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.create-chart
+  title: Create Chart
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create chart capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-chart, create chart
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Create Chart
 

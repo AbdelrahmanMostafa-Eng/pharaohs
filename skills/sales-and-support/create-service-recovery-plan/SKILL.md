@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.create-service-recovery-plan
-name: Create Service Recovery Plan
-slug: create-service-recovery-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create service recovery plan capability in a controlled, verifiable way.
+name: create-service-recovery-plan
 description: Use when the request requires create service recovery plan and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-service-recovery-plan
-  - create service recovery plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.create-service-recovery-plan
+  title: Create Service Recovery Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create service recovery plan capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-service-recovery-plan, create service recovery plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Create Service Recovery Plan
 

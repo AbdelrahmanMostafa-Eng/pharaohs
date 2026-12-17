@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.perform-codebase-audit
-name: Perform Codebase Audit
-slug: perform-codebase-audit
-version: 0.1.0
-status: experimental
-summary: Apply the perform codebase audit capability in a controlled, verifiable way.
+name: perform-codebase-audit
 description: Use when the request requires perform codebase audit and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-codebase-audit
-  - perform codebase audit
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.perform-codebase-audit
+  title: Perform Codebase Audit
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform codebase audit capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-codebase-audit, perform codebase audit
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Perform Codebase Audit
 

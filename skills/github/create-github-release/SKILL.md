@@ -1,36 +1,24 @@
 ---
-id: github.create-github-release
-name: Create Github Release
-slug: create-github-release
-version: 0.1.0
-status: experimental
-summary: Apply the create github release capability in a controlled, verifiable way.
+name: create-github-release
 description: Use when the request requires create github release and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-github-release
-  - create github release
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.create-github-release
+  title: Create Github Release
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create github release capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-github-release, create github release
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Create Github Release
 

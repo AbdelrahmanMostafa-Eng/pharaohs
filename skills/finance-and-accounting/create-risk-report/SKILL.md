@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-risk-report
-name: Create Risk Report
-slug: create-risk-report
-version: 0.1.0
-status: experimental
-summary: Apply the create risk report capability in a controlled, verifiable way.
+name: create-risk-report
 description: Use when the request requires create risk report and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-risk-report
-  - create risk report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-risk-report
+  title: Create Risk Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create risk report capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-risk-report, create risk report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Risk Report
 

@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.migrate-to-aws
-name: Migrate To Aws
-slug: migrate-to-aws
-version: 0.1.0
-status: experimental
-summary: Apply the migrate to aws capability in a controlled, verifiable way.
+name: migrate-to-aws
 description: Use when the request requires migrate to aws and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - migrate-to-aws
-  - migrate to aws
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.migrate-to-aws
+  title: Migrate To Aws
+  version: 0.1.0
+  status: experimental
+  summary: Apply the migrate to aws capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: migrate-to-aws, migrate to aws
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Migrate To Aws
 

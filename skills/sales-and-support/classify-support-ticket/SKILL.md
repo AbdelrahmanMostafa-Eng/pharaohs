@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.classify-support-ticket
-name: Classify Support Ticket
-slug: classify-support-ticket
-version: 0.1.0
-status: experimental
-summary: Apply the classify support ticket capability in a controlled, verifiable way.
+name: classify-support-ticket
 description: Use when the request requires classify support ticket and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - classify-support-ticket
-  - classify support ticket
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.classify-support-ticket
+  title: Classify Support Ticket
+  version: 0.1.0
+  status: experimental
+  summary: Apply the classify support ticket capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: classify-support-ticket, classify support ticket
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Classify Support Ticket
 

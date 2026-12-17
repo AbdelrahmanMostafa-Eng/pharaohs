@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-operating-budget
-name: Create Operating Budget
-slug: create-operating-budget
-version: 0.1.0
-status: experimental
-summary: Apply the create operating budget capability in a controlled, verifiable way.
+name: create-operating-budget
 description: Use when the request requires create operating budget and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-operating-budget
-  - create operating budget
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-operating-budget
+  title: Create Operating Budget
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create operating budget capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-operating-budget, create operating budget
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Operating Budget
 

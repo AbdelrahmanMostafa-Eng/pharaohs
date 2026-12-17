@@ -1,36 +1,24 @@
 ---
-id: cross-domain.convert-markdown-to-document
-name: Convert Markdown To Document
-slug: convert-markdown-to-document
-version: 0.1.0
-status: experimental
-summary: Apply the convert markdown to document capability in a controlled, verifiable way.
+name: convert-markdown-to-document
 description: Use when the request requires convert markdown to document and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - convert-markdown-to-document
-  - convert markdown to document
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.convert-markdown-to-document
+  title: Convert Markdown To Document
+  version: 0.1.0
+  status: experimental
+  summary: Apply the convert markdown to document capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: convert-markdown-to-document, convert markdown to document
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Convert Markdown To Document
 

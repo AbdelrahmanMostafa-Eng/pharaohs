@@ -1,36 +1,24 @@
 ---
-id: web-and-product.create-component-library
-name: Create Component Library
-slug: create-component-library
-version: 0.1.0
-status: experimental
-summary: Apply the create component library capability in a controlled, verifiable way.
+name: create-component-library
 description: Use when the request requires create component library and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-component-library
-  - create component library
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.create-component-library
+  title: Create Component Library
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create component library capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-component-library, create component library
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Create Component Library
 

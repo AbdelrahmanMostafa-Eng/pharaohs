@@ -1,36 +1,24 @@
 ---
-id: flutter.publish-flutter-application
-name: Publish Flutter Application
-slug: publish-flutter-application
-version: 0.1.0
-status: experimental
-summary: Apply the publish flutter application capability in a controlled, verifiable way.
+name: publish-flutter-application
 description: Use when the request requires publish flutter application and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - publish-flutter-application
-  - publish flutter application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.publish-flutter-application
+  title: Publish Flutter Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the publish flutter application capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: publish-flutter-application, publish flutter application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Publish Flutter Application
 

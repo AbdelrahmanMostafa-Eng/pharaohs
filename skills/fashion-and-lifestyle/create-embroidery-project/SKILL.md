@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-embroidery-project
-name: Create Embroidery Project
-slug: create-embroidery-project
-version: 0.1.0
-status: experimental
-summary: Apply the create embroidery project capability in a controlled, verifiable way.
+name: create-embroidery-project
 description: Use when the request requires create embroidery project and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-embroidery-project
-  - create embroidery project
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-embroidery-project
+  title: Create Embroidery Project
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create embroidery project capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-embroidery-project, create embroidery project
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Embroidery Project
 

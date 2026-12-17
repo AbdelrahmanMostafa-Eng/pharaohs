@@ -1,36 +1,24 @@
 ---
-id: react-native.create-react-native-storage
-name: Create React Native Storage
-slug: create-react-native-storage
-version: 0.1.0
-status: experimental
-summary: Apply the create react native storage capability in a controlled, verifiable way.
+name: create-react-native-storage
 description: Use when the request requires create react native storage and the task can be completed within the declared boundaries.
-domains:
-  - react-native
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-native-storage
-  - create react native storage
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react-native
+metadata:
+  id: react-native.create-react-native-storage
+  title: Create React Native Storage
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react native storage capability in a controlled, verifiable way.
+  domains: react-native
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-native-storage, create react native storage
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react-native
 ---
 # Create React Native Storage
 

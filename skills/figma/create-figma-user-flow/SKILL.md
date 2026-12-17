@@ -1,36 +1,24 @@
 ---
-id: figma.create-figma-user-flow
-name: Create Figma User Flow
-slug: create-figma-user-flow
-version: 0.1.0
-status: experimental
-summary: Apply the create figma user flow capability in a controlled, verifiable way.
+name: create-figma-user-flow
 description: Use when the request requires create figma user flow and the task can be completed within the declared boundaries.
-domains:
-  - figma
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-figma-user-flow
-  - create figma user flow
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: figma
+metadata:
+  id: figma.create-figma-user-flow
+  title: Create Figma User Flow
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create figma user flow capability in a controlled, verifiable way.
+  domains: figma
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-figma-user-flow, create figma user flow
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: figma
 ---
 # Create Figma User Flow
 

@@ -1,36 +1,24 @@
 ---
-id: microsoft-office.manage-outlook-calendar
-name: Manage Outlook Calendar
-slug: manage-outlook-calendar
-version: 0.1.0
-status: experimental
-summary: Apply the manage outlook calendar capability in a controlled, verifiable way.
+name: manage-outlook-calendar
 description: Use when the request requires manage outlook calendar and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-office
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-outlook-calendar
-  - manage outlook calendar
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-office
+metadata:
+  id: microsoft-office.manage-outlook-calendar
+  title: Manage Outlook Calendar
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage outlook calendar capability in a controlled, verifiable way.
+  domains: microsoft-office
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-outlook-calendar, manage outlook calendar
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-office
 ---
 # Manage Outlook Calendar
 

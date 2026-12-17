@@ -1,36 +1,24 @@
 ---
-id: figma.create-figma-design-tokens
-name: Create Figma Design Tokens
-slug: create-figma-design-tokens
-version: 0.1.0
-status: experimental
-summary: Apply the create figma design tokens capability in a controlled, verifiable way.
+name: create-figma-design-tokens
 description: Use when the request requires create figma design tokens and the task can be completed within the declared boundaries.
-domains:
-  - figma
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-figma-design-tokens
-  - create figma design tokens
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: figma
+metadata:
+  id: figma.create-figma-design-tokens
+  title: Create Figma Design Tokens
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create figma design tokens capability in a controlled, verifiable way.
+  domains: figma
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-figma-design-tokens, create figma design tokens
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: figma
 ---
 # Create Figma Design Tokens
 

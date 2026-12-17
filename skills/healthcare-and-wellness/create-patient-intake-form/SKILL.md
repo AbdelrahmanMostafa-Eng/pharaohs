@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.create-patient-intake-form
-name: Create Patient Intake Form
-slug: create-patient-intake-form
-version: 0.1.0
-status: experimental
-summary: Apply the create patient intake form capability in a controlled, verifiable way.
+name: create-patient-intake-form
 description: Use when the request requires create patient intake form and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-patient-intake-form
-  - create patient intake form
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.create-patient-intake-form
+  title: Create Patient Intake Form
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create patient intake form capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-patient-intake-form, create patient intake form
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Create Patient Intake Form
 

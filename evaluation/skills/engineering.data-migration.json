@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "engineering.data-migration",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "plan the database schema migration for the users table",
+    "backfill the new column and verify row counts",
+    "write a migration with a tested down migration and rollback"
+  ],
+  "negative": [
+    "design a landing page",
+    "write a poem",
+    "create a marketing email"
+  ]
+}

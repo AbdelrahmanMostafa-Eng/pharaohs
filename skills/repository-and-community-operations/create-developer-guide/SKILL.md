@@ -1,36 +1,24 @@
 ---
-id: repository-and-community-operations.create-developer-guide
-name: Create Developer Guide
-slug: create-developer-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create developer guide capability in a controlled, verifiable way.
+name: create-developer-guide
 description: Use when the request requires create developer guide and the task can be completed within the declared boundaries.
-domains:
-  - repository-and-community-operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-developer-guide
-  - create developer guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: repository-and-community-operations
+metadata:
+  id: repository-and-community-operations.create-developer-guide
+  title: Create Developer Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create developer guide capability in a controlled, verifiable way.
+  domains: repository-and-community-operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-developer-guide, create developer guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: repository-and-community-operations
 ---
 # Create Developer Guide
 

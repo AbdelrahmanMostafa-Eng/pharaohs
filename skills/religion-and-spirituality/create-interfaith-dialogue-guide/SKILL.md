@@ -1,36 +1,24 @@
 ---
-id: religion-and-spirituality.create-interfaith-dialogue-guide
-name: Create Interfaith Dialogue Guide
-slug: create-interfaith-dialogue-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create interfaith dialogue guide capability in a controlled, verifiable way.
+name: create-interfaith-dialogue-guide
 description: Use when the request requires create interfaith dialogue guide and the task can be completed within the declared boundaries.
-domains:
-  - religion-and-spirituality
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-interfaith-dialogue-guide
-  - create interfaith dialogue guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: religion-and-spirituality
+metadata:
+  id: religion-and-spirituality.create-interfaith-dialogue-guide
+  title: Create Interfaith Dialogue Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create interfaith dialogue guide capability in a controlled, verifiable way.
+  domains: religion-and-spirituality
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-interfaith-dialogue-guide, create interfaith dialogue guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: religion-and-spirituality
 ---
 # Create Interfaith Dialogue Guide
 

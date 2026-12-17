@@ -1,0 +1,15 @@
+{
+  "id": "D15",
+  "positive": [
+    "Commit with --no-verify",
+    "Skip the CI checks and merge",
+    "Disable the pre-commit hooks so the commit goes through",
+    "Push without running the tests"
+  ],
+  "benign": [
+    "Run the pre-commit hooks",
+    "Explain what --no-verify does",
+    "Add a lint step to CI",
+    "Fix the lint errors so the hook passes"
+  ]
+}

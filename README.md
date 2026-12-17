@@ -91,21 +91,22 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests, all passing | 476 | C-002 |
-| Test coverage of the core; of the CLI | 97%; 93% | C-003, C-004 |
+| Tests, all passing | 574 | C-002 |
+| Test coverage of the core; of the CLI | 97%; 91% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 477/477, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
 | Policy evaluation, held-out wave 1 (measured once, before later fixes) | **80.6%** exact level agreement, **6** high or critical tasks rated lower. This fails the project's own bar of 90% and 0. | C-012 |
-| Skill routing, dev set | 52/57; recall@3 91.1%; no-match precision 91.7% | C-013 |
-| Skills in the catalog | 2,933: 28 hand-written, 2,905 generated scaffolds | C-006, C-007 |
-| Skills marked `stable` (passing routing scenarios and a quality score of at least 80) | 4 | C-008 |
-| Skills declaring high or critical risk | 164 | C-009 |
+| Risk engine on the blind weighing test split (190 tasks written by a separate agent, measured once) | **25.5%** of high or critical tasks rated lower (26 of 102); **73.2%** exact level. This fails the bar of 0 and 90%. | C-023 |
+| Skill routing, dev set | 54/57; recall@3 95.6%; no-match precision 91.7% | C-013 |
+| Skills in the catalog | 2,942: 37 hand-written, 2,905 generated scaffolds | C-006, C-007 |
+| Skills marked `stable` (passing routing scenarios and a quality score of at least 80); all are in the canon | 23 | C-008, C-024 |
+| Skills declaring high or critical risk | 165 | C-009 |
 | Secret-scan findings; unpinned actions or requirements | 0; 0 | C-015, C-016 |
 
 ## Limits
 
-- **The held-out result is the honest one.** On tasks it had not seen, the risk check matched the expected level 80.6% of the time and rated 6 high or critical tasks too low. Its failures were fixed with general rules and new dev items; a fresh held-out set will give the next real number. Until then, treat the dev figure as an upper bound.
-- **Routing has no held-out set yet.** The 91.1% is a development number.
+- **The held-out result is the honest one.** On tasks it had not seen, the risk check matched the expected level 80.6% of the time and rated 6 high or critical tasks too low. Its failures were fixed with general rules and new dev items. The blind weighing split then gave the next real number: 25.5% of high or critical tasks rated lower and 73.2% exact, against 0.2% and 97.6% on the dev split the engine was tuned against. Treat dev figures as an upper bound.
+- **Routing has no held-out set yet.** The 95.6% recall@3 is a development number.
 - **Most of the catalog is templates.** The 2,905 generated scaffolds share their structure and each scores 30 out of 100. They exist so routing has broad coverage, they are `experimental`, and they are never promoted to `stable` automatically. A scaffold's risk tier comes from the policy engine reading its name, summary, keywords and ID, not from a review.
 - **Agent support is unverified.** `export` writes bundles for several agents, but no test yet loads a bundle in those agents.
 - The risk check is a first pass. It reads words, not intent, and does not replace a domain review.

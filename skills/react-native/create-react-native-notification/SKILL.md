@@ -1,36 +1,24 @@
 ---
-id: react-native.create-react-native-notification
-name: Create React Native Notification
-slug: create-react-native-notification
-version: 0.1.0
-status: experimental
-summary: Apply the create react native notification capability in a controlled, verifiable way.
+name: create-react-native-notification
 description: Use when the request requires create react native notification and the task can be completed within the declared boundaries.
-domains:
-  - react-native
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-native-notification
-  - create react native notification
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react-native
+metadata:
+  id: react-native.create-react-native-notification
+  title: Create React Native Notification
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react native notification capability in a controlled, verifiable way.
+  domains: react-native
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-native-notification, create react native notification
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react-native
 ---
 # Create React Native Notification
 

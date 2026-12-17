@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-event-concept
-name: Create Event Concept
-slug: create-event-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create event concept capability in a controlled, verifiable way.
+name: create-event-concept
 description: Use when the request requires create event concept and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-event-concept
-  - create event concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-event-concept
+  title: Create Event Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create event concept capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-event-concept, create event concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Event Concept
 

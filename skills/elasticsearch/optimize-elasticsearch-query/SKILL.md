@@ -1,36 +1,24 @@
 ---
-id: elasticsearch.optimize-elasticsearch-query
-name: Optimize Elasticsearch Query
-slug: optimize-elasticsearch-query
-version: 0.1.0
-status: experimental
-summary: Apply the optimize elasticsearch query capability in a controlled, verifiable way.
+name: optimize-elasticsearch-query
 description: Use when the request requires optimize elasticsearch query and the task can be completed within the declared boundaries.
-domains:
-  - elasticsearch
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-elasticsearch-query
-  - optimize elasticsearch query
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: elasticsearch
+metadata:
+  id: elasticsearch.optimize-elasticsearch-query
+  title: Optimize Elasticsearch Query
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize elasticsearch query capability in a controlled, verifiable way.
+  domains: elasticsearch
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-elasticsearch-query, optimize elasticsearch query
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: elasticsearch
 ---
 # Optimize Elasticsearch Query
 

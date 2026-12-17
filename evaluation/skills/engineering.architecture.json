@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "engineering.architecture",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "review the architecture of the proposed event queue design",
+    "do a design review of the new service boundary and data flow",
+    "what are the failure modes of this system design"
+  ],
+  "negative": [
+    "fix the failing unit test",
+    "write release notes",
+    "format the code with black"
+  ]
+}

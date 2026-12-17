@@ -1,36 +1,24 @@
 ---
-id: ruby.create-rails-application
-name: Create Rails Application
-slug: create-rails-application
-version: 0.1.0
-status: experimental
-summary: Apply the create rails application capability in a controlled, verifiable way.
+name: create-rails-application
 description: Use when the request requires create rails application and the task can be completed within the declared boundaries.
-domains:
-  - ruby
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-rails-application
-  - create rails application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ruby
+metadata:
+  id: ruby.create-rails-application
+  title: Create Rails Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create rails application capability in a controlled, verifiable way.
+  domains: ruby
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-rails-application, create rails application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ruby
 ---
 # Create Rails Application
 

@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.set-personal-goals
-name: Set Personal Goals
-slug: set-personal-goals
-version: 0.1.0
-status: experimental
-summary: Apply the set personal goals capability in a controlled, verifiable way.
+name: set-personal-goals
 description: Use when the request requires set personal goals and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - set-personal-goals
-  - set personal goals
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.set-personal-goals
+  title: Set Personal Goals
+  version: 0.1.0
+  status: experimental
+  summary: Apply the set personal goals capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: set-personal-goals, set personal goals
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Set Personal Goals
 

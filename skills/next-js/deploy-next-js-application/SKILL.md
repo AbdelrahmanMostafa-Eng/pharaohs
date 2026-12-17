@@ -1,36 +1,24 @@
 ---
-id: next-js.deploy-next-js-application
-name: Deploy Next Js Application
-slug: deploy-next-js-application
-version: 0.1.0
-status: experimental
-summary: Apply the deploy next js application capability in a controlled, verifiable way.
+name: deploy-next-js-application
 description: Use when the request requires deploy next js application and the task can be completed within the declared boundaries.
-domains:
-  - next-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - deploy-next-js-application
-  - deploy next js application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: next-js
+metadata:
+  id: next-js.deploy-next-js-application
+  title: Deploy Next Js Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the deploy next js application capability in a controlled, verifiable way.
+  domains: next-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: deploy-next-js-application, deploy next js application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: next-js
 ---
 # Deploy Next Js Application
 

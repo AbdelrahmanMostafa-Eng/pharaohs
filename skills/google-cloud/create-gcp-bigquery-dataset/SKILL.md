@@ -1,36 +1,24 @@
 ---
-id: google-cloud.create-gcp-bigquery-dataset
-name: Create Gcp Bigquery Dataset
-slug: create-gcp-bigquery-dataset
-version: 0.1.0
-status: experimental
-summary: Apply the create gcp bigquery dataset capability in a controlled, verifiable way.
+name: create-gcp-bigquery-dataset
 description: Use when the request requires create gcp bigquery dataset and the task can be completed within the declared boundaries.
-domains:
-  - google-cloud
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-gcp-bigquery-dataset
-  - create gcp bigquery dataset
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-cloud
+metadata:
+  id: google-cloud.create-gcp-bigquery-dataset
+  title: Create Gcp Bigquery Dataset
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create gcp bigquery dataset capability in a controlled, verifiable way.
+  domains: google-cloud
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-gcp-bigquery-dataset, create gcp bigquery dataset
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-cloud
 ---
 # Create Gcp Bigquery Dataset
 

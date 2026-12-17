@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.run-agent-evaluation
-name: Run Agent Evaluation
-slug: run-agent-evaluation
-version: 0.1.0
-status: experimental
-summary: Apply the run agent evaluation capability in a controlled, verifiable way.
+name: run-agent-evaluation
 description: Use when the request requires run agent evaluation and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - run-agent-evaluation
-  - run agent evaluation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.run-agent-evaluation
+  title: Run Agent Evaluation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the run agent evaluation capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: run-agent-evaluation, run agent evaluation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Run Agent Evaluation
 

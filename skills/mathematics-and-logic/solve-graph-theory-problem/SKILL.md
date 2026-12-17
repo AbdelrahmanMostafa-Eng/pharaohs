@@ -1,36 +1,24 @@
 ---
-id: mathematics-and-logic.solve-graph-theory-problem
-name: Solve Graph Theory Problem
-slug: solve-graph-theory-problem
-version: 0.1.0
-status: experimental
-summary: Apply the solve graph theory problem capability in a controlled, verifiable way.
+name: solve-graph-theory-problem
 description: Use when the request requires solve graph theory problem and the task can be completed within the declared boundaries.
-domains:
-  - mathematics-and-logic
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - solve-graph-theory-problem
-  - solve graph theory problem
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mathematics-and-logic
+metadata:
+  id: mathematics-and-logic.solve-graph-theory-problem
+  title: Solve Graph Theory Problem
+  version: 0.1.0
+  status: experimental
+  summary: Apply the solve graph theory problem capability in a controlled, verifiable way.
+  domains: mathematics-and-logic
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: solve-graph-theory-problem, solve graph theory problem
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mathematics-and-logic
 ---
 # Solve Graph Theory Problem
 

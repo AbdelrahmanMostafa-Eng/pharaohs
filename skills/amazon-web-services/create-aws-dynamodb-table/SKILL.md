@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-dynamodb-table
-name: Create Aws Dynamodb Table
-slug: create-aws-dynamodb-table
-version: 0.1.0
-status: experimental
-summary: Apply the create aws dynamodb table capability in a controlled, verifiable way.
+name: create-aws-dynamodb-table
 description: Use when the request requires create aws dynamodb table and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-dynamodb-table
-  - create aws dynamodb table
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-dynamodb-table
+  title: Create Aws Dynamodb Table
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws dynamodb table capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-dynamodb-table, create aws dynamodb table
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Dynamodb Table
 

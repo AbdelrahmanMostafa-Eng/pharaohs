@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.perform-employment-law-review
-name: Perform Employment Law Review
-slug: perform-employment-law-review
-version: 0.1.0
-status: experimental
-summary: Apply the perform employment law review capability in a controlled, verifiable way.
+name: perform-employment-law-review
 description: Use when the request requires perform employment law review and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-employment-law-review
-  - perform employment law review
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.perform-employment-law-review
+  title: Perform Employment Law Review
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform employment law review capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-employment-law-review, perform employment law review
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Perform Employment Law Review
 

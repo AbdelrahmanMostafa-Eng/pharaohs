@@ -1,36 +1,24 @@
 ---
-id: video-and-film.add-lower-thirds
-name: Add Lower Thirds
-slug: add-lower-thirds
-version: 0.1.0
-status: experimental
-summary: Apply the add lower thirds capability in a controlled, verifiable way.
+name: add-lower-thirds
 description: Use when the request requires add lower thirds and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - add-lower-thirds
-  - add lower thirds
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.add-lower-thirds
+  title: Add Lower Thirds
+  version: 0.1.0
+  status: experimental
+  summary: Apply the add lower thirds capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: add-lower-thirds, add lower thirds
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Add Lower Thirds
 

@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.create-system-requirements
-name: Create System Requirements
-slug: create-system-requirements
-version: 0.1.0
-status: experimental
-summary: Apply the create system requirements capability in a controlled, verifiable way.
+name: create-system-requirements
 description: Use when the request requires create system requirements and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-system-requirements
-  - create system requirements
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.create-system-requirements
+  title: Create System Requirements
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create system requirements capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-system-requirements, create system requirements
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Create System Requirements
 

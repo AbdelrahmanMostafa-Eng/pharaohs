@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "quality.browser-qa",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "test the checkout flow in a real browser with playwright",
+    "run browser qa on the new signup page and take screenshots",
+    "check the page for console errors at mobile and desktop sizes"
+  ],
+  "negative": [
+    "write a database index",
+    "calculate compound interest",
+    "draft a privacy policy"
+  ]
+}

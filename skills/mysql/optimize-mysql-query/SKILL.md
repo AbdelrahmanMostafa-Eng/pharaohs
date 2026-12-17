@@ -1,36 +1,24 @@
 ---
-id: mysql.optimize-mysql-query
-name: Optimize Mysql Query
-slug: optimize-mysql-query
-version: 0.1.0
-status: experimental
-summary: Apply the optimize mysql query capability in a controlled, verifiable way.
+name: optimize-mysql-query
 description: Use when the request requires optimize mysql query and the task can be completed within the declared boundaries.
-domains:
-  - mysql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-mysql-query
-  - optimize mysql query
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mysql
+metadata:
+  id: mysql.optimize-mysql-query
+  title: Optimize Mysql Query
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize mysql query capability in a controlled, verifiable way.
+  domains: mysql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-mysql-query, optimize mysql query
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mysql
 ---
 # Optimize Mysql Query
 

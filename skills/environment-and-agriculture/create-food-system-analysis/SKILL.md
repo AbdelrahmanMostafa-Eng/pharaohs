@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.create-food-system-analysis
-name: Create Food System Analysis
-slug: create-food-system-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the create food system analysis capability in a controlled, verifiable way.
+name: create-food-system-analysis
 description: Use when the request requires create food system analysis and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-food-system-analysis
-  - create food system analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.create-food-system-analysis
+  title: Create Food System Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create food system analysis capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-food-system-analysis, create food system analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Create Food System Analysis
 

@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.extract-table-from-document
-name: Extract Table From Document
-slug: extract-table-from-document
-version: 0.1.0
-status: experimental
-summary: Apply the extract table from document capability in a controlled, verifiable way.
+name: extract-table-from-document
 description: Use when the request requires extract table from document and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - extract-table-from-document
-  - extract table from document
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.extract-table-from-document
+  title: Extract Table From Document
+  version: 0.1.0
+  status: experimental
+  summary: Apply the extract table from document capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: extract-table-from-document, extract table from document
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Extract Table From Document
 

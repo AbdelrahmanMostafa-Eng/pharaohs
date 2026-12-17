@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.perform-capacity-planning
-name: Perform Capacity Planning
-slug: perform-capacity-planning
-version: 0.1.0
-status: experimental
-summary: Apply the perform capacity planning capability in a controlled, verifiable way.
+name: perform-capacity-planning
 description: Use when the request requires perform capacity planning and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-capacity-planning
-  - perform capacity planning
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.perform-capacity-planning
+  title: Perform Capacity Planning
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform capacity planning capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-capacity-planning, perform capacity planning
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Perform Capacity Planning
 

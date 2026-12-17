@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-product-launch-campaign
-name: Create Product Launch Campaign
-slug: create-product-launch-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create product launch campaign capability in a controlled, verifiable way.
+name: create-product-launch-campaign
 description: Use when the request requires create product launch campaign and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-product-launch-campaign
-  - create product launch campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-product-launch-campaign
+  title: Create Product Launch Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create product launch campaign capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-product-launch-campaign, create product launch campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Product Launch Campaign
 

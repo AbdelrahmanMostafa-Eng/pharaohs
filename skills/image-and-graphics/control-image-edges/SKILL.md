@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.control-image-edges
-name: Control Image Edges
-slug: control-image-edges
-version: 0.1.0
-status: experimental
-summary: Apply the control image edges capability in a controlled, verifiable way.
+name: control-image-edges
 description: Use when the request requires control image edges and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - control-image-edges
-  - control image edges
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.control-image-edges
+  title: Control Image Edges
+  version: 0.1.0
+  status: experimental
+  summary: Apply the control image edges capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: control-image-edges, control image edges
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Control Image Edges
 

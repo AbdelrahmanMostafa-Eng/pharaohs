@@ -1,36 +1,24 @@
 ---
-id: video-and-film.create-virtual-production-scene
-name: Create Virtual Production Scene
-slug: create-virtual-production-scene
-version: 0.1.0
-status: experimental
-summary: Apply the create virtual production scene capability in a controlled, verifiable way.
+name: create-virtual-production-scene
 description: Use when the request requires create virtual production scene and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-virtual-production-scene
-  - create virtual production scene
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.create-virtual-production-scene
+  title: Create Virtual Production Scene
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create virtual production scene capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-virtual-production-scene, create virtual production scene
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Create Virtual Production Scene
 

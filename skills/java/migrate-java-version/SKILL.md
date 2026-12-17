@@ -1,36 +1,24 @@
 ---
-id: java.migrate-java-version
-name: Migrate Java Version
-slug: migrate-java-version
-version: 0.1.0
-status: experimental
-summary: Apply the migrate java version capability in a controlled, verifiable way.
+name: migrate-java-version
 description: Use when the request requires migrate java version and the task can be completed within the declared boundaries.
-domains:
-  - java
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - migrate-java-version
-  - migrate java version
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: java
+metadata:
+  id: java.migrate-java-version
+  title: Migrate Java Version
+  version: 0.1.0
+  status: experimental
+  summary: Apply the migrate java version capability in a controlled, verifiable way.
+  domains: java
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: migrate-java-version, migrate java version
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: java
 ---
 # Migrate Java Version
 

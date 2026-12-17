@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.rerank-search-results
-name: Rerank Search Results
-slug: rerank-search-results
-version: 0.1.0
-status: experimental
-summary: Apply the rerank search results capability in a controlled, verifiable way.
+name: rerank-search-results
 description: Use when the request requires rerank search results and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - rerank-search-results
-  - rerank search results
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.rerank-search-results
+  title: Rerank Search Results
+  version: 0.1.0
+  status: experimental
+  summary: Apply the rerank search results capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: rerank-search-results, rerank search results
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Rerank Search Results
 

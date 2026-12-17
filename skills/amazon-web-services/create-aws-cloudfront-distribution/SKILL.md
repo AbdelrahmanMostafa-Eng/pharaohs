@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-cloudfront-distribution
-name: Create Aws Cloudfront Distribution
-slug: create-aws-cloudfront-distribution
-version: 0.1.0
-status: experimental
-summary: Apply the create aws cloudfront distribution capability in a controlled, verifiable way.
+name: create-aws-cloudfront-distribution
 description: Use when the request requires create aws cloudfront distribution and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-cloudfront-distribution
-  - create aws cloudfront distribution
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-cloudfront-distribution
+  title: Create Aws Cloudfront Distribution
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws cloudfront distribution capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-cloudfront-distribution, create aws cloudfront distribution
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Cloudfront Distribution
 

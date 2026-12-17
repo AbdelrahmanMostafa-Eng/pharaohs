@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.perform-profitability-analysis
-name: Perform Profitability Analysis
-slug: perform-profitability-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform profitability analysis capability in a controlled, verifiable way.
+name: perform-profitability-analysis
 description: Use when the request requires perform profitability analysis and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-profitability-analysis
-  - perform profitability analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.perform-profitability-analysis
+  title: Perform Profitability Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform profitability analysis capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-profitability-analysis, perform profitability analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Perform Profitability Analysis
 

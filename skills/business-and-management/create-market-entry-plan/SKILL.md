@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-market-entry-plan
-name: Create Market Entry Plan
-slug: create-market-entry-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create market entry plan capability in a controlled, verifiable way.
+name: create-market-entry-plan
 description: Use when the request requires create market entry plan and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-market-entry-plan
-  - create market entry plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-market-entry-plan
+  title: Create Market Entry Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create market entry plan capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-market-entry-plan, create market entry plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Market Entry Plan
 

@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.estimate-image-depth
-name: Estimate Image Depth
-slug: estimate-image-depth
-version: 0.1.0
-status: experimental
-summary: Apply the estimate image depth capability in a controlled, verifiable way.
+name: estimate-image-depth
 description: Use when the request requires estimate image depth and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - estimate-image-depth
-  - estimate image depth
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.estimate-image-depth
+  title: Estimate Image Depth
+  version: 0.1.0
+  status: experimental
+  summary: Apply the estimate image depth capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: estimate-image-depth, estimate image depth
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Estimate Image Depth
 

@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.perform-hypothesis-test
-name: Perform Hypothesis Test
-slug: perform-hypothesis-test
-version: 0.1.0
-status: experimental
-summary: Apply the perform hypothesis test capability in a controlled, verifiable way.
+name: perform-hypothesis-test
 description: Use when the request requires perform hypothesis test and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-hypothesis-test
-  - perform hypothesis test
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.perform-hypothesis-test
+  title: Perform Hypothesis Test
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform hypothesis test capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-hypothesis-test, perform hypothesis test
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Perform Hypothesis Test
 

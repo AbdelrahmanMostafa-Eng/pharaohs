@@ -1,36 +1,24 @@
 ---
-id: blender.create-blender-material
-name: Create Blender Material
-slug: create-blender-material
-version: 0.1.0
-status: experimental
-summary: Apply the create blender material capability in a controlled, verifiable way.
+name: create-blender-material
 description: Use when the request requires create blender material and the task can be completed within the declared boundaries.
-domains:
-  - blender
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-blender-material
-  - create blender material
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: blender
+metadata:
+  id: blender.create-blender-material
+  title: Create Blender Material
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create blender material capability in a controlled, verifiable way.
+  domains: blender
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-blender-material, create blender material
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: blender
 ---
 # Create Blender Material
 

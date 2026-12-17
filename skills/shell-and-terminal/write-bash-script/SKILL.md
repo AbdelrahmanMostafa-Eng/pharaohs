@@ -1,36 +1,24 @@
 ---
-id: shell-and-terminal.write-bash-script
-name: Write Bash Script
-slug: write-bash-script
-version: 0.1.0
-status: experimental
-summary: Apply the write bash script capability in a controlled, verifiable way.
+name: write-bash-script
 description: Use when the request requires write bash script and the task can be completed within the declared boundaries.
-domains:
-  - shell-and-terminal
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-bash-script
-  - write bash script
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: shell-and-terminal
+metadata:
+  id: shell-and-terminal.write-bash-script
+  title: Write Bash Script
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write bash script capability in a controlled, verifiable way.
+  domains: shell-and-terminal
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-bash-script, write bash script
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: shell-and-terminal
 ---
 # Write Bash Script
 

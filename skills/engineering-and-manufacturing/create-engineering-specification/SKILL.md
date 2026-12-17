@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.create-engineering-specification
-name: Create Engineering Specification
-slug: create-engineering-specification
-version: 0.1.0
-status: experimental
-summary: Apply the create engineering specification capability in a controlled, verifiable way.
+name: create-engineering-specification
 description: Use when the request requires create engineering specification and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-engineering-specification
-  - create engineering specification
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.create-engineering-specification
+  title: Create Engineering Specification
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create engineering specification capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-engineering-specification, create engineering specification
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Create Engineering Specification
 

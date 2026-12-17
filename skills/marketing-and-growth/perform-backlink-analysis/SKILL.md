@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.perform-backlink-analysis
-name: Perform Backlink Analysis
-slug: perform-backlink-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform backlink analysis capability in a controlled, verifiable way.
+name: perform-backlink-analysis
 description: Use when the request requires perform backlink analysis and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-backlink-analysis
-  - perform backlink analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.perform-backlink-analysis
+  title: Perform Backlink Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform backlink analysis capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-backlink-analysis, perform backlink analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Perform Backlink Analysis
 

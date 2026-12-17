@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.run-sensitivity-analysis
-name: Run Sensitivity Analysis
-slug: run-sensitivity-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the run sensitivity analysis capability in a controlled, verifiable way.
+name: run-sensitivity-analysis
 description: Use when the request requires run sensitivity analysis and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - run-sensitivity-analysis
-  - run sensitivity analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.run-sensitivity-analysis
+  title: Run Sensitivity Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the run sensitivity analysis capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: run-sensitivity-analysis, run sensitivity analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Run Sensitivity Analysis
 

@@ -1,36 +1,24 @@
 ---
-id: kotlin.debug-kotlin-application
-name: Debug Kotlin Application
-slug: debug-kotlin-application
-version: 0.1.0
-status: experimental
-summary: Apply the debug kotlin application capability in a controlled, verifiable way.
+name: debug-kotlin-application
 description: Use when the request requires debug kotlin application and the task can be completed within the declared boundaries.
-domains:
-  - kotlin
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - debug-kotlin-application
-  - debug kotlin application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kotlin
+metadata:
+  id: kotlin.debug-kotlin-application
+  title: Debug Kotlin Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the debug kotlin application capability in a controlled, verifiable way.
+  domains: kotlin
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: debug-kotlin-application, debug kotlin application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kotlin
 ---
 # Debug Kotlin Application
 

@@ -1,36 +1,24 @@
 ---
-id: php.create-php-cli
-name: Create Php Cli
-slug: create-php-cli
-version: 0.1.0
-status: experimental
-summary: Apply the create php cli capability in a controlled, verifiable way.
+name: create-php-cli
 description: Use when the request requires create php cli and the task can be completed within the declared boundaries.
-domains:
-  - php
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-php-cli
-  - create php cli
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: php
+metadata:
+  id: php.create-php-cli
+  title: Create Php Cli
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create php cli capability in a controlled, verifiable way.
+  domains: php
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-php-cli, create php cli
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: php
 ---
 # Create Php Cli
 

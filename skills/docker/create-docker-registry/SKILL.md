@@ -1,36 +1,24 @@
 ---
-id: docker.create-docker-registry
-name: Create Docker Registry
-slug: create-docker-registry
-version: 0.1.0
-status: experimental
-summary: Apply the create docker registry capability in a controlled, verifiable way.
+name: create-docker-registry
 description: Use when the request requires create docker registry and the task can be completed within the declared boundaries.
-domains:
-  - docker
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-docker-registry
-  - create docker registry
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: docker
+metadata:
+  id: docker.create-docker-registry
+  title: Create Docker Registry
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create docker registry capability in a controlled, verifiable way.
+  domains: docker
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-docker-registry, create docker registry
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: docker
 ---
 # Create Docker Registry
 

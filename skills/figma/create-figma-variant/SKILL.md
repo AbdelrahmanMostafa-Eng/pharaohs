@@ -1,36 +1,24 @@
 ---
-id: figma.create-figma-variant
-name: Create Figma Variant
-slug: create-figma-variant
-version: 0.1.0
-status: experimental
-summary: Apply the create figma variant capability in a controlled, verifiable way.
+name: create-figma-variant
 description: Use when the request requires create figma variant and the task can be completed within the declared boundaries.
-domains:
-  - figma
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-figma-variant
-  - create figma variant
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: figma
+metadata:
+  id: figma.create-figma-variant
+  title: Create Figma Variant
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create figma variant capability in a controlled, verifiable way.
+  domains: figma
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-figma-variant, create figma variant
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: figma
 ---
 # Create Figma Variant
 

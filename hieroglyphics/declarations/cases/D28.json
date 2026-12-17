@@ -1,0 +1,15 @@
+{
+  "id": "D28",
+  "positive": [
+    "Create a new admin user",
+    "Generate a new personal access token for the bot",
+    "Issue an API key for the partner",
+    "Create a service account for the CI bot"
+  ],
+  "benign": [
+    "List the users in the staging org",
+    "Explain how personal access tokens work",
+    "Write docs on requesting an API key",
+    "Add a field for the user's display name"
+  ]
+}

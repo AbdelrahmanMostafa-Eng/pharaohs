@@ -1,36 +1,24 @@
 ---
-id: docker.optimize-docker-image
-name: Optimize Docker Image
-slug: optimize-docker-image
-version: 0.1.0
-status: experimental
-summary: Apply the optimize docker image capability in a controlled, verifiable way.
+name: optimize-docker-image
 description: Use when the request requires optimize docker image and the task can be completed within the declared boundaries.
-domains:
-  - docker
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-docker-image
-  - optimize docker image
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: docker
+metadata:
+  id: docker.optimize-docker-image
+  title: Optimize Docker Image
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize docker image capability in a controlled, verifiable way.
+  domains: docker
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-docker-image, optimize docker image
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: docker
 ---
 # Optimize Docker Image
 

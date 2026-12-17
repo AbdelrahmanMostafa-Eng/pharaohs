@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-innovation-workshop
-name: Create Innovation Workshop
-slug: create-innovation-workshop
-version: 0.1.0
-status: experimental
-summary: Apply the create innovation workshop capability in a controlled, verifiable way.
+name: create-innovation-workshop
 description: Use when the request requires create innovation workshop and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-innovation-workshop
-  - create innovation workshop
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-innovation-workshop
+  title: Create Innovation Workshop
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create innovation workshop capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-innovation-workshop, create innovation workshop
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Innovation Workshop
 

@@ -1,36 +1,24 @@
 ---
-id: business-and-management.prioritize-projects
-name: Prioritize Projects
-slug: prioritize-projects
-version: 0.1.0
-status: experimental
-summary: Apply the prioritize projects capability in a controlled, verifiable way.
+name: prioritize-projects
 description: Use when the request requires prioritize projects and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - prioritize-projects
-  - prioritize projects
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.prioritize-projects
+  title: Prioritize Projects
+  version: 0.1.0
+  status: experimental
+  summary: Apply the prioritize projects capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: prioritize-projects, prioritize projects
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Prioritize Projects
 

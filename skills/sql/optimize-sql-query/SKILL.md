@@ -1,36 +1,24 @@
 ---
-id: sql.optimize-sql-query
-name: Optimize Sql Query
-slug: optimize-sql-query
-version: 0.1.0
-status: experimental
-summary: Apply the optimize sql query capability in a controlled, verifiable way.
+name: optimize-sql-query
 description: Use when the request requires optimize sql query and the task can be completed within the declared boundaries.
-domains:
-  - sql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-sql-query
-  - optimize sql query
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sql
+metadata:
+  id: sql.optimize-sql-query
+  title: Optimize Sql Query
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize sql query capability in a controlled, verifiable way.
+  domains: sql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-sql-query, optimize sql query
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sql
 ---
 # Optimize Sql Query
 

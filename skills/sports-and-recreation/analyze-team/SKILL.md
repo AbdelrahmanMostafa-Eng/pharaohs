@@ -1,36 +1,24 @@
 ---
-id: sports-and-recreation.analyze-team
-name: Analyze Team
-slug: analyze-team
-version: 0.1.0
-status: experimental
-summary: Apply the analyze team capability in a controlled, verifiable way.
+name: analyze-team
 description: Use when the request requires analyze team and the task can be completed within the declared boundaries.
-domains:
-  - sports-and-recreation
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-team
-  - analyze team
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sports-and-recreation
+metadata:
+  id: sports-and-recreation.analyze-team
+  title: Analyze Team
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze team capability in a controlled, verifiable way.
+  domains: sports-and-recreation
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-team, analyze team
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sports-and-recreation
 ---
 # Analyze Team
 

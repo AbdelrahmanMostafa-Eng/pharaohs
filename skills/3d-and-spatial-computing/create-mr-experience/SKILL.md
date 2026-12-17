@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.create-mr-experience
-name: Create Mr Experience
-slug: create-mr-experience
-version: 0.1.0
-status: experimental
-summary: Apply the create mr experience capability in a controlled, verifiable way.
+name: create-mr-experience
 description: Use when the request requires create mr experience and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-mr-experience
-  - create mr experience
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.create-mr-experience
+  title: Create Mr Experience
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create mr experience capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-mr-experience, create mr experience
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Create Mr Experience
 

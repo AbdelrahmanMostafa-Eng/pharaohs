@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-tax-summary
-name: Create Tax Summary
-slug: create-tax-summary
-version: 0.1.0
-status: experimental
-summary: Apply the create tax summary capability in a controlled, verifiable way.
+name: create-tax-summary
 description: Use when the request requires create tax summary and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-tax-summary
-  - create tax summary
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-tax-summary
+  title: Create Tax Summary
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create tax summary capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-tax-summary, create tax summary
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Tax Summary
 

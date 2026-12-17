@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.create-vendor-onboarding-plan
-name: Create Vendor Onboarding Plan
-slug: create-vendor-onboarding-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create vendor onboarding plan capability in a controlled, verifiable way.
+name: create-vendor-onboarding-plan
 description: Use when the request requires create vendor onboarding plan and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-vendor-onboarding-plan
-  - create vendor onboarding plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.create-vendor-onboarding-plan
+  title: Create Vendor Onboarding Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create vendor onboarding plan capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-vendor-onboarding-plan, create vendor onboarding plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Create Vendor Onboarding Plan
 

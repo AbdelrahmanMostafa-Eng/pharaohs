@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.monitor-regulatory-change
-name: Monitor Regulatory Change
-slug: monitor-regulatory-change
-version: 0.1.0
-status: experimental
-summary: Apply the monitor regulatory change capability in a controlled, verifiable way.
+name: monitor-regulatory-change
 description: Use when the request requires monitor regulatory change and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - monitor-regulatory-change
-  - monitor regulatory change
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.monitor-regulatory-change
+  title: Monitor Regulatory Change
+  version: 0.1.0
+  status: experimental
+  summary: Apply the monitor regulatory change capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: monitor-regulatory-change, monitor regulatory change
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Monitor Regulatory Change
 

@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.optimize-cloud-cost
-name: Optimize Cloud Cost
-slug: optimize-cloud-cost
-version: 0.1.0
-status: experimental
-summary: Apply the optimize cloud cost capability in a controlled, verifiable way.
+name: optimize-cloud-cost
 description: Use when the request requires optimize cloud cost and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-cloud-cost
-  - optimize cloud cost
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.optimize-cloud-cost
+  title: Optimize Cloud Cost
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize cloud cost capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-cloud-cost, optimize cloud cost
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Optimize Cloud Cost
 

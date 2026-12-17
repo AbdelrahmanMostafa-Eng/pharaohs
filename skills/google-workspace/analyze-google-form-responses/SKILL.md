@@ -1,36 +1,24 @@
 ---
-id: google-workspace.analyze-google-form-responses
-name: Analyze Google Form Responses
-slug: analyze-google-form-responses
-version: 0.1.0
-status: experimental
-summary: Apply the analyze google form responses capability in a controlled, verifiable way.
+name: analyze-google-form-responses
 description: Use when the request requires analyze google form responses and the task can be completed within the declared boundaries.
-domains:
-  - google-workspace
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-google-form-responses
-  - analyze google form responses
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-workspace
+metadata:
+  id: google-workspace.analyze-google-form-responses
+  title: Analyze Google Form Responses
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze google form responses capability in a controlled, verifiable way.
+  domains: google-workspace
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-google-form-responses, analyze google form responses
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-workspace
 ---
 # Analyze Google Form Responses
 

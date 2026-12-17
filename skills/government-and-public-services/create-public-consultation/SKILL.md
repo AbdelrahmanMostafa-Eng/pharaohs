@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.create-public-consultation
-name: Create Public Consultation
-slug: create-public-consultation
-version: 0.1.0
-status: experimental
-summary: Apply the create public consultation capability in a controlled, verifiable way.
+name: create-public-consultation
 description: Use when the request requires create public consultation and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-public-consultation
-  - create public consultation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.create-public-consultation
+  title: Create Public Consultation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create public consultation capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-public-consultation, create public consultation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Create Public Consultation
 

@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.clean-training-data
-name: Clean Training Data
-slug: clean-training-data
-version: 0.1.0
-status: experimental
-summary: Apply the clean training data capability in a controlled, verifiable way.
+name: clean-training-data
 description: Use when the request requires clean training data and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - clean-training-data
-  - clean training data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.clean-training-data
+  title: Clean Training Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the clean training data capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: clean-training-data, clean training data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Clean Training Data
 

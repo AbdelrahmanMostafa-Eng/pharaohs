@@ -1,36 +1,24 @@
 ---
-id: vercel.deploy-to-vercel
-name: Deploy To Vercel
-slug: deploy-to-vercel
-version: 0.1.0
-status: experimental
-summary: Apply the deploy to vercel capability in a controlled, verifiable way.
+name: deploy-to-vercel
 description: Use when the request requires deploy to vercel and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - deploy-to-vercel
-  - deploy to vercel
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.deploy-to-vercel
+  title: Deploy To Vercel
+  version: 0.1.0
+  status: experimental
+  summary: Apply the deploy to vercel capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: deploy-to-vercel, deploy to vercel
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Deploy To Vercel
 

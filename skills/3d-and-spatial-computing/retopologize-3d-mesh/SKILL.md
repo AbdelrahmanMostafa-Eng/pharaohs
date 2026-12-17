@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.retopologize-3d-mesh
-name: Retopologize 3D Mesh
-slug: retopologize-3d-mesh
-version: 0.1.0
-status: experimental
-summary: Apply the retopologize 3d mesh capability in a controlled, verifiable way.
+name: retopologize-3d-mesh
 description: Use when the request requires retopologize 3d mesh and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - retopologize-3d-mesh
-  - retopologize 3d mesh
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.retopologize-3d-mesh
+  title: Retopologize 3D Mesh
+  version: 0.1.0
+  status: experimental
+  summary: Apply the retopologize 3d mesh capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: retopologize-3d-mesh, retopologize 3d mesh
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Retopologize 3D Mesh
 

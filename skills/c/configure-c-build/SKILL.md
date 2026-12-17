@@ -1,36 +1,24 @@
 ---
-id: c.configure-c-build
-name: Configure C Build
-slug: configure-c-build
-version: 0.1.0
-status: experimental
-summary: Apply the configure c build capability in a controlled, verifiable way.
+name: configure-c-build
 description: Use when the request requires configure c build and the task can be completed within the declared boundaries.
-domains:
-  - c
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-c-build
-  - configure c build
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: c
+metadata:
+  id: c.configure-c-build
+  title: Configure C Build
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure c build capability in a controlled, verifiable way.
+  domains: c
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-c-build, configure c build
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: c
 ---
 # Configure C Build
 

@@ -1,36 +1,24 @@
 ---
-id: safety-and-emergency-services.create-food-safety-plan
-name: Create Food Safety Plan
-slug: create-food-safety-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create food safety plan capability in a controlled, verifiable way.
+name: create-food-safety-plan
 description: Use when the request requires create food safety plan and the task can be completed within the declared boundaries.
-domains:
-  - safety-and-emergency-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-food-safety-plan
-  - create food safety plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: safety-and-emergency-services
+metadata:
+  id: safety-and-emergency-services.create-food-safety-plan
+  title: Create Food Safety Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create food safety plan capability in a controlled, verifiable way.
+  domains: safety-and-emergency-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-food-safety-plan, create food safety plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: safety-and-emergency-services
 ---
 # Create Food Safety Plan
 

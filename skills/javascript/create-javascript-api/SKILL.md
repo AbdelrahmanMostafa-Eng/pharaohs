@@ -1,36 +1,24 @@
 ---
-id: javascript.create-javascript-api
-name: Create Javascript Api
-slug: create-javascript-api
-version: 0.1.0
-status: experimental
-summary: Apply the create javascript api capability in a controlled, verifiable way.
+name: create-javascript-api
 description: Use when the request requires create javascript api and the task can be completed within the declared boundaries.
-domains:
-  - javascript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-javascript-api
-  - create javascript api
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: javascript
+metadata:
+  id: javascript.create-javascript-api
+  title: Create Javascript Api
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create javascript api capability in a controlled, verifiable way.
+  domains: javascript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-javascript-api, create javascript api
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: javascript
 ---
 # Create Javascript Api
 

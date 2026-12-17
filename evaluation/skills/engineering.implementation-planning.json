@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "engineering.implementation-planning",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "write an implementation plan for the new billing export",
+    "break this feature into small tasks with verification commands",
+    "plan the change with a rollback step for each task"
+  ],
+  "negative": [
+    "what is the capital of peru",
+    "summarize this email thread",
+    "draw a logo for the company"
+  ]
+}

@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.perform-real-estate-market-analysis
-name: Perform Real Estate Market Analysis
-slug: perform-real-estate-market-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform real estate market analysis capability in a controlled, verifiable way.
+name: perform-real-estate-market-analysis
 description: Use when the request requires perform real estate market analysis and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-real-estate-market-analysis
-  - perform real estate market analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.perform-real-estate-market-analysis
+  title: Perform Real Estate Market Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform real estate market analysis capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-real-estate-market-analysis, perform real estate market analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Perform Real Estate Market Analysis
 

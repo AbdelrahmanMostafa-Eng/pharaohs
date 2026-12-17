@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.create-audit-report
-name: Create Audit Report
-slug: create-audit-report
-version: 0.1.0
-status: experimental
-summary: Apply the create audit report capability in a controlled, verifiable way.
+name: create-audit-report
 description: Use when the request requires create audit report and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-audit-report
-  - create audit report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.create-audit-report
+  title: Create Audit Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create audit report capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-audit-report, create audit report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Create Audit Report
 

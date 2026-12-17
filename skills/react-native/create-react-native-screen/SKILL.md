@@ -1,36 +1,24 @@
 ---
-id: react-native.create-react-native-screen
-name: Create React Native Screen
-slug: create-react-native-screen
-version: 0.1.0
-status: experimental
-summary: Apply the create react native screen capability in a controlled, verifiable way.
+name: create-react-native-screen
 description: Use when the request requires create react native screen and the task can be completed within the declared boundaries.
-domains:
-  - react-native
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-native-screen
-  - create react native screen
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react-native
+metadata:
+  id: react-native.create-react-native-screen
+  title: Create React Native Screen
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react native screen capability in a controlled, verifiable way.
+  domains: react-native
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-native-screen, create react native screen
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react-native
 ---
 # Create React Native Screen
 

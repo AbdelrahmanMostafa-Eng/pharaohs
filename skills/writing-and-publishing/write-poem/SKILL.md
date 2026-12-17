@@ -1,36 +1,24 @@
 ---
-id: writing-and-publishing.write-poem
-name: Write Poem
-slug: write-poem
-version: 0.1.0
-status: experimental
-summary: Apply the write poem capability in a controlled, verifiable way.
+name: write-poem
 description: Use when the request requires write poem and the task can be completed within the declared boundaries.
-domains:
-  - writing-and-publishing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-poem
-  - write poem
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: writing-and-communication
+metadata:
+  id: writing-and-publishing.write-poem
+  title: Write Poem
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write poem capability in a controlled, verifiable way.
+  domains: writing-and-publishing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-poem, write poem
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: writing-and-communication
 ---
 # Write Poem
 

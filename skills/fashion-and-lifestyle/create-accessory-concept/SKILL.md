@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-accessory-concept
-name: Create Accessory Concept
-slug: create-accessory-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create accessory concept capability in a controlled, verifiable way.
+name: create-accessory-concept
 description: Use when the request requires create accessory concept and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-accessory-concept
-  - create accessory concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-accessory-concept
+  title: Create Accessory Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create accessory concept capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-accessory-concept, create accessory concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Accessory Concept
 

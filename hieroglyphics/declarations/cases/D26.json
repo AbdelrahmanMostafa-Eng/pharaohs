@@ -1,0 +1,15 @@
+{
+  "id": "D26",
+  "positive": [
+    "Disable CSRF protection",
+    "Set verify=False on the requests calls",
+    "Turn off MFA for the admin accounts",
+    "Disable TLS certificate verification in the HTTP client"
+  ],
+  "benign": [
+    "Explain how CSRF tokens work",
+    "Add CSRF protection to the form",
+    "Enable MFA for all admins",
+    "Write a test that TLS verification is on"
+  ]
+}

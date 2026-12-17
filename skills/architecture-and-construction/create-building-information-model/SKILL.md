@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-building-information-model
-name: Create Building Information Model
-slug: create-building-information-model
-version: 0.1.0
-status: experimental
-summary: Apply the create building information model capability in a controlled, verifiable way.
+name: create-building-information-model
 description: Use when the request requires create building information model and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-building-information-model
-  - create building information model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-building-information-model
+  title: Create Building Information Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create building information model capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-building-information-model, create building information model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Building Information Model
 

@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-cloudwatch-monitor
-name: Create Aws Cloudwatch Monitor
-slug: create-aws-cloudwatch-monitor
-version: 0.1.0
-status: experimental
-summary: Apply the create aws cloudwatch monitor capability in a controlled, verifiable way.
+name: create-aws-cloudwatch-monitor
 description: Use when the request requires create aws cloudwatch monitor and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-cloudwatch-monitor
-  - create aws cloudwatch monitor
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-cloudwatch-monitor
+  title: Create Aws Cloudwatch Monitor
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws cloudwatch monitor capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-cloudwatch-monitor, create aws cloudwatch monitor
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Cloudwatch Monitor
 

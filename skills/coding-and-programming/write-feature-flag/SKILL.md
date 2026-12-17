@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-feature-flag
-name: Write Feature Flag
-slug: write-feature-flag
-version: 0.1.0
-status: experimental
-summary: Apply the write feature flag capability in a controlled, verifiable way.
+name: write-feature-flag
 description: Use when the request requires write feature flag and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-feature-flag
-  - write feature flag
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-feature-flag
+  title: Write Feature Flag
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write feature flag capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-feature-flag, write feature flag
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Feature Flag
 

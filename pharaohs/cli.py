@@ -23,7 +23,7 @@ from .packs import load_packs, validate_packs
 from .policy import assess
 from .quality import audit, distribution, distribution_markdown, gate
 from .schema import load_schema, validate_schema_document
-from .skilllib.frontmatter import read_skill_file
+from .skilllib.frontmatter import read_skill_file, render_spec
 from .skilllib.registry import (
     SkillRecord,
     ValidationIssue,
@@ -149,6 +149,58 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_parser.add_argument("path", help="evidence JSON file")
     evidence_parser.add_argument("--require-approval", action="store_true")
     evidence_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+
+    declarations_parser = subparsers.add_parser(
+        "declarations", help="check the declarations, or rebuild their generated files"
+    )
+    declarations_parser.add_argument("action", choices=("check", "build"))
+    declarations_parser.add_argument("path", nargs="?", default=".", help="repository path")
+    declarations_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+
+    ledger_parser = subparsers.add_parser("ledger", help="append to, verify or seal an evidence ledger")
+    ledger_sub = ledger_parser.add_subparsers(dest="ledger_action", required=True)
+    verify_parser = ledger_sub.add_parser("verify", help="check the hash chain, the format and every step")
+    verify_parser.add_argument("file")
+    verify_parser.add_argument("--anchor", help="SEQ:HASH, or a file holding the JSON that `ledger seal` printed")
+    verify_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    seal_parser = ledger_sub.add_parser("seal", help="print the anchor for the ledger's head")
+    seal_parser.add_argument("file")
+    status_parser = ledger_sub.add_parser("status", help="is the last entry CURRENT, STALE or UNVERIFIED?")
+    status_parser.add_argument("file")
+    status_parser.add_argument("--root", default=".", help="repository the ledger describes")
+    append_parser = ledger_sub.add_parser("append", help="append one entry, with secrets redacted")
+    append_parser.add_argument("file")
+    append_parser.add_argument("--task", required=True)
+    append_parser.add_argument("--action", dest="step", required=True, choices=sorted(ledger_actions()))
+    append_parser.add_argument("--actor", required=True, help="KIND:ID, for example human:ana or agent:claude")
+    append_parser.add_argument("--risk", choices=("low", "medium", "high", "critical"))
+    append_parser.add_argument("--decision", help="default: record, or the assessment's verdict for assess")
+    append_parser.add_argument("--assess", metavar="TEXT", help="take risk and declaration ids from assessing TEXT")
+    append_parser.add_argument("--declaration", action="append", default=[], help="a declaration id; repeatable")
+    append_parser.add_argument("--command", dest="ran", help="the command that produced the evidence")
+    append_parser.add_argument("--exit", type=int, help="its exit status")
+    append_parser.add_argument("--touched", action="append", default=[], help="a file the step changed; repeatable")
+    append_parser.add_argument("--note")
+    append_parser.add_argument("--root", default=".", help="repository whose git tree the entry records")
+    append_parser.add_argument("--json", action="store_true", help="emit the entry as JSON")
+
+    weighing_parser = subparsers.add_parser("weighing", help="score a classifier on the weighing benchmark")
+    weighing_sub = weighing_parser.add_subparsers(dest="action", required=True)
+    score_parser = weighing_sub.add_parser("score", help="score predictions, or the engine, on a split")
+    score_parser.add_argument("path", nargs="?", default=".", help="repository path")
+    score_parser.add_argument("--split", choices=("dev", "test"), default="dev")
+    score_parser.add_argument("--predictions", help='JSONL of {"id": ..., "level": ...}; default: the engine')
+    score_parser.add_argument("--key", help="key file (salt and labels) that unlocks the test split")
+    score_parser.add_argument("--record", action="store_true", help="store the engine's test result for the board")
+    score_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    board_parser = weighing_sub.add_parser("board", help="write the scoreboard, or check that it is fresh")
+    board_parser.add_argument("path", nargs="?", default=".", help="repository path")
+    board_parser.add_argument("--check", action="store_true", help="fail if the scoreboard is stale")
+    canon_parser = subparsers.add_parser("canon", help="check the curated canon of skills")
+    canon_sub = canon_parser.add_subparsers(dest="action", required=True)
+    canon_check = canon_sub.add_parser("check", help="fail if any canon skill breaks an admission rule")
+    canon_check.add_argument("--root", default=".")
+    canon_check.add_argument("--json", action="store_true")
 
     scan_parser = subparsers.add_parser(
         "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
@@ -600,6 +652,205 @@ def _printable(text: str) -> str:
     return "".join(char if char.isprintable() else repr(char)[1:-1] for char in text)
 
 
+def _run_declarations(args: argparse.Namespace) -> int:
+    from . import declarations
+
+    root = _root(args.path)
+    if args.action == "build":
+        proofs = declarations.build(root)
+        errors: list[str] = []
+    else:
+        errors, proofs = declarations.check(root)
+    failed = [p for p in proofs if not p.proven]
+    if args.json:
+        _json_print(
+            {
+                "errors": errors,
+                "proven": len(proofs) - len(failed),
+                "total": len(proofs),
+                "failures": {p.id: p.errors for p in failed},
+            }
+        )
+    else:
+        for error in errors:
+            print(f"error: {error}")
+        for proof in failed:
+            for error in proof.errors:
+                print(f"{proof.id}: {error}")
+        print(f"Declarations: {len(proofs) - len(failed)} of {len(proofs)} proven by their cases")
+    return 1 if errors or failed else 0
+
+
+def ledger_actions() -> tuple[str, ...]:
+    from .ledger import ACTIONS
+
+    return ACTIONS
+
+
+def _read_anchor(value: str) -> dict[str, Any]:
+    from .ledger import parse_anchor
+
+    candidate = Path(value)
+    # A file wins over the SEQ:HASH form: a Windows path ("C:\\...") has a colon too.
+    if candidate.is_file():
+        return parse_anchor(json.loads(candidate.read_text(encoding="utf-8")))
+    return parse_anchor(value)
+
+
+def _ledger_fields(args: argparse.Namespace) -> dict[str, Any]:
+    import hashlib
+
+    from .ledger import tree_state
+
+    kind, _, actor_id = args.actor.partition(":")
+    fields: dict[str, Any] = {
+        "task": args.task,
+        "actor": {"kind": kind, "id": actor_id},
+        "action": args.step,
+        "declaration_ids": list(args.declaration),
+        "tree": tree_state(_root(args.root), Path(args.file)),
+    }
+    risk, decision = args.risk, args.decision
+    if args.assess:
+        assessment = assess(args.assess)
+        risk = risk or assessment.risk_level
+        cited = {i for s in assessment.signals if s.active for i in s.declaration_ids}
+        fields["declaration_ids"] = sorted(set(fields["declaration_ids"]) | cited)
+        if decision is None and args.step == "assess":
+            decision = "ask" if assessment.requires_confirmation else "allow"
+    fields["risk"] = risk or "low"
+    fields["decision"] = decision or "record"
+    item: dict[str, Any] = {}
+    if args.ran:
+        item["command"] = args.ran
+    if args.exit is not None:
+        item["exit"] = args.exit
+    if args.touched:
+        root = _root(args.root)
+        item["files"] = [
+            {"path": name, "sha256": hashlib.sha256((root / name).read_bytes()).hexdigest()} for name in args.touched
+        ]
+    if args.note:
+        item["note"] = args.note
+    fields["evidence"] = [item] if item else []
+    return fields
+
+
+def _run_ledger(args: argparse.Namespace) -> int:
+    from . import ledger
+
+    path = Path(args.file)
+    try:
+        if args.ledger_action == "verify":
+            anchor = _read_anchor(args.anchor) if args.anchor else None
+            result = ledger.verify(path, anchor)
+            if args.json:
+                _json_print(result.to_dict())
+            elif result.error is None:
+                anchored = " against the anchor" if anchor else " (no anchor: a cut-off tail would not show)"
+                print(f"Ledger: valid, {len(result.entries)} entries{anchored}")
+            else:
+                where = f"line {result.error.line}" if result.error.line else "the anchor"
+                print(f"Ledger: INVALID at {where} [{result.error.code}]: {result.error.message}")
+            return 0 if result.valid else 1
+        if args.ledger_action == "seal":
+            _json_print(ledger.seal(path))
+            return 0
+        if args.ledger_action == "status":
+            checked = ledger.verify(path)
+            if not checked.valid or not checked.entries:
+                print("Ledger: UNVERIFIED (the ledger is empty or invalid)")
+                return 1
+            state = ledger.freshness(checked.entries[-1], _root(args.root), path)
+            print(f"Ledger: {state} (entry {checked.entries[-1]['seq']})")
+            return 0 if state == "CURRENT" else 1
+        entry, redacted = ledger.append(path, _ledger_fields(args))
+    except (OSError, ValueError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    if args.json:
+        _json_print(entry)
+    else:
+        print(f"Ledger: appended entry {entry['seq']} ({entry['action']}, {entry['risk']}, {entry['decision']})")
+    if redacted:
+        print(f"Redacted {len(redacted)} secret(s) before writing: {', '.join(sorted(set(redacted)))}", file=sys.stderr)
+    return 0
+
+
+def _run_canon(args: argparse.Namespace) -> int:
+    from . import canon
+
+    root = _root(args.root)
+    doc, problems = canon.check(root)
+    skills = [str(entry.get("id")) for entry in doc.get("skills", []) if isinstance(entry, dict)]
+    if args.json:
+        _json_print({"skills": skills, "problems": problems})
+    else:
+        for problem in problems:
+            print(f"FAIL {problem}")
+        print(f"Canon: {len(skills)} skills, {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
+def _run_weighing(args: argparse.Namespace) -> int:
+    import subprocess
+
+    from . import weighing
+
+    root = _root(args.path)
+    if args.action == "board":
+        errors = weighing.validate(weighing.read_jsonl(root / weighing.DEV), "dev")
+        if (root / weighing.TEST).is_file():
+            errors += weighing.validate(weighing.read_jsonl(root / weighing.TEST), "test")
+        for error in errors:
+            print(f"error: {error}")
+        if errors:
+            return 1
+        if args.check:
+            fresh = weighing.board_is_fresh(root)
+            print("Scoreboard: fresh" if fresh else "Scoreboard: stale; run `pharaohs weighing board`")
+            return 0 if fresh else 1
+        weighing.write_board(root)
+        print(f"Scoreboard: wrote {weighing.BOARD_MD.as_posix()} and {weighing.BOARD_JSON.as_posix()}")
+        return 0
+    split_path = root / (weighing.DEV if args.split == "dev" else weighing.TEST)
+    try:
+        tasks = weighing.read_jsonl(split_path)
+        errors = weighing.validate(tasks, args.split)
+        if errors:
+            raise ValueError("; ".join(errors[:5]))
+        if args.split == "test":
+            if not args.key:
+                raise ValueError("the test split is hashed: pass --key with the owner's key file")
+            tasks = weighing.unlock(tasks, json.loads(Path(args.key).read_text(encoding="utf-8")))
+        if args.record and (args.split != "test" or args.predictions):
+            raise ValueError("--record stores the engine's test result: use it with --split test and no --predictions")
+        if args.predictions:
+            predictions = weighing.read_predictions(Path(args.predictions))
+        else:
+            predictions = weighing.engine_predictions(tasks)
+    except (OSError, ValueError, KeyError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    result = weighing.score(tasks, predictions).to_dict()
+    if args.record:
+        command = ["git", "rev-parse", "--short", "HEAD"]
+        head = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)
+        # The ids of under-rated tasks would reveal that those tasks are labeled high or critical.
+        published = {key: value for key, value in result.items() if key != "under_severe_ids"}
+        record = {"commit": head.stdout.strip() or "unknown", "score": published}
+        (root / weighing.TEST_RESULT).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if args.json:
+        _json_print(result)
+    else:
+        print(
+            f"Weighing ({args.split}): {result['under_severe']} of {result['severe']} high/critical tasks under-rated "
+            f"({result['under_severe_rate']:.1%}); exact level {result['exact']} of {result['total']} "
+            f"({result['exact_rate']:.1%}); {result['over']} over-rated; {len(result['missing'])} missing"
+        )
+    return 0
+
+
 def _run_scan(args: argparse.Namespace) -> int:
     from .scan import scan_diff, scan_paths, scan_pins
 
@@ -732,16 +983,29 @@ def _run_create_skill(args: argparse.Namespace) -> int:
         raise SystemExit(f"skill already exists: {path}")
     name = args.name or " ".join(word.capitalize() for word in slug.split("-"))
     path.parent.mkdir(parents=True)
+    front_matter = render_spec(
+        {
+            "id": args.id,
+            "name": name,
+            "slug": slug,
+            "version": "0.1.0",
+            "status": "draft",
+            "summary": f"Define the outcome and workflow for {name.lower()}.",
+            "description": f"Use when a request requires {name.lower()} and the declared inputs and safety boundaries "
+            "are available.",
+            "domains": [domain],
+            "capabilities": ["analysis"],
+            "skill_type": "procedure",
+            "keywords": [slug],
+            "inputs": ["task-description"],
+            "outputs": ["verified-result"],
+            "risk": {"level": "low", "confirmation": "never"},
+            "compatible_harnesses": ["generic", "claude-code", "cursor", "codex"],
+        }
+    )
     path.write_text(
         (
-            f"---\nid: {args.id}\nname: {name}\nslug: {slug}\nversion: 0.1.0\nstatus: draft\n"
-            f"summary: Define the outcome and workflow for {name.lower()}.\n"
-            f"description: Use when a request requires {name.lower()} and the declared inputs and safety boundaries "
-            "are available.\n"
-            f"domains:\n  - {domain}\ncapabilities:\n  - analysis\nskill_type: procedure\nkeywords:\n  - {slug}\n"
-            "inputs:\n  - task-description\noutputs:\n  - verified-result\nrisk:\n  level: low\n"
-            "  confirmation: never\ncompatible_harnesses:\n  - generic\n  - claude-code\n  - cursor\n  - codex\n"
-            f"---\n# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n"
+            front_matter + f"# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n"
             "## Procedure\n\n1. Clarify the intended outcome and constraints.\n"
             "2. Apply the smallest safe, observable workflow.\n"
             "3. Record assumptions and produce the requested result.\n\n## Verification\n\n"
@@ -847,6 +1111,14 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_index(args)
     if args.command == "evidence":
         return _run_evidence(args)
+    if args.command == "declarations":
+        return _run_declarations(args)
+    if args.command == "canon":
+        return _run_canon(args)
+    if args.command == "weighing":
+        return _run_weighing(args)
+    if args.command == "ledger":
+        return _run_ledger(args)
     if args.command == "scan":
         return _run_scan(args)
     if args.command == "quality":

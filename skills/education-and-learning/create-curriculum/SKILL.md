@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-curriculum
-name: Create Curriculum
-slug: create-curriculum
-version: 0.1.0
-status: experimental
-summary: Apply the create curriculum capability in a controlled, verifiable way.
+name: create-curriculum
 description: Use when the request requires create curriculum and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-curriculum
-  - create curriculum
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-curriculum
+  title: Create Curriculum
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create curriculum capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-curriculum, create curriculum
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Curriculum
 

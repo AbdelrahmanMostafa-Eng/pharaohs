@@ -1,36 +1,24 @@
 ---
-id: vector-databases.write-vector-search
-name: Write Vector Search
-slug: write-vector-search
-version: 0.1.0
-status: experimental
-summary: Apply the write vector search capability in a controlled, verifiable way.
+name: write-vector-search
 description: Use when the request requires write vector search and the task can be completed within the declared boundaries.
-domains:
-  - vector-databases
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-vector-search
-  - write vector search
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vector-databases
+metadata:
+  id: vector-databases.write-vector-search
+  title: Write Vector Search
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write vector search capability in a controlled, verifiable way.
+  domains: vector-databases
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-vector-search, write vector search
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vector-databases
 ---
 # Write Vector Search
 

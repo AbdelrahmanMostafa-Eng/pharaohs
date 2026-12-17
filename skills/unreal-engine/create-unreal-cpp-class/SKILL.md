@@ -1,36 +1,24 @@
 ---
-id: unreal-engine.create-unreal-cpp-class
-name: Create Unreal Cpp Class
-slug: create-unreal-cpp-class
-version: 0.1.0
-status: experimental
-summary: Apply the create unreal cpp class capability in a controlled, verifiable way.
+name: create-unreal-cpp-class
 description: Use when the request requires create unreal cpp class and the task can be completed within the declared boundaries.
-domains:
-  - unreal-engine
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-unreal-cpp-class
-  - create unreal cpp class
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: unreal-engine
+metadata:
+  id: unreal-engine.create-unreal-cpp-class
+  title: Create Unreal Cpp Class
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create unreal cpp class capability in a controlled, verifiable way.
+  domains: unreal-engine
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-unreal-cpp-class, create unreal cpp class
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: unreal-engine
 ---
 # Create Unreal Cpp Class
 

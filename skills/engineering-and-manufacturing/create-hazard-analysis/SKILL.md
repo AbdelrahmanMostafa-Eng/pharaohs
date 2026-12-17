@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.create-hazard-analysis
-name: Create Hazard Analysis
-slug: create-hazard-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the create hazard analysis capability in a controlled, verifiable way.
+name: create-hazard-analysis
 description: Use when the request requires create hazard analysis and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-hazard-analysis
-  - create hazard analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.create-hazard-analysis
+  title: Create Hazard Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create hazard analysis capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-hazard-analysis, create hazard analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Create Hazard Analysis
 

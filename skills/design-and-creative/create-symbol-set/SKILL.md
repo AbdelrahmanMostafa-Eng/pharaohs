@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-symbol-set
-name: Create Symbol Set
-slug: create-symbol-set
-version: 0.1.0
-status: experimental
-summary: Apply the create symbol set capability in a controlled, verifiable way.
+name: create-symbol-set
 description: Use when the request requires create symbol set and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-symbol-set
-  - create symbol set
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-symbol-set
+  title: Create Symbol Set
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create symbol set capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-symbol-set, create symbol set
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Symbol Set
 

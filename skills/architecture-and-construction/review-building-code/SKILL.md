@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.review-building-code
-name: Review Building Code
-slug: review-building-code
-version: 0.1.0
-status: experimental
-summary: Apply the review building code capability in a controlled, verifiable way.
+name: review-building-code
 description: Use when the request requires review building code and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - review-building-code
-  - review building code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.review-building-code
+  title: Review Building Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the review building code capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: review-building-code, review building code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Review Building Code
 

@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-project-charter
-name: Create Project Charter
-slug: create-project-charter
-version: 0.1.0
-status: experimental
-summary: Apply the create project charter capability in a controlled, verifiable way.
+name: create-project-charter
 description: Use when the request requires create project charter and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-project-charter
-  - create project charter
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-project-charter
+  title: Create Project Charter
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create project charter capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-project-charter, create project charter
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Project Charter
 

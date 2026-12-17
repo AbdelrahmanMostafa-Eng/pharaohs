@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.execute-incident-response
-name: Execute Incident Response
-slug: execute-incident-response
-version: 0.1.0
-status: experimental
-summary: Apply the execute incident response capability in a controlled, verifiable way.
+name: execute-incident-response
 description: Use when the request requires execute incident response and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - execute-incident-response
-  - execute incident response
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.execute-incident-response
+  title: Execute Incident Response
+  version: 0.1.0
+  status: experimental
+  summary: Apply the execute incident response capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: execute-incident-response, execute incident response
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Execute Incident Response
 

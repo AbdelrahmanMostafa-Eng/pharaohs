@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.configure-firewall-rule
-name: Configure Firewall Rule
-slug: configure-firewall-rule
-version: 0.1.0
-status: experimental
-summary: Apply the configure firewall rule capability in a controlled, verifiable way.
+name: configure-firewall-rule
 description: Use when the request requires configure firewall rule and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-firewall-rule
-  - configure firewall rule
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.configure-firewall-rule
+  title: Configure Firewall Rule
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure firewall rule capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-firewall-rule, configure firewall rule
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Configure Firewall Rule
 

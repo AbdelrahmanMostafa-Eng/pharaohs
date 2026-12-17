@@ -1,36 +1,24 @@
 ---
-id: human-resources.rank-candidates
-name: Rank Candidates
-slug: rank-candidates
-version: 0.1.0
-status: experimental
-summary: Apply the rank candidates capability in a controlled, verifiable way.
+name: rank-candidates
 description: Use when the request requires rank candidates and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - rank-candidates
-  - rank candidates
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.rank-candidates
+  title: Rank Candidates
+  version: 0.1.0
+  status: experimental
+  summary: Apply the rank candidates capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: rank-candidates, rank candidates
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Rank Candidates
 

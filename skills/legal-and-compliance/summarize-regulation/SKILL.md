@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.summarize-regulation
-name: Summarize Regulation
-slug: summarize-regulation
-version: 0.1.0
-status: experimental
-summary: Apply the summarize regulation capability in a controlled, verifiable way.
+name: summarize-regulation
 description: Use when the request requires summarize regulation and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - summarize-regulation
-  - summarize regulation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.summarize-regulation
+  title: Summarize Regulation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the summarize regulation capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: summarize-regulation, summarize regulation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Summarize Regulation
 

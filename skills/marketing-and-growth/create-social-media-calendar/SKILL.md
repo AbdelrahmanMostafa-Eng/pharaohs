@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-social-media-calendar
-name: Create Social Media Calendar
-slug: create-social-media-calendar
-version: 0.1.0
-status: experimental
-summary: Apply the create social media calendar capability in a controlled, verifiable way.
+name: create-social-media-calendar
 description: Use when the request requires create social media calendar and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-social-media-calendar
-  - create social media calendar
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-social-media-calendar
+  title: Create Social Media Calendar
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create social media calendar capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-social-media-calendar, create social media calendar
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Social Media Calendar
 

@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-brand-slogan
-name: Create Brand Slogan
-slug: create-brand-slogan
-version: 0.1.0
-status: experimental
-summary: Apply the create brand slogan capability in a controlled, verifiable way.
+name: create-brand-slogan
 description: Use when the request requires create brand slogan and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-brand-slogan
-  - create brand slogan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-brand-slogan
+  title: Create Brand Slogan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create brand slogan capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-brand-slogan, create brand slogan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Brand Slogan
 

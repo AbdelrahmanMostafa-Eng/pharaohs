@@ -1,36 +1,24 @@
 ---
-id: human-resources.create-company-announcement
-name: Create Company Announcement
-slug: create-company-announcement
-version: 0.1.0
-status: experimental
-summary: Apply the create company announcement capability in a controlled, verifiable way.
+name: create-company-announcement
 description: Use when the request requires create company announcement and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-company-announcement
-  - create company announcement
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.create-company-announcement
+  title: Create Company Announcement
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create company announcement capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-company-announcement, create company announcement
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Create Company Announcement
 

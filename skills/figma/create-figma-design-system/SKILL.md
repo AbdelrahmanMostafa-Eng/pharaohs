@@ -1,36 +1,24 @@
 ---
-id: figma.create-figma-design-system
-name: Create Figma Design System
-slug: create-figma-design-system
-version: 0.1.0
-status: experimental
-summary: Apply the create figma design system capability in a controlled, verifiable way.
+name: create-figma-design-system
 description: Use when the request requires create figma design system and the task can be completed within the declared boundaries.
-domains:
-  - figma
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-figma-design-system
-  - create figma design system
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: figma
+metadata:
+  id: figma.create-figma-design-system
+  title: Create Figma Design System
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create figma design system capability in a controlled, verifiable way.
+  domains: figma
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-figma-design-system, create figma design system
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: figma
 ---
 # Create Figma Design System
 

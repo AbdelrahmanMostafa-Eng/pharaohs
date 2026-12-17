@@ -1,36 +1,24 @@
 ---
-id: kotlin.create-kotlin-cli
-name: Create Kotlin Cli
-slug: create-kotlin-cli
-version: 0.1.0
-status: experimental
-summary: Apply the create kotlin cli capability in a controlled, verifiable way.
+name: create-kotlin-cli
 description: Use when the request requires create kotlin cli and the task can be completed within the declared boundaries.
-domains:
-  - kotlin
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kotlin-cli
-  - create kotlin cli
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kotlin
+metadata:
+  id: kotlin.create-kotlin-cli
+  title: Create Kotlin Cli
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kotlin cli capability in a controlled, verifiable way.
+  domains: kotlin
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kotlin-cli, create kotlin cli
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kotlin
 ---
 # Create Kotlin Cli
 

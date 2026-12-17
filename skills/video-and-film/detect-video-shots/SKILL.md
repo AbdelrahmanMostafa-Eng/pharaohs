@@ -1,36 +1,24 @@
 ---
-id: video-and-film.detect-video-shots
-name: Detect Video Shots
-slug: detect-video-shots
-version: 0.1.0
-status: experimental
-summary: Apply the detect video shots capability in a controlled, verifiable way.
+name: detect-video-shots
 description: Use when the request requires detect video shots and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - detect-video-shots
-  - detect video shots
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.detect-video-shots
+  title: Detect Video Shots
+  version: 0.1.0
+  status: experimental
+  summary: Apply the detect video shots capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: detect-video-shots, detect video shots
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Detect Video Shots
 

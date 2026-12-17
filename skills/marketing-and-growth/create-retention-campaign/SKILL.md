@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-retention-campaign
-name: Create Retention Campaign
-slug: create-retention-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create retention campaign capability in a controlled, verifiable way.
+name: create-retention-campaign
 description: Use when the request requires create retention campaign and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-retention-campaign
-  - create retention campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-retention-campaign
+  title: Create Retention Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create retention campaign capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-retention-campaign, create retention campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Retention Campaign
 

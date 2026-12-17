@@ -1,36 +1,24 @@
 ---
-id: web-and-product.perform-accessibility-audit
-name: Perform Accessibility Audit
-slug: perform-accessibility-audit
-version: 0.1.0
-status: experimental
-summary: Apply the perform accessibility audit capability in a controlled, verifiable way.
+name: perform-accessibility-audit
 description: Use when the request requires perform accessibility audit and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-accessibility-audit
-  - perform accessibility audit
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.perform-accessibility-audit
+  title: Perform Accessibility Audit
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform accessibility audit capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-accessibility-audit, perform accessibility audit
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Perform Accessibility Audit
 

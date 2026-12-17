@@ -1,36 +1,24 @@
 ---
-id: business-and-management.perform-pestle-analysis
-name: Perform Pestle Analysis
-slug: perform-pestle-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform pestle analysis capability in a controlled, verifiable way.
+name: perform-pestle-analysis
 description: Use when the request requires perform pestle analysis and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-pestle-analysis
-  - perform pestle analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.perform-pestle-analysis
+  title: Perform Pestle Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform pestle analysis capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-pestle-analysis, perform pestle analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Perform Pestle Analysis
 

@@ -1,57 +1,25 @@
 ---
-id: gaming.create-playtest-plan
-name: Create Playtest Plan
-slug: create-playtest-plan
-version: 0.1.0
-status: experimental
-summary: Plan a playtest that answers specific design questions with observable evidence, then turn sessions into prioritized design changes.
+name: create-playtest-plan
 description: Use when a game designer needs to validate a mechanic, level, onboarding flow, difficulty curve, or prototype with real players, or to turn playtest notes into design decisions. Not for QA bug sweeps (use create-game-test-plan) or live telemetry analysis (use analyze-player-behavior).
-domains:
-  - gaming
-capabilities:
-  - planning
-  - analysis
-  - user-research
-skill_type: workflow
-keywords:
-  - playtest
-  - playtesting
-  - play test
-  - user testing game
-  - game feedback session
-  - prototype validation
-  - first-time user experience
-  - FTUE
-  - game design validation
-inputs:
-  - design-questions
-  - build-or-prototype-description
-  - target-player-profile
-  - playtest-notes
-outputs:
-  - playtest-plan
-  - observation-sheet
-  - findings-report
-  - prioritized-design-changes
-risk:
-  level: low
-  confirmation: before recruiting participants, recording sessions, or testing with minors
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-related_skills:
-  - gaming.create-game-test-plan
-  - gaming.analyze-gameplay
-  - gaming.analyze-player-behavior
-  - gaming.create-core-mechanics
-  - gaming.create-tutorial-level
-  - gaming.create-game-balance-report
-quality:
-  maturity: specialized
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.create-playtest-plan
+  title: Create Playtest Plan
+  version: 0.1.0
+  status: experimental
+  summary: Plan a playtest that answers specific design questions with observable evidence, then turn sessions into prioritized design changes.
+  domains: gaming
+  capabilities: planning, analysis, user-research
+  skill_type: workflow
+  keywords: playtest, playtesting, play test, user testing game, game feedback session, prototype validation, first-time user experience, FTUE, game design validation
+  inputs: design-questions, build-or-prototype-description, target-player-profile, playtest-notes
+  outputs: playtest-plan, observation-sheet, findings-report, prioritized-design-changes
+  risk.level: low
+  risk.confirmation: before recruiting participants, recording sessions, or testing with minors
+  compatible_harnesses: generic, claude-code, codex, cursor
+  related_skills: gaming.create-game-test-plan, gaming.analyze-gameplay, gaming.analyze-player-behavior, gaming.create-core-mechanics, gaming.create-tutorial-level, gaming.create-game-balance-report
+  quality.maturity: specialized
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Create Playtest Plan
 

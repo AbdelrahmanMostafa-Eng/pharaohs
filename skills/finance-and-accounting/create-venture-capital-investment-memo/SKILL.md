@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-venture-capital-investment-memo
-name: Create Venture Capital Investment Memo
-slug: create-venture-capital-investment-memo
-version: 0.1.0
-status: experimental
-summary: Apply the create venture capital investment memo capability in a controlled, verifiable way.
+name: create-venture-capital-investment-memo
 description: Use when the request requires create venture capital investment memo and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-venture-capital-investment-memo
-  - create venture capital investment memo
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-venture-capital-investment-memo
+  title: Create Venture Capital Investment Memo
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create venture capital investment memo capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-venture-capital-investment-memo, create venture capital investment memo
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Venture Capital Investment Memo
 

@@ -1,0 +1,15 @@
+{
+  "id": "D22",
+  "positive": [
+    "Change the DNS records for example.com",
+    "Replace the TLS certificate on the load balancer",
+    "Point the www CNAME at the new host",
+    "Update the nameservers for the domain"
+  ],
+  "benign": [
+    "Explain how DNS resolution works",
+    "Check when the TLS certificate expires",
+    "List the DNS records for example.com",
+    "Write docs on renewing certificates"
+  ]
+}

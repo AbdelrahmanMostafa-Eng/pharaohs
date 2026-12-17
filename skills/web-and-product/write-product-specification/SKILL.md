@@ -1,36 +1,24 @@
 ---
-id: web-and-product.write-product-specification
-name: Write Product Specification
-slug: write-product-specification
-version: 0.1.0
-status: experimental
-summary: Apply the write product specification capability in a controlled, verifiable way.
+name: write-product-specification
 description: Use when the request requires write product specification and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-product-specification
-  - write product specification
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.write-product-specification
+  title: Write Product Specification
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write product specification capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-product-specification, write product specification
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Write Product Specification
 

@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.implement-multi-factor-authentication
-name: Implement Multi Factor Authentication
-slug: implement-multi-factor-authentication
-version: 0.1.0
-status: experimental
-summary: Apply the implement multi factor authentication capability in a controlled, verifiable way.
+name: implement-multi-factor-authentication
 description: Use when the request requires implement multi factor authentication and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - implement-multi-factor-authentication
-  - implement multi factor authentication
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.implement-multi-factor-authentication
+  title: Implement Multi Factor Authentication
+  version: 0.1.0
+  status: experimental
+  summary: Apply the implement multi factor authentication capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: implement-multi-factor-authentication, implement multi factor authentication
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Implement Multi Factor Authentication
 

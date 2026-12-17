@@ -1,36 +1,24 @@
 ---
-id: java.create-java-cli
-name: Create Java Cli
-slug: create-java-cli
-version: 0.1.0
-status: experimental
-summary: Apply the create java cli capability in a controlled, verifiable way.
+name: create-java-cli
 description: Use when the request requires create java cli and the task can be completed within the declared boundaries.
-domains:
-  - java
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-java-cli
-  - create java cli
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: java
+metadata:
+  id: java.create-java-cli
+  title: Create Java Cli
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create java cli capability in a controlled, verifiable way.
+  domains: java
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-java-cli, create java cli
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: java
 ---
 # Create Java Cli
 

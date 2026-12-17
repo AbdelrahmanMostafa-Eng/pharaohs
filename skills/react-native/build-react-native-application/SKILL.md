@@ -1,36 +1,24 @@
 ---
-id: react-native.build-react-native-application
-name: Build React Native Application
-slug: build-react-native-application
-version: 0.1.0
-status: experimental
-summary: Apply the build react native application capability in a controlled, verifiable way.
+name: build-react-native-application
 description: Use when the request requires build react native application and the task can be completed within the declared boundaries.
-domains:
-  - react-native
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - build-react-native-application
-  - build react native application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react-native
+metadata:
+  id: react-native.build-react-native-application
+  title: Build React Native Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the build react native application capability in a controlled, verifiable way.
+  domains: react-native
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: build-react-native-application, build react native application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react-native
 ---
 # Build React Native Application
 

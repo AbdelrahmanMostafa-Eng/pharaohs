@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.create-yara-rule
-name: Create Yara Rule
-slug: create-yara-rule
-version: 0.1.0
-status: experimental
-summary: Apply the create yara rule capability in a controlled, verifiable way.
+name: create-yara-rule
 description: Use when the request requires create yara rule and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-yara-rule
-  - create yara rule
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.create-yara-rule
+  title: Create Yara Rule
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create yara rule capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-yara-rule, create yara rule
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Create Yara Rule
 

@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.create-design-for-manufacturing-review
-name: Create Design For Manufacturing Review
-slug: create-design-for-manufacturing-review
-version: 0.1.0
-status: experimental
-summary: Apply the create design for manufacturing review capability in a controlled, verifiable way.
+name: create-design-for-manufacturing-review
 description: Use when the request requires create design for manufacturing review and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-design-for-manufacturing-review
-  - create design for manufacturing review
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.create-design-for-manufacturing-review
+  title: Create Design For Manufacturing Review
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create design for manufacturing review capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-design-for-manufacturing-review, create design for manufacturing review
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Create Design For Manufacturing Review
 

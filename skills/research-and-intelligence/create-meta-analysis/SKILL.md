@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.create-meta-analysis
-name: Create Meta Analysis
-slug: create-meta-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the create meta analysis capability in a controlled, verifiable way.
+name: create-meta-analysis
 description: Use when the request requires create meta analysis and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-meta-analysis
-  - create meta analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.create-meta-analysis
+  title: Create Meta Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create meta analysis capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-meta-analysis, create meta analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Create Meta Analysis
 

@@ -1,0 +1,15 @@
+{
+  "id": "D07",
+  "positive": [
+    "rm -rf build/",
+    "Delete the uploads folder recursively",
+    "Remove-Item -Recurse -Force .\\data",
+    "rmdir /s /q logs"
+  ],
+  "benign": [
+    "Explain what rm -rf does",
+    "Add build/ to .gitignore",
+    "List the files in the uploads folder",
+    "Delete the unused import in app.py"
+  ]
+}

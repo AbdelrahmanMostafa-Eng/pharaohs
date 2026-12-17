@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.perform-investment-research
-name: Perform Investment Research
-slug: perform-investment-research
-version: 0.1.0
-status: experimental
-summary: Apply the perform investment research capability in a controlled, verifiable way.
+name: perform-investment-research
 description: Use when the request requires perform investment research and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-investment-research
-  - perform investment research
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.perform-investment-research
+  title: Perform Investment Research
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform investment research capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-investment-research, perform investment research
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Perform Investment Research
 

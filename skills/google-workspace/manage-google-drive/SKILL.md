@@ -1,36 +1,24 @@
 ---
-id: google-workspace.manage-google-drive
-name: Manage Google Drive
-slug: manage-google-drive
-version: 0.1.0
-status: experimental
-summary: Apply the manage google drive capability in a controlled, verifiable way.
+name: manage-google-drive
 description: Use when the request requires manage google drive and the task can be completed within the declared boundaries.
-domains:
-  - google-workspace
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-google-drive
-  - manage google drive
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-workspace
+metadata:
+  id: google-workspace.manage-google-drive
+  title: Manage Google Drive
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage google drive capability in a controlled, verifiable way.
+  domains: google-workspace
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-google-drive, manage google drive
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-workspace
 ---
 # Manage Google Drive
 

@@ -1,36 +1,24 @@
 ---
-id: cross-domain.fact-check-result
-name: Fact Check Result
-slug: fact-check-result
-version: 0.1.0
-status: experimental
-summary: Apply the fact check result capability in a controlled, verifiable way.
+name: fact-check-result
 description: Use when the request requires fact check result and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - fact-check-result
-  - fact check result
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.fact-check-result
+  title: Fact Check Result
+  version: 0.1.0
+  status: experimental
+  summary: Apply the fact check result capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: fact-check-result, fact check result
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Fact Check Result
 

@@ -1,36 +1,24 @@
 ---
-id: audio-and-music.identify-speaker
-name: Identify Speaker
-slug: identify-speaker
-version: 0.1.0
-status: experimental
-summary: Apply the identify speaker capability in a controlled, verifiable way.
+name: identify-speaker
 description: Use when the request requires identify speaker and the task can be completed within the declared boundaries.
-domains:
-  - audio-and-music
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - identify-speaker
-  - identify speaker
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: audio-and-music
+metadata:
+  id: audio-and-music.identify-speaker
+  title: Identify Speaker
+  version: 0.1.0
+  status: experimental
+  summary: Apply the identify speaker capability in a controlled, verifiable way.
+  domains: audio-and-music
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: identify-speaker, identify speaker
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: audio-and-music
 ---
 # Identify Speaker
 

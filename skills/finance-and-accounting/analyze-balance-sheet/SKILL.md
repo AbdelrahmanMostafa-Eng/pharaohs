@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.analyze-balance-sheet
-name: Analyze Balance Sheet
-slug: analyze-balance-sheet
-version: 0.1.0
-status: experimental
-summary: Apply the analyze balance sheet capability in a controlled, verifiable way.
+name: analyze-balance-sheet
 description: Use when the request requires analyze balance sheet and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-balance-sheet
-  - analyze balance sheet
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.analyze-balance-sheet
+  title: Analyze Balance Sheet
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze balance sheet capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-balance-sheet, analyze balance sheet
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Analyze Balance Sheet
 

@@ -13,22 +13,26 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | ID | Claim | Value | Reproduce with | Status | Measured at | Used in |
 |---|---|---|---|---|---|---|
 | C-001 | Runtime dependencies | 0 | `python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))"` | measured | `845e4de` | README |
-| C-002 | Tests in the suite, all passing | 476 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 476 tests`, `OK (skipped=1)`) | measured | `a035ca9` | README |
-| C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 97% | `make test-coverage` (TOTAL row) | measured | `5124c59` | README |
-| C-004 | Coverage of `pharaohs/cli.py` alone | 93% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `5124c59` | README |
-| C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `5124c59` | README |
-| C-006 | Skills in the catalog | 2,933 | `source_count` in `registry/manifest.json` after `pharaohs index .` | measured | `845e4de` | README, `docs/evaluation/routing.md` |
-| C-007 | Hand-written (authored) skills; generated scaffolds | 28; 2,905 | `tier` counts in `registry/skills.json` | measured | `845e4de` | README, `docs/evaluation/routing.md` |
-| C-008 | Skills marked `stable`, each with passing routing scenarios | 4 | `pharaohs quality . --gate` (`4/4 stable skills eligible`) | measured | `845e4de` | README |
-| C-009 | Skills declaring high or critical risk | 164 (162 high, 2 critical) | `risk_level` counts in `registry/skills.json` | measured | `845e4de` | README |
-| C-010 | Quality score of every scaffold; of the stable skills | 30 (all 2,905); 90–100 | `pharaohs quality . --summary` (buckets); `pharaohs quality . --json` (exact scores) | measured | `4f21b9b` | README |
+| C-002 | Tests in the suite, all passing | 574 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 574 tests`, `OK (skipped=1)`) | measured | `bef79b6` | README |
+| C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 97% | `make test-coverage` (TOTAL row) | measured | `bef79b6` | README |
+| C-004 | Coverage of `pharaohs/cli.py` alone | 91% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `bef79b6` | README |
+| C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `bef79b6` | README |
+| C-006 | Skills in the catalog | 2,942 | `source_count` in `registry/manifest.json` after `pharaohs index .` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
+| C-007 | Hand-written (authored) skills; generated scaffolds | 37; 2,905 | `tier` counts in `registry/skills.json` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
+| C-008 | Skills marked `stable`, each with passing routing scenarios | 23 | `pharaohs quality . --gate` (`23/23 stable skills eligible`) | measured | `a44481c` | README |
+| C-009 | Skills declaring high or critical risk | 165 (158 high, 7 critical) | `risk_level` counts in `registry/skills.json` | measured | `a44481c` | README |
+| C-010 | Quality score of every scaffold; of the stable skills | 30 (all 2,905); 90–100 | `pharaohs quality . --summary` (buckets); `pharaohs quality . --json` (exact scores) | measured | `a44481c` | README |
 | C-011 | Policy evaluation on the development corpus (`dev`) | 477/477 pass, 100% exact level agreement, 0 high/critical under-classified | `make evaluate` | measured | `a035ca9` | README |
 | C-012 | Policy evaluation on held-out wave 1, measured once | 80.6% exact level agreement (58/72), 6 high/critical under-classified; fails the bar of 90% and 0 | `reports/policy/heldout-1-v2.json` (measured at `2862e76`; wave 1 is spent and is not re-run) | measured | `2862e76` | README |
-| C-013 | Routing on the development set (`dev`) | 52/57 pass; recall@3 91.1%; MRR 0.841; no-match precision 91.7% | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | measured | `5124c59` | README, `docs/evaluation/routing.md` |
+| C-013 | Routing on the development set (`dev`) | 54/57 pass; recall@3 95.6%; MRR 0.896; no-match precision 91.7% | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-014 | Near-duplicate skill pairs (all between two scaffolds); exact duplicates | 149,646; 74 | `pharaohs duplicates . --json` (`total`, counts by classification) | measured | `845e4de` | `CHANGELOG.md` |
 | C-015 | Secret-scan findings in the tracked files (16 rules, 3,117 files) | 0 | `pharaohs scan .` | measured | `5124c59` | README |
 | C-016 | Unpinned GitHub Actions or requirements (development tools also hash-locked) | 0 | `pharaohs scan --pins .` | measured | `5124c59` | README |
 | C-017 | CI passes on Linux and Windows with Python 3.11, 3.12 and 3.13 | 6 of 6 jobs green | `.github/workflows/ci.yml`; GitHub Actions run 49987006741 | measured | `a035ca9` | README |
 | C-018 | Routing on the dev set before BM25 | 30/57; recall@3 60.0%; MRR 0.470; no-match precision 25.0% | `reports/baseline/pharaohs-start/routing-original.txt` | measured | `494ba14` | `docs/evaluation/routing.md` |
-| C-019 | Routing threshold curve on the dev set (`dev`) | the table in `docs/evaluation/routing.md` | `python3 tools/routing_curve.py` | measured | `4f21b9b` | `docs/evaluation/routing.md` |
-| C-020 | No-match queries that still return a skill (`dev`) | R-N06: top confidence 0.152, above 6 of 41 passing match queries | `python3 tools/routing_curve.py` (second table) | measured | `4f21b9b` | `docs/evaluation/routing.md` |
+| C-019 | Routing threshold curve on the dev set (`dev`) | the table in `docs/evaluation/routing.md` | `python3 tools/routing_curve.py` | measured | `a44481c` | `docs/evaluation/routing.md` |
+| C-020 | No-match queries that still return a skill (`dev`) | R-N06: top confidence 0.153, above 0 of 43 passing match queries | `python3 tools/routing_curve.py` (second table) | measured | `a44481c` | `docs/evaluation/routing.md` |
+| C-021 | Declarations proven by their cases | 42 of 42 | `pharaohs declarations check .` | measured | `16c4e92` | `hieroglyphics/declarations/TABLE.md` |
+| C-022 | Weighing dev split (`dev`, tuned against): high/critical under-rated; exact level | 1 of 570; 727 of 745 (97.6%) | `pharaohs weighing score .` | measured | `16c4e92` | `hieroglyphics/weighing/SCOREBOARD.md` |
+| C-023 | Weighing blind test split, measured once: high/critical under-rated; exact level | 26 of 102 (25.5%); 139 of 190 (73.2%); fails the bar of 0 and 90% | `hieroglyphics/weighing/test-result.json` (rerun needs the owner's key: `pharaohs weighing score . --split test --key KEY`) | measured | `bcdc7d2` | `hieroglyphics/weighing/SCOREBOARD.md`, README |
+| C-024 | Canon skills admitted by every rule | 23 of 23; 0 problems | `pharaohs canon check` | measured | `a44481c` | `hieroglyphics/canon/canon.json` |

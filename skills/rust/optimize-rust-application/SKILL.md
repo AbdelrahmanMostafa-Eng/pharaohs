@@ -1,36 +1,24 @@
 ---
-id: rust.optimize-rust-application
-name: Optimize Rust Application
-slug: optimize-rust-application
-version: 0.1.0
-status: experimental
-summary: Apply the optimize rust application capability in a controlled, verifiable way.
+name: optimize-rust-application
 description: Use when the request requires optimize rust application and the task can be completed within the declared boundaries.
-domains:
-  - rust
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-rust-application
-  - optimize rust application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: rust
+metadata:
+  id: rust.optimize-rust-application
+  title: Optimize Rust Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize rust application capability in a controlled, verifiable way.
+  domains: rust
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-rust-application, optimize rust application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: rust
 ---
 # Optimize Rust Application
 

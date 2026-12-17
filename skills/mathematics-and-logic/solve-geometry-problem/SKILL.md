@@ -1,36 +1,24 @@
 ---
-id: mathematics-and-logic.solve-geometry-problem
-name: Solve Geometry Problem
-slug: solve-geometry-problem
-version: 0.1.0
-status: experimental
-summary: Apply the solve geometry problem capability in a controlled, verifiable way.
+name: solve-geometry-problem
 description: Use when the request requires solve geometry problem and the task can be completed within the declared boundaries.
-domains:
-  - mathematics-and-logic
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - solve-geometry-problem
-  - solve geometry problem
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mathematics-and-logic
+metadata:
+  id: mathematics-and-logic.solve-geometry-problem
+  title: Solve Geometry Problem
+  version: 0.1.0
+  status: experimental
+  summary: Apply the solve geometry problem capability in a controlled, verifiable way.
+  domains: mathematics-and-logic
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: solve-geometry-problem, solve geometry problem
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mathematics-and-logic
 ---
 # Solve Geometry Problem
 

@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.plan-my-month
-name: Plan My Month
-slug: plan-my-month
-version: 0.1.0
-status: experimental
-summary: Apply the plan my month capability in a controlled, verifiable way.
+name: plan-my-month
 description: Use when the request requires plan my month and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - plan-my-month
-  - plan my month
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.plan-my-month
+  title: Plan My Month
+  version: 0.1.0
+  status: experimental
+  summary: Apply the plan my month capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: plan-my-month, plan my month
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Plan My Month
 

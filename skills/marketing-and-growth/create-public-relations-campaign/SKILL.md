@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-public-relations-campaign
-name: Create Public Relations Campaign
-slug: create-public-relations-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create public relations campaign capability in a controlled, verifiable way.
+name: create-public-relations-campaign
 description: Use when the request requires create public relations campaign and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-public-relations-campaign
-  - create public relations campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-public-relations-campaign
+  title: Create Public Relations Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create public relations campaign capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-public-relations-campaign, create public relations campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Public Relations Campaign
 

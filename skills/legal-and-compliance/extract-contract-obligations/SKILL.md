@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.extract-contract-obligations
-name: Extract Contract Obligations
-slug: extract-contract-obligations
-version: 0.1.0
-status: experimental
-summary: Apply the extract contract obligations capability in a controlled, verifiable way.
+name: extract-contract-obligations
 description: Use when the request requires extract contract obligations and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - extract-contract-obligations
-  - extract contract obligations
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.extract-contract-obligations
+  title: Extract Contract Obligations
+  version: 0.1.0
+  status: experimental
+  summary: Apply the extract contract obligations capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: extract-contract-obligations, extract contract obligations
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Extract Contract Obligations
 

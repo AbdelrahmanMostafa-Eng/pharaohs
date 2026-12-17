@@ -1,35 +1,24 @@
 ---
-id: product.acceptance-and-ux
 name: acceptance-and-ux
-slug: acceptance-and-ux
-version: 0.1.0
-status: experimental
-summary: Define and verify user-facing acceptance criteria across interaction design, accessibility, responsive behavior, localization, empty states, errors, and recovery. Use for frontend, mobile, workflow, and customer-facing changes.
 description: Define and verify user-facing acceptance criteria across interaction design, accessibility, responsive behavior, localization, empty states, errors, and recovery. Use for frontend, mobile, workflow, and customer-facing changes.
-domains:
-  - product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - acceptance-and-ux
-  - product
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: product.acceptance-and-ux
+  title: acceptance-and-ux
+  version: 0.1.0
+  status: experimental
+  summary: Define and verify user-facing acceptance criteria across interaction design, accessibility, responsive behavior, localization, empty states, errors, and recovery. Use for frontend, mobile, workflow, and customer-facing changes.
+  domains: product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: acceptance-and-ux, product
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Acceptance and UX
 

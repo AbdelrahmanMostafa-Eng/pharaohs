@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-print-ready-design
-name: Create Print Ready Design
-slug: create-print-ready-design
-version: 0.1.0
-status: experimental
-summary: Apply the create print ready design capability in a controlled, verifiable way.
+name: create-print-ready-design
 description: Use when the request requires create print ready design and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-print-ready-design
-  - create print ready design
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-print-ready-design
+  title: Create Print Ready Design
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create print ready design capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-print-ready-design, create print ready design
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Print Ready Design
 
