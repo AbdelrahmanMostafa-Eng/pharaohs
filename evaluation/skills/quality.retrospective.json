@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "quality.retrospective",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "run a retrospective on the last release",
+    "write the lessons learned from this incident",
+    "hold a retro and turn lessons into follow up actions"
+  ],
+  "negative": [
+    "install node on ubuntu",
+    "write a docker compose file",
+    "create a gantt chart"
+  ]
+}

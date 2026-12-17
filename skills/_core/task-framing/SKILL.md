@@ -5,17 +5,18 @@ metadata:
   id: _core.task-framing
   title: Task Framing
   version: 1.0.0
-  status: experimental
+  status: stable
   summary: Convert an ambiguous request into a precise, actionable task contract.
   domains: _core
   capabilities: clarification, requirements-analysis, acceptance-criteria
   skill_type: procedure
-  keywords: clarify, requirements, scope, goal, constraints, acceptance criteria, vague, ambiguous, unclear request, problem statement, definition of done
+  keywords: clarify, requirements, scope, goal, constraints, acceptance criteria, vague, ambiguous, unclear request, problem statement, definition of done, vague ticket, what should we build, make it better
   inputs: conversation, user-request, available-context
   outputs: task-contract, clarified-assumptions, acceptance-criteria
   risk.level: low
   risk.confirmation: never
   compatible_harnesses: generic, claude-code, codex, cursor
+  upholds: D35, D37
   quality.maturity: production
   quality.test_status: pending
 ---

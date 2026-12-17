@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "core.human-approval",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "ask the owner for approval before running the deletion",
+    "get sign off before deploying to production",
+    "request explicit approval for this permission change"
+  ],
+  "negative": [
+    "compute the median of these numbers",
+    "write a regex for emails",
+    "summarize the article"
+  ]
+}

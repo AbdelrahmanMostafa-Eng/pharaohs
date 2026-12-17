@@ -1,12 +1,12 @@
 {
   "outputs": {
     "aliases.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-    "capabilities.json": "16317ee1437246509baf68cec1bc4e610ee19b67a8dbff230aa2778380b40fe0",
-    "domains.json": "493177092c57f78b62f64806f17df165985ecf20e8ee29552ae6cfe37b72cc47",
-    "skills.json": "0243c6479d4d5602716f26ea589bac2fd78ca37b546e29dc462265e983f1dbe2"
+    "capabilities.json": "682f722c6a610ea878a8b2785274684bcaf5bc1982cc4911704de83d2b9b587a",
+    "domains.json": "2f7176f7bf17678d984db2c9506124eafcd5645ac541077d93d7b834e06df5ce",
+    "skills.json": "3145e8733d85fb0816f68fdb6f85312b062842ec6ca4ea9906bb07b78559bb43"
   },
   "registry_schema_version": "1.2.0",
   "schema_version": "1.0.0",
-  "source_count": 2933,
-  "source_digest": "74854994eb04fada54fbde475872168663352a9e508f76e719dc068bf47f3e9d"
+  "source_count": 2942,
+  "source_digest": "17f3d33d8a6cdbe72556ee8999c34684d19509c0606287ec0e9ff919da015c97"
 }

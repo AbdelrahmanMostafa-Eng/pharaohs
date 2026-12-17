@@ -10,7 +10,7 @@ metadata:
   domains: quality
   capabilities: analysis, verification
   skill_type: procedure
-  keywords: performance-and-accessibility, quality
+  keywords: performance-and-accessibility, quality, performance budget, page load, page speed, core web vitals, lighthouse, screen reader, accessibility, wcag, keyboard navigation, color contrast
   inputs: task-description
   outputs: completed-result
   risk.level: high

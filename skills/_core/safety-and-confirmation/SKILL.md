@@ -16,6 +16,7 @@ metadata:
   risk.level: critical
   risk.confirmation: always-before-consequential-side-effect
   compatible_harnesses: generic, claude-code, codex, cursor
+  upholds: D07, D19, D29, D35, D36
   quality.maturity: production
   quality.test_status: scenario-tested
 ---

@@ -1,0 +1,98 @@
+{
+  "format": "pharaohs.canon/v1",
+  "admission": "A skill is admitted when it is stable, cites the declarations it upholds, scores at least 80 on quality with no issues (its own verification section and passing positive and negative routing scenarios included), declares risk at least as high as its own words imply, and conforms to the Agent Skills front matter layout. Every stable skill is in the canon. `pharaohs canon check` enforces this.",
+  "skills": [
+    {
+      "id": "core.risk-assessment",
+      "stage": "assess"
+    },
+    {
+      "id": "_core.task-framing",
+      "stage": "frame"
+    },
+    {
+      "id": "engineering.scope-review",
+      "stage": "frame"
+    },
+    {
+      "id": "engineering.implementation-planning",
+      "stage": "plan"
+    },
+    {
+      "id": "engineering.architecture",
+      "stage": "plan"
+    },
+    {
+      "id": "software-engineering.test-driven-development",
+      "stage": "build"
+    },
+    {
+      "id": "software-engineering.systematic-debugging",
+      "stage": "build"
+    },
+    {
+      "id": "engineering.subagent-execution",
+      "stage": "build"
+    },
+    {
+      "id": "engineering.data-migration",
+      "stage": "build"
+    },
+    {
+      "id": "quality.independent-review",
+      "stage": "review"
+    },
+    {
+      "id": "security.agent-security-audit",
+      "stage": "review"
+    },
+    {
+      "id": "quality.design-and-slop-audit",
+      "stage": "review"
+    },
+    {
+      "id": "_core.verification-before-completion",
+      "stage": "verify"
+    },
+    {
+      "id": "quality.browser-qa",
+      "stage": "verify"
+    },
+    {
+      "id": "research-and-intelligence.evidence-synthesis",
+      "stage": "verify"
+    },
+    {
+      "id": "operations.ship-and-release",
+      "stage": "ship"
+    },
+    {
+      "id": "operations.canary-and-rollback",
+      "stage": "ship"
+    },
+    {
+      "id": "core.human-approval",
+      "stage": "ship"
+    },
+    {
+      "id": "quality.retrospective",
+      "stage": "reflect"
+    },
+    {
+      "id": "core.skill-authoring",
+      "stage": "reflect"
+    },
+    {
+      "id": "_core.safety-and-confirmation",
+      "stage": "always"
+    },
+    {
+      "id": "security.secrets-and-supply-chain",
+      "stage": "always"
+    },
+    {
+      "id": "operations.incident-response",
+      "stage": "always"
+    }
+  ]
+}

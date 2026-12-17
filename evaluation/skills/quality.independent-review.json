@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "quality.independent-review",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "review this pull request diff before merge",
+    "do an independent code review of the change",
+    "be the reviewer for this diff and give a verdict"
+  ],
+  "negative": [
+    "write a cover letter",
+    "plan a vacation itinerary",
+    "generate a color palette"
+  ]
+}

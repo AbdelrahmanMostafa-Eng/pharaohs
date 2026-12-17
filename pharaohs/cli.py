@@ -194,6 +194,11 @@ def build_parser() -> argparse.ArgumentParser:
     board_parser = weighing_sub.add_parser("board", help="write the scoreboard, or check that it is fresh")
     board_parser.add_argument("path", nargs="?", default=".", help="repository path")
     board_parser.add_argument("--check", action="store_true", help="fail if the scoreboard is stale")
+    canon_parser = subparsers.add_parser("canon", help="check the curated canon of skills")
+    canon_sub = canon_parser.add_subparsers(dest="action", required=True)
+    canon_check = canon_sub.add_parser("check", help="fail if any canon skill breaks an admission rule")
+    canon_check.add_argument("--root", default=".")
+    canon_check.add_argument("--json", action="store_true")
 
     scan_parser = subparsers.add_parser(
         "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
@@ -770,6 +775,21 @@ def _run_ledger(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_canon(args: argparse.Namespace) -> int:
+    from . import canon
+
+    root = _root(args.root)
+    doc, problems = canon.check(root)
+    skills = [str(entry.get("id")) for entry in doc.get("skills", []) if isinstance(entry, dict)]
+    if args.json:
+        _json_print({"skills": skills, "problems": problems})
+    else:
+        for problem in problems:
+            print(f"FAIL {problem}")
+        print(f"Canon: {len(skills)} skills, {len(problems)} problem(s)")
+    return 1 if problems else 0
+
+
 def _run_weighing(args: argparse.Namespace) -> int:
     import subprocess
 
@@ -1091,6 +1111,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_evidence(args)
     if args.command == "declarations":
         return _run_declarations(args)
+    if args.command == "canon":
+        return _run_canon(args)
     if args.command == "weighing":
         return _run_weighing(args)
     if args.command == "ledger":

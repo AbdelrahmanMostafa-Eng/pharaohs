@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "operations.incident-response",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "production is down, help me respond to the incident",
+    "error rates spiked after the deploy, mitigate the outage",
+    "run incident response for the degraded checkout service"
+  ],
+  "negative": [
+    "write a limerick",
+    "create a study schedule",
+    "recommend a book"
+  ]
+}

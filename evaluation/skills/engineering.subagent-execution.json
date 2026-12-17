@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "engineering.subagent-execution",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "dispatch each task in the plan to a separate subagent",
+    "use subagents with a spec review and then a code quality review",
+    "delegate these independent tasks to fresh agents and review their work"
+  ],
+  "negative": [
+    "what time is it in tokyo",
+    "write a sql query for monthly revenue",
+    "explain recursion to a beginner"
+  ]
+}

@@ -10,7 +10,7 @@ metadata:
   domains: operations
   capabilities: analysis, execution
   skill_type: procedure
-  keywords: production-readiness, operations
+  keywords: production-readiness, operations, release readiness, readiness review, go no go, runbook, rollback plan, operational readiness, pre-release check, sanity check the release
   inputs: task-description
   outputs: completed-result
   risk.level: high

@@ -10,13 +10,14 @@ metadata:
   domains: software-engineering, coding-and-programming
   capabilities: debugging, diagnosis, root-cause-analysis, verification
   skill_type: workflow
-  keywords: debug, bug, failure, stack trace, flaky test, regression, broken, crash, root cause, investigate, error
+  keywords: debug, bug, failure, stack trace, flaky test, regression, broken, crash, root cause, investigate, error, fails randomly, intermittent failure, find out why
   inputs: failure-report, source-code, logs, reproduction-steps
   outputs: root-cause, minimal-fix, regression-test, verification-report
   risk.level: low
   risk.confirmation: never
   compatible_harnesses: generic, claude-code, codex, cursor
   related_skills: software-engineering.test-driven-development, _core.verification-before-completion
+  upholds: D37, D40
   quality.maturity: production
   quality.test_status: scenario-tested
 ---

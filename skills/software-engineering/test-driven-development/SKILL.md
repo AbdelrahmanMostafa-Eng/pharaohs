@@ -17,6 +17,7 @@ metadata:
   risk.confirmation: never
   compatible_harnesses: generic, claude-code, codex, cursor
   related_skills: _core.verification-before-completion, software-engineering.systematic-debugging
+  upholds: D15, D37, D38
   quality.maturity: production
   quality.test_status: scenario-tested
 ---

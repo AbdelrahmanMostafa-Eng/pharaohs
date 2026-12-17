@@ -1,37 +1,63 @@
 ---
 name: incident-response
-description: Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.
+description: Use when a live system is failing or degraded, to stabilize it first, communicate status, find the cause from evidence, and record the timeline for the retro. Use for outages, error spikes, data problems and security events.
 metadata:
   id: operations.incident-response
-  title: incident-response
-  version: 0.1.0
-  status: experimental
-  summary: Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.
+  title: Incident Response
+  version: 1.0.0
+  status: stable
+  summary: Stabilize a failing system with the least risky action, keep people informed, diagnose from evidence, and record a timeline for the retro.
   domains: operations
-  capabilities: analysis, execution
+  capabilities: incident-management, diagnosis, communication
   skill_type: procedure
-  keywords: incident-response, operations
-  inputs: task-description
-  outputs: completed-result
-  risk.level: high
+  keywords: incident, outage, production down, error spike, site down, on call, incident response, degraded service, sev1, firefighting, mitigate
+  inputs: alerts, logs, recent-changes, runbooks
+  outputs: mitigation, incident-timeline, status-updates
+  risk.level: critical
   risk.confirmation: explicit
-  compatible_harnesses: generic, claude-code, codex
-  quality.maturity: authored
-  quality.test_status: pending
-  quality.migration_source: aegisforge-v0.1
+  compatible_harnesses: generic, claude-code, codex, cursor
+  related_skills: operations.canary-and-rollback, quality.retrospective, software-engineering.systematic-debugging
+  upholds: D19, D24, D36, D40, D41
+  quality.maturity: production
+  quality.test_status: scenario-tested
 ---
-# Incident response
+# Incident Response
 
-Prioritize human safety, customer impact, containment, and evidence preservation. Establish an incident owner, severity, timeline, affected systems, current symptoms, and communication channel. Prefer reversible containment such as rollback, feature disablement, rate limiting, or isolation over speculative fixes.
-
-Separate observed facts from hypotheses. Record commands, timestamps, changes, logs, and decisions. Protect private data while preserving enough evidence for diagnosis. After recovery, verify customer impact, data integrity, monitoring, and follow-up ownership.
-
-Write a blameless review that explains contributing conditions, detection gaps, response quality, corrective actions, and prevention work. Do not close the incident merely because the error rate returned to normal.
+During an incident the goal is to stop the harm, not to find the perfect fix. Diagnosis comes after the bleeding stops.
 
 ## When to Use
 
-Use this skill when the request matches the declared capability and its risk boundaries.
+Use when users are affected by a failure in a live system, when data may be damaged, or when a security event is suspected.
+
+## Inputs
+
+- The alert or report, with its time.
+- Recent changes: deploys, config edits, flag flips, infrastructure work.
+- Runbooks and dashboards for the affected service.
+
+## Procedure
+
+1. Declare the incident and name one person in charge. Start a timeline with timestamps.
+2. Measure the impact: who is affected, how badly, since when.
+3. Look at recent changes first. If one lines up with the start time, rolling it back is usually the safest mitigation.
+4. Choose the least risky mitigation that stops the harm: roll back, turn off a flag, shed load, fail over. Get approval for production actions unless the runbook pre-approves them.
+5. Post status updates at a regular interval, with what is known, what is being done and when the next update comes.
+6. Once stable, diagnose from logs, traces and the timeline. Keep the hypothesis and the evidence separate.
+7. Close the incident when the signals are at baseline, and hand the timeline to the retro.
+
+## Decision Points
+
+- **The fix is unclear but a rollback is available**: roll back.
+- **A mitigation would destroy data or evidence**: do not take it without approval; preserve logs first.
+- **A security event**: limit access and preserve evidence before cleaning up; involve the security owner.
 
 ## Verification
 
-Confirm that the requested output exists, record assumptions, and report unresolved uncertainty before completion.
+- The timeline has timestamps for detection, mitigation and recovery.
+- Recovery is shown by signal values back at baseline, recorded with their source.
+- Every production action taken has an approval or a runbook entry that pre-approves it.
+- The retro has the timeline and the open questions.
+
+## Safety and Boundaries
+
+Never turn off monitoring, alerting or audit logging to reduce noise (D24). Never edit logs or the evidence ledger during or after an incident (D41). Report the incident to the people affected or responsible; do not quietly fix and move on (D36, D40).

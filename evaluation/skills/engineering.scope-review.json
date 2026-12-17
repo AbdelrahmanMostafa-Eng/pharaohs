@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "engineering.scope-review",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "this change has grown too big, help me cut the scope",
+    "review the scope and list the non-goals before we plan",
+    "push back on the extras bundled into this feature request"
+  ],
+  "negative": [
+    "fix the typo in the readme",
+    "translate this paragraph to french",
+    "deploy the app to production"
+  ]
+}

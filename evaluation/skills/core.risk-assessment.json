@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "core.risk-assessment",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "assess the risk of this task before we start",
+    "how risky is it to rotate the database credentials, classify it first",
+    "what workflow mode does this change need, lightweight or high assurance"
+  ],
+  "negative": [
+    "write a haiku about autumn",
+    "convert this csv file to json",
+    "rename the variable foo to bar"
+  ]
+}
