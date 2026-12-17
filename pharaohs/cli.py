@@ -111,6 +111,22 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "completions":
             utility.add_argument("shell", choices=("powershell", "bash", "zsh"))
 
+    for group, actions in (("skill", ("new", "check", "promote")), ("catalog", ("dedupe",))):
+        parent = subparsers.add_parser(group, help=f"{group} authoring and review")
+        verbs = parent.add_subparsers(dest="action", required=True)
+        for verb in actions:
+            action_parser = verbs.add_parser(verb, help=f"{verb} local {group} data")
+            action_parser.add_argument("--root", default=".")
+            action_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+            if verb == "new":
+                action_parser.add_argument("name", help="domain/skill-slug")
+            if verb in {"check", "promote"}:
+                action_parser.add_argument("path")
+            if verb == "promote":
+                action_parser.add_argument(
+                    "--dry-run", required=True, action="store_true", help="report stable eligibility"
+                )
+
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
     validate_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
@@ -934,6 +950,14 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> int:
+    if args.command in {"skill", "catalog"}:
+        from .authoring import run as run_authoring
+
+        try:
+            return run_authoring(args)
+        except (ValueError, OSError) as exc:
+            print(f"{args.command}: {_printable(str(exc))}", file=sys.stderr)
+            return 1
     if args.command in {"init", "selftest", "completions"}:
         from .cli_tools import run as run_utility
 

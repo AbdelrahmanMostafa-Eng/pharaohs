@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/catalog-clusters.schema.json",
+  "title": "catalog-clusters",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "cluster_count",
+    "skills_in_clusters",
+    "clusters"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "cluster_count": {
+      "type": "integer"
+    },
+    "skills_in_clusters": {
+      "type": "integer"
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "count",
+          "examples"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

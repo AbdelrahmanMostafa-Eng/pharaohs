@@ -117,3 +117,20 @@ On a fixed catalog and 15 fresh processes, routing p50 changed from 1099.437 to 
 - `schemas/router-index.schema.json`
 - `tests/test_router_disk_cache.py`
 - `tools/bench.py`
+
+## F. Skill authoring and catalog review
+
+Use skill new, skill check and skill promote --dry-run to create and review skills against the Phase 1 gates. Catalog dedupe reports four-word shingle clusters. Tests checked an incomplete scaffold, the existing stable systematic-debugging skill and a hand-constructed duplicate cluster. Scorer and suite passed.
+
+- `docs/changes/codex-premium-v1.md`
+- `docs/how-to/author-a-skill.md`
+- `pharaohs/authoring.py`
+- `pharaohs/cli.py`
+- `pharaohs/resources/schemas/catalog-clusters.schema.json`
+- `pharaohs/resources/schemas/skill-new.schema.json`
+- `pharaohs/resources/schemas/skill-review.schema.json`
+- `reports/codex-premium/track-f.json`
+- `schemas/catalog-clusters.schema.json`
+- `schemas/skill-new.schema.json`
+- `schemas/skill-review.schema.json`
+- `tests/test_authoring.py`
