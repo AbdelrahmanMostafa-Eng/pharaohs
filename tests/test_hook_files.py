@@ -133,6 +133,14 @@ class CliTests(unittest.TestCase):
         self.assertNotIn("hook-config", out.getvalue())
 
 
+    def test_install_with_hooks_and_mcp_succeeds_for_every_harness(self) -> None:
+        # Gate 3 spec pass 4: the manual-merge note raised KeyError for harnesses with no hook or MCP entry.
+        for agent in adapters.registry():
+            for flags in (["--hooks"], ["--mcp"], ["--hooks", "--mcp"]):
+                with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+                    code = cli.main(["install", "--agent", agent, "--project", tmp, "--root", str(ROOT), *flags])
+                self.assertEqual(code, 0, (agent, flags))
+
 def _strings(value: object, key: str = "") -> list[tuple[str, str]]:
     if isinstance(value, dict):
         return [pair for name, item in value.items() for pair in _strings(item, str(name))]

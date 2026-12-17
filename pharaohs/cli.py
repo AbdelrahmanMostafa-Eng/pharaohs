@@ -758,9 +758,9 @@ def _print_manual_blocks(args: argparse.Namespace) -> None:
     from .adapters import hook_files, mcp_files
 
     groups: list[tuple[str, list[tuple[str, str]]]] = []
-    if args.hooks:
+    if args.hooks and args.agent in hook_files.CONFIGS:
         groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent)]))
-    if args.mcp:
+    if args.mcp and args.agent in mcp_files.CONFIGS:
         groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
     for verb, files in groups:
         for path, scope in files:

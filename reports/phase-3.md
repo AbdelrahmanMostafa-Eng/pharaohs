@@ -145,7 +145,7 @@ The policy engine change and the install-order fix came after these passes and h
   - For 19 of them, their documentation host is not on this environment's network allowlist, so no official docs were read.
   - Grok Bot is a chat tool with no file access.
   - The Codex App's hooks are not established apart from the CLI's.
-  - The floor's Cursor entry has no recorded reason.
+  - Cursor's capability facts come from search snippets only (`skills_dir`, `rules_file`), not a fetched official page.
 - **Latency was measured on one Linux container.** Windows process start-up is slower and was not measured.
 - **The model-session step** of `verify_claude_code.py --with-model` has never run.
 
