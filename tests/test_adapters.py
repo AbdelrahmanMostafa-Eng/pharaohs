@@ -162,6 +162,28 @@ class InstallTests(unittest.TestCase):
             [p.name for p in (self.project / ".pharaohs" / "installs").iterdir()], [f"{self.adapter.id}.json"]
         )
 
+    def test_a_failed_record_write_leaves_the_old_record_and_no_temporary_file(self) -> None:
+        self.adapter.install(ROOT, self.project)
+        records = self.project / ".pharaohs" / "installs"
+        before = (records / f"{self.adapter.id}.json").read_bytes()
+        record = json.loads(before)
+        with (
+            unittest.mock.patch("pharaohs.adapters.os.replace", side_effect=OSError("disk full")),
+            self.assertRaises(OSError),
+        ):
+            adapters._write_record(self.project, records / f"{self.adapter.id}.json", {**record, "files": []})
+        self.assertEqual((records / f"{self.adapter.id}.json").read_bytes(), before)
+        self.assertEqual([p.name for p in records.iterdir()], [f"{self.adapter.id}.json"])
+
+    def test_a_record_without_a_dirs_list_is_an_adapter_error(self) -> None:
+        self.adapter.install(ROOT, self.project)
+        path = self.project / ".pharaohs" / "installs" / f"{self.adapter.id}.json"
+        record = json.loads(path.read_text(encoding="utf-8"))
+        del record["dirs"]
+        path.write_text(json.dumps(record), encoding="utf-8")
+        with self.assertRaisesRegex(adapters.AdapterError, "not a readable install record"):
+            self.adapter.uninstall(self.project)
+
     def test_an_interrupted_install_can_be_uninstalled(self) -> None:
         failing = unittest.mock.patch("pathlib.Path.write_bytes", side_effect=OSError("disk full"))
         with failing, self.assertRaises(OSError):

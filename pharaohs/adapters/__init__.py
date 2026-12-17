@@ -153,8 +153,11 @@ def _read_record(path: Path) -> dict[str, Any]:
         raise AdapterError(f"{path} is a symbolic link, not an install record; refusing to follow it")
     try:
         record = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(record, dict) or not isinstance(record.get("files", []), list):
+        if not isinstance(record, dict) or not isinstance(record.get("files"), list):
             raise ValueError("not an object with a files list")
+        dirs = record.get("dirs")
+        if not isinstance(dirs, list) or not all(isinstance(item, str) for item in dirs):
+            raise ValueError("no dirs list of strings")
         for entry in record.get("files", []):
             if not isinstance(entry.get("path"), str) or not isinstance(entry.get("sha256"), str):
                 raise ValueError("a file entry lacks path or sha256")
