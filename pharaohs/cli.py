@@ -739,6 +739,8 @@ def _run_install(args: argparse.Namespace) -> int:
             print(f"Removed {len(removed)} file(s) for {args.agent} from {project}")
             for path in kept:
                 print(f"  kept (edited since install): {_printable(path)}")
+            if kept:
+                print("  the install record keeps listing these until you remove them and uninstall again")
     except adapters.AdapterError as error:
         print(f"{args.command}: {_printable(str(error))}", file=sys.stderr)
         return 2

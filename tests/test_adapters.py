@@ -7,6 +7,7 @@ import json
 import os
 import tempfile
 import unittest
+import unittest.mock
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
@@ -125,6 +126,62 @@ class InstallTests(unittest.TestCase):
             with self.assertRaisesRegex(adapters.AdapterError, "outside the project"):
                 self.adapter.install(ROOT, self.project)
             self.assertEqual(list(Path(elsewhere).iterdir()), [])
+
+    @unittest.skipIf(os.name == "nt", "creating symlinks needs extra rights on Windows")
+    def test_an_install_record_that_is_a_link_out_of_the_project_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as elsewhere:
+            records = self.project / ".pharaohs" / "installs"
+            records.mkdir(parents=True)
+            (records / f"{self.adapter.id}.json").symlink_to(Path(elsewhere) / "rec.json")
+            with self.assertRaisesRegex(adapters.AdapterError, "link"):
+                self.adapter.install(ROOT, self.project)
+            self.assertEqual(list(Path(elsewhere).iterdir()), [])
+
+    def test_a_corrupt_install_record_is_an_adapter_error(self) -> None:
+        self.adapter.install(ROOT, self.project)
+        record = self.project / ".pharaohs" / "installs" / f"{self.adapter.id}.json"
+        record.write_text('{"format": "pharaohs.install', encoding="utf-8")
+        with self.assertRaisesRegex(adapters.AdapterError, "not a readable install record"):
+            self.adapter.uninstall(self.project)
+        other = adapters.registry()["codex"]
+        with self.assertRaisesRegex(adapters.AdapterError, "not a readable install record"):
+            other.install(ROOT, self.project)
+
+    def test_the_record_is_written_whole_or_not_at_all(self) -> None:
+        real_replace = os.replace
+        calls: list[tuple[str, str]] = []
+
+        def spy(src: str, dst: str) -> None:
+            calls.append((str(src), str(dst)))
+            real_replace(src, dst)
+
+        with unittest.mock.patch("pharaohs.adapters.os.replace", spy):
+            self.adapter.install(ROOT, self.project)
+        self.assertTrue(any(dst.endswith(f"{self.adapter.id}.json") for _src, dst in calls))
+        self.assertEqual(
+            [p.name for p in (self.project / ".pharaohs" / "installs").iterdir()], [f"{self.adapter.id}.json"]
+        )
+
+    def test_an_interrupted_install_can_be_uninstalled(self) -> None:
+        failing = unittest.mock.patch("pathlib.Path.write_bytes", side_effect=OSError("disk full"))
+        with failing, self.assertRaises(OSError):
+            self.adapter.install(ROOT, self.project)
+        self.adapter.uninstall(self.project)
+        self.assertEqual(sorted(p.name for p in self.project.iterdir()), ["README.md"])
+
+    def test_uninstall_keeps_a_record_of_edited_files(self) -> None:
+        written = self.adapter.install(ROOT, self.project).written
+        (self.project / written[0]).write_text("edited\n", encoding="utf-8")
+        _removed, kept = self.adapter.uninstall(self.project)
+        self.assertEqual(kept, [written[0]])
+        record = self.adapter._record(self.project)
+        self.assertEqual([entry["path"] for entry in record["files"]], [written[0]])
+        checks = {check["name"]: check for check in self.adapter.doctor(self.project)}
+        self.assertTrue(checks["installed"]["ok"])
+        (self.project / written[0]).unlink()
+        self.adapter.uninstall(self.project)
+        with self.assertRaisesRegex(adapters.AdapterError, "not installed"):
+            self.adapter.uninstall(self.project)
 
     def test_uninstall_without_an_install_is_an_error(self) -> None:
         with self.assertRaisesRegex(adapters.AdapterError, "not installed"):

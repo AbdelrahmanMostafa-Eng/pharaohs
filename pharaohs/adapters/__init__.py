@@ -15,6 +15,7 @@ import hashlib
 import json
 import os
 import shutil
+import tempfile
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -146,6 +147,38 @@ def _inside(project: Path, relative: str) -> Path:
     return target
 
 
+def _read_record(path: Path) -> dict[str, Any]:
+    """An install record as a dict, or ``AdapterError`` when it is a link, unreadable or not a record."""
+    if path.is_symlink():
+        raise AdapterError(f"{path} is a symbolic link, not an install record; refusing to follow it")
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(record, dict) or not isinstance(record.get("files", []), list):
+            raise ValueError("not an object with a files list")
+        for entry in record.get("files", []):
+            if not isinstance(entry.get("path"), str) or not isinstance(entry.get("sha256"), str):
+                raise ValueError("a file entry lacks path or sha256")
+    except (OSError, ValueError, AttributeError) as error:
+        raise AdapterError(f"{path} is not a readable install record ({error}); remove it by hand") from None
+    return record
+
+
+def _write_record(project: Path, path: Path, record: dict[str, Any]) -> None:
+    """Write an install record whole or not at all, never through a link or outside the project."""
+    _inside(project, path.relative_to(project).as_posix())
+    if path.is_symlink():
+        raise AdapterError(f"{path} is a symbolic link, not an install record; refusing to write through it")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, temporary = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(record, indent=2) + "\n")
+        os.replace(temporary, path)
+    except BaseException:
+        Path(temporary).unlink(missing_ok=True)
+        raise
+
+
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -271,13 +304,15 @@ class Adapter:
         records = project / RECORDS
         for record in sorted(records.glob("*.json")) if records.is_dir() else []:
             if record.stem != self.id:
-                for entry in json.loads(record.read_text(encoding="utf-8")).get("files", []):
+                for entry in _read_record(record).get("files", []):
                     owned[entry["path"]] = entry["sha256"]
         return owned
 
     def install(self, root: Path, project: Path, *, hooks: bool = False, mcp: bool = False) -> InstallResult:
         """Write the rendered files into ``project``. Checks everything before writing anything."""
         record_path = self._record_path(project)
+        if record_path.is_symlink():
+            raise AdapterError(f"{record_path} is a symbolic link, not an install record; refusing to follow it")
         if record_path.exists():
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
         files = self.render(root, hooks=hooks, mcp=mcp)
@@ -316,8 +351,7 @@ class Adapter:
             "files": [{"path": item.path, "sha256": item.sha256} for item in [*shared, *(i for i, _ in to_write)]],
             "dirs": sorted(set(created), key=lambda path: (-path.count("/"), path)),
         }
-        record_path.parent.mkdir(parents=True, exist_ok=True)
-        record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+        _write_record(project, record_path, record)
         for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(item.content)
@@ -325,9 +359,9 @@ class Adapter:
 
     def _record(self, project: Path) -> dict[str, Any]:
         path = self._record_path(project)
-        if not path.is_file():
+        if not path.is_file() and not path.is_symlink():
             raise AdapterError(f"{self.id} is not installed in {project}")
-        record: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        record = _read_record(path)
         if record.get("format") != RECORD_FORMAT or record.get("agent") != self.id:
             raise AdapterError(f"{path} is not a {self.id} install record")
         return record
@@ -347,7 +381,14 @@ class Adapter:
                 removed.append(entry["path"])
             else:
                 kept.append(entry["path"])
-        self._record_path(project).unlink()
+        if kept:  # keep a record of what stays, so doctor still sees it and a later uninstall can finish
+            _write_record(
+                project,
+                self._record_path(project),
+                {**record, "files": [entry for entry in record["files"] if entry["path"] in kept]},
+            )
+        else:
+            self._record_path(project).unlink()
         leftover: list[str] = []
         for directory in record["dirs"]:
             path = project / PurePosixPath(directory)
@@ -366,12 +407,14 @@ class Adapter:
         """Give directories this install created, still holding another install's files, to that install."""
         records = project / RECORDS
         for path in sorted(records.glob("*.json")) if records.is_dir() and directories else []:
-            other = json.loads(path.read_text(encoding="utf-8"))
+            if path.stem == self.id:
+                continue
+            other = _read_record(path)
             mine = [d for d in directories if any(e["path"].startswith(d + "/") for e in other.get("files", []))]
             if mine:
                 dirs = sorted(set(other.get("dirs", [])) | set(mine), key=lambda d: (-d.count("/"), d))
                 other["dirs"] = dirs
-                path.write_text(json.dumps(other, indent=2) + "\n", encoding="utf-8", newline="\n")
+                _write_record(project, path, other)
                 directories = [d for d in directories if d not in mine]
 
     def doctor(self, project: Path) -> list[dict[str, Any]]:
