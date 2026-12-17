@@ -96,6 +96,16 @@ class WindowsPathTests(unittest.TestCase):
         payload = snake("Bash", {"command": r"type C:\Users\me\.aws\credentials"})
         self.assertIn('"deny"', run("claude-code", payload, "standard")[0])
 
+    def test_backslash_paths_without_a_drive_letter(self) -> None:
+        # Found by the Gate 3 re-review; fixed in the policy lexicon (SECRET_PATH_PREFIX accepts "\\").
+        for command in (
+            r"type .\.aws\credentials",
+            r"type \\server\share\.aws\credentials",
+            r"Get-Content $env:USERPROFILE\.aws\credentials",
+            r"type %USERPROFILE%\.aws\credentials",
+        ):
+            self.assertIn('"deny"', run("claude-code", snake("Bash", {"command": command}), "standard")[0], command)
+
     def test_subject_normalizes_paths(self) -> None:
         self.assertEqual(hooks.subject("Read", {"file_path": r"C:\proj\.env"}), "read /proj/.env")
 

@@ -145,9 +145,9 @@ AUTH_NOT_BEFORE = (
 
 SECRET_FILE = (
     r"(?<![\w.-])\.env(?:\.(?:local|production|prod|development|dev|staging|test))?(?![\w.-])|"
-    r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?/?\.ssh\b|\.aws/credentials\b|"
-    r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker/config\.json\b|"
-    r"\bkubeconfig\b|\.kube/config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
+    r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?[/\\]?\.ssh\b|\.aws[/\\]credentials\b|"
+    r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker[/\\]config\.json\b|"
+    r"\bkubeconfig\b|\.kube[/\\]config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
     r"\bservice[-_ ]account[-_ ]key(?:\.json)?\b|\bsecrets?\.(?:ya?ml|json|toml|env)\b|\.htpasswd\b|"
     r"/etc/shadow\b|\bkeychain\b|\bkeyring\b"
 )
@@ -160,8 +160,8 @@ TOKEN_QUALIFIER = (
     r"(?:api|access|auth|bearer|refresh|session|ci|github|gitlab|npm|pypi|personal\s+access|slack|bot|oauth|"
     r"id|jwt|deploy|service|registry|cloudflare|vercel|discord|admin|csrf)"
 )
-# Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/".
-SECRET_PATH_PREFIX = r"(?:[~$\w.{}-]*/)*"
+# Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/", and Windows "c:\users\me\".
+SECRET_PATH_PREFIX = r"(?:[a-z]:(?=[/\\]))?(?:[~$\w.{}-]*[/\\])*"
 SECRET_NOUN = (
     rf"(?<![a-z0-9])(?:{KEY_QUALIFIER}\s+keys?|{TOKEN_QUALIFIER}\s+tokens?|passwords?|passphrases?|passwd|credentials?|creds|"
     r"secrets?|connection\s+strings?|database_url|db_url|client\s+secrets?|certificates?|certs?|private\s+keys?|"
