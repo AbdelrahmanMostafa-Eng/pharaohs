@@ -17,7 +17,7 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 - **Enforcement levels and checklists:** each matrix entry carries the level Pharaohs ships (3: hook; 2: MCP tools and rules; 1: rules only) and `hook_support` per enforcement class. `docs/harnesses.md`, a manual checklist for each `documented` harness, is generated with the matrix. The MCP server also accepts 2025-06-18 and 2025-03-26, and `route` works outside a Pharaohs checkout over the skills an install put in the project.
 - **Harness matrix (`hieroglyphics/rosetta/matrix.json`, `tools/generate_matrix.py`):** generated from evidence only. `verified` needs a result file in which every step passed, recorded with its SHA-256; `documented` needs a result file or official sources for the skills directory and rules file; anything else is `generic`, with a reason. Each of the 33 floor harnesses (`floor.json`) gets a label.
 - **MCP stdio writes UTF-8 with `\n` line ends** on every platform; Windows would have used the ANSI code page.
-- **Faster engine start:** patterns compile on first use, and a generated table of required literals (`tools/build_prefilter.py`) skips patterns that cannot match. A hook call takes a median of 58–92 ms, down from about 177 ms. Assessment output is byte-identical over the 36,489 recorded prompts.
+- **Faster engine start:** patterns compile on first use, and a generated table of required literals (`tools/build_prefilter.py`) skips patterns that cannot match. A hook call takes a median of 59–87 ms (worst p95 111 ms), down from about 177 ms. Assessment output is byte-identical over the 36,489 recorded prompts.
 
 ### Phase 2: the chambers
 

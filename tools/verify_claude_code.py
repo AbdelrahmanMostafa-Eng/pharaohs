@@ -270,7 +270,8 @@ def main(argv: list[str] | None = None) -> int:
     run.step(
         "real-config-untouched",
         "passed" if before == after else "failed",
-        f"settings.json, plugins/ and the plugin keys of .claude.json for {real.name}: sha256 {before[:16]} before and after",
+        f"settings.json, plugins/ and the plugin keys of .claude.json for {real.name}: "
+        f"sha256 {before[:16]} before and after",
     )
     verified = all(step["status"] == "passed" for step in run.steps)
     result = {
