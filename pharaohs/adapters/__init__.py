@@ -191,6 +191,7 @@ class InstallResult:
     written: list[str]
     skipped: list[str]  # optional files left alone because a file Pharaohs did not write was already there
     already: list[str] = field(default_factory=list)  # skills the harness already loads, identical, from elsewhere
+    doubled: list[str] = field(default_factory=list)  # other installed harnesses that now load these skills twice
 
 
 @dataclass
@@ -261,19 +262,42 @@ class Adapter:
         own = self.harness.capabilities["skills_dir"]
         return str(own) if own else None
 
-    def _loaded_elsewhere(self, project: Path, files: list[RenderedFile]) -> set[str]:
-        """Skills whose identical ``SKILL.md`` the harness already reads from another of its skills directories."""
+    def _loaded_elsewhere(self, project: Path, files: list[RenderedFile]) -> dict[str, str]:
+        """Skills whose identical ``SKILL.md`` the harness already reads from another of its skills directories.
+
+        Maps the skill name to the directory that holds the copy.
+        """
         target = self.skills_target()
         others = [d for d in SKILLS_READ.get(self.id, ()) if d != target]
-        found: set[str] = set()
+        found: dict[str, str] = {}
         for item in files:
             if target and others and item.path.startswith(f"{target}/") and item.path.endswith("/SKILL.md"):
                 name = item.path[len(target) + 1 :].split("/")[0]
                 for directory in others:
                     copy = project / PurePosixPath(directory) / name / "SKILL.md"
                     if copy.is_file() and not copy.is_symlink() and _digest(copy) == item.sha256:
-                        found.add(name)
+                        found.setdefault(name, directory)
         return found
+
+    def _doubled(self, project: Path, files: list[RenderedFile]) -> list[str]:
+        """Other installed harnesses that read this harness's skills directory and already hold the same skills."""
+        target = self.skills_target()
+        if not target:
+            return []
+        mine = {item.path[len(target) + 1 :]: item.sha256 for item in files if item.path.startswith(f"{target}/")}
+        records = project / RECORDS
+        doubled: list[str] = []
+        for path in sorted(records.glob("*.json")) if records.is_dir() and mine else []:
+            agent = path.stem
+            reads = SKILLS_READ.get(agent, ())
+            if agent == self.id or target not in reads:
+                continue
+            for entry in _read_record(path)["files"]:
+                directory = next((d for d in reads if d != target and entry["path"].startswith(f"{d}/")), None)
+                if directory and mine.get(entry["path"][len(directory) + 1 :]) == entry["sha256"]:
+                    doubled.append(agent)
+                    break
+        return doubled
 
     def render_skills(self, root: Path) -> list[RenderedFile]:
         """The canon skills, byte for byte, in the harness's skills directory."""
@@ -319,13 +343,28 @@ class Adapter:
         if record_path.exists():
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
         files = self.render(root, hooks=hooks, mcp=mcp)
-        already = sorted(self._loaded_elsewhere(project, files))
-        if already:
-            prefixes = tuple(f"{self.skills_target()}/{name}/" for name in already)
-            files = [item for item in files if not item.path.startswith(prefixes)]
+        doubled = self._doubled(project, files)
+        loaded = self._loaded_elsewhere(project, files)
+        already = sorted(loaded)
         others = self._others(project)
-        to_write: list[tuple[RenderedFile, Path]] = []
         shared: list[RenderedFile] = []
+        if loaded:
+            skills_dir = self.skills_target() or ""
+            kept_files: list[RenderedFile] = []
+            for item in files:
+                name = (
+                    item.path[len(f"{skills_dir}/") :].split("/")[0] if item.path.startswith(f"{skills_dir}/") else None
+                )
+                if name not in loaded:
+                    kept_files.append(item)
+                    continue
+                # Read from the other copy. When another install recorded it, share it, so uninstalling that
+                # install leaves it in place for this harness; a copy Pharaohs did not write stays the owner's.
+                copy_path = f"{loaded[name]}/{item.path[len(skills_dir) + 1 :]}"
+                if others.get(copy_path) == item.sha256:
+                    shared.append(RenderedFile(copy_path, item.content))
+            files = kept_files
+        to_write: list[tuple[RenderedFile, Path]] = []
         skipped: list[str] = []
         for item in files:
             target = _inside(project, item.path)
@@ -358,7 +397,7 @@ class Adapter:
         for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(item.content)
-        return InstallResult([item.path for item, _ in to_write], skipped, already)
+        return InstallResult([item.path for item, _ in to_write], skipped, already, doubled)
 
     def _record(self, project: Path) -> dict[str, Any]:
         path = self._record_path(project)

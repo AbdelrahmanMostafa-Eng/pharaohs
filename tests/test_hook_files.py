@@ -112,6 +112,26 @@ class CliTests(unittest.TestCase):
         self.assertEqual(payload["files"][0]["scope"], "merge")
         self.assertIn("BeforeTool", payload["files"][0]["content"]["hooks"])
 
+    def test_install_says_which_hook_and_mcp_blocks_need_a_manual_merge(self) -> None:
+        # Gate 3 spec re-review: a merge-scope hook was skipped without a word.
+        for agent, needles in (
+            (
+                "gemini-cli",
+                ("hook-config --agent gemini-cli", "mcp-config --agent gemini-cli", ".gemini/settings.json"),
+            ),
+            ("junie", ("hook-config --agent junie", "your user configuration")),
+        ):
+            with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:
+                code = cli.main(
+                    ["install", "--agent", agent, "--project", tmp, "--root", str(ROOT), "--hooks", "--mcp"]
+                )
+            self.assertEqual(code, 0, agent)
+            for needle in needles:
+                self.assertIn(needle, out.getvalue(), agent)
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()) as out:
+            cli.main(["install", "--agent", "codex", "--project", tmp, "--root", str(ROOT), "--hooks"])
+        self.assertNotIn("hook-config", out.getvalue())
+
 
 def _strings(value: object, key: str = "") -> list[tuple[str, str]]:
     if isinstance(value, dict):

@@ -726,6 +726,11 @@ def _run_install(args: argparse.Namespace) -> int:
             print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
             for name in result.already:
                 print(f"  not written again: {_printable(name)}, which {args.agent} already loads from another folder")
+            for other in result.doubled:
+                print(
+                    f"  {other} also reads these skills and now loads them twice; run "
+                    f"`{NAME} uninstall --agent {other}` then `{NAME} install --agent {other}` to share them"
+                )
             hook_paths = {item.path for item in adapter.render_hooks()}
             mcp_paths = {item.path for item in adapter.render_mcp()}
             for path in result.skipped:
@@ -734,6 +739,7 @@ def _run_install(args: argparse.Namespace) -> int:
                     f"  left alone (not written by Pharaohs): {_printable(path)}; "
                     f"`{NAME} {verb} --agent {args.agent}` writes it for you to merge by hand"
                 )
+            _print_manual_blocks(args)
         else:
             removed, kept = adapter.uninstall(project)
             print(f"Removed {len(removed)} file(s) for {args.agent} from {project}")
@@ -745,6 +751,26 @@ def _run_install(args: argparse.Namespace) -> int:
         print(f"{args.command}: {_printable(str(error))}", file=sys.stderr)
         return 2
     return 0
+
+
+def _print_manual_blocks(args: argparse.Namespace) -> None:
+    """Name each hook or MCP block that install does not write, because it belongs in a file Pharaohs never edits."""
+    from .adapters import hook_files, mcp_files
+
+    groups: list[tuple[str, list[tuple[str, str]]]] = []
+    if args.hooks:
+        groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent)]))
+    if args.mcp:
+        groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
+    for verb, files in groups:
+        for path, scope in files:
+            if scope == "file":
+                continue
+            where = "your user configuration" if scope == "user" else "a settings file Pharaohs does not edit"
+            print(
+                f"  not written: {_printable(path)} is {where}; "
+                f"`{NAME} {verb} --agent {args.agent}` prints the block to merge by hand"
+            )
 
 
 def _run_doctor(args: argparse.Namespace) -> int:

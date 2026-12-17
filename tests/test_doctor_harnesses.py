@@ -161,6 +161,28 @@ class SurveyTests(unittest.TestCase):
             adapters[agent].uninstall(self.project)
         self.assertEqual(list(self.project.iterdir()), [])
 
+    def test_skills_shared_with_claude_code_survive_its_uninstall(self) -> None:
+        # Gate 3 spec re-review: copilot skipped its copies, then lost them when claude-code was uninstalled.
+        adapters = registry()
+        adapters["claude-code"].install(ROOT, self.project)
+        adapters["copilot"].install(ROOT, self.project)
+        adapters["claude-code"].uninstall(self.project)
+        self.assertTrue(list((self.project / ".claude" / "skills").rglob("SKILL.md")))
+        self.assertTrue(all(check["ok"] for check in adapters["copilot"].doctor(self.project)))
+        adapters["copilot"].uninstall(self.project)
+        self.assertEqual(list(self.project.iterdir()), [])
+
+    def test_installing_claude_code_after_copilot_reports_the_double_load(self) -> None:
+        adapters = registry()
+        adapters["copilot"].install(ROOT, self.project)
+        with redirect_stdout(io.StringIO()) as out:
+            main(["install", "--agent", "claude-code", "--project", str(self.project), "--root", str(ROOT)])
+        self.assertIn("copilot also reads these skills and now loads them twice", out.getvalue())
+        self.assertNotEqual(doctor.survey(self.project)["duplicates"], [])
+        adapters["claude-code"].uninstall(self.project)
+        self.assertEqual(adapters["claude-code"].install(ROOT, self.project).doubled, ["copilot"])
+        self.assertEqual(adapters["cline"].install(ROOT, self.project).doubled, [])
+
     def test_other_hooks_and_unreadable_files_are_ignored(self) -> None:
         write(self.project / ".claude/settings.json", settings({"type": "command", "command": "npm run lint"}))
         write(self.project / ".codex/hooks.json", "{broken")
