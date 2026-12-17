@@ -253,6 +253,9 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser.add_argument("--output", required=True)
     mcp_parser = subparsers.add_parser("mcp", help="serve the read-only MCP tools over stdio")
     mcp_parser.add_argument("--root", default=".", help="the Pharaohs checkout for route, and the root for ledgers")
+    hook_parser = subparsers.add_parser("hook", help="judge one tool call from a harness hook (JSON on stdin)")
+    hook_parser.add_argument("harness", help="the harness whose hook contract to speak, e.g. claude-code")
+    hook_parser.add_argument("event", help="the hook event, e.g. pre-tool-use")
     for verb, text in (
         ("install", "install the canon into a project for an agent harness (reversible)"),
         ("uninstall", "remove what install wrote; edited files are kept"),
@@ -1217,6 +1220,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         from .mcp import serve
 
         return serve(Path(args.root))
+    if args.command == "hook":
+        from .hooks import main as hook_main
+
+        return hook_main([args.harness, args.event])
     if args.command == "create-skill":
         return _run_create_skill(args)
     return 2
