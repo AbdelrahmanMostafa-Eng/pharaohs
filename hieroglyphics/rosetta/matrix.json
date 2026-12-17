@@ -18,10 +18,10 @@
    "id": "claude-code",
    "name": "Claude Code",
    "label": "documented",
-   "reason": "clean-session test without a passing model session: model-session not run",
+   "reason": "clean-session test without a passing model session: model-session not run, uninstall failed",
    "evidence": {
     "result": "reports/rosetta/claude-code/result.json",
-    "sha256": "4de3a64ac8d9d56bffbd506aacfc6375887c1c2212eb4cd50fdf4e9d22dbc039"
+    "sha256": "3724b96d50d1f7b54c6e4f876069d385fd8592171735777fcc37c27abe7b5a47"
    },
    "capabilities": {
     "skills_dir": ".claude/skills",

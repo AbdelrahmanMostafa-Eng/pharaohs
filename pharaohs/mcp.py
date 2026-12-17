@@ -104,8 +104,9 @@ def _declarations() -> dict[str, dict[str, Any]]:
 
 
 class Server:
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, skills: Path | None = None) -> None:
         self.root = root
+        self.skills = skills  # a skills directory to route over when ``root`` is not a Pharaohs checkout
         self.legacy: str | None = None  # the negotiated 2025-11-25-era version, once initialize has been seen
         self._records: list[Any] | None = None
         self.tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
@@ -123,11 +124,37 @@ class Server:
     def _route(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from .cli import load_records, route_payload  # the CLI module is large; load it only when routing
 
-        if not (self.root / "skills").is_dir():
-            raise ToolError(f"no skills catalog in {self.root}; start the server with --root at a Pharaohs checkout")
         if self._records is None:
-            self._records = load_records(self.root)[0]
+            if (self.root / "skills").is_dir():
+                self._records = load_records(self.root)[0]
+            else:
+                self._records = self._installed_skills()
+            if not self._records:
+                raise ToolError(
+                    f"no skills in {self.root}: start the server with --root at a Pharaohs checkout, "
+                    "or install the canon skills into the project"
+                )
         return route_payload(self._records, arguments["task"], arguments.get("limit", 5))
+
+    def _installed_skills(self) -> list[Any]:
+        """Skills an install put in this project (any harness's skills directory), or in ``self.skills``."""
+        from .adapters import load_harnesses
+        from .skilllib.frontmatter import read_skill_file
+        from .skilllib.registry import record_from_metadata
+
+        found = {".agents/skills"} | {
+            str(h.capabilities["skills_dir"]) for h in load_harnesses().values() if h.capabilities["skills_dir"]
+        }
+        directories = ([self.skills] if self.skills else []) + [self.root / name for name in sorted(found)]
+        records: dict[str, Any] = {}
+        for directory in directories:
+            for path in sorted(directory.rglob("SKILL.md")) if directory.is_dir() else []:
+                try:
+                    record = record_from_metadata(read_skill_file(path)[0], path, root=self.root)
+                except (OSError, ValueError, AttributeError):
+                    continue  # not a Pharaohs skill; another tool's file
+                records.setdefault(record.id, record)
+        return list(records.values())
 
     def _explain(self, arguments: dict[str, Any]) -> dict[str, Any]:
         entry = _declarations().get(arguments["id"])
@@ -290,14 +317,16 @@ def _error(ident: str | int | None, code: int, message: str, data: Any = None) -
     return {"jsonrpc": "2.0", "id": ident, "error": error}
 
 
-def serve(root: Path, stdin: IO[bytes] | None = None, stdout: IO[str] | None = None) -> int:
+def serve(
+    root: Path, stdin: IO[bytes] | None = None, stdout: IO[str] | None = None, *, skills: Path | None = None
+) -> int:
     """Read newline-delimited JSON-RPC from stdin until EOF; write one response line per request."""
     reader = stdin if stdin is not None else sys.stdin.buffer
     if stdout is None and isinstance(sys.stdout, io.TextIOWrapper):
         # MCP stdio is UTF-8 with \n framing; Windows would otherwise write the ANSI code page and \r\n.
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     writer = stdout if stdout is not None else sys.stdout
-    server = Server(root)
+    server = Server(root, skills)
     for raw in reader:
         line = raw.strip()
         if not line:

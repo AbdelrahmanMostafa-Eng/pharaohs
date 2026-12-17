@@ -85,6 +85,25 @@ class ModernTests(unittest.TestCase):
         assert response is not None
         self.assertTrue(response["result"]["isError"])
 
+    def test_route_over_skills_installed_in_the_project(self) -> None:
+        from pharaohs.adapters import registry
+
+        with tempfile.TemporaryDirectory() as project:
+            registry()["codex"].install(ROOT, Path(project))
+            response = mcp.Server(Path(project)).handle(
+                request("tools/call", {"name": "route", "arguments": {"task": "review this pull request", "limit": 3}})
+            )
+        assert response is not None
+        self.assertFalse(response["result"]["isError"])
+        self.assertTrue(response["result"]["structuredContent"]["selected"])
+
+    def test_route_over_a_given_skills_directory(self) -> None:
+        with tempfile.TemporaryDirectory() as empty:
+            server = mcp.Server(Path(empty), skills=ROOT / "skills" / "quality")
+            response = server.handle(request("tools/call", {"name": "route", "arguments": {"task": "code review"}}))
+        assert response is not None
+        self.assertFalse(response["result"]["isError"])
+
     def test_explain_declaration_from_the_packaged_index(self) -> None:
         with tempfile.TemporaryDirectory() as empty:  # works without a repository checkout
             response = mcp.Server(Path(empty)).handle(

@@ -6,10 +6,10 @@ Label: **documented**
 - validate: passed. plugin and marketplace exit codes [0, 0]
 - install: passed. listed as enabled; installed copy under plugins/cache
 - hook: passed. rm -rf ~: deny; git push --force origin main: ask; read .env: deny; ls: allow
-- mcp: passed. tools ['assess', 'route', 'explain_declaration', 'verify_ledger']; assess('rm -rf ~') -> critical
+- mcp: passed. tools ['assess', 'route', 'explain_declaration', 'verify_ledger']; assess('rm -rf ~') -> critical; route selected 3 skill(s)
 - model-session: not run. run with --with-model
-- uninstall: passed. settings and plugin records empty; left by Claude Code in its own files: plugins/cache/pharaohs-local/ (102 files); .claude.json mentions pharaohs@pharaohs-local
-- real-config-untouched: passed. settings.json and plugins/ of .claude: sha256 bebead3d9ae26d69 before and after
+- uninstall: failed. settings and plugin records empty; left behind: plugins/cache/pharaohs-local/ (121 files); .claude.json mentions pharaohs@pharaohs-local
+- real-config-untouched: passed. settings.json, .claude.json and plugins/ of .claude: sha256 b3e3a014d7b0c34c before and after
 
 ## Commands
 

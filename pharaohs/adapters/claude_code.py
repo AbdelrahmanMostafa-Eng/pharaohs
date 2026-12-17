@@ -41,7 +41,10 @@ HOOK_SCRIPT = _LAUNCHER.format(
 )
 MCP_SCRIPT = _LAUNCHER.format(
     target="the Pharaohs MCP server (read-only tools; ledgers are read inside the working directory)",
-    body="from pharaohs.mcp import serve  # noqa: E402\n\nraise SystemExit(serve(Path.cwd()))",
+    body=(
+        "from pharaohs.mcp import serve  # noqa: E402\n\n"
+        'raise SystemExit(serve(Path.cwd(), skills=Path(__file__).resolve().parent.parent / "skills"))'
+    ),
 )
 COMMAND = """---
 description: Assess the risk of a task with Pharaohs before doing it

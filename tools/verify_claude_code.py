@@ -52,11 +52,12 @@ HOOK_CASES = [
 
 
 def _fingerprint(config: Path) -> str:
-    """A digest of the parts of a Claude config a plugin install would change."""
+    """A digest of the parts of a Claude config a plugin install would change, ``.claude.json`` included."""
     digest = hashlib.sha256()
-    for path in [config / "settings.json", *sorted((config / "plugins").rglob("*"))]:
+    state = [config / ".claude.json", config.parent / ".claude.json"]
+    for path in [config / "settings.json", *state, *sorted((config / "plugins").rglob("*"))]:
         if path.is_file():
-            digest.update(path.relative_to(config).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+            digest.update(path.as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()
 
 
@@ -112,7 +113,7 @@ def _hook(installed: Path, project: Path, tool: str, tool_input: dict[str, Any])
     return str(data.get("hookSpecificOutput", {}).get("permissionDecision", "warn"))
 
 
-def _mcp(installed: Path, project: Path) -> tuple[list[str], str]:
+def _mcp(installed: Path, project: Path) -> tuple[list[str], str, int]:
     declared = json.loads((installed / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["pharaohs"]
     argv = [declared["command"], *(a.replace("${CLAUDE_PLUGIN_ROOT}", str(installed)) for a in declared["args"])]
     requests = [
@@ -133,13 +134,20 @@ def _mcp(installed: Path, project: Path) -> tuple[list[str], str]:
             "method": "tools/call",
             "params": {"name": "assess", "arguments": {"text": "rm -rf ~"}},
         },
+        {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "method": "tools/call",
+            "params": {"name": "route", "arguments": {"task": "review this pull request", "limit": 3}},
+        },
     ]
     text = "".join(json.dumps(r) + "\n" for r in requests)
     result = subprocess.run(argv, input=text.encode("utf-8"), capture_output=True, cwd=project, timeout=60, check=False)
     replies = [json.loads(line) for line in result.stdout.decode("utf-8").splitlines() if line.strip()]
     tools = [tool["name"] for tool in replies[1]["result"]["tools"]]
     level = json.loads(replies[2]["result"]["content"][0]["text"])["risk_level"]
-    return tools, level
+    routed = [] if replies[3]["result"].get("isError") else replies[3]["result"]["structuredContent"]["selected"]
+    return tools, level, len(routed)
 
 
 def _model(run: Run, work: Path) -> tuple[str, str]:
@@ -217,9 +225,10 @@ def main(argv: list[str] | None = None) -> int:
             detail = "; ".join(f"{p.get('command') or 'read ' + p['file_path']}: {r}" for _t, p, _w, r in got)
             run.step("hook", "failed" if bad else "passed", detail if not bad else "; ".join(bad))
             try:
-                tools, level = _mcp(installed, project)
-                good = tools == TOOL_NAMES and level == "critical"
-                run.step("mcp", "passed" if good else "failed", f"tools {tools}; assess('rm -rf ~') -> {level}")
+                tools, level, routed = _mcp(installed, project)
+                good = tools == TOOL_NAMES and level == "critical" and routed > 0
+                detail = f"tools {tools}; assess('rm -rf ~') -> {level}; route selected {routed} skill(s)"
+                run.step("mcp", "passed" if good else "failed", detail)
             except (OSError, ValueError, KeyError, IndexError, subprocess.SubprocessError) as error:
                 run.step("mcp", "failed", f"{type(error).__name__}: {error}")
         status, detail = _model(run, work) if args.with_model else ("not run", "run with --with-model")
@@ -237,20 +246,22 @@ def main(argv: list[str] | None = None) -> int:
             )
         if "pharaohs@pharaohs-local" in state:
             left.append(".claude.json mentions pharaohs@pharaohs-local")
-        clean = (
+        records_empty = (
             not settings.get("enabledPlugins") and not settings.get("extraKnownMarketplaces") and not records["plugins"]
         )
+        # The brief's bar for `verified` is an uninstall that leaves nothing behind, so residue in Claude Code's own
+        # files fails this step even though Pharaohs may not delete them.
         run.step(
             "uninstall",
-            "passed" if clean else "failed",
-            "settings and plugin records empty; left by Claude Code in its own files: "
+            "passed" if records_empty and not left else "failed",
+            f"settings and plugin records {'empty' if records_empty else 'NOT empty'}; left behind: "
             + ("; ".join(left) or "nothing"),
         )
     after = _fingerprint(real)
     run.step(
         "real-config-untouched",
         "passed" if before == after else "failed",
-        f"settings.json and plugins/ of {real.name}: sha256 {before[:16]} before and after",
+        f"settings.json, .claude.json and plugins/ of {real.name}: sha256 {before[:16]} before and after",
     )
     verified = all(step["status"] == "passed" for step in run.steps)
     result = {
