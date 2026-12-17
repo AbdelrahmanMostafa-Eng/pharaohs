@@ -37,3 +37,22 @@ Use Pharaohs pack list to discover the local rule packs. See docs/reference/proj
 - `schemas/rule-pack.schema.json`
 - `tests/test_policy_commands.py`
 - `tests/test_project_policy.py`
+
+## B. Decision explanations
+
+Run pharaohs assess with --explain or --trace-json, route with --explain, or explain with a signal, qualified pack declaration or skill ID. Golden checks cover negation, injection, ambiguity and scored route decisions. The full suite ran 483 tests with four skips. The scorer matched its baseline.
+
+- `docs/changes/codex-premium-v1.md`
+- `docs/reference/explanations.md`
+- `pharaohs/cli.py`
+- `pharaohs/explanations.py`
+- `pharaohs/resources/schemas/assessment-trace.schema.json`
+- `pharaohs/resources/schemas/explanation.schema.json`
+- `pharaohs/resources/schemas/route-trace.schema.json`
+- `reports/codex-premium/track-b.json`
+- `schemas/assessment-trace.schema.json`
+- `schemas/explanation.schema.json`
+- `schemas/route-trace.schema.json`
+- `tests/golden/assessment-explanations.json`
+- `tests/golden/route-explanation.json`
+- `tests/test_explain_commands.py`

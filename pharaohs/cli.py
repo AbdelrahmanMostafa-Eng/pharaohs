@@ -73,6 +73,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="print the readable report plus every signal, including negated and mentioned ones",
     )
 
+    assess_parser.add_argument("--trace-json", action="store_true", help="emit the full decision trace as JSON")
+    explain_parser = subparsers.add_parser("explain", help="look up a signal, declaration or skill")
+    explain_parser.add_argument("identifier")
+    explain_parser.add_argument("--root", default=".")
+    explain_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
     validate_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
@@ -91,6 +97,10 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         command_parser = subparsers.add_parser(command, help=help_text)
         command_parser.add_argument("query")
+        if command == "route":
+            command_parser.add_argument(
+                "--explain", action="store_true", help="show a decision trace for ranked candidates"
+            )
         command_parser.add_argument("--root", default=".", help="repository root")
         command_parser.add_argument("--limit", type=_positive_int, default=10 if command == "search" else 5)
         command_parser.add_argument("--harness", help="require compatibility with a harness")
@@ -238,7 +248,13 @@ def _run_assess(args: argparse.Namespace) -> int:
     text = args.text_option or args.text
     if not text:
         raise SystemExit("assess requires a task description")
-    result = _project_assessment(text, Path.cwd()).to_dict()
+    assessment = _project_assessment(text, Path.cwd())
+    result = assessment.to_dict()
+    if getattr(args, "trace_json", False):
+        from .explanations import assessment_trace
+
+        _json_print(assessment_trace(assessment))
+        return 0
     explain = getattr(args, "explain", False)
     if not explain and (args.json or not getattr(args, "human", False)):
         _json_print(result)
@@ -254,6 +270,12 @@ def _run_assess(args: argparse.Namespace) -> int:
     for control in result["required_controls"]:
         print(f"  - {control}")
     if explain:
+        from .explanations import assessment_trace
+
+        trace = assessment_trace(assessment)
+        print("Level determined by: " + (", ".join(trace["determining_signals"]) or "default level"))
+        if trace["confirmation_reasons"]:
+            print("Confirmation reasons: " + ", ".join(trace["confirmation_reasons"]))
         print("Signals:")
         if not result["signals"]:
             print("  (none)")
@@ -414,6 +436,20 @@ def _run_route(args: argparse.Namespace) -> int:
     payload.update(_route_risk(args.query, explanation.selected, root))
     payload["selected"] = [_match_payload(match, candidates) for match in explanation.selected]
     payload["rejected"] = [_match_payload(match, candidates) for match in explanation.rejected]
+    if getattr(args, "explain", False):
+        from .explanations import route_trace
+
+        payload["schema_version"] = 1
+        payload["trace"] = route_trace(explanation, args.include_scaffolds)
+        if not args.json:
+            print(f"Task risk: {payload['task_risk']}; effective risk: {payload['effective_risk']}")
+            if not payload["trace"]:
+                print(NO_CONFIDENT_MATCH)
+            for row in payload["trace"]:
+                print(f"{row['id']} ({row['score']}): {row['reason']}")
+            for item in payload["risk_mismatch"]:
+                print(item["warning"])
+            return 0
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
@@ -844,6 +880,20 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> int:
+    if args.command == "explain":
+        from .explanations import lookup
+
+        root = _root(args.root)
+        try:
+            payload = lookup(args.identifier, root, _load_records(root)[0])
+        except (OSError, ValueError) as exc:
+            print(f"explain: {exc}", file=sys.stderr)
+            return 1
+        if args.json:
+            _json_print(payload)
+        else:
+            print(f"{payload['id']}: {payload['description']}\n{payload['docs']}")
+        return 0
     if args.command in {"pack", "policy", "assess", "route"}:
         from .policy_cli import run
 

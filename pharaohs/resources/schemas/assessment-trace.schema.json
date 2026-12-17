@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/assessment-trace.schema.json",
+  "title": "assessment-trace",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "assessment",
+    "determining_signals",
+    "confirmation_reasons",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "assessment": {
+      "type": "object"
+    },
+    "determining_signals": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "confirmation_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}
