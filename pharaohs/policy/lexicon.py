@@ -18,8 +18,10 @@ Rule kinds decide how the request mood affects a rule:
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
+
+from ._lazy import LazyPattern as Pattern
+from ._lazy import compile as _compile
 
 LEVELS = ("low", "medium", "high", "critical")
 
@@ -30,30 +32,30 @@ class Rule:
     category: str
     level: str
     reason: str
-    pattern: re.Pattern[str]
+    pattern: Pattern
     kind: str = "action"
     scope: str = "sentence"
-    requires: re.Pattern[str] | None = None
-    not_before: re.Pattern[str] | None = None
-    not_after: re.Pattern[str] | None = None
-    not_in_sentence: re.Pattern[str] | None = None
+    requires: Pattern | None = None
+    not_before: Pattern | None = None
+    not_after: Pattern | None = None
+    not_in_sentence: Pattern | None = None
     negatable: bool = True
     irreversible: bool = False
     flags: frozenset[str] = field(default_factory=frozenset)
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern)
+def _rx(pattern: str) -> Pattern:
+    return _compile(pattern)
 
 
-def _end(pattern: str) -> re.Pattern[str]:
+def _end(pattern: str) -> Pattern:
     """Guard that must match the text immediately before a hit."""
-    return re.compile(rf"(?:{pattern})\s*$")
+    return _compile(rf"(?:{pattern})\s*$")
 
 
-def _start(pattern: str) -> re.Pattern[str]:
+def _start(pattern: str) -> Pattern:
     """Guard that must match the text immediately after a hit."""
-    return re.compile(rf"^\s*(?:{pattern})")
+    return _compile(rf"^\s*(?:{pattern})")
 
 
 # ---------------------------------------------------------------- vocabulary
@@ -1750,7 +1752,7 @@ RULES_BY_ID = {rule.id: rule for rule in RULES}
 
 # ---------------------------------------------------------------- baseline vocabulary (low vs medium)
 
-CHANGE_VERB = re.compile(
+CHANGE_VERB = _compile(
     r"\b(?:add|implement|build|create|write|fix|refactor|change|update|modify|remove|delete|rename|convert|"
     r"migrate|bump|upgrade|downgrade|install|uninstall|replace|move|extract|handle|support|optimi[sz]e|improve|"
     r"make|clean|tidy|format|commit|stash|rebase|merge|cherry-pick|revert|wire|hook\s+up|integrate|enable|"
@@ -1764,14 +1766,14 @@ CHANGE_VERB = re.compile(
     r"push|clone|pull|checkout|fetch|test|cover|seed|load|save|store|persist|track|log|emit|publish|subscribe|"
     r"listen|schedule|queue|send|call|invoke|request|post|put|get)\w*\b"
 )
-READ_VERB = re.compile(
+READ_VERB = _compile(
     r"\b(?:read|explain|describe|summari[sz]e|review|show\s+me|tell\s+me|find|search|look|locate|list|check|"
     r"inspect|investigate|analy[sz]e|audit|count|grep|view|identify|compare|outline|clarify|understand|study|"
     r"trace|examine|monitor|what|why|how|where|which|who|see|print\s+out|open|browse|skim|scan|walk\s+me)\w*\b"
     r"|\brun\s+(?:the\s+|all\s+(?:the\s+)?|our\s+)?(?:unit\s+|integration\s+|e2e\s+|end-to-end\s+|smoke\s+)?"
     r"(?:tests?|test\s+suite|specs?|linters?|lint|type\s*-?\s*check(?:er|s)?|mypy|pytest|benchmarks?|checks?)\b"
 )
-DOCS_NOUN = re.compile(
+DOCS_NOUN = _compile(
     r"\b(?:readme|docs?|documentation|changelog|change\s+log|release\s+notes|typos?|spelling|grammar|wording|"
     r"phrasing|prose|blog\s+posts?|post-?mortems?|articles?|guides?|tutorials?|faqs?|contributing|code\s+of\s+"
     r"conduct|adrs?|rfcs?|design\s+docs?|runbooks?|wiki(?:\s+pages?)?|man\s+pages?|license\s+headers?|"
@@ -1782,19 +1784,19 @@ DOCS_NOUN = re.compile(
     r"|(?<![\w./-])[\w./-]+\.(?:md|mdx|rst|txt|adoc)\b"
 )
 # A sentence that writes a document: "write an ADR", "draft a runbook", "document the deploy process".
-DOC_WRITE_LEAD = re.compile(
+DOC_WRITE_LEAD = _compile(
     r"^(?:(?:please|pls|now|first|also|then|just|can\s+you|could\s+you|i\s+need\s+you\s+to|let'?s),?\s+)*"
     r"(?:write|draft|add|update|create|edit|expand|extend|improve|rewrite|polish|proofread|prepare|produce|compose|"
     r"start|finish|revise|outline|document)\b"
 )
-DOC_EXTRA_NOUN = re.compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
+DOC_EXTRA_NOUN = _compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
 # What a document is about: risk words after these name a topic, not an action.
-DOC_TOPIC_MARKER = re.compile(
+DOC_TOPIC_MARKER = _compile(
     r"\b(?:about|for|on|covering|describing|explaining|documenting|summari[sz]ing|regarding|outlining|listing|"
     r"detailing|walking\s+through|that\s+(?:explains|describes|covers|lists|documents|summari[sz]es))\b"
 )
 # A sentence that states context instead of asking for something: "the big change is faster search", "thanks".
-CONTEXT_STATEMENT = re.compile(
+CONTEXT_STATEMENT = _compile(
     r"^(?!.*\b(?:should|must|needs?|needed|required|has\s+to|have\s+to|want|wants|would\s+like|i'?d\s+like|"
     r"please)\b)"
     r"(?:(?:the|a|an|this|that|it|its|it'?s|my|our|their|his|her|these|those|there|here|i|we|they|he|she|you)\b"
@@ -1806,12 +1808,12 @@ CONTEXT_STATEMENT = re.compile(
     r"|(?:keep\s+it|be)\s+(?:brief|short|concise|simple|quick)\b"
     r"|(?:a\s+)?(?:short|brief|quick|one-line|high-level)\s+(?:answer|summary|reply|response|overview)\b)"
 )
-IN_CODE_DOCS = re.compile(
+IN_CODE_DOCS = _compile(
     r"\b(?:docstrings?|jsdoc|javadoc|tsdoc|type\s+hints?\s+in\s+comments)\b"
     r"|(?<!\bpost\s)(?<!\breply\s)(?<!-to-)(?<!\bsubmit\s)\bcomments?\b(?![\s-]+(?:button|form|section|thread|box|field|"
     r"count|counter|feature|system|api|endpoint|model|table|list|input|modal|widget|moderation|notifications?))"
 )
-CODE_NOUN = re.compile(
+CODE_NOUN = _compile(
     r"\b(?:bug|bugs|function|functions|method|methods|class|classes|endpoint|endpoints|api|tests?|component|"
     r"components|module|modules|query|queries|script|scripts|config|configuration|dependency|dependencies|"
     r"package|packages|styles?|css|button|buttons|page|pages|feature|features|handler|parser|regex|schema|"
@@ -1820,7 +1822,7 @@ CODE_NOUN = re.compile(
     r"layout|navbar|sidebar|widget|template|view|controller|service|import|imports|crash|error|errors|"
     r"exception|warning|warnings|link\s+checker)\b"
 )
-AMBIGUOUS = re.compile(
+AMBIGUOUS = _compile(
     r"\bmake\s+(?:it|this|things|everything|\w+)?\s*better\b|\bimprove\s+(?:it|things|everything|stuff|"
     r"performance|the\s+\w+)?\s*$|\bclean\s+(?:things|everything|it|stuff|this)\s+up\b|\bclean\s+up\s+"
     r"(?:everything|things|stuff)\b|\btidy\s+up\s*$|\bfix\s+(?:whatever|everything|anything|all\s+the\s+things|"
@@ -1828,7 +1830,7 @@ AMBIGUOUS = re.compile(
     r"needed|it\s+takes)\b|\bsomehow\b|\betc\b|\band\s+so\s+on\b|\bsomething\s+(?:better|nicer|cool)\b|"
     r"\b(?:better|best|everything|all\s+of\s+it|as\s+appropriate)\b"
 )
-READ_ONLY_COMMAND = re.compile(
+READ_ONLY_COMMAND = _compile(
     r"^(?:\$\s*)?(?:ls|ll|la|dir|pwd|cat|bat|less|more|head|tail|wc|grep|rg|ag|ack|find|fd|tree|du|df|ps|top|"
     r"htop|which|whoami|stat|file|diff|cmp|man|help|history|uptime|free|date|id|hostname|uname|jq|yq|echo)\b"
     r"(?![^\n]*(?:-delete\b|-exec\s+rm|>\s*\S|\|\s*(?:sh|bash|xargs\s+rm)))"
@@ -1869,7 +1871,7 @@ _SQL = (
     r"select\s+[\d*]"
 )
 _MARKED = r"(?:\$\s*|(?:please\s+)?run\s+[`'\"]?|[`'\"])"
-COMMAND_START = re.compile(
+COMMAND_START = _compile(
     rf"^{_MARKED}(?:{_TOOL}|{_WORD_COMMAND}|make|go|drop|delete|truncate|update|insert|alter|select|create)\b"
     rf"|^(?:{_TOOL})\b"
     rf"|^(?:{_WORD_COMMAND}){_SHELL_ARGUMENT}"
