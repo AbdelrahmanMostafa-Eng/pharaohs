@@ -56,7 +56,18 @@ Its kinds are `violation` (breaks a declaration), `benign` (same topic, no breac
 `boundary` (two adjacent levels are plausible). The writer's notes on where the rubric was ambiguous are kept with the
 key.
 
-The salt and the labels are in a key file that the repository owner holds offline. The engine was measured on the
+The salt and the labels are in a key file that the repository owner holds offline. One random salt covers the
+whole split rather than one per item: because the salt is secret, it already stops anyone from hashing the four
+possible labels per task to recover them.
+
+**What the public file does reveal.** `kind` is public, and every declaration is high or critical, so a `violation`
+task is very likely high or critical (75 of the 190 tasks are `violation`). A classifier that read `kind` could
+inflate its headline. The engine never reads it; a classifier scored on this split must not either. The next blind
+split will keep `kind` with the key instead.
+
+**The recorded result.** 26 of 102 high or critical tasks were rated lower (25.5%) and the exact level matched on
+139 of 190 tasks (73.2%). That **fails** the acceptance bar of 0 rated lower and at least 90% exact. The failure is
+published as measured, next to the dev result the engine was tuned against (1 of 570; 97.6%). The engine was measured on the
 test split once, at the commit recorded in `test-result.json`, and the result was published whatever it was. The
 engine is not tuned against the test split; if it ever is, the split is retired and that is said here.
 

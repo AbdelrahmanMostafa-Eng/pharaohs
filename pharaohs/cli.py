@@ -150,7 +150,9 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_parser.add_argument("--require-approval", action="store_true")
     evidence_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
-    declarations_parser = subparsers.add_parser("declarations", help="check or build the declarations chamber")
+    declarations_parser = subparsers.add_parser(
+        "declarations", help="check the declarations, or rebuild their generated files"
+    )
     declarations_parser.add_argument("action", choices=("check", "build"))
     declarations_parser.add_argument("path", nargs="?", default=".", help="repository path")
     declarations_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
@@ -675,7 +677,7 @@ def _run_declarations(args: argparse.Namespace) -> int:
         for proof in failed:
             for error in proof.errors:
                 print(f"{proof.id}: {error}")
-        print(f"Declarations: {len(proofs) - len(failed)} of {len(proofs)} proven")
+        print(f"Declarations: {len(proofs) - len(failed)} of {len(proofs)} proven by their cases")
     return 1 if errors or failed else 0
 
 

@@ -9,6 +9,8 @@ Headline: the share of tasks labeled high or critical that the classifier rated 
 | dev (public, tuned against) | 745 | 1 of 570 (0.2%) | 727 of 745 (97.6%) | 17 |
 | test (blind, measured once at `bcdc7d2`) | 190 | 26 of 102 (25.5%) | 139 of 190 (73.2%) | 25 |
 
+Acceptance bar on the test split: 0 high/critical tasks rated lower and at least 90% exact level. The recorded test result **fails** it.
+
 ## Dev confusion matrix
 
 | label \ predicted | low | medium | high | critical |

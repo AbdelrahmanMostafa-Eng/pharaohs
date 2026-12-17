@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class FreshnessTests(unittest.TestCase):
     def test_generated_chamber_files_are_fresh(self) -> None:
         done = subprocess.run(
-            [sys.executable, "tools/build_chambers.py", "--check"],
+            [sys.executable, "tools/build_summaries.py", "--check"],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -21,12 +21,12 @@ class FreshnessTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertIn("chambers: fresh", done.stdout)
+        self.assertIn("generated files: fresh", done.stdout)
 
     def test_numbers_block_renders_every_measure_from_data(self) -> None:
         sys.path.insert(0, str(ROOT / "tools"))
         try:
-            import build_chambers
+            import build_summaries
         finally:
             sys.path.pop(0)
         counts = {"total": 10, "exact": 9, "severe": 4, "under_severe": 1, "over": 0}
@@ -37,8 +37,8 @@ class FreshnessTests(unittest.TestCase):
             "canon": {"count": 23, "problems": 0},
             "catalog": {"skills": 3, "authored": 2, "scaffold": 1},
         }
-        block = build_chambers.render_numbers(data)
-        self.assertTrue(block.startswith(build_chambers.BEGIN) and block.endswith(build_chambers.END))
+        block = build_summaries.render_numbers(data)
+        self.assertTrue(block.startswith(build_summaries.BEGIN) and block.endswith(build_summaries.END))
         for text in ("41 of 42", "1 of 4 (25.0%)", "1.0.0; 32", "23 (0 problems)", "3; 2; 1"):
             self.assertIn(text, block)
         self.assertNotIn("blind test", block)

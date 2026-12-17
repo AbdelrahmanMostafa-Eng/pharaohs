@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
-import subprocess
-import sys
 import unittest
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from pharaohs.canon import MAX_SKILLS, MIN_SKILLS, STAGES, problems
+from pharaohs.canon import MAX_SKILLS, MIN_SKILLS, STAGES, problems, upholds
+from pharaohs.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -101,18 +102,20 @@ class AdmissionTests(unittest.TestCase):
 
 class RepositoryTests(unittest.TestCase):
     def test_the_repository_canon_passes(self) -> None:
-        done = subprocess.run(
-            [sys.executable, "-m", "pharaohs", "canon", "check", "--root", str(ROOT), "--json"],
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        payload = json.loads(done.stdout)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["canon", "check", "--root", str(ROOT), "--json"])
+        self.assertEqual(code, 0, out.getvalue())
+        payload = json.loads(out.getvalue())
         self.assertEqual(payload["problems"], [])
         self.assertGreaterEqual(len(payload["skills"]), MIN_SKILLS)
+
+
+class UpholdsTests(unittest.TestCase):
+    def test_upholds_reads_lists_and_comma_strings(self) -> None:
+        self.assertEqual(upholds(FakeRecord("a", metadata={"upholds": "D01, D02"})), ["D01", "D02"])
+        self.assertEqual(upholds(FakeRecord("a", metadata={"upholds": ["D03"]})), ["D03"])
+        self.assertEqual(upholds(FakeRecord("a", metadata={})), [])
 
 
 if __name__ == "__main__":

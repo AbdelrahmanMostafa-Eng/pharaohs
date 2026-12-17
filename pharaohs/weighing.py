@@ -207,6 +207,13 @@ def board(root: Path) -> tuple[dict[str, Any], str]:
     ]
     if test is not None:
         lines += _summary(f"test (blind, measured once at `{test['commit']}`)", test["score"])
+        recorded = test["score"]
+        meets = recorded["under_severe"] == 0 and recorded["exact"] * 10 >= recorded["total"] * 9
+        lines += [
+            "",
+            "Acceptance bar on the test split: 0 high/critical tasks rated lower and at least 90% exact level. "
+            + ("The recorded test result meets it." if meets else "The recorded test result **fails** it."),
+        ]
     lines += ["", "## Dev confusion matrix", "", *_matrix(dev["confusion"]), ""]
     if test is not None:
         lines += ["## Test confusion matrix", "", *_matrix(test["score"]["confusion"]), ""]
