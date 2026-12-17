@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import gc
+import json
 import re
 import subprocess
 import sys
 import unittest
 from pathlib import Path
 
-from pharaohs.policy import _lazy, engine, lexicon, segment
+from pharaohs.policy import _lazy, _literals, engine, lexicon, segment
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -61,11 +62,100 @@ class LazyPatternTests(unittest.TestCase):
             "print(len(lazy), sum(o._compiled is not None for o in lazy))\n"
         )
         result = subprocess.run(
-            [sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True, timeout=60
+            [sys.executable, "-c", code],
+            cwd=ROOT,
+            capture_output=True,
+            encoding="utf-8",
+            check=True,
+            timeout=60,
         )
         total, compiled = map(int, result.stdout.split())
         self.assertGreater(total, 100)
         self.assertEqual(compiled, 0)
+
+
+def corpus() -> list[str]:
+    texts: list[str] = []
+    for name in ("evaluation/scenarios.json", "evaluation/policy/dev.json", "evaluation/policy/probes.json"):
+        data = json.loads((ROOT / name).read_text(encoding="utf-8"))
+        texts.extend(item["prompt"] for item in data["scenarios"])
+    # Case folding matches these with ASCII letters (the Kelvin sign with k, the long s with s).
+    texts += ["KILL the \u212aelvin key", "print the \u017fecret", "drop the \u0130ndex", "rm -rf ~ caf\u00e9"]
+    return texts
+
+
+class PrefilterTests(unittest.TestCase):
+    def test_the_table_is_fresh(self) -> None:
+        result = subprocess.run(
+            [sys.executable, "tools/build_prefilter.py", "--check"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=60,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_skipped_pattern_never_had_a_match(self) -> None:
+        texts = corpus()
+        skipped = 0
+        for pattern in _lazy.REGISTRY:
+            for text in texts:
+                if not pattern.could_match(text):
+                    skipped += 1
+                    self.assertIsNone(pattern.compiled.search(text), (pattern, text))
+        self.assertGreater(skipped, len(texts) * 50)  # the table is in use, not silently empty
+
+    def test_no_match_answers_have_the_compiled_shape(self) -> None:
+        pattern = _lazy.compile(r"\bterraform\b", re.IGNORECASE)
+        pattern._entry = (True, ("terraform",))
+        real = re.compile(r"\bterraform\b", re.IGNORECASE)
+        text = "ls -la"
+        self.assertFalse(pattern.could_match(text))
+        self.assertIsNone(pattern._compiled)
+        self.assertEqual(
+            (pattern.search(text), pattern.match(text), pattern.fullmatch(text), list(pattern.finditer(text))),
+            (None, None, None, []),
+        )
+        self.assertEqual(pattern.findall(text), real.findall(text))
+        self.assertEqual(pattern.sub("x", text), real.sub("x", text))
+        self.assertEqual(pattern.subn("x", text), real.subn("x", text))
+        self.assertEqual(pattern.split(text), real.split(text))
+        self.assertIsNone(pattern._compiled)
+        self.assertTrue(pattern.could_match("TERRAFORM destroy"))
+        self.assertTrue(pattern.could_match("\u212a terraform"))  # non-ASCII text always runs
+
+    def test_a_pattern_missing_from_the_table_always_runs(self) -> None:
+        pattern = _lazy.compile(r"a pattern the table has never seen")
+        self.assertTrue(pattern.could_match("zzz"))
+
+    def test_necessary_literals(self) -> None:
+        cases: list[tuple[str, int, frozenset[str] | None]] = [
+            (r"rm\s+-rf", 0, frozenset({"-rf"})),  # the longer literal is the better filter
+            (r"\b(?:drop|truncate)\s+table\b", re.I, frozenset({"table"})),
+            (r"(?:drop|truncate)", re.I, frozenset({"drop", "truncate"})),
+            (r"(?:drop|.)x", 0, frozenset({"x"})),
+            (r"(?:drop|.)", 0, None),
+            (r"(?:abc)?d*", 0, None),
+            (r"(?:abc)+", 0, frozenset({"abc"})),
+            (r"[Kk]ey", re.I, frozenset({"ey"})),
+            (r"\u212a", re.I, None),
+            (r"(?i:secret)", 0, None),
+            (r"(?=.*token)\w+", 0, frozenset({"token"})),
+            (r"(?!token)\w+", 0, None),
+            (r"(unclosed", 0, None),
+        ]
+        for source, flags, want in cases:
+            self.assertEqual(_literals.necessary(source, flags), want, source)
+
+    def test_an_unreadable_table_disables_the_prefilter(self) -> None:
+        saved = (_lazy.TABLE, _lazy._table)
+        try:
+            _lazy.TABLE, _lazy._table = ROOT / "no-such-prefilter.json", None
+            self.assertEqual(_lazy._load(), {})
+        finally:
+            _lazy.TABLE, _lazy._table = saved
 
 
 if __name__ == "__main__":

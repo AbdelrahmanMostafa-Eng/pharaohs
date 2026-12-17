@@ -74,6 +74,7 @@ jobs:
           python tools/ledger_vectors.py --check
           pharaohs canon check
           python tools/build_summaries.py --check
+          python tools/build_prefilter.py --check
 
       - name: Browser ledger verifier agrees on every vector (Node preinstalled on the runner)
         run: |
