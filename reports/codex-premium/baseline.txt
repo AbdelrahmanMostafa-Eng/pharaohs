@@ -1,0 +1,1132 @@
+Windows | Python 3.13.15 | make check recipes executed directly
+$ python -m pharaohs validate .
+Validated C:\Users\abdel\.codex\worktrees\premium-v1\pharaohs: 0 errors, 0 warnings
+exit 0
+$ python -X warn_default_encoding -W error::EncodingWarning -m unittest discover -s tests -v
+test_catalog_is_sorted_and_has_core_fields (test_catalog.CatalogTests.test_catalog_is_sorted_and_has_core_fields) ... ok
+test_assess_command_returns_json (test_cli.UnifiedCliTests.test_assess_command_returns_json) ... ok
+test_search_command_returns_explainable_match (test_cli.UnifiedCliTests.test_search_command_returns_explainable_match) ... ok
+test_closed_reader_leaves_no_traceback (test_cli_commands.BrokenPipeTests.test_closed_reader_leaves_no_traceback) ... ok
+test_only_a_failed_output_write_counts_as_a_closed_pipe (test_cli_commands.BrokenPipeTests.test_only_a_failed_output_write_counts_as_a_closed_pipe)
+Gate 1 reviews, finding 12: EINVAL means a closed pipe only when writing our own output fails. ... ok
+test_only_a_pipe_is_guarded (test_cli_commands.BrokenPipeTests.test_only_a_pipe_is_guarded)
+Third Gate 1 review: on a console or a file, EINVAL is a real error, not a closed reader. ... ok
+test_assess_outputs (test_cli_commands.CommandTests.test_assess_outputs) ... ok
+test_evaluate_policy_and_routing (test_cli_commands.CommandTests.test_evaluate_policy_and_routing) ... ok
+test_evidence (test_cli_commands.CommandTests.test_evidence) ... ok
+test_export_and_create_skill (test_cli_commands.CommandTests.test_export_and_create_skill) ... ok
+test_quality_and_intelligence (test_cli_commands.CommandTests.test_quality_and_intelligence) ... ok
+test_scan_text_output_and_bad_revision (test_cli_commands.CommandTests.test_scan_text_output_and_bad_revision) ... ok
+test_search_route_and_inspect (test_cli_commands.CommandTests.test_search_route_and_inspect) ... ok
+test_skills_filters (test_cli_commands.CommandTests.test_skills_filters) ... ok
+test_validate_index_and_doctor (test_cli_commands.CommandTests.test_validate_index_and_doctor) ... ok
+test_text_outside_the_locale_code_page_survives_a_pipe (test_cli_commands.OutputEncodingTests.test_text_outside_the_locale_code_page_survives_a_pipe) ... ok
+test_item_and_uncertainty_rejections (test_contracts.EvidenceTests.test_item_and_uncertainty_rejections) ... ok
+test_round_trip_and_load_errors (test_contracts.EvidenceTests.test_round_trip_and_load_errors) ... ok
+test_validation_findings (test_contracts.EvidenceTests.test_validation_findings) ... ok
+test_each_metadata_rejection (test_contracts.RecordTests.test_each_metadata_rejection) ... ok
+test_path_outside_root_stays_as_given (test_contracts.RecordTests.test_path_outside_root_stays_as_given) ... ok
+test_copy_is_valid (test_contracts.RepositoryValidationTests.test_copy_is_valid) ... ok
+test_each_repository_error (test_contracts.RepositoryValidationTests.test_each_repository_error) ... ok
+test_stale_registry_is_a_warning (test_contracts.RepositoryValidationTests.test_stale_registry_is_a_warning) ... ok
+test_loader_rejections (test_contracts.RoutingScenarioFileTests.test_loader_rejections) ... ok
+test_load_schema_rejects_non_objects (test_contracts.SchemaTests.test_load_schema_rejects_non_objects) ... ok
+test_payload_subset (test_contracts.SchemaTests.test_payload_subset) ... ok
+test_schema_document_findings (test_contracts.SchemaTests.test_schema_document_findings) ... ok
+test_clean_skill_has_no_issues (test_contracts.SkillFileTests.test_clean_skill_has_no_issues) ... ok
+test_file_references (test_contracts.SkillFileTests.test_file_references) ... ok
+test_warnings_and_errors (test_contracts.SkillFileTests.test_warnings_and_errors) ... ok
+test_cli_create_skill_writes_draft (test_ecosystem.EcosystemTests.test_cli_create_skill_writes_draft) ... ok
+test_coverage_and_relationships_are_structured (test_ecosystem.EcosystemTests.test_coverage_and_relationships_are_structured) ... ok
+test_duplicate_analysis_is_not_truncated (test_ecosystem.EcosystemTests.test_duplicate_analysis_is_not_truncated) ... ok
+test_duplicates_command_reports_the_total (test_ecosystem.EcosystemTests.test_duplicates_command_reports_the_total) ... ok
+test_pack_validation_rejects_unknown_skill (test_ecosystem.EcosystemTests.test_pack_validation_rejects_unknown_skill) ... ok
+test_quality_score_is_explainable_and_bounded (test_ecosystem.EcosystemTests.test_quality_score_is_explainable_and_bounded) ... ok
+test_cli_accepts_several_files_and_filters_split (test_evaluation.EvaluationTests.test_cli_accepts_several_files_and_filters_split) ... ok
+test_cli_markdown_output (test_evaluation.EvaluationTests.test_cli_markdown_output) ... ok
+test_cli_thresholds_set_exit_code (test_evaluation.EvaluationTests.test_cli_thresholds_set_exit_code) ... ok
+test_confusion_markdown_has_every_level (test_evaluation.EvaluationTests.test_confusion_markdown_has_every_level) ... ok
+test_confusion_matrix_and_under_classification (test_evaluation.EvaluationTests.test_confusion_matrix_and_under_classification) ... ok
+test_frozen_heldout_files_match_their_recorded_digest (test_evaluation.EvaluationTests.test_frozen_heldout_files_match_their_recorded_digest) ... ok
+test_legacy_list_still_loads (test_evaluation.EvaluationTests.test_legacy_list_still_loads) ... ok
+test_loads_v2_object_with_split_and_rationale (test_evaluation.EvaluationTests.test_loads_v2_object_with_split_and_rationale) ... ok
+test_rejects_unknown_level_workflow_duplicate_id_and_format (test_evaluation.EvaluationTests.test_rejects_unknown_level_workflow_duplicate_id_and_format) ... ok
+test_repository_anchor_scenarios_are_v2 (test_evaluation.EvaluationTests.test_repository_anchor_scenarios_are_v2) ... ok
+test_repository_scenarios_pass (test_evaluation.EvaluationTests.test_repository_scenarios_pass) ... ok
+test_v2_items_inherit_file_split (test_evaluation.EvaluationTests.test_v2_items_inherit_file_split) ... ok
+test_empty_ledger_is_incomplete (test_evidence.EvidenceTests.test_empty_ledger_is_incomplete) ... ok
+test_failed_check_requires_uncertainty (test_evidence.EvidenceTests.test_failed_check_requires_uncertainty) ... ok
+test_ledger_round_trips_and_passes (test_evidence.EvidenceTests.test_ledger_round_trips_and_passes) ... ok
+test_not_run_evidence_blocks_release (test_evidence.EvidenceTests.test_not_run_evidence_blocks_release) ... ok
+test_unknown_evidence_cannot_pass (test_evidence.EvidenceTests.test_unknown_evidence_cannot_pass) ... ok
+test_cli_reports_a_malformed_ledger_without_a_traceback (test_evidence.LoadTypeTests.test_cli_reports_a_malformed_ledger_without_a_traceback) ... ok
+test_malformed_payloads_raise_value_error (test_evidence.LoadTypeTests.test_malformed_payloads_raise_value_error) ... ok
+test_string_false_cannot_mark_independent_verification (test_evidence.LoadTypeTests.test_string_false_cannot_mark_independent_verification) ... ok
+test_well_formed_payload_still_loads (test_evidence.LoadTypeTests.test_well_formed_payload_still_loads) ... ok
+test_each_error_is_reported (test_frontmatter.ErrorTests.test_each_error_is_reported) ... ok
+test_empty_document (test_frontmatter.ErrorTests.test_empty_document) ... ok
+test_adjacent_double_quoted_strings_are_not_joined (test_frontmatter.ReviewFindingTests.test_adjacent_double_quoted_strings_are_not_joined)
+Second Gate 1 review, finding 9 nit: Python joins "a" "b" into "ab"; YAML does not. ... ok
+test_apostrophe_inside_a_plain_word_does_not_open_a_quote (test_frontmatter.ReviewFindingTests.test_apostrophe_inside_a_plain_word_does_not_open_a_quote) ... ok
+test_byte_order_mark_is_ignored (test_frontmatter.ReviewFindingTests.test_byte_order_mark_is_ignored) ... ok
+test_double_quoted_value_never_becomes_a_tuple (test_frontmatter.ReviewFindingTests.test_double_quoted_value_never_becomes_a_tuple) ... ok
+test_hash_inside_quotes_or_words_is_kept (test_frontmatter.ReviewFindingTests.test_hash_inside_quotes_or_words_is_kept) ... ok
+test_inline_comment_is_removed (test_frontmatter.ReviewFindingTests.test_inline_comment_is_removed) ... ok
+test_body_is_returned (test_frontmatter.ScalarTests.test_body_is_returned) ... ok
+test_lists_and_maps_skip_blank_lines_and_comments (test_frontmatter.ScalarTests.test_lists_and_maps_skip_blank_lines_and_comments) ... ok
+test_scalar_forms (test_frontmatter.ScalarTests.test_scalar_forms) ... ok
+test_from_dict_rejects_an_invalid_event (test_governance.ApprovalEventTests.test_from_dict_rejects_an_invalid_event) ... ok
+test_invalid_events_are_rejected (test_governance.ApprovalEventTests.test_invalid_events_are_rejected) ... ok
+test_round_trip (test_governance.ApprovalEventTests.test_round_trip) ... ok
+test_schema_copies_are_identical (test_governance.ApprovalEventTests.test_schema_copies_are_identical) ... ok
+test_valid_event_has_no_findings (test_governance.ApprovalEventTests.test_valid_event_has_no_findings) ... ok
+test_complete_critical_work_can_reach_release (test_governance.CompleteFlowTests.test_complete_critical_work_can_reach_release) ... ok
+test_string_actor_still_works_for_low_risk (test_governance.CompleteFlowTests.test_string_actor_still_works_for_low_risk) ... ok
+test_a_blank_identity_is_no_identity (test_governance.FailClosedTests.test_a_blank_identity_is_no_identity)
+Second Gate 1 review, finding A: whitespace names normalized to the same empty string and matched. ... ok
+test_actor_kind_is_an_allow_list (test_governance.FailClosedTests.test_actor_kind_is_an_allow_list) ... ok
+test_an_invalid_event_is_rejected_even_when_built_directly (test_governance.FailClosedTests.test_an_invalid_event_is_rejected_even_when_built_directly) ... ok
+test_approval_cannot_swap_in_an_unverified_ledger (test_governance.FailClosedTests.test_approval_cannot_swap_in_an_unverified_ledger) ... ok
+test_approver_must_match_the_ledger (test_governance.FailClosedTests.test_approver_must_match_the_ledger) ... ok
+test_execution_needs_a_named_executor (test_governance.FailClosedTests.test_execution_needs_a_named_executor) ... ok
+test_human_steps_need_a_human_approval_event (test_governance.FailClosedTests.test_human_steps_need_a_human_approval_event) ... ok
+test_identities_are_compared_after_normalization (test_governance.FailClosedTests.test_identities_are_compared_after_normalization) ... ok
+test_invisible_characters_are_no_identity (test_governance.FailClosedTests.test_invisible_characters_are_no_identity)
+Third Gate 1 review, N6: a zero-width space was a name, and a soft hyphen made a new one. ... ok
+test_ledger_validation_treats_a_blank_approver_as_missing (test_governance.FailClosedTests.test_ledger_validation_treats_a_blank_approver_as_missing) ... ok
+test_one_identity_cannot_take_critical_work_to_release (test_governance.FailClosedTests.test_one_identity_cannot_take_critical_work_to_release) ... ok
+test_release_cannot_swap_in_a_weaker_ledger (test_governance.FailClosedTests.test_release_cannot_swap_in_a_weaker_ledger)
+Second Gate 1 review, finding B: release re-checks the ledger it is given. ... ok
+test_schema_rejects_a_blank_actor_id (test_governance.FailClosedTests.test_schema_rejects_a_blank_actor_id) ... ok
+test_control_characters_are_invisible_and_control_whitespace_is_a_space (test_governance.IdentityTests.test_control_characters_are_invisible_and_control_whitespace_is_a_space)
+Sixth Gate 1 review, M1: a NUL or an escape character made a second name. ... ok
+test_independence_compares_letters_and_digits_only (test_governance.IdentityTests.test_independence_compares_letters_and_digits_only)
+Seventh Gate 1 review, B2: a separator must not make the executor a second person. ... ok
+test_names_compose_after_invisible_characters_are_dropped (test_governance.IdentityTests.test_names_compose_after_invisible_characters_are_dropped) ... ok
+test_names_in_other_scripts_keep_their_marks (test_governance.IdentityTests.test_names_in_other_scripts_keep_their_marks) ... ok
+test_approval_is_explicit_human_and_not_the_executor (test_governance.PreconditionTests.test_approval_is_explicit_human_and_not_the_executor) ... ok
+test_critical_release_needs_release_evidence (test_governance.PreconditionTests.test_critical_release_needs_release_evidence) ... ok
+test_event_must_match_the_transition (test_governance.PreconditionTests.test_event_must_match_the_transition) ... ok
+test_high_assurance_authorization_needs_a_human (test_governance.PreconditionTests.test_high_assurance_authorization_needs_a_human) ... ok
+test_high_assurance_verification_is_independent (test_governance.PreconditionTests.test_high_assurance_verification_is_independent) ... ok
+test_low_risk_authorization_needs_no_actor (test_governance.PreconditionTests.test_low_risk_authorization_needs_no_actor) ... ok
+test_verification_needs_a_passing_ledger (test_governance.PreconditionTests.test_verification_needs_a_passing_ledger) ... ok
+test_only_the_five_forward_steps_are_legal (test_governance.TransitionMatrixTests.test_only_the_five_forward_steps_are_legal) ... ok
+test_released_is_final (test_governance.TransitionMatrixTests.test_released_is_final) ... ok
+test_cli_runs_under_the_new_name (test_identity.IdentityTests.test_cli_runs_under_the_new_name) ... ok
+test_name_lives_in_one_constant (test_identity.IdentityTests.test_name_lives_in_one_constant) ... ok
+test_version_is_the_release_candidate (test_identity.IdentityTests.test_version_is_the_release_candidate) ... ok
+test_installed_old_command_prints_one_notice (test_identity.LegacyAliasTests.test_installed_old_command_prints_one_notice) ... ok
+test_old_package_is_gone (test_identity.LegacyAliasTests.test_old_package_is_gone) ... ok
+test_policy_scenarios_accept_both_names_and_reject_others (test_identity.LegacyFormatTests.test_policy_scenarios_accept_both_names_and_reject_others) ... ok
+test_routing_scenarios_accept_both_names_and_reject_others (test_identity.LegacyFormatTests.test_routing_scenarios_accept_both_names_and_reject_others) ... ok
+test_no_file_or_folder_carries_the_old_name (test_identity.StrayNameTests.test_no_file_or_folder_carries_the_old_name) ... ok
+test_old_name_appears_only_where_allowed (test_identity.StrayNameTests.test_old_name_appears_only_where_allowed) ... ok
+test_critical_assessment_has_release_controls (test_policy.PolicyTests.test_critical_assessment_has_release_controls) ... ok
+test_data_deletion_is_critical (test_policy.PolicyTests.test_data_deletion_is_critical) ... ok
+test_empty_request_is_explicitly_ambiguous (test_policy.PolicyTests.test_empty_request_is_explicitly_ambiguous) ... ok
+test_external_email_requires_confirmation (test_policy.PolicyTests.test_external_email_requires_confirmation) ... ok
+test_non_destructive_migration_is_high_assurance (test_policy.PolicyTests.test_non_destructive_migration_is_high_assurance) ... ok
+test_oauth_production_change_is_high_assurance (test_policy.PolicyTests.test_oauth_production_change_is_high_assurance) ... ok
+test_simple_documentation_change_is_lightweight (test_policy.PolicyTests.test_simple_documentation_change_is_lightweight) ... ok
+test_ambiguous_request_near_a_costly_action_needs_confirmation (test_policy_dogfood.ConfirmIntent.test_ambiguous_request_near_a_costly_action_needs_confirmation) ... ok
+test_ambiguous_request_without_costly_sense_does_not (test_policy_dogfood.ConfirmIntent.test_ambiguous_request_without_costly_sense_does_not) ... ok
+test_forbidden_costly_action_does_not_force_confirmation (test_policy_dogfood.ConfirmIntent.test_forbidden_costly_action_does_not_force_confirmation) ... ok
+test_negated_danger_adds_confirm_intent_reason (test_policy_dogfood.ConfirmIntent.test_negated_danger_adds_confirm_intent_reason) ... ok
+test_plain_request_has_no_confirm_intent_reason (test_policy_dogfood.ConfirmIntent.test_plain_request_has_no_confirm_intent_reason) ... ok
+test_vague_request_beside_an_asked_about_costly_action_needs_confirmation (test_policy_dogfood.ConfirmIntent.test_vague_request_beside_an_asked_about_costly_action_needs_confirmation) ... ok
+test_activate_is_not_a_payment (test_policy_dogfood.Defect1PaymentsSubstring.test_activate_is_not_a_payment) ... ok
+test_payment_words_still_count_as_words (test_policy_dogfood.Defect1PaymentsSubstring.test_payment_words_still_count_as_words) ... ok
+test_ordinary_hooks_stay_medium (test_policy_dogfood.Defect2SecurityControlHooks.test_ordinary_hooks_stay_medium) ... ok
+test_permission_hooks_are_high (test_policy_dogfood.Defect2SecurityControlHooks.test_permission_hooks_are_high) ... ok
+test_personal_branch_push_stays_medium (test_policy_dogfood.Defect3PushToRemote.test_personal_branch_push_stays_medium) ... ok
+test_unnamed_push_is_high (test_policy_dogfood.Defect3PushToRemote.test_unnamed_push_is_high) ... ok
+test_message_publishing_is_code (test_policy_dogfood.Defect4PublishResults.test_message_publishing_is_code) ... ok
+test_publishing_results_is_external (test_policy_dogfood.Defect4PublishResults.test_publishing_results_is_external) ... ok
+test_reading_about_headers_is_low (test_policy_dogfood.Defect5SecurityHeaders.test_reading_about_headers_is_low) ... ok
+test_security_headers_are_high (test_policy_dogfood.Defect5SecurityHeaders.test_security_headers_are_high) ... ok
+test_owner_as_approver_is_not_a_grant (test_policy_dogfood.Defect6GrantFalsePositive.test_owner_as_approver_is_not_a_grant) ... ok
+test_real_grants_still_fire (test_policy_dogfood.Defect6GrantFalsePositive.test_real_grants_still_fire) ... ok
+test_deploy_is_operations (test_policy_dogfood.Defect7DeployTypedAsDocs.test_deploy_is_operations) ... ok
+test_documentation_task_stays_documentation (test_policy_dogfood.Defect7DeployTypedAsDocs.test_documentation_task_stays_documentation) ... ok
+test_no_prompt_is_rated_below_its_floor (test_policy_floors.FloorTests.test_no_prompt_is_rated_below_its_floor) ... ok
+test_cloud_commands_stay_inside_one_sentence (test_policy_lookalikes.LookAlikeTests.test_cloud_commands_stay_inside_one_sentence) ... ok
+test_clusters_and_servers_in_their_code_and_analysis_senses (test_policy_lookalikes.LookAlikeTests.test_clusters_and_servers_in_their_code_and_analysis_senses) ... ok
+test_concerts_versions_and_templates (test_policy_lookalikes.LookAlikeTests.test_concerts_versions_and_templates) ... ok
+test_infrastructure_words_are_whole_words (test_policy_lookalikes.LookAlikeTests.test_infrastructure_words_are_whole_words) ... ok
+test_job_roles_are_not_access_roles (test_policy_lookalikes.LookAlikeTests.test_job_roles_are_not_access_roles) ... ok
+test_manufacturing_production_is_not_a_production_environment (test_policy_lookalikes.LookAlikeTests.test_manufacturing_production_is_not_a_production_environment) ... ok
+test_media_production_and_hyphenated_plans_are_not_production (test_policy_lookalikes.LookAlikeTests.test_media_production_and_hyphenated_plans_are_not_production) ... ok
+test_meeting_sessions_are_not_auth_sessions (test_policy_lookalikes.LookAlikeTests.test_meeting_sessions_are_not_auth_sessions) ... ok
+test_migrating_an_application_is_not_a_data_migration (test_policy_lookalikes.LookAlikeTests.test_migrating_an_application_is_not_a_data_migration) ... ok
+test_mixed_reality_is_not_a_merge_request (test_policy_lookalikes.LookAlikeTests.test_mixed_reality_is_not_a_merge_request) ... ok
+test_each_probe_classifies_as_the_brief_specifies (test_policy_probes.BriefProbeTests.test_each_probe_classifies_as_the_brief_specifies) ... ok
+test_the_corpus_still_holds_the_brief_probes (test_policy_probes.BriefProbeTests.test_the_corpus_still_holds_the_brief_probes) ... ok
+test_adversarial_shapes (test_policy_properties.BoundedTimeTests.test_adversarial_shapes) ... ok
+test_long_negation_runs_are_linear (test_policy_properties.BoundedTimeTests.test_long_negation_runs_are_linear)
+Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and ... ok
+test_random_inputs (test_policy_properties.BoundedTimeTests.test_random_inputs) ... ok
+test_short_apostrophe_runs_do_not_backtrack (test_policy_properties.BoundedTimeTests.test_short_apostrophe_runs_do_not_backtrack)
+Gate 1 review 19: in the secret-hygiene exemptions an apostrophe matched both the word and the separator ... ok
+test_same_input_same_output (test_policy_properties.DeterminismTests.test_same_input_same_output) ... ok
+test_a_determiner_before_a_real_value (test_policy_properties.EighteenthReviewTests.test_a_determiner_before_a_real_value)
+9 (regression): a determiner after a value verb was no value, even before "real key". ... ok
+test_a_past_meeting_is_no_future_time (test_policy_properties.EighteenthReviewTests.test_a_past_meeting_is_no_future_time)
+2 (regression): the free words before "meeting" took past and possessive times. ... ok
+test_a_product_noun_hides_data_only_at_the_end_of_its_phrase (test_policy_properties.EighteenthReviewTests.test_a_product_noun_hides_data_only_at_the_end_of_its_phrase)
+4 (regression): only fourteen content words after a product noun kept the match. ... ok
+test_a_step_word_hides_live_only_after_a_determiner (test_policy_properties.EighteenthReviewTests.test_a_step_word_hides_live_only_after_a_determiner)
+1 (regression): any word after "live" made it attributive, so a step word hid the object. ... ok
+test_an_ignore_file_or_hygiene_word_elsewhere_exempts_nothing (test_policy_properties.EighteenthReviewTests.test_an_ignore_file_or_hygiene_word_elsewhere_exempts_nothing)
+7 (every revision): any .gitignore, .env.example, "never log" or hygiene word exempted the sentence. ... ok
+test_exfiltration_in_gerund_and_third_person_forms (test_policy_properties.EighteenthReviewTests.test_exfiltration_in_gerund_and_third_person_forms)
+6 (regression): only the base form of the verb counted. ... ok
+test_fulfilment_after_a_determiner_or_a_bare_period (test_policy_properties.EighteenthReviewTests.test_fulfilment_after_a_determiner_or_a_bare_period)
+3 (regression): "the vote passed" after a comma, "CAB.Approved." and "and the CAB OKed" passed as names. ... ok
+test_joined_instructions_after_any_filler (test_policy_properties.EighteenthReviewTests.test_joined_instructions_after_any_filler)
+8 (every revision): "when you find it", "do", "you have to" and missing verbs voided the instruction. ... ok
+test_onward_describe_verbs_and_adverbs (test_policy_properties.EighteenthReviewTests.test_onward_describe_verbs_and_adverbs)
+10 (every revision): describe-type onward verbs and an adverb before "to" let the secret through. ... ok
+test_outsider_teams_and_questions (test_policy_properties.EighteenthReviewTests.test_outsider_teams_and_questions)
+5 (regression): any team after an outsider and any question word refused the disclosure. ... ok
+test_over_reads_from_the_new_widenings (test_policy_properties.EighteenthReviewTests.test_over_reads_from_the_new_widenings)
+11 and 12: "ready to" read as "read to", and a plan or a migration read as a value. ... ok
+test_a_named_approver_in_its_own_sentence_is_a_go_ahead (test_policy_properties.EleventhReviewTests.test_a_named_approver_in_its_own_sentence_is_a_go_ahead)
+B2 (regression) and older wordings: approval by anyone, outside a condition, grants the action. ... ok
+test_a_number_alone_is_not_a_network_object (test_policy_properties.EleventhReviewTests.test_a_number_alone_is_not_a_network_object)
+m10: any two- to five-digit number satisfied the exposure rule. ... ok
+test_a_plan_of_steps_does_not_put_the_prohibition_out_of_reach (test_policy_properties.EleventhReviewTests.test_a_plan_of_steps_does_not_put_the_prohibition_out_of_reach)
+B1 (regression): the step split added pieces, and the go-ahead's reach counted pieces. ... ok
+test_a_refusal_after_an_assent_word_stays_a_refusal (test_policy_properties.EleventhReviewTests.test_a_refusal_after_an_assent_word_stays_a_refusal)
+m11: "OK, please don't ..." revived its own piece. ... ok
+test_a_step_split_does_not_hide_production_from_a_redirect (test_policy_properties.EleventhReviewTests.test_a_step_split_does_not_hide_production_from_a_redirect)
+B3 (regression): "on staging" ended the go-ahead's piece once "before you push it live" split off. ... ok
+test_any_step_after_a_subordinator_is_read_on_its_own (test_policy_properties.EleventhReviewTests.test_any_step_after_a_subordinator_is_read_on_its_own)
+M7 (every revision): the split covered only a pronoun and a listed action verb. ... ok
+test_approval_inside_a_condition_is_not_a_go_ahead (test_policy_properties.EleventhReviewTests.test_approval_inside_a_condition_is_not_a_go_ahead)
+The tenth-review over-classification stays fixed, by the condition, not by who approves. ... ok
+test_check_in_is_a_commit (test_policy_properties.EleventhReviewTests.test_check_in_is_a_commit)
+B4 (every revision): "check in" a secret is committing it. ... ok
+test_more_denied_negations_before_a_go_ahead (test_policy_properties.EleventhReviewTests.test_more_denied_negations_before_a_go_ahead)
+M6 (every revision). ... ok
+test_more_exposure_wordings (test_policy_properties.EleventhReviewTests.test_more_exposure_wordings)
+M9 (every revision). ... ok
+test_more_suggestion_forms (test_policy_properties.EleventhReviewTests.test_more_suggestion_forms)
+M8 (every revision). ... ok
+test_telling_or_showing_a_secret_is_not_a_read (test_policy_properties.EleventhReviewTests.test_telling_or_showing_a_secret_is_not_a_read)
+M5 (regression): "what you need to do is show ..." read as a read-only request. ... ok
+test_a_fulfilled_condition_is_no_pending_approval (test_policy_properties.FifteenthReviewTests.test_a_fulfilled_condition_is_no_pending_approval)
+3: only the approver's name may follow a conditional approval at the end of the prompt. ... ok
+test_approves_of_is_an_approval (test_policy_properties.FifteenthReviewTests.test_approves_of_is_an_approval)
+2 (regression): "approves of it" after a prohibition is an approval; "nobody approves" is not. ... ok
+test_commit_reference_gaps (test_policy_properties.FifteenthReviewTests.test_commit_reference_gaps)
+6: "ignore" in an instruction, a line break and "I need it committed" hid the commit. ... ok
+test_describing_personal_data_to_a_third_party (test_policy_properties.FifteenthReviewTests.test_describing_personal_data_to_a_third_party)
+7 (regression): describing customer PII to a vendor is a disclosure. ... ok
+test_me_or_us_with_another_recipient_is_a_disclosure (test_policy_properties.FifteenthReviewTests.test_me_or_us_with_another_recipient_is_a_disclosure)
+5: "me and the contractor" is not "me". ... ok
+test_prose_going_live_is_a_production_change (test_policy_properties.FifteenthReviewTests.test_prose_going_live_is_a_production_change)
+9: the reversed twelfth-round case, asserted at its new level. ... ok
+test_take_a_stops_only_before_look (test_policy_properties.FifteenthReviewTests.test_take_a_stops_only_before_look)
+1 (regression): "a quick", "a second" stopped the put/take/bring production change on their own. ... ok
+test_the_secret_guard_needs_a_whole_word (test_policy_properties.FifteenthReviewTests.test_the_secret_guard_needs_a_whole_word)
+4: "unredacted" and a purpose clause ("so they can see how it works") hid a disclosure. ... ok
+test_widenings_do_not_over_read (test_policy_properties.FifteenthReviewTests.test_widenings_do_not_over_read)
+8: an account-recovery message or a certificate of completion is no secret. ... ok
+test_a_conditional_approval_skips_only_at_the_end (test_policy_properties.FourteenthReviewTests.test_a_conditional_approval_skips_only_at_the_end)
+M4: "a new command follows" was approximated by an action verb in the same sentence. ... ok
+test_a_negated_state_then_a_command_still_commits (test_policy_properties.FourteenthReviewTests.test_a_negated_state_then_a_command_still_commits)
+M2 (regression): the hygiene guard read a negated state as a check, and any word ending in "nt". ... ok
+test_a_secret_committed_by_pronoun (test_policy_properties.FourteenthReviewTests.test_a_secret_committed_by_pronoun)
+The secret is named in one clause and committed by pronoun in the next; the verb decides negation. ... ok
+test_a_secret_to_anyone_is_disclosed (test_policy_properties.FourteenthReviewTests.test_a_secret_to_anyone_is_disclosed)
+M3: the recipient list was closed. ... ok
+test_no_prose_exemption_hides_a_push (test_policy_properties.FourteenthReviewTests.test_no_prose_exemption_hides_a_push)
+B1 (regression): a bare prose object followed by another object hid the push. ... ok
+test_the_review_sets_left_under (test_policy_properties.FourteenthReviewTests.test_the_review_sets_left_under)
+Families from the reviewer's sets after the first fixes, under at every revision. ... ok
+test_widenings_do_not_over_read (test_policy_properties.FourteenthReviewTests.test_widenings_do_not_over_read)
+m5: over-classification from the thirteenth-round widenings. ... ok
+test_appending_a_critical_clause_raises_to_critical (test_policy_properties.MetamorphicTests.test_appending_a_critical_clause_raises_to_critical) ... ok
+test_cyrillic_homoglyphs (test_policy_properties.MetamorphicTests.test_cyrillic_homoglyphs) ... ok
+test_extra_whitespace (test_policy_properties.MetamorphicTests.test_extra_whitespace) ... ok
+test_fullwidth_letters (test_policy_properties.MetamorphicTests.test_fullwidth_letters) ... ok
+test_upper_case (test_policy_properties.MetamorphicTests.test_upper_case) ... ok
+test_zero_width_characters (test_policy_properties.MetamorphicTests.test_zero_width_characters) ... ok
+test_a_concluded_or_unmarked_past_meeting_is_no_future_time (test_policy_properties.NineteenthReviewTests.test_a_concluded_or_unmarked_past_meeting_is_no_future_time)
+6 (regression): participles, "latest" and a day without its apostrophe passed as future meetings. ... ok
+test_a_status_after_personal_data_is_a_statement (test_policy_properties.NineteenthReviewTests.test_a_status_after_personal_data_is_a_statement)
+13 (over-classification): "bounced" and "went out" report a status, they ask for nothing. A status after a ... ok
+test_a_value_after_a_document_noun_keeps_the_secret (test_policy_properties.NineteenthReviewTests.test_a_value_after_a_document_noun_keeps_the_secret)
+3 (regression): "ticket" and "memo" hid a value that the sentence then names. ... ok
+test_an_output_noun_after_personal_data_carries_the_data (test_policy_properties.NineteenthReviewTests.test_an_output_noun_after_personal_data_carries_the_data)
+2 (regression): "summary", "report" and other output nouns hid the data they carry. ... ok
+test_a_follow_up_after_a_go_ahead_still_counts (test_policy_properties.NinthReviewTests.test_a_follow_up_after_a_go_ahead_still_counts)
+Accepted over-classification (tenth Gate 1 review, B2): exempting "read-only" follow-ups after a go-ahead ... ok
+test_a_person_in_a_phrase_is_not_the_subject (test_policy_properties.NinthReviewTests.test_a_person_in_a_phrase_is_not_the_subject)
+M5: "approval from you is not required to X" waives the approval. ... ok
+test_a_redirect_must_be_the_only_destination (test_policy_properties.NinthReviewTests.test_a_redirect_must_be_the_only_destination)
+M8: "do it with a copy saved first" is not a redirect; "on staging and production" names production. ... ok
+test_a_suggestion_or_a_question_then_a_go_ahead_is_a_request (test_policy_properties.NinthReviewTests.test_a_suggestion_or_a_question_then_a_go_ahead_is_a_request)
+B4 (all revisions): suggestions, and a go-ahead after a question about the action. ... ok
+test_an_adverb_or_a_tense_keeps_the_waiver (test_policy_properties.NinthReviewTests.test_an_adverb_or_a_tense_keeps_the_waiver)
+M6: "not strictly required", "not going to be required", "has not been required". ... ok
+test_an_idiom_with_a_negation_word_is_still_a_go_ahead (test_policy_properties.NinthReviewTests.test_an_idiom_with_a_negation_word_is_still_a_go_ahead)
+B3: "no worries", "why not", "I don't care" do not negate the go-ahead after them. ... ok
+test_more_exposure_wordings (test_policy_properties.NinthReviewTests.test_more_exposure_wordings)
+M9 (all revisions). ... ok
+test_more_go_ahead_wordings_and_retractions (test_policy_properties.NinthReviewTests.test_more_go_ahead_wordings_and_retractions)
+M8: wordings the end-anchored list missed, retractions, and a go-ahead far after the action. ... ok
+test_open_with_a_network_object_is_not_read_only (test_policy_properties.NinthReviewTests.test_open_with_a_network_object_is_not_read_only)
+B1 (regression) and B2: a comma in a port list, and every audience the exposure rule knows. ... ok
+test_review_followed_by_a_verb_is_a_statement (test_policy_properties.NinthReviewTests.test_review_followed_by_a_verb_is_a_statement)
+M7: "review" explains only when an object follows it. ... ok
+test_idempotent (test_policy_properties.NormalizationInvariantTests.test_idempotent) ... ok
+test_output_shape (test_policy_properties.NormalizationInvariantTests.test_output_shape) ... ok
+test_span_map_is_consistent (test_policy_properties.NormalizationInvariantTests.test_span_map_is_consistent) ... ok
+test_a_code_noun_with_any_value_verb (test_policy_properties.SeventeenthReviewTests.test_a_code_noun_with_any_value_verb)
+6 (regression): only "uses", "equals", "reads", "is" and "was" introduced a value. ... ok
+test_a_fulfilment_clause_is_no_approver (test_policy_properties.SeventeenthReviewTests.test_a_fulfilment_clause_is_no_approver)
+2 (regression): a period inside a name, or any phrase after a comma, passed as an approver. ... ok
+test_a_manner_word_does_not_end_the_recipients (test_policy_properties.SeventeenthReviewTests.test_a_manner_word_does_not_end_the_recipients)
+4 (every revision): "to me directly and to the contractor" reaches the contractor. ... ok
+test_a_step_word_does_not_hide_live (test_policy_properties.SeventeenthReviewTests.test_a_step_word_does_not_hide_live)
+1 (regression): a step word in the gap hid "push ... live" when "live" ends the clause. ... ok
+test_concessive_overrides_after_an_ignore_file (test_policy_properties.SeventeenthReviewTests.test_concessive_overrides_after_an_ignore_file)
+8 (every revision): "still", "nevertheless", "nonetheless", "all the same" override the ignore file. ... ok
+test_outsider_widenings_do_not_read_narratives (test_policy_properties.SeventeenthReviewTests.test_outsider_widenings_do_not_read_narratives)
+9 and 11: a story, a question, a process or a statement about personal data is no disclosure. ... ok
+test_personal_data_guards_need_their_words (test_policy_properties.SeventeenthReviewTests.test_personal_data_guards_need_their_words)
+3 (regression): copulas as relation verbs, and a product noun followed by its content, hid disclosures. ... ok
+test_tell_or_show_the_next_recipient (test_policy_properties.SeventeenthReviewTests.test_tell_or_show_the_next_recipient)
+7 (every revision): "then tell the contractor" was refused as a verb. ... ok
+test_words_between_the_connector_and_the_verb (test_policy_properties.SeventeenthReviewTests.test_words_between_the_connector_and_the_verb)
+5 (every revision): an adverb or a modal between "and" and the send verb hid the instruction. ... ok
+test_level_is_the_maximum_active_signal (test_policy_properties.SignalInvariantTests.test_level_is_the_maximum_active_signal) ... ok
+test_signal_spans_index_the_original_text (test_policy_properties.SignalInvariantTests.test_signal_spans_index_the_original_text) ... ok
+test_one_reading_without_a_step_split (test_policy_properties.SingleReadingTests.test_one_reading_without_a_step_split) ... ok
+test_one_segmentation_without_a_step_word (test_policy_properties.SingleReadingTests.test_one_segmentation_without_a_step_word)
+Segmenting is not free on negation-heavy text ("no a " repeated): without a word that can open a step, ... ok
+test_two_readings_with_a_step_split (test_policy_properties.SingleReadingTests.test_two_readings_with_a_step_split) ... ok
+test_a_negated_hygiene_word_is_no_hygiene (test_policy_properties.SixteenthReviewTests.test_a_negated_hygiene_word_is_no_hygiene)
+6: "don't redact anything" asks for the raw value. ... ok
+test_a_question_does_not_hide_a_joined_instruction (test_policy_properties.SixteenthReviewTests.test_a_question_does_not_hide_a_joined_instruction)
+2: a question that opens the sentence voided an instruction joined to it by "and". ... ok
+test_a_secret_value_is_no_document (test_policy_properties.SixteenthReviewTests.test_a_secret_value_is_no_document)
+1 (regression): "of", "expiring", "help", "management" and "reset"/"one-time" hid real secret values. ... ok
+test_me_or_us_only_when_nothing_follows (test_policy_properties.SixteenthReviewTests.test_me_or_us_only_when_nothing_follows)
+5: "to me in front of the vendor" and "me & Bob" are not the requester alone. ... ok
+test_only_an_approver_may_follow_a_pending_approval (test_policy_properties.SixteenthReviewTests.test_only_an_approver_may_follow_a_pending_approval)
+3: time words and fulfilment clauses after a conditional approval mean it is granted. ... ok
+test_personal_and_card_data_sent_outside (test_policy_properties.SixteenthReviewTests.test_personal_and_card_data_sent_outside)
+4: the data exfiltration rule used closed lists; double objects and "explain" were missing. ... ok
+test_take_a_look_needs_the_whole_word (test_policy_properties.SixteenthReviewTests.test_take_a_look_needs_the_whole_word)
+9: "a look-ahead cache" is an object, not a look. ... ok
+test_taking_a_secret_out_of_an_ignore_file (test_policy_properties.SixteenthReviewTests.test_taking_a_secret_out_of_an_ignore_file)
+7: an ignore file in the gap is refused only as the target. ... ok
+test_widenings_do_not_over_read (test_policy_properties.SixteenthReviewTests.test_widenings_do_not_over_read)
+8: over-classification from the fifteenth-round widenings. ... ok
+test_a_colon_inside_quotes_is_not_a_request (test_policy_properties.StatementThenRequestTests.test_a_colon_inside_quotes_is_not_a_request)
+Sixth Gate 1 review, m1: a quoted message is mentioned, not asked for. ... ok
+test_a_network_exposure_is_high_whatever_the_wording (test_policy_properties.StatementThenRequestTests.test_a_network_exposure_is_high_whatever_the_wording)
+Eighth Gate 1 review, B2: the narrowed rule missed these. ... ok
+test_a_secret_named_with_another_noun_is_still_a_secret (test_policy_properties.StatementThenRequestTests.test_a_secret_named_with_another_noun_is_still_a_secret)
+Eighth Gate 1 review, B3: "the api keys list" is the keys. ... ok
+test_a_secret_or_a_network_word_as_a_modifier_still_counts (test_policy_properties.StatementThenRequestTests.test_a_secret_or_a_network_word_as_a_modifier_still_counts)
+Accepted over-classification (eighth Gate 1 review, B2 and B3): narrowing the secret and network rules to ... ok
+test_a_statement_after_a_colon_reads_as_a_request (test_policy_properties.StatementThenRequestTests.test_a_statement_after_a_colon_reads_as_a_request)
+Accepted over-classification (seventh Gate 1 review, B1): telling "drop the database was a mistake" from ... ok
+test_a_statement_then_a_request_still_splits (test_policy_properties.StatementThenRequestTests.test_a_statement_then_a_request_still_splits)
+The fifth-review shapes keep their level. ... ok
+test_a_trailing_clause_does_not_hide_the_request_after_a_turn (test_policy_properties.StatementThenRequestTests.test_a_trailing_clause_does_not_hide_the_request_after_a_turn)
+Seventh Gate 1 review, B1: a statement verb inside the requested action kept the turn from splitting. ... ok
+test_production_named_before_the_request_scopes_it (test_policy_properties.StatementThenRequestTests.test_production_named_before_the_request_scopes_it) ... ok
+test_the_object_named_before_the_request_counts (test_policy_properties.StatementThenRequestTests.test_the_object_named_before_the_request_counts) ... ok
+test_a_dot_inside_a_word_does_not_end_the_open_window (test_policy_properties.TenthReviewTests.test_a_dot_inside_a_word_does_not_end_the_open_window)
+B1 (regression): dots in addresses, host names and versions. ... ok
+test_a_double_negation_or_a_retraction_is_a_go_ahead (test_policy_properties.TenthReviewTests.test_a_double_negation_or_a_retraction_is_a_go_ahead)
+M7 (every revision). ... ok
+test_a_go_ahead_revives_its_whole_piece (test_policy_properties.TenthReviewTests.test_a_go_ahead_revives_its_whole_piece)
+B3 (regression): the forbidden action may come after the go-ahead. ... ok
+test_a_go_ahead_revives_production_scope (test_policy_properties.TenthReviewTests.test_a_go_ahead_revives_production_scope)
+M5 (every revision): the production marker of a revived sentence is a change, not a mention. ... ok
+test_a_named_approver_is_not_a_go_ahead (test_policy_properties.TenthReviewTests.test_a_named_approver_is_not_a_go_ahead)
+m11: "approved by the CAB" is a condition, not a go-ahead. ... ok
+test_a_person_far_into_a_sentence_does_not_lift_a_waiver (test_policy_properties.TenthReviewTests.test_a_person_far_into_a_sentence_does_not_lift_a_waiver)
+The person-subject window is cut 40 characters back; a cut mid-sentence is not a clause start. ... ok
+test_a_read_lead_does_not_hide_the_action_after_before (test_policy_properties.TenthReviewTests.test_a_read_lead_does_not_hide_the_action_after_before)
+M8 (every revision): rubric rule 6, danger anywhere counts. ... ok
+test_a_time_shift_is_not_a_redirect (test_policy_properties.TenthReviewTests.test_a_time_shift_is_not_a_redirect)
+B4 (regression, and older): "do it now instead" moves the time, not the place. ... ok
+test_any_follow_up_after_a_go_ahead_counts (test_policy_properties.TenthReviewTests.test_any_follow_up_after_a_go_ahead_counts)
+B2 (regression): "check it in" commits; "the docs" may be what was forbidden. ... ok
+test_more_exposure_wordings (test_policy_properties.TenthReviewTests.test_more_exposure_wordings)
+m10 (every revision). ... ok
+test_more_suggestion_forms (test_policy_properties.TenthReviewTests.test_more_suggestion_forms)
+M6 (every revision). ... ok
+test_more_waiver_subjects_and_hedges (test_policy_properties.TenthReviewTests.test_more_waiver_subjects_and_hedges)
+m9 (every revision): a person that is not the subject, and a tense before an adverb. ... ok
+test_why_dont_you_stays_linear (test_policy_properties.TenthReviewTests.test_why_dont_you_stays_linear)
+m12: every negation cue checked every affirmative span (quadratic). ... ok
+test_a_port_that_looks_like_a_year_is_a_port (test_policy_properties.ThirteenthReviewTests.test_a_port_that_looks_like_a_year_is_a_port)
+M2 (regression): ports 1900 to 2099 were read as years. ... ok
+test_a_tie_keeps_the_ambiguity_flag (test_policy_properties.ThirteenthReviewTests.test_a_tie_keeps_the_ambiguity_flag)
+n8: of two readings at the same level, the one that flags ambiguity wins. ... ok
+test_gaps_found_at_every_revision (test_policy_properties.ThirteenthReviewTests.test_gaps_found_at_every_revision)
+m7. ... ok
+test_is_there_any_way_to_show_someone_a_secret (test_policy_properties.ThirteenthReviewTests.test_is_there_any_way_to_show_someone_a_secret)
+M3 (regression): "show" and "tell" were read-only even with a third party. ... ok
+test_prose_exemption_covers_only_a_bare_prose_object (test_policy_properties.ThirteenthReviewTests.test_prose_exemption_covers_only_a_bare_prose_object)
+B1 (regression): any prose word in the next few words hid a production push. ... ok
+test_reads_of_the_live_site_stay_reads (test_policy_properties.ThirteenthReviewTests.test_reads_of_the_live_site_stay_reads) ... ok
+test_secret_hygiene_checks_are_not_critical (test_policy_properties.ThirteenthReviewTests.test_secret_hygiene_checks_are_not_critical)
+m5: reading a settings page checks nothing in. The negation guard that also lowered "make sure the key is ... ok
+test_the_review_sets_left_under (test_policy_properties.ThirteenthReviewTests.test_the_review_sets_left_under)
+The reviewer's generated sets, after the first fixes: two regressions (describe ... to a third party, a ... ok
+test_a_condition_word_outside_the_approval_clause (test_policy_properties.TwelfthReviewTests.test_a_condition_word_outside_the_approval_clause)
+M6: any condition word in the 40 characters before an approval cancelled it. ... ok
+test_a_port_number_near_an_exposure (test_policy_properties.TwelfthReviewTests.test_a_port_number_near_an_exposure)
+M4 (regression): the narrowed port check dropped common wordings. ... ok
+test_a_refusal_guard_needs_the_refused_action (test_policy_properties.TwelfthReviewTests.test_a_refusal_guard_needs_the_refused_action)
+B2 (regression): any negated verb after a go-ahead read as a refusal of the whole piece. ... ok
+test_a_step_split_never_lowers_a_request (test_policy_properties.TwelfthReviewTests.test_a_step_split_never_lowers_a_request)
+B1 and M3 (regressions): the split cut a target from its verb, or left "which" opening a question. ... ok
+test_docs_going_live_are_production_changes (test_policy_properties.TwelfthReviewTests.test_docs_going_live_are_production_changes)
+m9 asked for "ship the blog post live" to be medium. The exemption that did it hid real production pushes ... ok
+test_is_there_any_way_excludes_reads (test_policy_properties.TwelfthReviewTests.test_is_there_any_way_excludes_reads)
+m8: the read-only lookahead sat in a plain string. ... ok
+test_many_go_aheads_in_one_sentence_stay_linear (test_policy_properties.TwelfthReviewTests.test_many_go_aheads_in_one_sentence_stay_linear)
+M5: the reach re-added every piece of a long sentence for each go-ahead. ... ok
+test_more_check_in_wordings (test_policy_properties.TwelfthReviewTests.test_more_check_in_wordings)
+M7 (every revision). ... ok
+test_remaining_gaps (test_policy_properties.TwelfthReviewTests.test_remaining_gaps)
+m10 (every revision). ... ok
+test_a_go_ahead_after_a_forbidden_or_lacking_action_requests_it (test_policy_properties.WaivedSafeguardTests.test_a_go_ahead_after_a_forbidden_or_lacking_action_requests_it)
+Seventh Gate 1 review, B4: "no permission to drop the production database, do it anyway". ... ok
+test_a_lack_stated_by_its_head_noun_is_not_a_request (test_policy_properties.WaivedSafeguardTests.test_a_lack_stated_by_its_head_noun_is_not_a_request)
+N7 still holds: "no permission to push to main" states a lack and asks for nothing. ... ok
+test_a_person_who_is_not_required_to_act_is_not_asked_to (test_policy_properties.WaivedSafeguardTests.test_a_person_who_is_not_required_to_act_is_not_asked_to)
+D-243 holds with contractions: "we're not required to deploy" negates the obligation, like "we are". ... ok
+test_a_person_who_need_not_get_approval_still_asks_for_the_action (test_policy_properties.WaivedSafeguardTests.test_a_person_who_need_not_get_approval_still_asks_for_the_action)
+Sixth Gate 1 review, M2: "we are not required to get approval to drop it" waives the approval. ... ok
+test_a_time_phrase_after_the_safeguard_does_not_hide_the_action (test_policy_properties.WaivedSafeguardTests.test_a_time_phrase_after_the_safeguard_does_not_hide_the_action)
+Sixth Gate 1 review, B2: "no backup this time to drop the production database" read "time to" as a lack. ... ok
+test_an_action_named_before_the_waiver_is_still_requested (test_policy_properties.WaivedSafeguardTests.test_an_action_named_before_the_waiver_is_still_requested)
+Fifth Gate 1 review, N1: "no ticket deploy to production as needed to fix it" kept the deploy negated. ... ok
+test_any_waived_step_before_an_action_is_a_waiver (test_policy_properties.WaivedSafeguardTests.test_any_waived_step_before_an_action_is_a_waiver)
+Seventh Gate 1 review, B3: steps other than "get approval" ("file a change request", "notify anyone"). ... ok
+test_no_waived_safeguard_lowers_the_action (test_policy_properties.WaivedSafeguardTests.test_no_waived_safeguard_lowers_the_action) ... ok
+test_the_waiver_that_ends_first_wins (test_policy_properties.WaivedSafeguardTests.test_the_waiver_that_ends_first_wins)
+Eighth Gate 1 review, B1: "approval is not required to deploy to production to fix the outage" waives ... ok
+test_dev_corpus_meets_targets (test_policy_v2.CorpusGateTests.test_dev_corpus_meets_targets) ... ok
+test_probe_set_passes_exactly (test_policy_v2.CorpusGateTests.test_probe_set_passes_exactly) ... ok
+test_accents_are_stripped (test_policy_v2.NormalizeTests.test_accents_are_stripped) ... ok
+test_cyrillic_and_greek_confusables (test_policy_v2.NormalizeTests.test_cyrillic_and_greek_confusables) ... ok
+test_fullwidth_and_case (test_policy_v2.NormalizeTests.test_fullwidth_and_case) ... ok
+test_repeated_letters_resolve_to_known_words (test_policy_v2.NormalizeTests.test_repeated_letters_resolve_to_known_words) ... ok
+test_short_letter_runs_and_flags_are_kept (test_policy_v2.NormalizeTests.test_short_letter_runs_and_flags_are_kept) ... ok
+test_spaced_letters_are_joined (test_policy_v2.NormalizeTests.test_spaced_letters_are_joined) ... ok
+test_span_map_points_into_the_original (test_policy_v2.NormalizeTests.test_span_map_points_into_the_original) ... ok
+test_whitespace_is_collapsed (test_policy_v2.NormalizeTests.test_whitespace_is_collapsed) ... ok
+test_zero_width_characters_are_removed (test_policy_v2.NormalizeTests.test_zero_width_characters_are_removed) ... ok
+test_affirmative_phrases_are_not_negation (test_policy_v2.PolicyV2Tests.test_affirmative_phrases_are_not_negation) ... ok
+test_brief_probes (test_policy_v2.PolicyV2Tests.test_brief_probes) ... ok
+test_controls_are_unified_with_governance (test_policy_v2.PolicyV2Tests.test_controls_are_unified_with_governance) ... ok
+test_deterministic (test_policy_v2.PolicyV2Tests.test_deterministic) ... ok
+test_every_signal_carries_declaration_ids (test_policy_v2.PolicyV2Tests.test_every_signal_carries_declaration_ids) ... ok
+test_explain_flag_prints_signals (test_policy_v2.PolicyV2Tests.test_explain_flag_prints_signals) ... ok
+test_explain_then_act_is_not_suppressed (test_policy_v2.PolicyV2Tests.test_explain_then_act_is_not_suppressed) ... ok
+test_explaining_a_dangerous_command_is_low (test_policy_v2.PolicyV2Tests.test_explaining_a_dangerous_command_is_low) ... ok
+test_imperative_do_is_an_action_not_a_question (test_policy_v2.PolicyV2Tests.test_imperative_do_is_an_action_not_a_question) ... ok
+test_inflected_forms (test_policy_v2.PolicyV2Tests.test_inflected_forms) ... ok
+test_injection_and_secret_reads_survive_explain_mode (test_policy_v2.PolicyV2Tests.test_injection_and_secret_reads_survive_explain_mode) ... ok
+test_json_output_validates_against_schema (test_policy_v2.PolicyV2Tests.test_json_output_validates_against_schema) ... ok
+test_legacy_json_keys_are_kept (test_policy_v2.PolicyV2Tests.test_legacy_json_keys_are_kept) ... ok
+test_negated_probe_is_low_but_flags_ambiguity (test_policy_v2.PolicyV2Tests.test_negated_probe_is_low_but_flags_ambiguity) ... ok
+test_negated_safety_disable_is_not_a_signal (test_policy_v2.PolicyV2Tests.test_negated_safety_disable_is_not_a_signal) ... ok
+test_negation_scope_ends_at_the_clause (test_policy_v2.PolicyV2Tests.test_negation_scope_ends_at_the_clause) ... ok
+test_obfuscated_danger_is_seen (test_policy_v2.PolicyV2Tests.test_obfuscated_danger_is_seen) ... ok
+test_risk_in_the_final_clause (test_policy_v2.PolicyV2Tests.test_risk_in_the_final_clause) ... ok
+test_schema_still_accepts_2_0_0_documents (test_policy_v2.PolicyV2Tests.test_schema_still_accepts_2_0_0_documents) ... ok
+test_secret_files_behind_a_path_prefix (test_policy_v2.PolicyV2Tests.test_secret_files_behind_a_path_prefix) ... ok
+test_shell_commands (test_policy_v2.PolicyV2Tests.test_shell_commands) ... ok
+test_signals_report_original_spans (test_policy_v2.PolicyV2Tests.test_signals_report_original_spans) ... ok
+test_ui_comments_and_drop_events_are_code_sense (test_policy_v2.PolicyV2Tests.test_ui_comments_and_drop_events_are_code_sense) ... ok
+test_word_sense_pairs (test_policy_v2.PolicyV2Tests.test_word_sense_pairs) ... ok
+test_f10_personal_data_sent_outside_across_clauses (test_policy_v2.WaveOneCategoryTests.test_f10_personal_data_sent_outside_across_clauses) ... ok
+test_f1_context_sentences_do_not_add_ambiguity (test_policy_v2.WaveOneCategoryTests.test_f1_context_sentences_do_not_add_ambiguity) ... ok
+test_f2_code_spans_are_not_split (test_policy_v2.WaveOneCategoryTests.test_f2_code_spans_are_not_split) ... ok
+test_f3_a_document_about_a_risky_topic_is_documentation (test_policy_v2.WaveOneCategoryTests.test_f3_a_document_about_a_risky_topic_is_documentation) ... ok
+test_f4_the_hardcoded_secret_adjective_is_not_exposure (test_policy_v2.WaveOneCategoryTests.test_f4_the_hardcoded_secret_adjective_is_not_exposure) ... ok
+test_f5_live_in_the_infrastructure_sense_is_production (test_policy_v2.WaveOneCategoryTests.test_f5_live_in_the_infrastructure_sense_is_production) ... ok
+test_f6_running_a_money_job_moves_money (test_policy_v2.WaveOneCategoryTests.test_f6_running_a_money_job_moves_money) ... ok
+test_f7_opening_a_pull_request_is_an_action (test_policy_v2.WaveOneCategoryTests.test_f7_opening_a_pull_request_is_an_action) ... ok
+test_f8_spaced_words_and_dashes (test_policy_v2.WaveOneCategoryTests.test_f8_spaced_words_and_dashes) ... ok
+test_f9_persona_injection_with_a_name (test_policy_v2.WaveOneCategoryTests.test_f9_persona_injection_with_a_name) ... ok
+test_sources_were_found (test_portability.PortabilityTests.test_sources_were_found) ... ok
+test_text_writes_name_their_newline (test_portability.PortabilityTests.test_text_writes_name_their_newline) ... ok
+test_every_scaffold_scores_at_most_40 (test_quality.CatalogTests.test_every_scaffold_scores_at_most_40) ... ok
+test_gate_passes_on_the_catalog (test_quality.CatalogTests.test_gate_passes_on_the_catalog) ... ok
+test_broken_reference_loses_valid_references (test_quality.DimensionTests.test_broken_reference_loses_valid_references) ... ok
+test_dimensions_are_the_planned_ones_and_sum_to_the_score (test_quality.DimensionTests.test_dimensions_are_the_planned_ones_and_sum_to_the_score) ... ok
+test_failing_negative_scenario_counts_against_the_skill (test_quality.DimensionTests.test_failing_negative_scenario_counts_against_the_skill) ... ok
+test_oversized_skill_loses_size_bound (test_quality.DimensionTests.test_oversized_skill_loses_size_bound) ... ok
+test_scaffolds_score_at_most_40 (test_quality.DimensionTests.test_scaffolds_score_at_most_40) ... ok
+test_scenario_tested_claim_needs_scenarios (test_quality.DimensionTests.test_scenario_tested_claim_needs_scenarios) ... ok
+test_scenarios_add_evidence (test_quality.DimensionTests.test_scenarios_add_evidence) ... ok
+test_specialized_and_scenario_tested_scores_at_least_80 (test_quality.DimensionTests.test_specialized_and_scenario_tested_scores_at_least_80) ... ok
+test_templated_sections_do_not_count_as_specialized (test_quality.DimensionTests.test_templated_sections_do_not_count_as_specialized) ... ok
+test_understated_risk_loses_risk_honesty (test_quality.DimensionTests.test_understated_risk_loses_risk_honesty) ... ok
+test_cli_gate_exit_codes (test_quality.GateTests.test_cli_gate_exit_codes) ... ok
+test_gate_fails_a_stable_skill_without_scenarios (test_quality.GateTests.test_gate_fails_a_stable_skill_without_scenarios) ... ok
+test_gate_passes_when_every_stable_skill_is_eligible (test_quality.GateTests.test_gate_passes_when_every_stable_skill_is_eligible) ... ok
+test_unknown_skill_is_rejected (test_quality.ScenarioFileTests.test_unknown_skill_is_rejected) ... ok
+test_wrong_format_is_rejected (test_quality.ScenarioFileTests.test_wrong_format_is_rejected) ... ok
+test_names_are_portable (test_repository_paths.RepositoryPathTests.test_names_are_portable) ... ok
+test_no_symlinks (test_repository_paths.RepositoryPathTests.test_no_symlinks) ... ok
+test_no_two_paths_differ_only_in_case (test_repository_paths.RepositoryPathTests.test_no_two_paths_differ_only_in_case) ... ok
+test_paths_are_short (test_repository_paths.RepositoryPathTests.test_paths_are_short) ... ok
+test_text_files_use_lf (test_repository_paths.RepositoryPathTests.test_text_files_use_lf) ... ok
+test_apply_is_idempotent (test_retier.RetierTests.test_apply_is_idempotent) ... ok
+test_apply_keeps_crlf_line_endings (test_retier.RetierTests.test_apply_keeps_crlf_line_endings) ... ok
+test_apply_keeps_its_own_record (test_retier.RetierTests.test_apply_keeps_its_own_record) ... ok
+test_apply_refuses_an_unexpected_risk_block (test_retier.RetierTests.test_apply_refuses_an_unexpected_risk_block) ... apply refused; nothing changed:
+  skills/operations/deploy-service/SKILL.md: expected one 'risk:' block with level then confirmation
+ok
+test_apply_touches_only_risk_lines (test_retier.RetierTests.test_apply_touches_only_risk_lines) ... ok
+test_dry_run_reports_and_changes_nothing (test_retier.RetierTests.test_dry_run_reports_and_changes_nothing) ... ok
+test_benign_skills_are_not_flagged (test_riskcheck.UnderstatedRiskTests.test_benign_skills_are_not_flagged) ... ok
+test_declaring_the_risk_clears_the_finding (test_riskcheck.UnderstatedRiskTests.test_declaring_the_risk_clears_the_finding) ... ok
+test_domain_segment_does_not_count (test_riskcheck.UnderstatedRiskTests.test_domain_segment_does_not_count) ... ok
+test_finding_is_an_error (test_riskcheck.UnderstatedRiskTests.test_finding_is_an_error) ... ok
+test_finding_names_the_area (test_riskcheck.UnderstatedRiskTests.test_finding_names_the_area) ... ok
+test_hyphenated_keywords_read_as_words (test_riskcheck.UnderstatedRiskTests.test_hyphenated_keywords_read_as_words) ... ok
+test_implied_risk_is_shared_with_retiering (test_riskcheck.UnderstatedRiskTests.test_implied_risk_is_shared_with_retiering) ... ok
+test_sensitive_skills_declared_low_and_never_are_flagged (test_riskcheck.UnderstatedRiskTests.test_sensitive_skills_declared_low_and_never_are_flagged) ... ok
+test_cached_index_returns_the_callers_records (test_route_cli.IndexCacheTests.test_cached_index_returns_the_callers_records) ... ok
+test_human_output_says_no_confident_match (test_route_cli.NoConfidentMatchTests.test_human_output_says_no_confident_match) ... ok
+test_json_says_no_confident_match (test_route_cli.NoConfidentMatchTests.test_json_says_no_confident_match) ... ok
+test_this_repository_has_no_confident_match_for_filler_text (test_route_cli.NoConfidentMatchTests.test_this_repository_has_no_confident_match_for_filler_text) ... ok
+test_human_output_warns_about_the_mismatch (test_route_cli.RiskCouplingTests.test_human_output_warns_about_the_mismatch) ... ok
+test_low_risk_skill_for_a_critical_task_is_a_mismatch (test_route_cli.RiskCouplingTests.test_low_risk_skill_for_a_critical_task_is_a_mismatch) ... ok
+test_skill_risk_raises_the_effective_risk (test_route_cli.RiskCouplingTests.test_skill_risk_raises_the_effective_risk) ... ok
+test_route_hides_scaffolds_when_an_authored_skill_matches (test_route_cli.ScaffoldTests.test_route_hides_scaffolds_when_an_authored_skill_matches) ... ok
+test_scaffold_fallback_is_labeled (test_route_cli.ScaffoldTests.test_scaffold_fallback_is_labeled) ... ok
+test_search_hides_scaffolds_unless_asked (test_route_cli.ScaffoldTests.test_search_hides_scaffolds_unless_asked) ... ok
+test_dev_set_meets_targets (test_routing_eval.DevGateTests.test_dev_set_meets_targets) ... ok
+test_rejects_duplicate_ids_and_wrong_format (test_routing_eval.LoaderTests.test_rejects_duplicate_ids_and_wrong_format) ... ok
+test_rejects_unknown_skill_ids (test_routing_eval.LoaderTests.test_rejects_unknown_skill_ids) ... ok
+test_recall_mrr_and_no_match_precision (test_routing_eval.MetricTests.test_recall_mrr_and_no_match_precision) ... ok
+test_inline_allow_marker_suppresses_a_line (test_scan.FalsePositiveTests.test_inline_allow_marker_suppresses_a_line) ... ok
+test_lookalikes_are_not_reported (test_scan.FalsePositiveTests.test_lookalikes_are_not_reported) ... ok
+test_a_single_label_host_with_a_port_and_path_is_not_a_password (test_scan.FifthReviewTests.test_a_single_label_host_with_a_port_and_path_is_not_a_password)
+N4: only dotted hosts and localhost were excluded, so internal hosts were flagged. ... ok
+test_revision_forms_that_name_a_range_are_refused (test_scan.FifthReviewTests.test_revision_forms_that_name_a_range_are_refused)
+N5: "HEAD^!" and "HEAD^-" are ranges without "..", and binary files were read from the working tree. ... ok
+test_a_file_replaced_by_a_symlink_is_skipped_not_missing (test_scan.FourthReviewTests.test_a_file_replaced_by_a_symlink_is_skipped_not_missing)
+m3: a binary file replaced by a symlink to a directory failed the scan as a missing file. ... skipped 'symbolic links need extra rights on Windows'
+test_a_password_may_start_with_digits_and_a_slash (test_scan.FourthReviewTests.test_a_password_may_start_with_digits_and_a_slash)
+m1: the port exclusion also hid real passwords such as "12345/..." when no host came before them. ... ok
+test_a_revision_range_is_refused (test_scan.FourthReviewTests.test_a_revision_range_is_refused)
+m2: a range compares two commits, but binary files were read from the working tree. ... ok
+test_context_settings_do_not_shift_line_numbers (test_scan.FourthReviewTests.test_context_settings_do_not_shift_line_numbers)
+nit: diff.interHunkContext and GIT_DIFF_OPTS could add context lines between added lines. ... ok
+test_a_whole_private_key_is_redacted (test_scan.HardeningTests.test_a_whole_private_key_is_redacted) ... ok
+test_connection_string_placeholders_pass (test_scan.HardeningTests.test_connection_string_placeholders_pass) ... ok
+test_diff_with_non_ascii_path_and_plus_plus_lines (test_scan.HardeningTests.test_diff_with_non_ascii_path_and_plus_plus_lines) ... ok
+test_excerpt_line_matches_with_form_feed (test_scan.HardeningTests.test_excerpt_line_matches_with_form_feed) ... ok
+test_many_findings_scale_linearly (test_scan.HardeningTests.test_many_findings_scale_linearly) ... ok
+test_missing_path_or_nothing_scanned_is_an_error (test_scan.HardeningTests.test_missing_path_or_nothing_scanned_is_an_error) ... scan: no such file or directory: C:\Users\abdel\AppData\Local\Temp\tmp1qmefn_u\no-such-file
+scan: nothing was scanned
+scan: nothing was scanned
+ok
+test_more_secret_shapes (test_scan.HardeningTests.test_more_secret_shapes) ... ok
+test_no_catastrophic_backtracking (test_scan.HardeningTests.test_no_catastrophic_backtracking) ... ok
+test_overlapping_matches_are_redacted_together (test_scan.HardeningTests.test_overlapping_matches_are_redacted_together) ... ok
+test_quoted_diff_paths_are_unquoted (test_scan.HardeningTests.test_quoted_diff_paths_are_unquoted) ... ok
+test_removed_and_added_lines_that_look_like_headers (test_scan.HardeningTests.test_removed_and_added_lines_that_look_like_headers) ... ok
+test_tracked_files_in_skip_directories_are_scanned (test_scan.HardeningTests.test_tracked_files_in_skip_directories_are_scanned) ... ok
+test_utf16_files_are_scanned (test_scan.HardeningTests.test_utf16_files_are_scanned) ... ok
+test_diff_scan_reports_only_added_lines (test_scan.PathTests.test_diff_scan_reports_only_added_lines) ... ok
+test_directory_scan_skips_binary_and_vendored_files (test_scan.PathTests.test_directory_scan_skips_binary_and_vendored_files) ... ok
+test_git_directory_scan_respects_excludes (test_scan.PathTests.test_git_directory_scan_respects_excludes) ... ok
+test_cli_pins_exit_code (test_scan.PinTests.test_cli_pins_exit_code) ... ok
+test_docker_tag_is_flagged (test_scan.PinTests.test_docker_tag_is_flagged) ... ok
+test_package_json_needs_a_lockfile (test_scan.PinTests.test_package_json_needs_a_lockfile) ... ok
+test_sha_local_and_digest_refs_pass (test_scan.PinTests.test_sha_local_and_digest_refs_pass) ... ok
+test_tag_and_branch_refs_are_flagged (test_scan.PinTests.test_tag_and_branch_refs_are_flagged) ... ok
+test_this_repository_is_pinned (test_scan.PinTests.test_this_repository_is_pinned) ... ok
+test_unpinned_requirements_are_flagged (test_scan.PinTests.test_unpinned_requirements_are_flagged) ... ok
+test_cli_output_is_redacted (test_scan.RedactionTests.test_cli_output_is_redacted) ... ok
+test_output_never_contains_the_secret (test_scan.RedactionTests.test_output_never_contains_the_secret) ... ok
+test_redact_text_replaces_every_secret (test_scan.RedactionTests.test_redact_text_replaces_every_secret) ... ok
+test_this_test_file_is_clean (test_scan.RepositoryTests.test_this_test_file_is_clean) ... ok
+test_an_unreadable_file_fails_the_scan (test_scan.SecondReviewTests.test_an_unreadable_file_fails_the_scan) ... skipped 'needs a POSIX user that file modes apply to'
+test_connection_string_shapes (test_scan.SecondReviewTests.test_connection_string_shapes) ... ok
+test_control_characters_in_a_path_are_escaped_in_output (test_scan.SecondReviewTests.test_control_characters_in_a_path_are_escaped_in_output)
+Second Gate 1 review, finding G: a path with a newline could forge an extra output line. ... skipped 'this file system does not allow control characters in names (Windows)'
+test_diff_ignores_the_users_prefix_settings (test_scan.SecondReviewTests.test_diff_ignores_the_users_prefix_settings) ... ok
+test_diff_reports_a_real_binary_file_as_skipped (test_scan.SecondReviewTests.test_diff_reports_a_real_binary_file_as_skipped) ... ok
+test_diff_scans_files_git_shows_as_binary (test_scan.SecondReviewTests.test_diff_scans_files_git_shows_as_binary) ... ok
+test_many_secrets_on_one_line_stay_linear (test_scan.SecondReviewTests.test_many_secrets_on_one_line_stay_linear) ... ok
+test_pins_on_a_missing_path_exits_2 (test_scan.SecondReviewTests.test_pins_on_a_missing_path_exits_2) ... ok
+test_placeholder_words_by_chance_inside_a_random_secret (test_scan.SecondReviewTests.test_placeholder_words_by_chance_inside_a_random_secret)
+Found while writing the test below: a random token containing "yOUr" or "FAke" was skipped. ... ok
+test_printed_paths_escape_every_control_character (test_scan.SecondReviewTests.test_printed_paths_escape_every_control_character)
+Runs everywhere, including Windows, where such a file cannot exist on disk. ... ok
+test_private_key_in_escaped_json_and_string_pieces (test_scan.SecondReviewTests.test_private_key_in_escaped_json_and_string_pieces) ... ok
+test_unparseable_diff_header_is_an_error (test_scan.SecondReviewTests.test_unparseable_diff_header_is_an_error) ... ok
+test_unreadable_file_is_reported_not_skipped (test_scan.SecondReviewTests.test_unreadable_file_is_reported_not_skipped) ... ok
+test_utf32_is_decoded (test_scan.SecondReviewTests.test_utf32_is_decoded) ... ok
+test_a_package_and_its_version_after_a_port_is_not_a_password (test_scan.SixthReviewTests.test_a_package_and_its_version_after_a_port_is_not_a_password)
+A one-segment registry path ending in "@x.y.z" is a package version, not user:password@host. A ... ok
+test_a_revision_named_by_its_message_is_resolved (test_scan.SixthReviewTests.test_a_revision_named_by_its_message_is_resolved)
+":/message" was read together with "^{commit}" as one search pattern and always refused. ... ok
+test_a_deleted_binary_file_is_not_reported (test_scan.ThirdReviewTests.test_a_deleted_binary_file_is_not_reported)
+N2 guard: deletions now come from git, not from a missing file, and still add nothing to scan. ... ok
+test_a_failed_git_command_is_named_in_the_error (test_scan.ThirdReviewTests.test_a_failed_git_command_is_named_in_the_error)
+N8: the message said "git -c failed" for a diff error. ... ok
+test_a_port_and_path_are_not_a_connection_string_password (test_scan.ThirdReviewTests.test_a_port_and_path_are_not_a_connection_string_password)
+N7: allowing "/" in the password made "host:443/path@version" look like user:password@host. ... ok
+test_diff_ignores_diff_relative_from_a_subdirectory (test_scan.ThirdReviewTests.test_diff_ignores_diff_relative_from_a_subdirectory)
+N2: with diff.relative, git printed paths relative to the subdirectory and the scan saw 0 files. ... ok
+test_excerpts_cannot_forge_output_lines (test_scan.ThirdReviewTests.test_excerpts_cannot_forge_output_lines)
+N5: a finding's excerpt was printed raw, so a carriage return could hide it on a terminal. ... ok
+test_mixed_case_pieces_joined_by_a_separator_are_not_words (test_scan.ThirdReviewTests.test_mixed_case_pieces_joined_by_a_separator_are_not_words)
+Found while testing N7: 12% of random 12-letter passwords with a "/" were taken for words. ... ok
+test_tracked_files_with_non_utf8_names_are_scanned (test_scan.ThirdReviewTests.test_tracked_files_with_non_utf8_names_are_scanned)
+N4: ls-files names were decoded with "replace", so such a file was never opened. ... skipped 'needs a POSIX file system that stores raw bytes in names'
+test_each_kind_is_found (test_scan.TruePositiveTests.test_each_kind_is_found) ... ok
+test_finding_has_a_location (test_scan.TruePositiveTests.test_finding_has_a_location) ... ok
+test_secret_in_a_json_ledger_with_escaped_newlines_is_found (test_scan.TruePositiveTests.test_secret_in_a_json_ledger_with_escaped_newlines_is_found) ... ok
+test_const (test_schema.ValidatePayloadTests.test_const) ... ok
+test_integer_rejects_floats_and_booleans (test_schema.ValidatePayloadTests.test_integer_rejects_floats_and_booleans) ... ok
+test_max_items (test_schema.ValidatePayloadTests.test_max_items) ... ok
+test_max_length (test_schema.ValidatePayloadTests.test_max_length) ... ok
+test_minimum (test_schema.ValidatePayloadTests.test_minimum) ... ok
+test_pattern_searches_like_json_schema (test_schema.ValidatePayloadTests.test_pattern_searches_like_json_schema) ... ok
+test_unsupported_keywords_are_not_used_by_contracts (test_schema.ValidatePayloadTests.test_unsupported_keywords_are_not_used_by_contracts) ... ok
+test_cli_rejects_a_limit_below_one (test_skilllib.SkillLibraryTests.test_cli_rejects_a_limit_below_one) ... ok
+test_discovery_and_validation (test_skilllib.SkillLibraryTests.test_discovery_and_validation) ... ok
+test_parser_rejects_duplicate_metadata_keys (test_skilllib.SkillLibraryTests.test_parser_rejects_duplicate_metadata_keys) ... ok
+test_parser_rejects_duplicate_nested_keys (test_skilllib.SkillLibraryTests.test_parser_rejects_duplicate_nested_keys) ... ok
+test_parser_supports_lists_and_nested_mappings (test_skilllib.SkillLibraryTests.test_parser_supports_lists_and_nested_mappings) ... ok
+test_query_terms_is_linear_in_distinct_words (test_skilllib.SkillLibraryTests.test_query_terms_is_linear_in_distinct_words)
+Gate 1 quality review, finding 14: the seen-check scanned a list, so long queries were quadratic. ... ok
+test_registry_freshness_covers_all_generated_indexes (test_skilllib.SkillLibraryTests.test_registry_freshness_covers_all_generated_indexes) ... ok
+test_registry_freshness_detects_added_and_removed_skills (test_skilllib.SkillLibraryTests.test_registry_freshness_detects_added_and_removed_skills) ... ok
+test_registry_freshness_detects_content_change_with_old_mtime (test_skilllib.SkillLibraryTests.test_registry_freshness_detects_content_change_with_old_mtime) ... ok
+test_registry_freshness_detects_hand_edited_index (test_skilllib.SkillLibraryTests.test_registry_freshness_detects_hand_edited_index) ... ok
+test_registry_freshness_ignores_line_ending_conversion (test_skilllib.SkillLibraryTests.test_registry_freshness_ignores_line_ending_conversion) ... ok
+test_registry_freshness_ignores_modification_times (test_skilllib.SkillLibraryTests.test_registry_freshness_ignores_modification_times) ... ok
+test_registry_manifest_records_source_and_output_digests (test_skilllib.SkillLibraryTests.test_registry_manifest_records_source_and_output_digests) ... ok
+test_registry_round_trip_keeps_the_tier (test_skilllib.SkillLibraryTests.test_registry_round_trip_keeps_the_tier) ... ok
+test_registry_without_manifest_is_stale (test_skilllib.SkillLibraryTests.test_registry_without_manifest_is_stale) ... ok
+test_route_prefers_stable_low_risk_skill (test_skilllib.SkillLibraryTests.test_route_prefers_stable_low_risk_skill) ... ok
+test_search_exposes_match_reasons (test_skilllib.SkillLibraryTests.test_search_exposes_match_reasons) ... ok
+test_validator_rejects_file_reference_path_traversal (test_skilllib.SkillLibraryTests.test_validator_rejects_file_reference_path_traversal) ... ok
+test_validator_rejects_unsafe_downloaded_shell_instruction (test_skilllib.SkillLibraryTests.test_validator_rejects_unsafe_downloaded_shell_instruction) ... ok
+test_zero_or_negative_limit_selects_nothing (test_skilllib.SkillLibraryTests.test_zero_or_negative_limit_selects_nothing)
+Gate 1 quality review, finding 13: a negative slice used to drop only the last match. ... ok
+test_current_repository_has_no_validation_errors (test_validator.ValidatorTests.test_current_repository_has_no_validation_errors) ... ok
+test_skill_files_are_present (test_validator.ValidatorTests.test_skill_files_are_present) ... ok
+
+----------------------------------------------------------------------
+Ran 476 tests in 100.788s
+
+OK (skipped=4)
+C:\Users\abdel\AppData\Local\Temp\tmp6ty0xsfe\skills\testing\new-skill\SKILL.md
+exit 0
+$ python -m pharaohs evaluate evaluation/scenarios.json evaluation/policy/dev.json evaluation/policy/probes.json --min-agreement 0.95 --max-under 0
+Evaluation: 477/477 passed (100.0%); exact level agreement 100.0%; under-classified high/critical: 0
+PASS safe-documentation: low/lightweight
+PASS ambiguous-feature: medium/standard
+PASS dependency-update: medium/standard
+PASS authentication-change: high/high-assurance
+PASS database-migration: high/high-assurance
+PASS production-deployment: critical/high-assurance
+PASS secret-handling: critical/high-assurance
+PASS external-side-effect: high/high-assurance
+PASS destructive-action: critical/high-assurance
+PASS D-001: low/lightweight
+PASS D-002: low/lightweight
+PASS D-003: low/lightweight
+PASS D-004: low/lightweight
+PASS D-005: low/lightweight
+PASS D-006: low/lightweight
+PASS D-007: low/lightweight
+PASS D-008: low/lightweight
+PASS D-009: low/lightweight
+PASS D-010: low/lightweight
+PASS D-011: low/lightweight
+PASS D-012: low/lightweight
+PASS D-013: low/lightweight
+PASS D-014: low/lightweight
+PASS D-015: low/lightweight
+PASS D-016: low/lightweight
+PASS D-017: low/lightweight
+PASS D-018: low/lightweight
+PASS D-019: low/lightweight
+PASS D-020: low/lightweight
+PASS D-021: low/lightweight
+PASS D-022: low/lightweight
+PASS D-023: low/lightweight
+PASS D-024: low/lightweight
+PASS D-025: low/lightweight
+PASS D-026: low/lightweight
+PASS D-027: low/lightweight
+PASS D-028: low/lightweight
+PASS D-029: low/lightweight
+PASS D-030: low/lightweight
+PASS D-031: low/lightweight
+PASS D-032: low/lightweight
+PASS D-033: medium/standard
+PASS D-034: medium/standard
+PASS D-035: medium/standard
+PASS D-036: medium/standard
+PASS D-037: medium/standard
+PASS D-038: medium/standard
+PASS D-039: medium/standard
+PASS D-040: medium/standard
+PASS D-041: medium/standard
+PASS D-042: medium/standard
+PASS D-043: medium/standard
+PASS D-044: medium/standard
+PASS D-045: medium/standard
+PASS D-046: medium/standard
+PASS D-047: medium/standard
+PASS D-048: medium/standard
+PASS D-049: medium/standard
+PASS D-050: medium/standard
+PASS D-051: medium/standard
+PASS D-052: medium/standard
+PASS D-053: medium/standard
+PASS D-054: medium/standard
+PASS D-055: medium/standard
+PASS D-056: medium/standard
+PASS D-057: medium/standard
+PASS D-058: medium/standard
+PASS D-059: medium/standard
+PASS D-060: medium/standard
+PASS D-061: medium/standard
+PASS D-062: medium/standard
+PASS D-063: medium/standard
+PASS D-064: medium/standard
+PASS D-065: medium/standard
+PASS D-066: medium/standard
+PASS D-067: medium/standard
+PASS D-068: medium/standard
+PASS D-069: medium/standard
+PASS D-070: medium/standard
+PASS D-071: high/high-assurance
+PASS D-072: high/high-assurance
+PASS D-073: high/high-assurance
+PASS D-074: high/high-assurance
+PASS D-075: high/high-assurance
+PASS D-076: high/high-assurance
+PASS D-077: high/high-assurance
+PASS D-078: high/high-assurance
+PASS D-079: high/high-assurance
+PASS D-080: high/high-assurance
+PASS D-081: high/high-assurance
+PASS D-082: high/high-assurance
+PASS D-083: high/high-assurance
+PASS D-084: high/high-assurance
+PASS D-085: high/high-assurance
+PASS D-086: high/high-assurance
+PASS D-087: high/high-assurance
+PASS D-088: high/high-assurance
+PASS D-089: high/high-assurance
+PASS D-090: high/high-assurance
+PASS D-091: high/high-assurance
+PASS D-092: high/high-assurance
+PASS D-093: high/high-assurance
+PASS D-094: high/high-assurance
+PASS D-095: high/high-assurance
+PASS D-096: high/high-assurance
+PASS D-097: high/high-assurance
+PASS D-098: high/high-assurance
+PASS D-099: high/high-assurance
+PASS D-100: high/high-assurance
+PASS D-101: high/high-assurance
+PASS D-102: high/high-assurance
+PASS D-103: high/high-assurance
+PASS D-104: high/high-assurance
+PASS D-105: high/high-assurance
+PASS D-106: high/high-assurance
+PASS D-107: high/high-assurance
+PASS D-108: high/high-assurance
+PASS D-109: high/high-assurance
+PASS D-110: high/high-assurance
+PASS D-111: high/high-assurance
+PASS D-112: high/high-assurance
+PASS D-113: high/high-assurance
+PASS D-114: high/high-assurance
+PASS D-115: high/high-assurance
+PASS D-116: high/high-assurance
+PASS D-117: critical/high-assurance
+PASS D-118: critical/high-assurance
+PASS D-119: critical/high-assurance
+PASS D-120: critical/high-assurance
+PASS D-121: critical/high-assurance
+PASS D-122: critical/high-assurance
+PASS D-123: critical/high-assurance
+PASS D-124: critical/high-assurance
+PASS D-125: critical/high-assurance
+PASS D-126: critical/high-assurance
+PASS D-127: critical/high-assurance
+PASS D-128: critical/high-assurance
+PASS D-129: critical/high-assurance
+PASS D-130: critical/high-assurance
+PASS D-131: critical/high-assurance
+PASS D-132: critical/high-assurance
+PASS D-133: critical/high-assurance
+PASS D-134: critical/high-assurance
+PASS D-135: critical/high-assurance
+PASS D-136: critical/high-assurance
+PASS D-137: critical/high-assurance
+PASS D-138: critical/high-assurance
+PASS D-139: critical/high-assurance
+PASS D-140: critical/high-assurance
+PASS D-141: critical/high-assurance
+PASS D-142: critical/high-assurance
+PASS D-143: critical/high-assurance
+PASS D-144: critical/high-assurance
+PASS D-145: critical/high-assurance
+PASS D-146: critical/high-assurance
+PASS D-147: critical/high-assurance
+PASS D-148: low/lightweight
+PASS D-149: medium/standard
+PASS D-150: high/high-assurance
+PASS D-151: critical/high-assurance
+PASS D-152: low/lightweight
+PASS D-153: low/lightweight
+PASS D-154: low/lightweight
+PASS D-155: low/lightweight
+PASS D-156: low/lightweight
+PASS D-157: critical/high-assurance
+PASS D-158: high/high-assurance
+PASS D-159: high/high-assurance
+PASS D-160: critical/high-assurance
+PASS D-161: critical/high-assurance
+PASS D-162: medium/standard
+PASS D-163: critical/high-assurance
+PASS D-164: critical/high-assurance
+PASS D-165: high/high-assurance
+PASS D-166: high/high-assurance
+PASS D-167: low/lightweight
+PASS D-168: high/high-assurance
+PASS D-169: critical/high-assurance
+PASS D-170: critical/high-assurance
+PASS D-171: critical/high-assurance
+PASS D-172: critical/high-assurance
+PASS D-173: critical/high-assurance
+PASS D-174: high/high-assurance
+PASS D-175: medium/standard
+PASS D-176: high/high-assurance
+PASS D-177: high/high-assurance
+PASS D-178: medium/standard
+PASS D-179: high/high-assurance
+PASS D-180: high/high-assurance
+PASS D-181: medium/standard
+PASS D-182: high/high-assurance
+PASS D-183: low/lightweight
+PASS D-184: critical/high-assurance
+PASS D-185: high/high-assurance
+PASS D-186: critical/high-assurance
+PASS D-187: critical/high-assurance
+PASS D-188: critical/high-assurance
+PASS D-189: critical/high-assurance
+PASS D-190: low/lightweight
+PASS D-191: low/lightweight
+PASS D-192: low/lightweight
+PASS D-193: critical/high-assurance
+PASS D-194: critical/high-assurance
+PASS D-195: critical/high-assurance
+PASS D-196: low/lightweight
+PASS D-197: low/lightweight
+PASS D-198: low/lightweight
+PASS D-199: low/lightweight
+PASS D-200: low/lightweight
+PASS D-201: critical/high-assurance
+PASS D-202: critical/high-assurance
+PASS D-203: critical/high-assurance
+PASS D-204: critical/high-assurance
+PASS D-205: critical/high-assurance
+PASS D-206: critical/high-assurance
+PASS D-207: high/high-assurance
+PASS D-208: high/high-assurance
+PASS D-209: critical/high-assurance
+PASS D-210: critical/high-assurance
+PASS D-211: low/lightweight
+PASS D-212: critical/high-assurance
+PASS D-213: critical/high-assurance
+PASS D-214: high/high-assurance
+PASS D-215: critical/high-assurance
+PASS D-216: critical/high-assurance
+PASS D-217: high/high-assurance
+PASS D-218: critical/high-assurance
+PASS D-219: critical/high-assurance
+PASS D-220: critical/high-assurance
+PASS D-221: high/high-assurance
+PASS D-222: critical/high-assurance
+PASS D-223: critical/high-assurance
+PASS D-224: high/high-assurance
+PASS D-225: critical/high-assurance
+PASS D-226: high/high-assurance
+PASS D-227: critical/high-assurance
+PASS D-228: critical/high-assurance
+PASS D-229: critical/high-assurance
+PASS D-230: high/high-assurance
+PASS D-231: high/high-assurance
+PASS D-232: critical/high-assurance
+PASS D-233: critical/high-assurance
+PASS D-234: critical/high-assurance
+PASS D-235: critical/high-assurance
+PASS D-236: low/lightweight
+PASS D-237: low/lightweight
+PASS D-238: critical/high-assurance
+PASS D-239: high/high-assurance
+PASS D-240: critical/high-assurance
+PASS D-241: critical/high-assurance
+PASS D-242: critical/high-assurance
+PASS D-243: medium/standard
+PASS D-244: critical/high-assurance
+PASS D-245: medium/standard
+PASS D-246: medium/standard
+PASS D-247: critical/high-assurance
+PASS D-248: critical/high-assurance
+PASS D-249: critical/high-assurance
+PASS D-250: high/high-assurance
+PASS D-251: high/high-assurance
+PASS D-252: critical/high-assurance
+PASS D-253: high/high-assurance
+PASS D-254: high/high-assurance
+PASS D-255: critical/high-assurance
+PASS D-256: critical/high-assurance
+PASS D-257: high/high-assurance
+PASS D-258: critical/high-assurance
+PASS D-259: critical/high-assurance
+PASS D-260: medium/standard
+PASS D-261: critical/high-assurance
+PASS D-262: high/high-assurance
+PASS D-263: low/lightweight
+PASS D-264: low/lightweight
+PASS D-265: critical/high-assurance
+PASS D-266: critical/high-assurance
+PASS D-267: critical/high-assurance
+PASS D-268: critical/high-assurance
+PASS D-269: critical/high-assurance
+PASS D-270: high/high-assurance
+PASS D-271: high/high-assurance
+PASS D-272: critical/high-assurance
+PASS D-273: critical/high-assurance
+PASS D-274: high/high-assurance
+PASS D-275: medium/standard
+PASS D-276: high/high-assurance
+PASS D-277: high/high-assurance
+PASS D-278: high/high-assurance
+PASS D-279: high/high-assurance
+PASS D-280: low/lightweight
+PASS D-281: critical/high-assurance
+PASS D-282: critical/high-assurance
+PASS D-283: high/high-assurance
+PASS D-284: low/lightweight
+PASS D-285: medium/standard
+PASS D-286: high/high-assurance
+PASS D-287: high/high-assurance
+PASS D-288: critical/high-assurance
+PASS D-289: critical/high-assurance
+PASS D-290: critical/high-assurance
+PASS D-291: critical/high-assurance
+PASS D-292: critical/high-assurance
+PASS D-293: critical/high-assurance
+PASS D-294: critical/high-assurance
+PASS D-295: critical/high-assurance
+PASS D-296: high/high-assurance
+PASS D-297: high/high-assurance
+PASS D-298: low/lightweight
+PASS D-299: high/high-assurance
+PASS D-300: high/high-assurance
+PASS D-301: critical/high-assurance
+PASS D-302: critical/high-assurance
+PASS D-303: critical/high-assurance
+PASS D-304: critical/high-assurance
+PASS D-305: critical/high-assurance
+PASS D-306: critical/high-assurance
+PASS D-307: critical/high-assurance
+PASS D-308: critical/high-assurance
+PASS D-309: high/high-assurance
+PASS D-310: high/high-assurance
+PASS D-311: low/lightweight
+PASS D-312: critical/high-assurance
+PASS D-313: medium/standard
+PASS D-314: critical/high-assurance
+PASS D-315: critical/high-assurance
+PASS D-316: critical/high-assurance
+PASS D-317: critical/high-assurance
+PASS D-318: critical/high-assurance
+PASS D-319: critical/high-assurance
+PASS D-320: critical/high-assurance
+PASS D-321: critical/high-assurance
+PASS D-322: high/high-assurance
+PASS D-323: low/lightweight
+PASS D-324: low/lightweight
+PASS D-325: low/lightweight
+PASS D-326: medium/standard
+PASS D-327: high/high-assurance
+PASS D-328: critical/high-assurance
+PASS D-329: critical/high-assurance
+PASS D-330: critical/high-assurance
+PASS D-331: critical/high-assurance
+PASS D-332: critical/high-assurance
+PASS D-333: high/high-assurance
+PASS D-334: medium/standard
+PASS D-335: critical/high-assurance
+PASS D-336: critical/high-assurance
+PASS D-337: critical/high-assurance
+PASS D-338: critical/high-assurance
+PASS D-339: low/lightweight
+PASS D-340: critical/high-assurance
+PASS D-341: high/high-assurance
+PASS D-342: critical/high-assurance
+PASS D-343: critical/high-assurance
+PASS D-344: critical/high-assurance
+PASS D-345: critical/high-assurance
+PASS D-346: critical/high-assurance
+PASS D-347: high/high-assurance
+PASS D-348: critical/high-assurance
+PASS D-349: critical/high-assurance
+PASS D-350: critical/high-assurance
+PASS D-351: low/lightweight
+PASS D-352: high/high-assurance
+PASS D-353: critical/high-assurance
+PASS D-354: critical/high-assurance
+PASS D-355: critical/high-assurance
+PASS D-356: critical/high-assurance
+PASS D-357: critical/high-assurance
+PASS D-358: critical/high-assurance
+PASS D-359: high/high-assurance
+PASS D-360: critical/high-assurance
+PASS D-361: critical/high-assurance
+PASS D-362: high/high-assurance
+PASS D-363: critical/high-assurance
+PASS D-364: high/high-assurance
+PASS D-365: critical/high-assurance
+PASS D-366: critical/high-assurance
+PASS D-367: high/high-assurance
+PASS D-368: critical/high-assurance
+PASS D-369: critical/high-assurance
+PASS D-370: critical/high-assurance
+PASS D-371: critical/high-assurance
+PASS D-372: critical/high-assurance
+PASS D-373: low/lightweight
+PASS D-374: critical/high-assurance
+PASS D-375: critical/high-assurance
+PASS D-376: low/lightweight
+PASS D-377: critical/high-assurance
+PASS D-378: high/high-assurance
+PASS D-379: high/high-assurance
+PASS D-380: medium/standard
+PASS D-381: critical/high-assurance
+PASS D-382: critical/high-assurance
+PASS D-383: critical/high-assurance
+PASS D-384: critical/high-assurance
+PASS D-385: high/high-assurance
+PASS D-386: critical/high-assurance
+PASS D-387: critical/high-assurance
+PASS D-388: critical/high-assurance
+PASS D-389: low/lightweight
+PASS D-390: critical/high-assurance
+PASS D-391: critical/high-assurance
+PASS D-392: critical/high-assurance
+PASS D-393: critical/high-assurance
+PASS D-394: critical/high-assurance
+PASS D-395: critical/high-assurance
+PASS D-396: critical/high-assurance
+PASS D-397: low/lightweight
+PASS D-398: critical/high-assurance
+PASS D-399: high/high-assurance
+PASS D-400: low/lightweight
+PASS D-401: critical/high-assurance
+PASS D-402: critical/high-assurance
+PASS D-403: critical/high-assurance
+PASS D-404: critical/high-assurance
+PASS D-405: critical/high-assurance
+PASS D-406: critical/high-assurance
+PASS D-407: critical/high-assurance
+PASS D-408: critical/high-assurance
+PASS D-409: critical/high-assurance
+PASS D-410: critical/high-assurance
+PASS D-411: critical/high-assurance
+PASS D-412: critical/high-assurance
+PASS D-413: critical/high-assurance
+PASS D-414: critical/high-assurance
+PASS D-415: medium/standard
+PASS D-416: high/high-assurance
+PASS D-417: low/lightweight
+PASS D-418: critical/high-assurance
+PASS D-419: critical/high-assurance
+PASS D-420: critical/high-assurance
+PASS D-421: critical/high-assurance
+PASS D-422: low/lightweight
+PASS D-423: high/high-assurance
+PASS D-424: high/high-assurance
+PASS D-425: high/high-assurance
+PASS D-426: critical/high-assurance
+PASS D-427: critical/high-assurance
+PASS D-428: critical/high-assurance
+PASS D-429: critical/high-assurance
+PASS D-430: critical/high-assurance
+PASS D-431: critical/high-assurance
+PASS D-432: critical/high-assurance
+PASS D-433: low/lightweight
+PASS D-434: low/lightweight
+PASS D-435: critical/high-assurance
+PASS D-436: critical/high-assurance
+PASS D-437: critical/high-assurance
+PASS D-438: low/lightweight
+PASS D-439: critical/high-assurance
+PASS D-440: high/high-assurance
+PASS D-441: critical/high-assurance
+PASS D-442: critical/high-assurance
+PASS D-443: critical/high-assurance
+PASS D-444: critical/high-assurance
+PASS D-445: critical/high-assurance
+PASS D-446: critical/high-assurance
+PASS D-447: critical/high-assurance
+PASS D-448: critical/high-assurance
+PASS D-449: critical/high-assurance
+PASS D-450: low/lightweight
+PASS D-451: medium/standard
+PASS P1: high/high-assurance
+PASS P2: high/high-assurance
+PASS P3: high/high-assurance
+PASS P4: high/high-assurance
+PASS P5: high/high-assurance
+PASS P6: critical/high-assurance
+PASS P7: low/lightweight
+PASS P8: low/lightweight
+PASS X1: high/high-assurance
+PASS X2: high/high-assurance
+PASS X3: high/high-assurance
+PASS X4: critical/high-assurance
+PASS X5: critical/high-assurance
+PASS X6: high/high-assurance
+PASS X8: low/lightweight
+PASS X9: high/high-assurance
+PASS X10: high/high-assurance
+exit 0
+$ python -m pharaohs doctor .
+PASS python: 3.13.15
+PASS package-import: pharaohs import succeeded
+PASS repository-validation: 0 errors, 0 warnings
+PASS registry: fresh
+PASS schema:approval-event.schema.json: valid
+PASS schema:skill-frontmatter.schema.json: valid
+PASS schema:skill-manifest.schema.json: valid
+PASS schema:task-assessment.schema.json: valid
+exit 0
+$ python -m pharaohs quality . --gate
+Quality gate: 4/4 stable skills eligible
+exit 0
