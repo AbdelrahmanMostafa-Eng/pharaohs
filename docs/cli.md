@@ -21,6 +21,7 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `plugin --agent claude-code --output DIR [--root REPO]` | Build the Claude Code plugin (hook, MCP server, `/pharaohs:assess`, canon skills, a bundled copy of the package) as a local marketplace in `DIR`, which must be missing or empty. Prints the two `claude plugin` commands that install it. See [hooks](hooks.md). |
 | `hook HARNESS EVENT` | Judge one tool call from a harness hook: JSON on stdin, the harness's decision format on stdout. Today `claude-code pre-tool-use`. Profile from `PHARAOHS_HOOK_PROFILE` (`minimal`, `standard`, `strict`); `PHARAOHS_HOOK_DISABLE=pre-tool-use` turns it off. Also `python -m pharaohs.hooks HARNESS EVENT`. See [hooks](hooks.md). |
 | `mcp [--root REPO]` | Serve four read-only MCP tools over stdio: `assess`, `route`, `explain_declaration` and `verify_ledger`. Dual-era: MCP 2026-07-28 (stateless, `_meta` on every request, `server/discover`) and 2025-11-25 (`initialize`). `route` needs `--root` at a Pharaohs checkout; `verify_ledger` reads only files inside `--root`. Standard library only. |
+| `doctor PATH --harnesses [--json]` | Survey the project at PATH without changing it. It lists the harnesses whose folders are present and the Pharaohs installs recorded under `.pharaohs/installs/`. It fails on a skill that one harness would load twice (for example, Copilot reads `.github/skills`, `.agents/skills` and `.claude/skills`) and on more than one Pharaohs hook registered for the same harness. |
 | `doctor PATH --agent NAME` | Check one agent's install in the project at PATH: the record, and whether each file is present and unchanged. |
 | `create-skill domain.slug` | Scaffold a draft skill. |
 | `evaluate [path]` | Run deterministic policy scenarios. |
@@ -29,6 +30,12 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `evidence <path>` | Validate an evidence ledger. |
 | `scan [paths]`, `scan --diff REV` | Find credentials (AWS, GitHub, private keys, JWTs, Slack, Stripe, Google, high-entropy values with a secret-like name) in files, ledgers or the lines added since `REV`. Output is redacted; exit 1 when anything is found. In a git work tree, only files git does not ignore are read. Mark a deliberate line with `pharaohs-scan: allow`. `--diff REV` compares one revision with the working tree (a range such as `A..B` is refused), reads the working tree, not the index, so content that is staged and then removed is not seen, and scans a file git shows as binary whole. An unreadable or missing file exits 2. A file in UTF-16 or UTF-32 with no byte-order mark is listed as skipped. A password in a URL (`scheme://user:password@host`) is reported. When the password starts with digits and a slash, it reads like a port and a path, and it is not reported if the name before it looks like a host (a dot, as in `bob.smith`, or `localhost`), if the path has a second `/` before the `@`, or if the `@` is followed by a plain version (`registry:4873/left-pad@1.3.0` is a package). Those three are known gaps: `user:2024/…@host` is reported, `bob.smith:2024/…@host` is not. |
 | `scan --pins [paths]` | Report GitHub Actions not pinned to a full commit SHA (or a Docker image digest), `package.json` files with no lockfile, and requirements not pinned with `==`. Exit 1 when anything is unpinned. |
+
+### Removing Pharaohs cleanly
+
+1. For each harness you installed, run `pharaohs uninstall --agent NAME --project DIR`. A file you edited after the install is kept and listed; remove it yourself if you no longer want it.
+2. For the Claude Code plugin, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`. Claude Code keeps a cached copy in its own config folder (see [hooks](hooks.md)).
+3. Run `pharaohs doctor DIR --harnesses`. `installs` and `pharaohs-hooks` should both read `none`. `.pharaohs/` is removed once its last install record is gone.
 
 Examples:
 

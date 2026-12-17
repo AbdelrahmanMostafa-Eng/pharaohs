@@ -144,6 +144,11 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser.add_argument(
         "--agent", choices=_agent_ids(), help="check this harness's install in the project at PATH instead"
     )
+    doctor_parser.add_argument(
+        "--harnesses",
+        action="store_true",
+        help="survey the project at PATH: harnesses, installs, duplicated skills, overlapping Pharaohs hooks",
+    )
 
     index_parser = subparsers.add_parser("index", help="write generated registry indexes")
     index_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -629,6 +634,20 @@ def _run_agent_doctor(args: argparse.Namespace) -> int:
     return 0 if payload["ok"] else 1
 
 
+def _run_harness_doctor(args: argparse.Namespace) -> int:
+    from . import doctor
+
+    report = doctor.survey(Path(args.path))
+    checks = doctor.checks(report)
+    payload = {"ok": all(check["ok"] for check in checks), "checks": checks, "survey": report}
+    if args.json:
+        _json_print(payload)
+    else:
+        for check in checks:
+            print(f"{'PASS' if check['ok'] else 'FAIL'} {check['name']}: {_printable(str(check['detail']))}")
+    return 0 if payload["ok"] else 1
+
+
 def _run_plugin(args: argparse.Namespace) -> int:
     from .adapters import claude_code
 
@@ -674,6 +693,8 @@ def _run_install(args: argparse.Namespace) -> int:
 def _run_doctor(args: argparse.Namespace) -> int:
     if args.agent:
         return _run_agent_doctor(args)
+    if args.harnesses:
+        return _run_harness_doctor(args)
     root = _root(args.path)
     checks: list[dict[str, Any]] = []
     checks.append({"name": "python", "ok": sys.version_info >= (3, 11), "detail": platform.python_version()})
