@@ -1,36 +1,24 @@
 ---
-id: next-js.create-next-js-database-integration
-name: Create Next Js Database Integration
-slug: create-next-js-database-integration
-version: 0.1.0
-status: experimental
-summary: Apply the create next js database integration capability in a controlled, verifiable way.
+name: create-next-js-database-integration
 description: Use when the request requires create next js database integration and the task can be completed within the declared boundaries.
-domains:
-  - next-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-next-js-database-integration
-  - create next js database integration
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: next-js
+metadata:
+  id: next-js.create-next-js-database-integration
+  title: Create Next Js Database Integration
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create next js database integration capability in a controlled, verifiable way.
+  domains: next-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-next-js-database-integration, create next js database integration
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: next-js
 ---
 # Create Next Js Database Integration
 

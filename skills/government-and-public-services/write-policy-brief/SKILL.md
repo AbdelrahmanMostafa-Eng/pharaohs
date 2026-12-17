@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.write-policy-brief
-name: Write Policy Brief
-slug: write-policy-brief
-version: 0.1.0
-status: experimental
-summary: Apply the write policy brief capability in a controlled, verifiable way.
+name: write-policy-brief
 description: Use when the request requires write policy brief and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-policy-brief
-  - write policy brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.write-policy-brief
+  title: Write Policy Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write policy brief capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-policy-brief, write policy brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Write Policy Brief
 

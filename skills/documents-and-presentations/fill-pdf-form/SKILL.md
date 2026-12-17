@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.fill-pdf-form
-name: Fill Pdf Form
-slug: fill-pdf-form
-version: 0.1.0
-status: experimental
-summary: Apply the fill pdf form capability in a controlled, verifiable way.
+name: fill-pdf-form
 description: Use when the request requires fill pdf form and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - fill-pdf-form
-  - fill pdf form
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.fill-pdf-form
+  title: Fill Pdf Form
+  version: 0.1.0
+  status: experimental
+  summary: Apply the fill pdf form capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: fill-pdf-form, fill pdf form
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Fill Pdf Form
 

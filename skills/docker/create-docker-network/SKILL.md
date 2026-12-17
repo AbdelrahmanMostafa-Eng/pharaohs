@@ -1,36 +1,24 @@
 ---
-id: docker.create-docker-network
-name: Create Docker Network
-slug: create-docker-network
-version: 0.1.0
-status: experimental
-summary: Apply the create docker network capability in a controlled, verifiable way.
+name: create-docker-network
 description: Use when the request requires create docker network and the task can be completed within the declared boundaries.
-domains:
-  - docker
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-docker-network
-  - create docker network
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: docker
+metadata:
+  id: docker.create-docker-network
+  title: Create Docker Network
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create docker network capability in a controlled, verifiable way.
+  domains: docker
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-docker-network, create docker network
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: docker
 ---
 # Create Docker Network
 

@@ -1,36 +1,24 @@
 ---
-id: java.create-java-application
-name: Create Java Application
-slug: create-java-application
-version: 0.1.0
-status: experimental
-summary: Apply the create java application capability in a controlled, verifiable way.
+name: create-java-application
 description: Use when the request requires create java application and the task can be completed within the declared boundaries.
-domains:
-  - java
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-java-application
-  - create java application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: java
+metadata:
+  id: java.create-java-application
+  title: Create Java Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create java application capability in a controlled, verifiable way.
+  domains: java
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-java-application, create java application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: java
 ---
 # Create Java Application
 

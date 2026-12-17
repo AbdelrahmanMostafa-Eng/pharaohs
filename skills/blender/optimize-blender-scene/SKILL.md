@@ -1,36 +1,24 @@
 ---
-id: blender.optimize-blender-scene
-name: Optimize Blender Scene
-slug: optimize-blender-scene
-version: 0.1.0
-status: experimental
-summary: Apply the optimize blender scene capability in a controlled, verifiable way.
+name: optimize-blender-scene
 description: Use when the request requires optimize blender scene and the task can be completed within the declared boundaries.
-domains:
-  - blender
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-blender-scene
-  - optimize blender scene
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: blender
+metadata:
+  id: blender.optimize-blender-scene
+  title: Optimize Blender Scene
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize blender scene capability in a controlled, verifiable way.
+  domains: blender
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-blender-scene, optimize blender scene
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: blender
 ---
 # Optimize Blender Scene
 

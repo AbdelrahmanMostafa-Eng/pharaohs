@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-lead-generation-campaign
-name: Create Lead Generation Campaign
-slug: create-lead-generation-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create lead generation campaign capability in a controlled, verifiable way.
+name: create-lead-generation-campaign
 description: Use when the request requires create lead generation campaign and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-lead-generation-campaign
-  - create lead generation campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-lead-generation-campaign
+  title: Create Lead Generation Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create lead generation campaign capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-lead-generation-campaign, create lead generation campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Lead Generation Campaign
 

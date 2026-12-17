@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.create-ci-pipeline
-name: Create Ci Pipeline
-slug: create-ci-pipeline
-version: 0.1.0
-status: experimental
-summary: Apply the create ci pipeline capability in a controlled, verifiable way.
+name: create-ci-pipeline
 description: Use when the request requires create ci pipeline and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-ci-pipeline
-  - create ci pipeline
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.create-ci-pipeline
+  title: Create Ci Pipeline
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create ci pipeline capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-ci-pipeline, create ci pipeline
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Create Ci Pipeline
 

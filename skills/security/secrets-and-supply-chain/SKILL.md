@@ -1,35 +1,24 @@
 ---
-id: security.secrets-and-supply-chain
 name: secrets-and-supply-chain
-slug: secrets-and-supply-chain
-version: 0.1.0
-status: experimental
-summary: Protect secrets and review dependencies, provenance, licenses, build inputs, and generated artifacts. Use when adding packages, reading credentials, changing CI, building releases, or handling proprietary data.
 description: Protect secrets and review dependencies, provenance, licenses, build inputs, and generated artifacts. Use when adding packages, reading credentials, changing CI, building releases, or handling proprietary data.
-domains:
-  - security
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - secrets-and-supply-chain
-  - security
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: security.secrets-and-supply-chain
+  title: secrets-and-supply-chain
+  version: 0.1.0
+  status: experimental
+  summary: Protect secrets and review dependencies, provenance, licenses, build inputs, and generated artifacts. Use when adding packages, reading credentials, changing CI, building releases, or handling proprietary data.
+  domains: security
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: secrets-and-supply-chain, security
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Secrets and supply chain
 

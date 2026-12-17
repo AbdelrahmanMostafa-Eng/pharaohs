@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.make-a-personal-decision
-name: Make A Personal Decision
-slug: make-a-personal-decision
-version: 0.1.0
-status: experimental
-summary: Apply the make a personal decision capability in a controlled, verifiable way.
+name: make-a-personal-decision
 description: Use when the request requires make a personal decision and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - make-a-personal-decision
-  - make a personal decision
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.make-a-personal-decision
+  title: Make A Personal Decision
+  version: 0.1.0
+  status: experimental
+  summary: Apply the make a personal decision capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: make-a-personal-decision, make a personal decision
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Make A Personal Decision
 

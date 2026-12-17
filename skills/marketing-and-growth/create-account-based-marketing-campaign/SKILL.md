@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-account-based-marketing-campaign
-name: Create Account Based Marketing Campaign
-slug: create-account-based-marketing-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create account based marketing campaign capability in a controlled, verifiable way.
+name: create-account-based-marketing-campaign
 description: Use when the request requires create account based marketing campaign and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-account-based-marketing-campaign
-  - create account based marketing campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-account-based-marketing-campaign
+  title: Create Account Based Marketing Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create account based marketing campaign capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-account-based-marketing-campaign, create account based marketing campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Account Based Marketing Campaign
 

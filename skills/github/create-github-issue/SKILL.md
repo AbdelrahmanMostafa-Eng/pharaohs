@@ -1,36 +1,24 @@
 ---
-id: github.create-github-issue
-name: Create Github Issue
-slug: create-github-issue
-version: 0.1.0
-status: experimental
-summary: Apply the create github issue capability in a controlled, verifiable way.
+name: create-github-issue
 description: Use when the request requires create github issue and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-github-issue
-  - create github issue
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.create-github-issue
+  title: Create Github Issue
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create github issue capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-github-issue, create github issue
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Create Github Issue
 

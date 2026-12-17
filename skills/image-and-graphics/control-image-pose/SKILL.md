@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.control-image-pose
-name: Control Image Pose
-slug: control-image-pose
-version: 0.1.0
-status: experimental
-summary: Apply the control image pose capability in a controlled, verifiable way.
+name: control-image-pose
 description: Use when the request requires control image pose and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - control-image-pose
-  - control image pose
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.control-image-pose
+  title: Control Image Pose
+  version: 0.1.0
+  status: experimental
+  summary: Apply the control image pose capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: control-image-pose, control image pose
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Control Image Pose
 

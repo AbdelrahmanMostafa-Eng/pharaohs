@@ -1,36 +1,24 @@
 ---
-id: spring-boot.create-spring-boot-configuration
-name: Create Spring Boot Configuration
-slug: create-spring-boot-configuration
-version: 0.1.0
-status: experimental
-summary: Apply the create spring boot configuration capability in a controlled, verifiable way.
+name: create-spring-boot-configuration
 description: Use when the request requires create spring boot configuration and the task can be completed within the declared boundaries.
-domains:
-  - spring-boot
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-spring-boot-configuration
-  - create spring boot configuration
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: spring-boot
+metadata:
+  id: spring-boot.create-spring-boot-configuration
+  title: Create Spring Boot Configuration
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create spring boot configuration capability in a controlled, verifiable way.
+  domains: spring-boot
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-spring-boot-configuration, create spring boot configuration
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: spring-boot
 ---
 # Create Spring Boot Configuration
 

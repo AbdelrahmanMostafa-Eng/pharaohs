@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-travel-safety-guide
-name: Create Travel Safety Guide
-slug: create-travel-safety-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create travel safety guide capability in a controlled, verifiable way.
+name: create-travel-safety-guide
 description: Use when the request requires create travel safety guide and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-travel-safety-guide
-  - create travel safety guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-travel-safety-guide
+  title: Create Travel Safety Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create travel safety guide capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-travel-safety-guide, create travel safety guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Travel Safety Guide
 

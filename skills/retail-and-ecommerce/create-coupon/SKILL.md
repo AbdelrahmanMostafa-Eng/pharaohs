@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-coupon
-name: Create Coupon
-slug: create-coupon
-version: 0.1.0
-status: experimental
-summary: Apply the create coupon capability in a controlled, verifiable way.
+name: create-coupon
 description: Use when the request requires create coupon and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-coupon
-  - create coupon
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-coupon
+  title: Create Coupon
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create coupon capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-coupon, create coupon
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Coupon
 

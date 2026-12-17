@@ -1,36 +1,24 @@
 ---
-id: video-and-film.create-avatar-video
-name: Create Avatar Video
-slug: create-avatar-video
-version: 0.1.0
-status: experimental
-summary: Apply the create avatar video capability in a controlled, verifiable way.
+name: create-avatar-video
 description: Use when the request requires create avatar video and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-avatar-video
-  - create avatar video
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.create-avatar-video
+  title: Create Avatar Video
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create avatar video capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-avatar-video, create avatar video
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Create Avatar Video
 

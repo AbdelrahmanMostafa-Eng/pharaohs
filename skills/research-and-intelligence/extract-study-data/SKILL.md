@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.extract-study-data
-name: Extract Study Data
-slug: extract-study-data
-version: 0.1.0
-status: experimental
-summary: Apply the extract study data capability in a controlled, verifiable way.
+name: extract-study-data
 description: Use when the request requires extract study data and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - extract-study-data
-  - extract study data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.extract-study-data
+  title: Extract Study Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the extract study data capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: extract-study-data, extract study data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Extract Study Data
 

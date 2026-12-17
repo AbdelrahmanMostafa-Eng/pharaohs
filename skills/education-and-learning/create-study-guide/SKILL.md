@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-study-guide
-name: Create Study Guide
-slug: create-study-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create study guide capability in a controlled, verifiable way.
+name: create-study-guide
 description: Use when the request requires create study guide and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-study-guide
-  - create study guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-study-guide
+  title: Create Study Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create study guide capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-study-guide, create study guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Study Guide
 

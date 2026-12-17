@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.create-warehouse-plan
-name: Create Warehouse Plan
-slug: create-warehouse-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create warehouse plan capability in a controlled, verifiable way.
+name: create-warehouse-plan
 description: Use when the request requires create warehouse plan and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-warehouse-plan
-  - create warehouse plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.create-warehouse-plan
+  title: Create Warehouse Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create warehouse plan capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-warehouse-plan, create warehouse plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Create Warehouse Plan
 

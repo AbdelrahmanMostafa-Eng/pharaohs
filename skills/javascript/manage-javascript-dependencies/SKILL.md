@@ -1,36 +1,24 @@
 ---
-id: javascript.manage-javascript-dependencies
-name: Manage Javascript Dependencies
-slug: manage-javascript-dependencies
-version: 0.1.0
-status: experimental
-summary: Apply the manage javascript dependencies capability in a controlled, verifiable way.
+name: manage-javascript-dependencies
 description: Use when the request requires manage javascript dependencies and the task can be completed within the declared boundaries.
-domains:
-  - javascript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-javascript-dependencies
-  - manage javascript dependencies
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: javascript
+metadata:
+  id: javascript.manage-javascript-dependencies
+  title: Manage Javascript Dependencies
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage javascript dependencies capability in a controlled, verifiable way.
+  domains: javascript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-javascript-dependencies, manage javascript dependencies
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: javascript
 ---
 # Manage Javascript Dependencies
 

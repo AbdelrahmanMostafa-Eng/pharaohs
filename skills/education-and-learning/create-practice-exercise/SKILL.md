@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-practice-exercise
-name: Create Practice Exercise
-slug: create-practice-exercise
-version: 0.1.0
-status: experimental
-summary: Apply the create practice exercise capability in a controlled, verifiable way.
+name: create-practice-exercise
 description: Use when the request requires create practice exercise and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-practice-exercise
-  - create practice exercise
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-practice-exercise
+  title: Create Practice Exercise
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create practice exercise capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-practice-exercise, create practice exercise
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Practice Exercise
 

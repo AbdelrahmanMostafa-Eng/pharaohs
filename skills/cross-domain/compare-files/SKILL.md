@@ -1,36 +1,24 @@
 ---
-id: cross-domain.compare-files
-name: Compare Files
-slug: compare-files
-version: 0.1.0
-status: experimental
-summary: Apply the compare files capability in a controlled, verifiable way.
+name: compare-files
 description: Use when the request requires compare files and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - compare-files
-  - compare files
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.compare-files
+  title: Compare Files
+  version: 0.1.0
+  status: experimental
+  summary: Apply the compare files capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: compare-files, compare files
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Compare Files
 

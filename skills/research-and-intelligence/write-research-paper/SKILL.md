@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.write-research-paper
-name: Write Research Paper
-slug: write-research-paper
-version: 0.1.0
-status: experimental
-summary: Apply the write research paper capability in a controlled, verifiable way.
+name: write-research-paper
 description: Use when the request requires write research paper and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-research-paper
-  - write research paper
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.write-research-paper
+  title: Write Research Paper
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write research paper capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-research-paper, write research paper
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Write Research Paper
 

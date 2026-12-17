@@ -1,36 +1,24 @@
 ---
-id: figma.review-figma-design
-name: Review Figma Design
-slug: review-figma-design
-version: 0.1.0
-status: experimental
-summary: Apply the review figma design capability in a controlled, verifiable way.
+name: review-figma-design
 description: Use when the request requires review figma design and the task can be completed within the declared boundaries.
-domains:
-  - figma
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - review-figma-design
-  - review figma design
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: figma
+metadata:
+  id: figma.review-figma-design
+  title: Review Figma Design
+  version: 0.1.0
+  status: experimental
+  summary: Apply the review figma design capability in a controlled, verifiable way.
+  domains: figma
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: review-figma-design, review figma design
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: figma
 ---
 # Review Figma Design
 

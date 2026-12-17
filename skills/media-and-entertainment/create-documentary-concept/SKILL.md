@@ -1,36 +1,24 @@
 ---
-id: media-and-entertainment.create-documentary-concept
-name: Create Documentary Concept
-slug: create-documentary-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create documentary concept capability in a controlled, verifiable way.
+name: create-documentary-concept
 description: Use when the request requires create documentary concept and the task can be completed within the declared boundaries.
-domains:
-  - media-and-entertainment
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-documentary-concept
-  - create documentary concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: media-and-entertainment
+metadata:
+  id: media-and-entertainment.create-documentary-concept
+  title: Create Documentary Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create documentary concept capability in a controlled, verifiable way.
+  domains: media-and-entertainment
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-documentary-concept, create documentary concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: media-and-entertainment
 ---
 # Create Documentary Concept
 

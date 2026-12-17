@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-construction-estimate
-name: Create Construction Estimate
-slug: create-construction-estimate
-version: 0.1.0
-status: experimental
-summary: Apply the create construction estimate capability in a controlled, verifiable way.
+name: create-construction-estimate
 description: Use when the request requires create construction estimate and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-construction-estimate
-  - create construction estimate
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-construction-estimate
+  title: Create Construction Estimate
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create construction estimate capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-construction-estimate, create construction estimate
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Construction Estimate
 

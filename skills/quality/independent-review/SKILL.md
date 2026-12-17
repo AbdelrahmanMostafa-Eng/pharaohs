@@ -1,35 +1,24 @@
 ---
-id: quality.independent-review
 name: independent-review
-slug: independent-review
-version: 0.1.0
-status: experimental
-summary: Review a change independently against requirements, risks, quality attributes, and evidence without modifying the working tree. Use after implementation and before merge or release.
 description: Review a change independently against requirements, risks, quality attributes, and evidence without modifying the working tree. Use after implementation and before merge or release.
-domains:
-  - quality
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - independent-review
-  - quality
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: quality.independent-review
+  title: independent-review
+  version: 0.1.0
+  status: experimental
+  summary: Review a change independently against requirements, risks, quality attributes, and evidence without modifying the working tree. Use after implementation and before merge or release.
+  domains: quality
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: independent-review, quality
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Independent review
 

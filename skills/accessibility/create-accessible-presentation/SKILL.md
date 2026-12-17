@@ -1,36 +1,24 @@
 ---
-id: accessibility.create-accessible-presentation
-name: Create Accessible Presentation
-slug: create-accessible-presentation
-version: 0.1.0
-status: experimental
-summary: Apply the create accessible presentation capability in a controlled, verifiable way.
+name: create-accessible-presentation
 description: Use when the request requires create accessible presentation and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-accessible-presentation
-  - create accessible presentation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.create-accessible-presentation
+  title: Create Accessible Presentation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create accessible presentation capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-accessible-presentation, create accessible presentation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Create Accessible Presentation
 

@@ -1,36 +1,24 @@
 ---
-id: c-sharp.create-csharp-library
-name: Create Csharp Library
-slug: create-csharp-library
-version: 0.1.0
-status: experimental
-summary: Apply the create csharp library capability in a controlled, verifiable way.
+name: create-csharp-library
 description: Use when the request requires create csharp library and the task can be completed within the declared boundaries.
-domains:
-  - c-sharp
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-csharp-library
-  - create csharp library
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: c-sharp
+metadata:
+  id: c-sharp.create-csharp-library
+  title: Create Csharp Library
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create csharp library capability in a controlled, verifiable way.
+  domains: c-sharp
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-csharp-library, create csharp library
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: c-sharp
 ---
 # Create Csharp Library
 

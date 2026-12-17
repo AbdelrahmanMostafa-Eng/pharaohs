@@ -1,36 +1,24 @@
 ---
-id: fastapi.create-fastapi-authentication
-name: Create Fastapi Authentication
-slug: create-fastapi-authentication
-version: 0.1.0
-status: experimental
-summary: Apply the create fastapi authentication capability in a controlled, verifiable way.
+name: create-fastapi-authentication
 description: Use when the request requires create fastapi authentication and the task can be completed within the declared boundaries.
-domains:
-  - fastapi
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-fastapi-authentication
-  - create fastapi authentication
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fastapi
+metadata:
+  id: fastapi.create-fastapi-authentication
+  title: Create Fastapi Authentication
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create fastapi authentication capability in a controlled, verifiable way.
+  domains: fastapi
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-fastapi-authentication, create fastapi authentication
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fastapi
 ---
 # Create Fastapi Authentication
 

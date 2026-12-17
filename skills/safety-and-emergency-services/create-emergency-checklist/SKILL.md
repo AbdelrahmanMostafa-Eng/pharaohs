@@ -1,36 +1,24 @@
 ---
-id: safety-and-emergency-services.create-emergency-checklist
-name: Create Emergency Checklist
-slug: create-emergency-checklist
-version: 0.1.0
-status: experimental
-summary: Apply the create emergency checklist capability in a controlled, verifiable way.
+name: create-emergency-checklist
 description: Use when the request requires create emergency checklist and the task can be completed within the declared boundaries.
-domains:
-  - safety-and-emergency-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-emergency-checklist
-  - create emergency checklist
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: safety-and-emergency-services
+metadata:
+  id: safety-and-emergency-services.create-emergency-checklist
+  title: Create Emergency Checklist
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create emergency checklist capability in a controlled, verifiable way.
+  domains: safety-and-emergency-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-emergency-checklist, create emergency checklist
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: safety-and-emergency-services
 ---
 # Create Emergency Checklist
 

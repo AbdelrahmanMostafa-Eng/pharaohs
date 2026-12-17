@@ -1,36 +1,24 @@
 ---
-id: crm-and-business-platforms.create-zendesk-ticket
-name: Create Zendesk Ticket
-slug: create-zendesk-ticket
-version: 0.1.0
-status: experimental
-summary: Apply the create zendesk ticket capability in a controlled, verifiable way.
+name: create-zendesk-ticket
 description: Use when the request requires create zendesk ticket and the task can be completed within the declared boundaries.
-domains:
-  - crm-and-business-platforms
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-zendesk-ticket
-  - create zendesk ticket
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: crm-and-business-platforms
+metadata:
+  id: crm-and-business-platforms.create-zendesk-ticket
+  title: Create Zendesk Ticket
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create zendesk ticket capability in a controlled, verifiable way.
+  domains: crm-and-business-platforms
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-zendesk-ticket, create zendesk ticket
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: crm-and-business-platforms
 ---
 # Create Zendesk Ticket
 

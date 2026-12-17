@@ -1,36 +1,24 @@
 ---
-id: automotive-aviation-and-maritime.create-airline-operations-plan
-name: Create Airline Operations Plan
-slug: create-airline-operations-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create airline operations plan capability in a controlled, verifiable way.
+name: create-airline-operations-plan
 description: Use when the request requires create airline operations plan and the task can be completed within the declared boundaries.
-domains:
-  - automotive-aviation-and-maritime
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-airline-operations-plan
-  - create airline operations plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: automotive-aviation-and-maritime
+metadata:
+  id: automotive-aviation-and-maritime.create-airline-operations-plan
+  title: Create Airline Operations Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create airline operations plan capability in a controlled, verifiable way.
+  domains: automotive-aviation-and-maritime
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-airline-operations-plan, create airline operations plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: automotive-aviation-and-maritime
 ---
 # Create Airline Operations Plan
 

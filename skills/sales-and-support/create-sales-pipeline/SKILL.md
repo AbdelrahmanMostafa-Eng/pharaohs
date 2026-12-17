@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.create-sales-pipeline
-name: Create Sales Pipeline
-slug: create-sales-pipeline
-version: 0.1.0
-status: experimental
-summary: Apply the create sales pipeline capability in a controlled, verifiable way.
+name: create-sales-pipeline
 description: Use when the request requires create sales pipeline and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-sales-pipeline
-  - create sales pipeline
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.create-sales-pipeline
+  title: Create Sales Pipeline
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create sales pipeline capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-sales-pipeline, create sales pipeline
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Create Sales Pipeline
 

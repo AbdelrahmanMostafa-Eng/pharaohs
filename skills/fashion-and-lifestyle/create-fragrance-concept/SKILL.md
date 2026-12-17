@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-fragrance-concept
-name: Create Fragrance Concept
-slug: create-fragrance-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create fragrance concept capability in a controlled, verifiable way.
+name: create-fragrance-concept
 description: Use when the request requires create fragrance concept and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-fragrance-concept
-  - create fragrance concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-fragrance-concept
+  title: Create Fragrance Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create fragrance concept capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-fragrance-concept, create fragrance concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Fragrance Concept
 

@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.create-customer-success-plan
-name: Create Customer Success Plan
-slug: create-customer-success-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create customer success plan capability in a controlled, verifiable way.
+name: create-customer-success-plan
 description: Use when the request requires create customer success plan and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-customer-success-plan
-  - create customer success plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.create-customer-success-plan
+  title: Create Customer Success Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create customer success plan capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-customer-success-plan, create customer success plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Create Customer Success Plan
 

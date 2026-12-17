@@ -1,36 +1,24 @@
 ---
-id: web-and-product.create-product-launch-plan
-name: Create Product Launch Plan
-slug: create-product-launch-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create product launch plan capability in a controlled, verifiable way.
+name: create-product-launch-plan
 description: Use when the request requires create product launch plan and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-product-launch-plan
-  - create product launch plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.create-product-launch-plan
+  title: Create Product Launch Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create product launch plan capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-product-launch-plan, create product launch plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Create Product Launch Plan
 

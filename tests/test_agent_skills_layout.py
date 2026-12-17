@@ -99,6 +99,28 @@ class ConversionTests(unittest.TestCase):
                 self.assertIn(expected.split()[0], problems)
 
 
+class RepositoryTests(unittest.TestCase):
+    def test_every_skill_is_in_the_agent_skills_layout_and_conforms(self):
+        paths = sorted((ROOT / "skills").rglob("SKILL.md"))
+        self.assertGreater(len(paths), 2000)
+        for path in paths:
+            raw, _ = parse_raw_front_matter(path.read_text(encoding="utf-8"))
+            self.assertTrue(is_spec_layout(raw), path)
+            self.assertEqual(spec_problems(raw, path.parent.name), [], path)
+
+    def test_migration_has_nothing_left_to_do(self):
+        done = subprocess.run(
+            [sys.executable, "tools/migrate_frontmatter.py"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("0 skill(s) to migrate; 0 problem(s)", done.stdout)
+
+
 class MigrationTests(unittest.TestCase):
     def test_migrates_a_legacy_skill_and_validate_warns_before_and_is_clean_after(self):
         with tempfile.TemporaryDirectory() as tmp:

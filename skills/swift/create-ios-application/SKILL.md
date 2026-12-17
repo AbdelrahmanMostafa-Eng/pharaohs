@@ -1,36 +1,24 @@
 ---
-id: swift.create-ios-application
-name: Create Ios Application
-slug: create-ios-application
-version: 0.1.0
-status: experimental
-summary: Apply the create ios application capability in a controlled, verifiable way.
+name: create-ios-application
 description: Use when the request requires create ios application and the task can be completed within the declared boundaries.
-domains:
-  - swift
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-ios-application
-  - create ios application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: swift
+metadata:
+  id: swift.create-ios-application
+  title: Create Ios Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create ios application capability in a controlled, verifiable way.
+  domains: swift
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-ios-application, create ios application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: swift
 ---
 # Create Ios Application
 

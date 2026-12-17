@@ -1,36 +1,24 @@
 ---
-id: sports-and-recreation.create-coaching-session
-name: Create Coaching Session
-slug: create-coaching-session
-version: 0.1.0
-status: experimental
-summary: Apply the create coaching session capability in a controlled, verifiable way.
+name: create-coaching-session
 description: Use when the request requires create coaching session and the task can be completed within the declared boundaries.
-domains:
-  - sports-and-recreation
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-coaching-session
-  - create coaching session
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sports-and-recreation
+metadata:
+  id: sports-and-recreation.create-coaching-session
+  title: Create Coaching Session
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create coaching session capability in a controlled, verifiable way.
+  domains: sports-and-recreation
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-coaching-session, create coaching session
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sports-and-recreation
 ---
 # Create Coaching Session
 

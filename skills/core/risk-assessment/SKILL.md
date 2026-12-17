@@ -1,35 +1,24 @@
 ---
-id: core.risk-assessment
 name: risk-assessment
-slug: risk-assessment
-version: 0.1.0
-status: experimental
-summary: Classify task risk and select proportionate controls before an agent acts. Use for production changes, secrets, identity, privacy, payments, data, infrastructure, external side effects, or uncertain blast radius.
 description: Classify task risk and select proportionate controls before an agent acts. Use for production changes, secrets, identity, privacy, payments, data, infrastructure, external side effects, or uncertain blast radius.
-domains:
-  - core
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - risk-assessment
-  - core
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: core.risk-assessment
+  title: risk-assessment
+  version: 0.1.0
+  status: experimental
+  summary: Classify task risk and select proportionate controls before an agent acts. Use for production changes, secrets, identity, privacy, payments, data, infrastructure, external side effects, or uncertain blast radius.
+  domains: core
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: risk-assessment, core
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Risk assessment
 

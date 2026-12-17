@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-typography-system
-name: Create Typography System
-slug: create-typography-system
-version: 0.1.0
-status: experimental
-summary: Apply the create typography system capability in a controlled, verifiable way.
+name: create-typography-system
 description: Use when the request requires create typography system and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-typography-system
-  - create typography system
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-typography-system
+  title: Create Typography System
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create typography system capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-typography-system, create typography system
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Typography System
 

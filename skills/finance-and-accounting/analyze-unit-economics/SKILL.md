@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.analyze-unit-economics
-name: Analyze Unit Economics
-slug: analyze-unit-economics
-version: 0.1.0
-status: experimental
-summary: Apply the analyze unit economics capability in a controlled, verifiable way.
+name: analyze-unit-economics
 description: Use when the request requires analyze unit economics and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-unit-economics
-  - analyze unit economics
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.analyze-unit-economics
+  title: Analyze Unit Economics
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze unit economics capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-unit-economics, analyze unit economics
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Analyze Unit Economics
 

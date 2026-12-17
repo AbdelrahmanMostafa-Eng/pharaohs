@@ -1,56 +1,24 @@
 ---
-id: software-engineering.systematic-debugging
-name: Systematic Debugging
-slug: systematic-debugging
-version: 1.0.0
-status: stable
-summary: Diagnose failures by reproducing, localizing, and verifying the root cause before applying a minimal fix.
+name: systematic-debugging
 description: Use when software behavior is failing, surprising, flaky, slow, or inconsistent and the cause is not already established.
-domains:
-  - software-engineering
-  - coding-and-programming
-capabilities:
-  - debugging
-  - diagnosis
-  - root-cause-analysis
-  - verification
-skill_type: workflow
-keywords:
-  - debug
-  - bug
-  - failure
-  - stack trace
-  - flaky test
-  - regression
-  - broken
-  - crash
-  - root cause
-  - investigate
-  - error
-inputs:
-  - failure-report
-  - source-code
-  - logs
-  - reproduction-steps
-outputs:
-  - root-cause
-  - minimal-fix
-  - regression-test
-  - verification-report
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-related_skills:
-  - software-engineering.test-driven-development
-  - _core.verification-before-completion
-quality:
-  maturity: production
-  test_status: scenario-tested
+metadata:
+  id: software-engineering.systematic-debugging
+  title: Systematic Debugging
+  version: 1.0.0
+  status: stable
+  summary: Diagnose failures by reproducing, localizing, and verifying the root cause before applying a minimal fix.
+  domains: software-engineering, coding-and-programming
+  capabilities: debugging, diagnosis, root-cause-analysis, verification
+  skill_type: workflow
+  keywords: debug, bug, failure, stack trace, flaky test, regression, broken, crash, root cause, investigate, error
+  inputs: failure-report, source-code, logs, reproduction-steps
+  outputs: root-cause, minimal-fix, regression-test, verification-report
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  related_skills: software-engineering.test-driven-development, _core.verification-before-completion
+  quality.maturity: production
+  quality.test_status: scenario-tested
 ---
 # Systematic Debugging
 

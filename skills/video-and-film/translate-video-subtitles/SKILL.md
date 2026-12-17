@@ -1,36 +1,24 @@
 ---
-id: video-and-film.translate-video-subtitles
-name: Translate Video Subtitles
-slug: translate-video-subtitles
-version: 0.1.0
-status: experimental
-summary: Apply the translate video subtitles capability in a controlled, verifiable way.
+name: translate-video-subtitles
 description: Use when the request requires translate video subtitles and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - translate-video-subtitles
-  - translate video subtitles
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.translate-video-subtitles
+  title: Translate Video Subtitles
+  version: 0.1.0
+  status: experimental
+  summary: Apply the translate video subtitles capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: translate-video-subtitles, translate video subtitles
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Translate Video Subtitles
 

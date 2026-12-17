@@ -1,35 +1,24 @@
 ---
-id: engineering.implementation-planning
 name: implementation-planning
-slug: implementation-planning
-version: 0.1.0
-status: experimental
-summary: Convert an approved design into small, ordered, independently verifiable implementation tasks. Use before multi-file feature work, migrations, refactors, or delegated agent execution.
 description: Convert an approved design into small, ordered, independently verifiable implementation tasks. Use before multi-file feature work, migrations, refactors, or delegated agent execution.
-domains:
-  - engineering
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - implementation-planning
-  - engineering
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: engineering.implementation-planning
+  title: implementation-planning
+  version: 0.1.0
+  status: experimental
+  summary: Convert an approved design into small, ordered, independently verifiable implementation tasks. Use before multi-file feature work, migrations, refactors, or delegated agent execution.
+  domains: engineering
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: implementation-planning, engineering
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Implementation planning
 

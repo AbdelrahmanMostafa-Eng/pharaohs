@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-travel-itinerary
-name: Create Travel Itinerary
-slug: create-travel-itinerary
-version: 0.1.0
-status: experimental
-summary: Apply the create travel itinerary capability in a controlled, verifiable way.
+name: create-travel-itinerary
 description: Use when the request requires create travel itinerary and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-travel-itinerary
-  - create travel itinerary
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-travel-itinerary
+  title: Create Travel Itinerary
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create travel itinerary capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-travel-itinerary, create travel itinerary
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Travel Itinerary
 

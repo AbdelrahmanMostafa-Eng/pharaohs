@@ -1,36 +1,24 @@
 ---
-id: c.write-c-tests
-name: Write C Tests
-slug: write-c-tests
-version: 0.1.0
-status: experimental
-summary: Apply the write c tests capability in a controlled, verifiable way.
+name: write-c-tests
 description: Use when the request requires write c tests and the task can be completed within the declared boundaries.
-domains:
-  - c
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-c-tests
-  - write c tests
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: c
+metadata:
+  id: c.write-c-tests
+  title: Write C Tests
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write c tests capability in a controlled, verifiable way.
+  domains: c
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-c-tests, write c tests
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: c
 ---
 # Write C Tests
 

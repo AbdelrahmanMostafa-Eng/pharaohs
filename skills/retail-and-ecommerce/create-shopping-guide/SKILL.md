@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-shopping-guide
-name: Create Shopping Guide
-slug: create-shopping-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create shopping guide capability in a controlled, verifiable way.
+name: create-shopping-guide
 description: Use when the request requires create shopping guide and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-shopping-guide
-  - create shopping guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-shopping-guide
+  title: Create Shopping Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create shopping guide capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-shopping-guide, create shopping guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Shopping Guide
 

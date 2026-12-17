@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.write-dissertation
-name: Write Dissertation
-slug: write-dissertation
-version: 0.1.0
-status: experimental
-summary: Apply the write dissertation capability in a controlled, verifiable way.
+name: write-dissertation
 description: Use when the request requires write dissertation and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-dissertation
-  - write dissertation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.write-dissertation
+  title: Write Dissertation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write dissertation capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-dissertation, write dissertation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Write Dissertation
 

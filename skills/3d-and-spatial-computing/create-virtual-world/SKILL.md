@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.create-virtual-world
-name: Create Virtual World
-slug: create-virtual-world
-version: 0.1.0
-status: experimental
-summary: Apply the create virtual world capability in a controlled, verifiable way.
+name: create-virtual-world
 description: Use when the request requires create virtual world and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-virtual-world
-  - create virtual world
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.create-virtual-world
+  title: Create Virtual World
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create virtual world capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-virtual-world, create virtual world
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Create Virtual World
 

@@ -1,35 +1,24 @@
 ---
-id: core.context-and-evidence
 name: context-and-evidence
-slug: context-and-evidence
-version: 0.1.0
-status: experimental
-summary: Preserve the minimum useful context and a verifiable evidence ledger across agent sessions and handoffs. Use when work spans multiple tasks, subagents, tools, or review rounds.
 description: Preserve the minimum useful context and a verifiable evidence ledger across agent sessions and handoffs. Use when work spans multiple tasks, subagents, tools, or review rounds.
-domains:
-  - core
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - context-and-evidence
-  - core
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: core.context-and-evidence
+  title: context-and-evidence
+  version: 0.1.0
+  status: experimental
+  summary: Preserve the minimum useful context and a verifiable evidence ledger across agent sessions and handoffs. Use when work spans multiple tasks, subagents, tools, or review rounds.
+  domains: core
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: context-and-evidence, core
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Context and evidence
 

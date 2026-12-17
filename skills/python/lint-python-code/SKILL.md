@@ -1,36 +1,24 @@
 ---
-id: python.lint-python-code
-name: Lint Python Code
-slug: lint-python-code
-version: 0.1.0
-status: experimental
-summary: Apply the lint python code capability in a controlled, verifiable way.
+name: lint-python-code
 description: Use when the request requires lint python code and the task can be completed within the declared boundaries.
-domains:
-  - python
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - lint-python-code
-  - lint python code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: python
+metadata:
+  id: python.lint-python-code
+  title: Lint Python Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the lint python code capability in a controlled, verifiable way.
+  domains: python
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: lint-python-code, lint python code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: python
 ---
 # Lint Python Code
 

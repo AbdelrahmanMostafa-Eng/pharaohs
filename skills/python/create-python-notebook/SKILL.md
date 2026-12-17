@@ -1,36 +1,24 @@
 ---
-id: python.create-python-notebook
-name: Create Python Notebook
-slug: create-python-notebook
-version: 0.1.0
-status: experimental
-summary: Apply the create python notebook capability in a controlled, verifiable way.
+name: create-python-notebook
 description: Use when the request requires create python notebook and the task can be completed within the declared boundaries.
-domains:
-  - python
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-python-notebook
-  - create python notebook
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: python
+metadata:
+  id: python.create-python-notebook
+  title: Create Python Notebook
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create python notebook capability in a controlled, verifiable way.
+  domains: python
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-python-notebook, create python notebook
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: python
 ---
 # Create Python Notebook
 

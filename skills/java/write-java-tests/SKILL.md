@@ -1,36 +1,24 @@
 ---
-id: java.write-java-tests
-name: Write Java Tests
-slug: write-java-tests
-version: 0.1.0
-status: experimental
-summary: Apply the write java tests capability in a controlled, verifiable way.
+name: write-java-tests
 description: Use when the request requires write java tests and the task can be completed within the declared boundaries.
-domains:
-  - java
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-java-tests
-  - write java tests
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: java
+metadata:
+  id: java.write-java-tests
+  title: Write Java Tests
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write java tests capability in a controlled, verifiable way.
+  domains: java
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-java-tests, write java tests
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: java
 ---
 # Write Java Tests
 

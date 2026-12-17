@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.optimize-my-resume
-name: Optimize My Resume
-slug: optimize-my-resume
-version: 0.1.0
-status: experimental
-summary: Apply the optimize my resume capability in a controlled, verifiable way.
+name: optimize-my-resume
 description: Use when the request requires optimize my resume and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-my-resume
-  - optimize my resume
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.optimize-my-resume
+  title: Optimize My Resume
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize my resume capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-my-resume, optimize my resume
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Optimize My Resume
 

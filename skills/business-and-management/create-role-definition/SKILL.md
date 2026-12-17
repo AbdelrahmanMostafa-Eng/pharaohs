@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-role-definition
-name: Create Role Definition
-slug: create-role-definition
-version: 0.1.0
-status: experimental
-summary: Apply the create role definition capability in a controlled, verifiable way.
+name: create-role-definition
 description: Use when the request requires create role definition and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-role-definition
-  - create role definition
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-role-definition
+  title: Create Role Definition
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create role definition capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-role-definition, create role definition
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Role Definition
 

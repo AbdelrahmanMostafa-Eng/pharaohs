@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-home-decor-concept
-name: Create Home Decor Concept
-slug: create-home-decor-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create home decor concept capability in a controlled, verifiable way.
+name: create-home-decor-concept
 description: Use when the request requires create home decor concept and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-home-decor-concept
-  - create home decor concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-home-decor-concept
+  title: Create Home Decor Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create home decor concept capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-home-decor-concept, create home decor concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Home Decor Concept
 

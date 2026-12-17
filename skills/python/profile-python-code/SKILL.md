@@ -1,36 +1,24 @@
 ---
-id: python.profile-python-code
-name: Profile Python Code
-slug: profile-python-code
-version: 0.1.0
-status: experimental
-summary: Apply the profile python code capability in a controlled, verifiable way.
+name: profile-python-code
 description: Use when the request requires profile python code and the task can be completed within the declared boundaries.
-domains:
-  - python
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - profile-python-code
-  - profile python code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: python
+metadata:
+  id: python.profile-python-code
+  title: Profile Python Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the profile python code capability in a controlled, verifiable way.
+  domains: python
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: profile-python-code, profile python code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: python
 ---
 # Profile Python Code
 

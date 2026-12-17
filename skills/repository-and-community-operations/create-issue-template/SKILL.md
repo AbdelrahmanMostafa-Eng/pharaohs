@@ -1,36 +1,24 @@
 ---
-id: repository-and-community-operations.create-issue-template
-name: Create Issue Template
-slug: create-issue-template
-version: 0.1.0
-status: experimental
-summary: Apply the create issue template capability in a controlled, verifiable way.
+name: create-issue-template
 description: Use when the request requires create issue template and the task can be completed within the declared boundaries.
-domains:
-  - repository-and-community-operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-issue-template
-  - create issue template
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: repository-and-community-operations
+metadata:
+  id: repository-and-community-operations.create-issue-template
+  title: Create Issue Template
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create issue template capability in a controlled, verifiable way.
+  domains: repository-and-community-operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-issue-template, create issue template
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: repository-and-community-operations
 ---
 # Create Issue Template
 

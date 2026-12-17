@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-brand-messaging
-name: Create Brand Messaging
-slug: create-brand-messaging
-version: 0.1.0
-status: experimental
-summary: Apply the create brand messaging capability in a controlled, verifiable way.
+name: create-brand-messaging
 description: Use when the request requires create brand messaging and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-brand-messaging
-  - create brand messaging
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-brand-messaging
+  title: Create Brand Messaging
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create brand messaging capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-brand-messaging, create brand messaging
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Brand Messaging
 

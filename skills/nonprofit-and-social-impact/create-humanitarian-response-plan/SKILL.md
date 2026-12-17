@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-humanitarian-response-plan
-name: Create Humanitarian Response Plan
-slug: create-humanitarian-response-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create humanitarian response plan capability in a controlled, verifiable way.
+name: create-humanitarian-response-plan
 description: Use when the request requires create humanitarian response plan and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-humanitarian-response-plan
-  - create humanitarian response plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-humanitarian-response-plan
+  title: Create Humanitarian Response Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create humanitarian response plan capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-humanitarian-response-plan, create humanitarian response plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Humanitarian Response Plan
 

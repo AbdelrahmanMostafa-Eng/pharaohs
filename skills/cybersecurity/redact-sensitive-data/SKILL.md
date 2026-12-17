@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.redact-sensitive-data
-name: Redact Sensitive Data
-slug: redact-sensitive-data
-version: 0.1.0
-status: experimental
-summary: Apply the redact sensitive data capability in a controlled, verifiable way.
+name: redact-sensitive-data
 description: Use when the request requires redact sensitive data and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - redact-sensitive-data
-  - redact sensitive data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.redact-sensitive-data
+  title: Redact Sensitive Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the redact sensitive data capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: redact-sensitive-data, redact sensitive data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Redact Sensitive Data
 

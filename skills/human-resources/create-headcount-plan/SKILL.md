@@ -1,36 +1,24 @@
 ---
-id: human-resources.create-headcount-plan
-name: Create Headcount Plan
-slug: create-headcount-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create headcount plan capability in a controlled, verifiable way.
+name: create-headcount-plan
 description: Use when the request requires create headcount plan and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-headcount-plan
-  - create headcount plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.create-headcount-plan
+  title: Create Headcount Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create headcount plan capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-headcount-plan, create headcount plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Create Headcount Plan
 

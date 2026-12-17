@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-marketing-strategy
-name: Create Marketing Strategy
-slug: create-marketing-strategy
-version: 0.1.0
-status: experimental
-summary: Apply the create marketing strategy capability in a controlled, verifiable way.
+name: create-marketing-strategy
 description: Use when the request requires create marketing strategy and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-marketing-strategy
-  - create marketing strategy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-marketing-strategy
+  title: Create Marketing Strategy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create marketing strategy capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-marketing-strategy, create marketing strategy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Marketing Strategy
 

@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-load-tests
-name: Write Load Tests
-slug: write-load-tests
-version: 0.1.0
-status: experimental
-summary: Apply the write load tests capability in a controlled, verifiable way.
+name: write-load-tests
 description: Use when the request requires write load tests and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-load-tests
-  - write load tests
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-load-tests
+  title: Write Load Tests
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write load tests capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-load-tests, write load tests
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Load Tests
 

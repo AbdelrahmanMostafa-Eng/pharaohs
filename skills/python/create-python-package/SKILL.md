@@ -1,36 +1,24 @@
 ---
-id: python.create-python-package
-name: Create Python Package
-slug: create-python-package
-version: 0.1.0
-status: experimental
-summary: Apply the create python package capability in a controlled, verifiable way.
+name: create-python-package
 description: Use when the request requires create python package and the task can be completed within the declared boundaries.
-domains:
-  - python
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-python-package
-  - create python package
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: python
+metadata:
+  id: python.create-python-package
+  title: Create Python Package
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create python package capability in a controlled, verifiable way.
+  domains: python
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-python-package, create python package
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: python
 ---
 # Create Python Package
 

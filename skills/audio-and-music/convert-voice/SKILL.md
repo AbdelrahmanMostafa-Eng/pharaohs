@@ -1,36 +1,24 @@
 ---
-id: audio-and-music.convert-voice
-name: Convert Voice
-slug: convert-voice
-version: 0.1.0
-status: experimental
-summary: Apply the convert voice capability in a controlled, verifiable way.
+name: convert-voice
 description: Use when the request requires convert voice and the task can be completed within the declared boundaries.
-domains:
-  - audio-and-music
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - convert-voice
-  - convert voice
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: audio-and-music
+metadata:
+  id: audio-and-music.convert-voice
+  title: Convert Voice
+  version: 0.1.0
+  status: experimental
+  summary: Apply the convert voice capability in a controlled, verifiable way.
+  domains: audio-and-music
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: convert-voice, convert voice
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: audio-and-music
 ---
 # Convert Voice
 

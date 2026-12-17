@@ -1,36 +1,24 @@
 ---
-id: python.create-python-web-app
-name: Create Python Web App
-slug: create-python-web-app
-version: 0.1.0
-status: experimental
-summary: Apply the create python web app capability in a controlled, verifiable way.
+name: create-python-web-app
 description: Use when the request requires create python web app and the task can be completed within the declared boundaries.
-domains:
-  - python
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-python-web-app
-  - create python web app
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: python
+metadata:
+  id: python.create-python-web-app
+  title: Create Python Web App
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create python web app capability in a controlled, verifiable way.
+  domains: python
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-python-web-app, create python web app
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: python
 ---
 # Create Python Web App
 

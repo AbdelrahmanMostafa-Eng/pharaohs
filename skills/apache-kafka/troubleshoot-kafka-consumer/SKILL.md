@@ -1,36 +1,24 @@
 ---
-id: apache-kafka.troubleshoot-kafka-consumer
-name: Troubleshoot Kafka Consumer
-slug: troubleshoot-kafka-consumer
-version: 0.1.0
-status: experimental
-summary: Apply the troubleshoot kafka consumer capability in a controlled, verifiable way.
+name: troubleshoot-kafka-consumer
 description: Use when the request requires troubleshoot kafka consumer and the task can be completed within the declared boundaries.
-domains:
-  - apache-kafka
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - troubleshoot-kafka-consumer
-  - troubleshoot kafka consumer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-kafka
+metadata:
+  id: apache-kafka.troubleshoot-kafka-consumer
+  title: Troubleshoot Kafka Consumer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the troubleshoot kafka consumer capability in a controlled, verifiable way.
+  domains: apache-kafka
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: troubleshoot-kafka-consumer, troubleshoot kafka consumer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-kafka
 ---
 # Troubleshoot Kafka Consumer
 

@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.configure-domain-name
-name: Configure Domain Name
-slug: configure-domain-name
-version: 0.1.0
-status: experimental
-summary: Apply the configure domain name capability in a controlled, verifiable way.
+name: configure-domain-name
 description: Use when the request requires configure domain name and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-domain-name
-  - configure domain name
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.configure-domain-name
+  title: Configure Domain Name
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure domain name capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-domain-name, configure domain name
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Configure Domain Name
 

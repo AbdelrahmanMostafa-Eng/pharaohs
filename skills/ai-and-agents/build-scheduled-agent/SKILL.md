@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.build-scheduled-agent
-name: Build Scheduled Agent
-slug: build-scheduled-agent
-version: 0.1.0
-status: experimental
-summary: Apply the build scheduled agent capability in a controlled, verifiable way.
+name: build-scheduled-agent
 description: Use when the request requires build scheduled agent and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - build-scheduled-agent
-  - build scheduled agent
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.build-scheduled-agent
+  title: Build Scheduled Agent
+  version: 0.1.0
+  status: experimental
+  summary: Apply the build scheduled agent capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: build-scheduled-agent, build scheduled agent
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Build Scheduled Agent
 

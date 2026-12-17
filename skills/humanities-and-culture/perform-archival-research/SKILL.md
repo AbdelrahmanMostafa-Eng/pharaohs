@@ -1,36 +1,24 @@
 ---
-id: humanities-and-culture.perform-archival-research
-name: Perform Archival Research
-slug: perform-archival-research
-version: 0.1.0
-status: experimental
-summary: Apply the perform archival research capability in a controlled, verifiable way.
+name: perform-archival-research
 description: Use when the request requires perform archival research and the task can be completed within the declared boundaries.
-domains:
-  - humanities-and-culture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-archival-research
-  - perform archival research
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: humanities-and-culture
+metadata:
+  id: humanities-and-culture.perform-archival-research
+  title: Perform Archival Research
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform archival research capability in a controlled, verifiable way.
+  domains: humanities-and-culture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-archival-research, perform archival research
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: humanities-and-culture
 ---
 # Perform Archival Research
 

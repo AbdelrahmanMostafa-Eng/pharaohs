@@ -1,36 +1,24 @@
 ---
-id: religion-and-spirituality.write-sermon
-name: Write Sermon
-slug: write-sermon
-version: 0.1.0
-status: experimental
-summary: Apply the write sermon capability in a controlled, verifiable way.
+name: write-sermon
 description: Use when the request requires write sermon and the task can be completed within the declared boundaries.
-domains:
-  - religion-and-spirituality
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-sermon
-  - write sermon
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: religion-and-spirituality
+metadata:
+  id: religion-and-spirituality.write-sermon
+  title: Write Sermon
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write sermon capability in a controlled, verifiable way.
+  domains: religion-and-spirituality
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-sermon, write sermon
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: religion-and-spirituality
 ---
 # Write Sermon
 

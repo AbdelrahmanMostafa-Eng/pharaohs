@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.perform-content-gap-analysis
-name: Perform Content Gap Analysis
-slug: perform-content-gap-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform content gap analysis capability in a controlled, verifiable way.
+name: perform-content-gap-analysis
 description: Use when the request requires perform content gap analysis and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-content-gap-analysis
-  - perform content gap analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.perform-content-gap-analysis
+  title: Perform Content Gap Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform content gap analysis capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-content-gap-analysis, perform content gap analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Perform Content Gap Analysis
 

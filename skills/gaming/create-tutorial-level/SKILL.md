@@ -1,36 +1,24 @@
 ---
-id: gaming.create-tutorial-level
-name: Create Tutorial Level
-slug: create-tutorial-level
-version: 0.1.0
-status: experimental
-summary: Apply the create tutorial level capability in a controlled, verifiable way.
+name: create-tutorial-level
 description: Use when the request requires create tutorial level and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-tutorial-level
-  - create tutorial level
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.create-tutorial-level
+  title: Create Tutorial Level
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create tutorial level capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-tutorial-level, create tutorial level
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Create Tutorial Level
 

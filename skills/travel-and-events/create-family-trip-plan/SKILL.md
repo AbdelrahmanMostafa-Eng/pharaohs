@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-family-trip-plan
-name: Create Family Trip Plan
-slug: create-family-trip-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create family trip plan capability in a controlled, verifiable way.
+name: create-family-trip-plan
 description: Use when the request requires create family trip plan and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-family-trip-plan
-  - create family trip plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-family-trip-plan
+  title: Create Family Trip Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create family trip plan capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-family-trip-plan, create family trip plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Family Trip Plan
 

@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-social-media-campaign
-name: Create Social Media Campaign
-slug: create-social-media-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create social media campaign capability in a controlled, verifiable way.
+name: create-social-media-campaign
 description: Use when the request requires create social media campaign and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-social-media-campaign
-  - create social media campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-social-media-campaign
+  title: Create Social Media Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create social media campaign capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-social-media-campaign, create social media campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Social Media Campaign
 

@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.perform-document-search
-name: Perform Document Search
-slug: perform-document-search
-version: 0.1.0
-status: experimental
-summary: Apply the perform document search capability in a controlled, verifiable way.
+name: perform-document-search
 description: Use when the request requires perform document search and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-document-search
-  - perform document search
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.perform-document-search
+  title: Perform Document Search
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform document search capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-document-search, perform document search
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Perform Document Search
 

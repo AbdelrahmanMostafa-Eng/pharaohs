@@ -1,36 +1,24 @@
 ---
-id: mathematics-and-logic.solve-linear-program
-name: Solve Linear Program
-slug: solve-linear-program
-version: 0.1.0
-status: experimental
-summary: Apply the solve linear program capability in a controlled, verifiable way.
+name: solve-linear-program
 description: Use when the request requires solve linear program and the task can be completed within the declared boundaries.
-domains:
-  - mathematics-and-logic
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - solve-linear-program
-  - solve linear program
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mathematics-and-logic
+metadata:
+  id: mathematics-and-logic.solve-linear-program
+  title: Solve Linear Program
+  version: 0.1.0
+  status: experimental
+  summary: Apply the solve linear program capability in a controlled, verifiable way.
+  domains: mathematics-and-logic
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: solve-linear-program, solve linear program
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mathematics-and-logic
 ---
 # Solve Linear Program
 

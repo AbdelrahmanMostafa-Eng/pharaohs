@@ -1,36 +1,24 @@
 ---
-id: humanities-and-culture.analyze-film
-name: Analyze Film
-slug: analyze-film
-version: 0.1.0
-status: experimental
-summary: Apply the analyze film capability in a controlled, verifiable way.
+name: analyze-film
 description: Use when the request requires analyze film and the task can be completed within the declared boundaries.
-domains:
-  - humanities-and-culture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-film
-  - analyze film
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: humanities-and-culture
+metadata:
+  id: humanities-and-culture.analyze-film
+  title: Analyze Film
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze film capability in a controlled, verifiable way.
+  domains: humanities-and-culture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-film, analyze film
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: humanities-and-culture
 ---
 # Analyze Film
 

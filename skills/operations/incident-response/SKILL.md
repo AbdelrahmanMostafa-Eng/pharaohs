@@ -1,35 +1,24 @@
 ---
-id: operations.incident-response
 name: incident-response
-slug: incident-response
-version: 0.1.0
-status: experimental
-summary: Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.
 description: Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.
-domains:
-  - operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - incident-response
-  - operations
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: operations.incident-response
+  title: incident-response
+  version: 0.1.0
+  status: experimental
+  summary: Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.
+  domains: operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: incident-response, operations
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Incident response
 

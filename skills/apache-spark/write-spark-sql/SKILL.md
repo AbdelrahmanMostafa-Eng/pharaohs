@@ -1,36 +1,24 @@
 ---
-id: apache-spark.write-spark-sql
-name: Write Spark Sql
-slug: write-spark-sql
-version: 0.1.0
-status: experimental
-summary: Apply the write spark sql capability in a controlled, verifiable way.
+name: write-spark-sql
 description: Use when the request requires write spark sql and the task can be completed within the declared boundaries.
-domains:
-  - apache-spark
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-spark-sql
-  - write spark sql
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-spark
+metadata:
+  id: apache-spark.write-spark-sql
+  title: Write Spark Sql
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write spark sql capability in a controlled, verifiable way.
+  domains: apache-spark
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-spark-sql, write spark sql
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-spark
 ---
 # Write Spark Sql
 

@@ -1,36 +1,24 @@
 ---
-id: flutter.create-flutter-local-storage
-name: Create Flutter Local Storage
-slug: create-flutter-local-storage
-version: 0.1.0
-status: experimental
-summary: Apply the create flutter local storage capability in a controlled, verifiable way.
+name: create-flutter-local-storage
 description: Use when the request requires create flutter local storage and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-flutter-local-storage
-  - create flutter local storage
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.create-flutter-local-storage
+  title: Create Flutter Local Storage
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create flutter local storage capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-flutter-local-storage, create flutter local storage
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Create Flutter Local Storage
 

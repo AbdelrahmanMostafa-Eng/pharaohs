@@ -1,36 +1,24 @@
 ---
-id: business-and-management.perform-value-chain-analysis
-name: Perform Value Chain Analysis
-slug: perform-value-chain-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform value chain analysis capability in a controlled, verifiable way.
+name: perform-value-chain-analysis
 description: Use when the request requires perform value chain analysis and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-value-chain-analysis
-  - perform value chain analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.perform-value-chain-analysis
+  title: Perform Value Chain Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform value chain analysis capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-value-chain-analysis, perform value chain analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Perform Value Chain Analysis
 

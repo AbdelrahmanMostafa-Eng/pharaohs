@@ -1,36 +1,24 @@
 ---
-id: flutter.create-flutter-api-integration
-name: Create Flutter Api Integration
-slug: create-flutter-api-integration
-version: 0.1.0
-status: experimental
-summary: Apply the create flutter api integration capability in a controlled, verifiable way.
+name: create-flutter-api-integration
 description: Use when the request requires create flutter api integration and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-flutter-api-integration
-  - create flutter api integration
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.create-flutter-api-integration
+  title: Create Flutter Api Integration
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create flutter api integration capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-flutter-api-integration, create flutter api integration
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Create Flutter Api Integration
 

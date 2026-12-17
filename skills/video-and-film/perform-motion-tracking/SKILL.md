@@ -1,36 +1,24 @@
 ---
-id: video-and-film.perform-motion-tracking
-name: Perform Motion Tracking
-slug: perform-motion-tracking
-version: 0.1.0
-status: experimental
-summary: Apply the perform motion tracking capability in a controlled, verifiable way.
+name: perform-motion-tracking
 description: Use when the request requires perform motion tracking and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-motion-tracking
-  - perform motion tracking
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.perform-motion-tracking
+  title: Perform Motion Tracking
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform motion tracking capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-motion-tracking, perform motion tracking
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Perform Motion Tracking
 

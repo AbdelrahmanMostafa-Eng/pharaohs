@@ -1,36 +1,24 @@
 ---
-id: gaming.create-game-ui
-name: Create Game Ui
-slug: create-game-ui
-version: 0.1.0
-status: experimental
-summary: Apply the create game ui capability in a controlled, verifiable way.
+name: create-game-ui
 description: Use when the request requires create game ui and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-game-ui
-  - create game ui
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.create-game-ui
+  title: Create Game Ui
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create game ui capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-game-ui, create game ui
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Create Game Ui
 

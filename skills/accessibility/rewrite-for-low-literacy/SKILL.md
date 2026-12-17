@@ -1,36 +1,24 @@
 ---
-id: accessibility.rewrite-for-low-literacy
-name: Rewrite For Low Literacy
-slug: rewrite-for-low-literacy
-version: 0.1.0
-status: experimental
-summary: Apply the rewrite for low literacy capability in a controlled, verifiable way.
+name: rewrite-for-low-literacy
 description: Use when the request requires rewrite for low literacy and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - rewrite-for-low-literacy
-  - rewrite for low literacy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.rewrite-for-low-literacy
+  title: Rewrite For Low Literacy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the rewrite for low literacy capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: rewrite-for-low-literacy, rewrite for low literacy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Rewrite For Low Literacy
 

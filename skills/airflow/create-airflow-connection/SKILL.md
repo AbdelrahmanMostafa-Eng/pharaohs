@@ -1,36 +1,24 @@
 ---
-id: airflow.create-airflow-connection
-name: Create Airflow Connection
-slug: create-airflow-connection
-version: 0.1.0
-status: experimental
-summary: Apply the create airflow connection capability in a controlled, verifiable way.
+name: create-airflow-connection
 description: Use when the request requires create airflow connection and the task can be completed within the declared boundaries.
-domains:
-  - airflow
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-airflow-connection
-  - create airflow connection
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: airflow
+metadata:
+  id: airflow.create-airflow-connection
+  title: Create Airflow Connection
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create airflow connection capability in a controlled, verifiable way.
+  domains: airflow
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-airflow-connection, create airflow connection
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: airflow
 ---
 # Create Airflow Connection
 

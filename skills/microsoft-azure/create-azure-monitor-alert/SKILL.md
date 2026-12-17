@@ -1,36 +1,24 @@
 ---
-id: microsoft-azure.create-azure-monitor-alert
-name: Create Azure Monitor Alert
-slug: create-azure-monitor-alert
-version: 0.1.0
-status: experimental
-summary: Apply the create azure monitor alert capability in a controlled, verifiable way.
+name: create-azure-monitor-alert
 description: Use when the request requires create azure monitor alert and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-azure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-azure-monitor-alert
-  - create azure monitor alert
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-azure
+metadata:
+  id: microsoft-azure.create-azure-monitor-alert
+  title: Create Azure Monitor Alert
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create azure monitor alert capability in a controlled, verifiable way.
+  domains: microsoft-azure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-azure-monitor-alert, create azure monitor alert
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-azure
 ---
 # Create Azure Monitor Alert
 

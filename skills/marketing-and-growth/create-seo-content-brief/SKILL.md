@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-seo-content-brief
-name: Create Seo Content Brief
-slug: create-seo-content-brief
-version: 0.1.0
-status: experimental
-summary: Apply the create seo content brief capability in a controlled, verifiable way.
+name: create-seo-content-brief
 description: Use when the request requires create seo content brief and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-seo-content-brief
-  - create seo content brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-seo-content-brief
+  title: Create Seo Content Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create seo content brief capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-seo-content-brief, create seo content brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Seo Content Brief
 

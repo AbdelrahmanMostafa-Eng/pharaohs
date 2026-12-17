@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-wedding-plan
-name: Create Wedding Plan
-slug: create-wedding-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create wedding plan capability in a controlled, verifiable way.
+name: create-wedding-plan
 description: Use when the request requires create wedding plan and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-wedding-plan
-  - create wedding plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-wedding-plan
+  title: Create Wedding Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create wedding plan capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-wedding-plan, create wedding plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Wedding Plan
 

@@ -1,36 +1,24 @@
 ---
-id: microsoft-office.edit-word-document
-name: Edit Word Document
-slug: edit-word-document
-version: 0.1.0
-status: experimental
-summary: Apply the edit word document capability in a controlled, verifiable way.
+name: edit-word-document
 description: Use when the request requires edit word document and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-office
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - edit-word-document
-  - edit word document
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-office
+metadata:
+  id: microsoft-office.edit-word-document
+  title: Edit Word Document
+  version: 0.1.0
+  status: experimental
+  summary: Apply the edit word document capability in a controlled, verifiable way.
+  domains: microsoft-office
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: edit-word-document, edit word document
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-office
 ---
 # Edit Word Document
 

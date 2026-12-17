@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.create-municipal-plan
-name: Create Municipal Plan
-slug: create-municipal-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create municipal plan capability in a controlled, verifiable way.
+name: create-municipal-plan
 description: Use when the request requires create municipal plan and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-municipal-plan
-  - create municipal plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.create-municipal-plan
+  title: Create Municipal Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create municipal plan capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-municipal-plan, create municipal plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Create Municipal Plan
 

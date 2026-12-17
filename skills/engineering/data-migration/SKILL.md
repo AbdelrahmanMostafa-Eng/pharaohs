@@ -1,35 +1,24 @@
 ---
-id: engineering.data-migration
 name: data-migration
-slug: data-migration
-version: 0.1.0
-status: experimental
-summary: Plan and verify database schema, data backfill, retention, or indexing changes with compatibility, backup, rollout, validation, and recovery controls. Use for any persistent-data change.
 description: Plan and verify database schema, data backfill, retention, or indexing changes with compatibility, backup, rollout, validation, and recovery controls. Use for any persistent-data change.
-domains:
-  - engineering
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - data-migration
-  - engineering
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: engineering.data-migration
+  title: data-migration
+  version: 0.1.0
+  status: experimental
+  summary: Plan and verify database schema, data backfill, retention, or indexing changes with compatibility, backup, rollout, validation, and recovery controls. Use for any persistent-data change.
+  domains: engineering
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: data-migration, engineering
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Data migration
 

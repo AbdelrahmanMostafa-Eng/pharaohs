@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.summarize-customer-conversation
-name: Summarize Customer Conversation
-slug: summarize-customer-conversation
-version: 0.1.0
-status: experimental
-summary: Apply the summarize customer conversation capability in a controlled, verifiable way.
+name: summarize-customer-conversation
 description: Use when the request requires summarize customer conversation and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - summarize-customer-conversation
-  - summarize customer conversation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.summarize-customer-conversation
+  title: Summarize Customer Conversation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the summarize customer conversation capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: summarize-customer-conversation, summarize customer conversation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Summarize Customer Conversation
 

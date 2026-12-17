@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.optimize-marketplace-listing
-name: Optimize Marketplace Listing
-slug: optimize-marketplace-listing
-version: 0.1.0
-status: experimental
-summary: Apply the optimize marketplace listing capability in a controlled, verifiable way.
+name: optimize-marketplace-listing
 description: Use when the request requires optimize marketplace listing and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-marketplace-listing
-  - optimize marketplace listing
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.optimize-marketplace-listing
+  title: Optimize Marketplace Listing
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize marketplace listing capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-marketplace-listing, optimize marketplace listing
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Optimize Marketplace Listing
 

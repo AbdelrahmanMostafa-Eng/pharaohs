@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-peer-review-activity
-name: Create Peer Review Activity
-slug: create-peer-review-activity
-version: 0.1.0
-status: experimental
-summary: Apply the create peer review activity capability in a controlled, verifiable way.
+name: create-peer-review-activity
 description: Use when the request requires create peer review activity and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-peer-review-activity
-  - create peer review activity
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-peer-review-activity
+  title: Create Peer Review Activity
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create peer review activity capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-peer-review-activity, create peer review activity
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Peer Review Activity
 

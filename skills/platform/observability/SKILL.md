@@ -1,35 +1,24 @@
 ---
-id: platform.observability
 name: observability
-slug: observability
-version: 0.1.0
-status: experimental
-summary: Design or review logs, metrics, traces, health checks, alerts, dashboards, and privacy-safe telemetry. Use for services, agents, integrations, production changes, performance issues, or incident readiness.
 description: Design or review logs, metrics, traces, health checks, alerts, dashboards, and privacy-safe telemetry. Use for services, agents, integrations, production changes, performance issues, or incident readiness.
-domains:
-  - platform
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - observability
-  - platform
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: platform.observability
+  title: observability
+  version: 0.1.0
+  status: experimental
+  summary: Design or review logs, metrics, traces, health checks, alerts, dashboards, and privacy-safe telemetry. Use for services, agents, integrations, production changes, performance issues, or incident readiness.
+  domains: platform
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: observability, platform
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Observability
 

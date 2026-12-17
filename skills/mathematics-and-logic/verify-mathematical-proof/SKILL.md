@@ -1,36 +1,24 @@
 ---
-id: mathematics-and-logic.verify-mathematical-proof
-name: Verify Mathematical Proof
-slug: verify-mathematical-proof
-version: 0.1.0
-status: experimental
-summary: Apply the verify mathematical proof capability in a controlled, verifiable way.
+name: verify-mathematical-proof
 description: Use when the request requires verify mathematical proof and the task can be completed within the declared boundaries.
-domains:
-  - mathematics-and-logic
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - verify-mathematical-proof
-  - verify mathematical proof
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mathematics-and-logic
+metadata:
+  id: mathematics-and-logic.verify-mathematical-proof
+  title: Verify Mathematical Proof
+  version: 0.1.0
+  status: experimental
+  summary: Apply the verify mathematical proof capability in a controlled, verifiable way.
+  domains: mathematics-and-logic
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: verify-mathematical-proof, verify mathematical proof
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mathematics-and-logic
 ---
 # Verify Mathematical Proof
 

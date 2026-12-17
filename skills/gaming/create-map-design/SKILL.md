@@ -1,36 +1,24 @@
 ---
-id: gaming.create-map-design
-name: Create Map Design
-slug: create-map-design
-version: 0.1.0
-status: experimental
-summary: Apply the create map design capability in a controlled, verifiable way.
+name: create-map-design
 description: Use when the request requires create map design and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-map-design
-  - create map design
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.create-map-design
+  title: Create Map Design
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create map design capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-map-design, create map design
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Create Map Design
 

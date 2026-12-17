@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.retouch-portrait
-name: Retouch Portrait
-slug: retouch-portrait
-version: 0.1.0
-status: experimental
-summary: Apply the retouch portrait capability in a controlled, verifiable way.
+name: retouch-portrait
 description: Use when the request requires retouch portrait and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - retouch-portrait
-  - retouch portrait
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.retouch-portrait
+  title: Retouch Portrait
+  version: 0.1.0
+  status: experimental
+  summary: Apply the retouch portrait capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: retouch-portrait, retouch portrait
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Retouch Portrait
 

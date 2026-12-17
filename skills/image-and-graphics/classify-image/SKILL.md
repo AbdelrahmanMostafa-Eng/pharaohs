@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.classify-image
-name: Classify Image
-slug: classify-image
-version: 0.1.0
-status: experimental
-summary: Apply the classify image capability in a controlled, verifiable way.
+name: classify-image
 description: Use when the request requires classify image and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - classify-image
-  - classify image
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.classify-image
+  title: Classify Image
+  version: 0.1.0
+  status: experimental
+  summary: Apply the classify image capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: classify-image, classify image
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Classify Image
 

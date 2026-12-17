@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.create-customer-onboarding-plan
-name: Create Customer Onboarding Plan
-slug: create-customer-onboarding-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create customer onboarding plan capability in a controlled, verifiable way.
+name: create-customer-onboarding-plan
 description: Use when the request requires create customer onboarding plan and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-customer-onboarding-plan
-  - create customer onboarding plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.create-customer-onboarding-plan
+  title: Create Customer Onboarding Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create customer onboarding plan capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-customer-onboarding-plan, create customer onboarding plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Create Customer Onboarding Plan
 

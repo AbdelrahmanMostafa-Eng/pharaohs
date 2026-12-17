@@ -1,36 +1,24 @@
 ---
-id: video-and-film.synchronize-lip-movement
-name: Synchronize Lip Movement
-slug: synchronize-lip-movement
-version: 0.1.0
-status: experimental
-summary: Apply the synchronize lip movement capability in a controlled, verifiable way.
+name: synchronize-lip-movement
 description: Use when the request requires synchronize lip movement and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - synchronize-lip-movement
-  - synchronize lip movement
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.synchronize-lip-movement
+  title: Synchronize Lip Movement
+  version: 0.1.0
+  status: experimental
+  summary: Apply the synchronize lip movement capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: synchronize-lip-movement, synchronize lip movement
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Synchronize Lip Movement
 

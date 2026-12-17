@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-hotel-listing
-name: Create Hotel Listing
-slug: create-hotel-listing
-version: 0.1.0
-status: experimental
-summary: Apply the create hotel listing capability in a controlled, verifiable way.
+name: create-hotel-listing
 description: Use when the request requires create hotel listing and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-hotel-listing
-  - create hotel listing
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-hotel-listing
+  title: Create Hotel Listing
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create hotel listing capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-hotel-listing, create hotel listing
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Hotel Listing
 

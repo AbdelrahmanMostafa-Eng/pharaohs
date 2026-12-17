@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.analyze-case-law
-name: Analyze Case Law
-slug: analyze-case-law
-version: 0.1.0
-status: experimental
-summary: Apply the analyze case law capability in a controlled, verifiable way.
+name: analyze-case-law
 description: Use when the request requires analyze case law and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-case-law
-  - analyze case law
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.analyze-case-law
+  title: Analyze Case Law
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze case law capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-case-law, analyze case law
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Analyze Case Law
 

@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.analyze-time-series
-name: Analyze Time Series
-slug: analyze-time-series
-version: 0.1.0
-status: experimental
-summary: Apply the analyze time series capability in a controlled, verifiable way.
+name: analyze-time-series
 description: Use when the request requires analyze time series and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-time-series
-  - analyze time series
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.analyze-time-series
+  title: Analyze Time Series
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze time series capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-time-series, analyze time series
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Analyze Time Series
 

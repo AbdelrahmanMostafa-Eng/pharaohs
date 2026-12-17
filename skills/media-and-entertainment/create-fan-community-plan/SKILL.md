@@ -1,36 +1,24 @@
 ---
-id: media-and-entertainment.create-fan-community-plan
-name: Create Fan Community Plan
-slug: create-fan-community-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create fan community plan capability in a controlled, verifiable way.
+name: create-fan-community-plan
 description: Use when the request requires create fan community plan and the task can be completed within the declared boundaries.
-domains:
-  - media-and-entertainment
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-fan-community-plan
-  - create fan community plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: media-and-entertainment
+metadata:
+  id: media-and-entertainment.create-fan-community-plan
+  title: Create Fan Community Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create fan community plan capability in a controlled, verifiable way.
+  domains: media-and-entertainment
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-fan-community-plan, create fan community plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: media-and-entertainment
 ---
 # Create Fan Community Plan
 

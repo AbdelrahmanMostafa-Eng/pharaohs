@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.create-research-poster
-name: Create Research Poster
-slug: create-research-poster
-version: 0.1.0
-status: experimental
-summary: Apply the create research poster capability in a controlled, verifiable way.
+name: create-research-poster
 description: Use when the request requires create research poster and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-research-poster
-  - create research poster
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.create-research-poster
+  title: Create Research Poster
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create research poster capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-research-poster, create research poster
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Create Research Poster
 

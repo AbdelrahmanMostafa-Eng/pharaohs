@@ -1,36 +1,24 @@
 ---
-id: video-and-film.create-film-trailer
-name: Create Film Trailer
-slug: create-film-trailer
-version: 0.1.0
-status: experimental
-summary: Apply the create film trailer capability in a controlled, verifiable way.
+name: create-film-trailer
 description: Use when the request requires create film trailer and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-film-trailer
-  - create film trailer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.create-film-trailer
+  title: Create Film Trailer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create film trailer capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-film-trailer, create film trailer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Create Film Trailer
 

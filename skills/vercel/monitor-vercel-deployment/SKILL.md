@@ -1,36 +1,24 @@
 ---
-id: vercel.monitor-vercel-deployment
-name: Monitor Vercel Deployment
-slug: monitor-vercel-deployment
-version: 0.1.0
-status: experimental
-summary: Apply the monitor vercel deployment capability in a controlled, verifiable way.
+name: monitor-vercel-deployment
 description: Use when the request requires monitor vercel deployment and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - monitor-vercel-deployment
-  - monitor vercel deployment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.monitor-vercel-deployment
+  title: Monitor Vercel Deployment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the monitor vercel deployment capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: monitor-vercel-deployment, monitor vercel deployment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Monitor Vercel Deployment
 

@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.configure-network-monitoring
-name: Configure Network Monitoring
-slug: configure-network-monitoring
-version: 0.1.0
-status: experimental
-summary: Apply the configure network monitoring capability in a controlled, verifiable way.
+name: configure-network-monitoring
 description: Use when the request requires configure network monitoring and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-network-monitoring
-  - configure network monitoring
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.configure-network-monitoring
+  title: Configure Network Monitoring
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure network monitoring capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-network-monitoring, configure network monitoring
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Configure Network Monitoring
 

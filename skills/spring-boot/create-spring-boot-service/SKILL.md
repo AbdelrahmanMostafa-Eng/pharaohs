@@ -1,36 +1,24 @@
 ---
-id: spring-boot.create-spring-boot-service
-name: Create Spring Boot Service
-slug: create-spring-boot-service
-version: 0.1.0
-status: experimental
-summary: Apply the create spring boot service capability in a controlled, verifiable way.
+name: create-spring-boot-service
 description: Use when the request requires create spring boot service and the task can be completed within the declared boundaries.
-domains:
-  - spring-boot
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-spring-boot-service
-  - create spring boot service
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: spring-boot
+metadata:
+  id: spring-boot.create-spring-boot-service
+  title: Create Spring Boot Service
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create spring boot service capability in a controlled, verifiable way.
+  domains: spring-boot
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-spring-boot-service, create spring boot service
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: spring-boot
 ---
 # Create Spring Boot Service
 

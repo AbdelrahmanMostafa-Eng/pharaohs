@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-actuarial-analysis
-name: Create Actuarial Analysis
-slug: create-actuarial-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the create actuarial analysis capability in a controlled, verifiable way.
+name: create-actuarial-analysis
 description: Use when the request requires create actuarial analysis and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-actuarial-analysis
-  - create actuarial analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-actuarial-analysis
+  title: Create Actuarial Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create actuarial analysis capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-actuarial-analysis, create actuarial analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Actuarial Analysis
 

@@ -1,36 +1,24 @@
 ---
-id: unreal-engine.create-unreal-ai
-name: Create Unreal Ai
-slug: create-unreal-ai
-version: 0.1.0
-status: experimental
-summary: Apply the create unreal ai capability in a controlled, verifiable way.
+name: create-unreal-ai
 description: Use when the request requires create unreal ai and the task can be completed within the declared boundaries.
-domains:
-  - unreal-engine
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-unreal-ai
-  - create unreal ai
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: unreal-engine
+metadata:
+  id: unreal-engine.create-unreal-ai
+  title: Create Unreal Ai
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create unreal ai capability in a controlled, verifiable way.
+  domains: unreal-engine
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-unreal-ai, create unreal ai
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: unreal-engine
 ---
 # Create Unreal Ai
 

@@ -1,36 +1,24 @@
 ---
-id: apache-kafka.create-kafka-schema
-name: Create Kafka Schema
-slug: create-kafka-schema
-version: 0.1.0
-status: experimental
-summary: Apply the create kafka schema capability in a controlled, verifiable way.
+name: create-kafka-schema
 description: Use when the request requires create kafka schema and the task can be completed within the declared boundaries.
-domains:
-  - apache-kafka
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kafka-schema
-  - create kafka schema
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-kafka
+metadata:
+  id: apache-kafka.create-kafka-schema
+  title: Create Kafka Schema
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kafka schema capability in a controlled, verifiable way.
+  domains: apache-kafka
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kafka-schema, create kafka schema
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-kafka
 ---
 # Create Kafka Schema
 

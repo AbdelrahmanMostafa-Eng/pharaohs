@@ -1,36 +1,24 @@
 ---
-id: human-resources.create-succession-plan
-name: Create Succession Plan
-slug: create-succession-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create succession plan capability in a controlled, verifiable way.
+name: create-succession-plan
 description: Use when the request requires create succession plan and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-succession-plan
-  - create succession plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.create-succession-plan
+  title: Create Succession Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create succession plan capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-succession-plan, create succession plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Create Succession Plan
 

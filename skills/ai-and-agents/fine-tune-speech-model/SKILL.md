@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.fine-tune-speech-model
-name: Fine Tune Speech Model
-slug: fine-tune-speech-model
-version: 0.1.0
-status: experimental
-summary: Apply the fine tune speech model capability in a controlled, verifiable way.
+name: fine-tune-speech-model
 description: Use when the request requires fine tune speech model and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - fine-tune-speech-model
-  - fine tune speech model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.fine-tune-speech-model
+  title: Fine Tune Speech Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the fine tune speech model capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: fine-tune-speech-model, fine tune speech model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Fine Tune Speech Model
 

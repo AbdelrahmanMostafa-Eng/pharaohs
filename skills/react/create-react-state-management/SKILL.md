@@ -1,36 +1,24 @@
 ---
-id: react.create-react-state-management
-name: Create React State Management
-slug: create-react-state-management
-version: 0.1.0
-status: experimental
-summary: Apply the create react state management capability in a controlled, verifiable way.
+name: create-react-state-management
 description: Use when the request requires create react state management and the task can be completed within the declared boundaries.
-domains:
-  - react
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-state-management
-  - create react state management
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react
+metadata:
+  id: react.create-react-state-management
+  title: Create React State Management
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react state management capability in a controlled, verifiable way.
+  domains: react
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-state-management, create react state management
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react
 ---
 # Create React State Management
 

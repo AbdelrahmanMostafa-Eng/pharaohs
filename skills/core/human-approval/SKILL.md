@@ -1,35 +1,24 @@
 ---
-id: core.human-approval
 name: human-approval
-slug: human-approval
-version: 0.1.0
-status: experimental
-summary: Define and enforce human confirmation gates for irreversible, destructive, privacy-sensitive, financially consequential, externally visible, or production actions. Use before an agent creates side effects outside the working tree.
 description: Define and enforce human confirmation gates for irreversible, destructive, privacy-sensitive, financially consequential, externally visible, or production actions. Use before an agent creates side effects outside the working tree.
-domains:
-  - core
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - human-approval
-  - core
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: core.human-approval
+  title: human-approval
+  version: 0.1.0
+  status: experimental
+  summary: Define and enforce human confirmation gates for irreversible, destructive, privacy-sensitive, financially consequential, externally visible, or production actions. Use before an agent creates side effects outside the working tree.
+  domains: core
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: human-approval, core
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Human approval
 

@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-campaign-brief
-name: Create Campaign Brief
-slug: create-campaign-brief
-version: 0.1.0
-status: experimental
-summary: Apply the create campaign brief capability in a controlled, verifiable way.
+name: create-campaign-brief
 description: Use when the request requires create campaign brief and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-campaign-brief
-  - create campaign brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-campaign-brief
+  title: Create Campaign Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create campaign brief capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-campaign-brief, create campaign brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Campaign Brief
 

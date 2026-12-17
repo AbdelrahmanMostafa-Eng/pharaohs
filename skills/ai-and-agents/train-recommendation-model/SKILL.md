@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.train-recommendation-model
-name: Train Recommendation Model
-slug: train-recommendation-model
-version: 0.1.0
-status: experimental
-summary: Apply the train recommendation model capability in a controlled, verifiable way.
+name: train-recommendation-model
 description: Use when the request requires train recommendation model and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - train-recommendation-model
-  - train recommendation model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.train-recommendation-model
+  title: Train Recommendation Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the train recommendation model capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: train-recommendation-model, train recommendation model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Train Recommendation Model
 

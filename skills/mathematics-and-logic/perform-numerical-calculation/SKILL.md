@@ -1,36 +1,24 @@
 ---
-id: mathematics-and-logic.perform-numerical-calculation
-name: Perform Numerical Calculation
-slug: perform-numerical-calculation
-version: 0.1.0
-status: experimental
-summary: Apply the perform numerical calculation capability in a controlled, verifiable way.
+name: perform-numerical-calculation
 description: Use when the request requires perform numerical calculation and the task can be completed within the declared boundaries.
-domains:
-  - mathematics-and-logic
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-numerical-calculation
-  - perform numerical calculation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mathematics-and-logic
+metadata:
+  id: mathematics-and-logic.perform-numerical-calculation
+  title: Perform Numerical Calculation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform numerical calculation capability in a controlled, verifiable way.
+  domains: mathematics-and-logic
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-numerical-calculation, perform numerical calculation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mathematics-and-logic
 ---
 # Perform Numerical Calculation
 

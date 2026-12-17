@@ -1,36 +1,24 @@
 ---
-id: media-and-entertainment.create-streaming-plan
-name: Create Streaming Plan
-slug: create-streaming-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create streaming plan capability in a controlled, verifiable way.
+name: create-streaming-plan
 description: Use when the request requires create streaming plan and the task can be completed within the declared boundaries.
-domains:
-  - media-and-entertainment
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-streaming-plan
-  - create streaming plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: media-and-entertainment
+metadata:
+  id: media-and-entertainment.create-streaming-plan
+  title: Create Streaming Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create streaming plan capability in a controlled, verifiable way.
+  domains: media-and-entertainment
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-streaming-plan, create streaming plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: media-and-entertainment
 ---
 # Create Streaming Plan
 

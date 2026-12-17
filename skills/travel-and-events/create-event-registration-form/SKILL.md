@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-event-registration-form
-name: Create Event Registration Form
-slug: create-event-registration-form
-version: 0.1.0
-status: experimental
-summary: Apply the create event registration form capability in a controlled, verifiable way.
+name: create-event-registration-form
 description: Use when the request requires create event registration form and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-event-registration-form
-  - create event registration form
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-event-registration-form
+  title: Create Event Registration Form
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create event registration form capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-event-registration-form, create event registration form
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Event Registration Form
 

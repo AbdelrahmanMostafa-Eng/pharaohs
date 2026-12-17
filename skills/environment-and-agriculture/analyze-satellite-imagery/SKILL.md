@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.analyze-satellite-imagery
-name: Analyze Satellite Imagery
-slug: analyze-satellite-imagery
-version: 0.1.0
-status: experimental
-summary: Apply the analyze satellite imagery capability in a controlled, verifiable way.
+name: analyze-satellite-imagery
 description: Use when the request requires analyze satellite imagery and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-satellite-imagery
-  - analyze satellite imagery
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.analyze-satellite-imagery
+  title: Analyze Satellite Imagery
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze satellite imagery capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-satellite-imagery, analyze satellite imagery
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Analyze Satellite Imagery
 

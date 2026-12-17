@@ -1,36 +1,24 @@
 ---
-id: video-and-film.animate-logo
-name: Animate Logo
-slug: animate-logo
-version: 0.1.0
-status: experimental
-summary: Apply the animate logo capability in a controlled, verifiable way.
+name: animate-logo
 description: Use when the request requires animate logo and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - animate-logo
-  - animate logo
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.animate-logo
+  title: Animate Logo
+  version: 0.1.0
+  status: experimental
+  summary: Apply the animate logo capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: animate-logo, animate logo
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Animate Logo
 

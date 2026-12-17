@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.extract-medical-entities
-name: Extract Medical Entities
-slug: extract-medical-entities
-version: 0.1.0
-status: experimental
-summary: Apply the extract medical entities capability in a controlled, verifiable way.
+name: extract-medical-entities
 description: Use when the request requires extract medical entities and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - extract-medical-entities
-  - extract medical entities
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.extract-medical-entities
+  title: Extract Medical Entities
+  version: 0.1.0
+  status: experimental
+  summary: Apply the extract medical entities capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: extract-medical-entities, extract medical entities
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Extract Medical Entities
 

@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.track-eyes-in-3d
-name: Track Eyes In 3D
-slug: track-eyes-in-3d
-version: 0.1.0
-status: experimental
-summary: Apply the track eyes in 3d capability in a controlled, verifiable way.
+name: track-eyes-in-3d
 description: Use when the request requires track eyes in 3d and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - track-eyes-in-3d
-  - track eyes in 3d
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.track-eyes-in-3d
+  title: Track Eyes In 3D
+  version: 0.1.0
+  status: experimental
+  summary: Apply the track eyes in 3d capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: track-eyes-in-3d, track eyes in 3d
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Track Eyes In 3D
 

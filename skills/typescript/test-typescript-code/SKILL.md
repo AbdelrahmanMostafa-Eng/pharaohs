@@ -1,36 +1,24 @@
 ---
-id: typescript.test-typescript-code
-name: Test Typescript Code
-slug: test-typescript-code
-version: 0.1.0
-status: experimental
-summary: Apply the test typescript code capability in a controlled, verifiable way.
+name: test-typescript-code
 description: Use when the request requires test typescript code and the task can be completed within the declared boundaries.
-domains:
-  - typescript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - test-typescript-code
-  - test typescript code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: typescript
+metadata:
+  id: typescript.test-typescript-code
+  title: Test Typescript Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the test typescript code capability in a controlled, verifiable way.
+  domains: typescript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: test-typescript-code, test typescript code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: typescript
 ---
 # Test Typescript Code
 

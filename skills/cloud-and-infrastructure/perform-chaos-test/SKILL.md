@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.perform-chaos-test
-name: Perform Chaos Test
-slug: perform-chaos-test
-version: 0.1.0
-status: experimental
-summary: Apply the perform chaos test capability in a controlled, verifiable way.
+name: perform-chaos-test
 description: Use when the request requires perform chaos test and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-chaos-test
-  - perform chaos test
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.perform-chaos-test
+  title: Perform Chaos Test
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform chaos test capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-chaos-test, perform chaos test
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Perform Chaos Test
 

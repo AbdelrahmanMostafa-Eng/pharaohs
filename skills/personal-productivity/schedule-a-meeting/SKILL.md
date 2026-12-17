@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.schedule-a-meeting
-name: Schedule A Meeting
-slug: schedule-a-meeting
-version: 0.1.0
-status: experimental
-summary: Apply the schedule a meeting capability in a controlled, verifiable way.
+name: schedule-a-meeting
 description: Use when the request requires schedule a meeting and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - schedule-a-meeting
-  - schedule a meeting
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.schedule-a-meeting
+  title: Schedule A Meeting
+  version: 0.1.0
+  status: experimental
+  summary: Apply the schedule a meeting capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: schedule-a-meeting, schedule a meeting
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Schedule A Meeting
 

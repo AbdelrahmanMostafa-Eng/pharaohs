@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-management-report
-name: Create Management Report
-slug: create-management-report
-version: 0.1.0
-status: experimental
-summary: Apply the create management report capability in a controlled, verifiable way.
+name: create-management-report
 description: Use when the request requires create management report and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-management-report
-  - create management report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-management-report
+  title: Create Management Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create management report capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-management-report, create management report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Management Report
 

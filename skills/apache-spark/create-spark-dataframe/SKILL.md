@@ -1,36 +1,24 @@
 ---
-id: apache-spark.create-spark-dataframe
-name: Create Spark Dataframe
-slug: create-spark-dataframe
-version: 0.1.0
-status: experimental
-summary: Apply the create spark dataframe capability in a controlled, verifiable way.
+name: create-spark-dataframe
 description: Use when the request requires create spark dataframe and the task can be completed within the declared boundaries.
-domains:
-  - apache-spark
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-spark-dataframe
-  - create spark dataframe
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-spark
+metadata:
+  id: apache-spark.create-spark-dataframe
+  title: Create Spark Dataframe
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create spark dataframe capability in a controlled, verifiable way.
+  domains: apache-spark
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-spark-dataframe, create spark dataframe
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-spark
 ---
 # Create Spark Dataframe
 

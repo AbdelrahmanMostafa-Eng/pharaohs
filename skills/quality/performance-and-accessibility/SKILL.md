@@ -1,35 +1,24 @@
 ---
-id: quality.performance-and-accessibility
 name: performance-and-accessibility
-slug: performance-and-accessibility
-version: 0.1.0
-status: experimental
-summary: Evaluate performance budgets and accessibility behavior for user-facing or high-volume systems. Use for frontend, mobile, APIs, services, or changes that may affect latency, throughput, resource usage, or inclusive access.
 description: Evaluate performance budgets and accessibility behavior for user-facing or high-volume systems. Use for frontend, mobile, APIs, services, or changes that may affect latency, throughput, resource usage, or inclusive access.
-domains:
-  - quality
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - performance-and-accessibility
-  - quality
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: quality.performance-and-accessibility
+  title: performance-and-accessibility
+  version: 0.1.0
+  status: experimental
+  summary: Evaluate performance budgets and accessibility behavior for user-facing or high-volume systems. Use for frontend, mobile, APIs, services, or changes that may affect latency, throughput, resource usage, or inclusive access.
+  domains: quality
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: performance-and-accessibility, quality
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Performance and accessibility
 

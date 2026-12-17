@@ -1,36 +1,24 @@
 ---
-id: next-js.create-next-js-layout
-name: Create Next Js Layout
-slug: create-next-js-layout
-version: 0.1.0
-status: experimental
-summary: Apply the create next js layout capability in a controlled, verifiable way.
+name: create-next-js-layout
 description: Use when the request requires create next js layout and the task can be completed within the declared boundaries.
-domains:
-  - next-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-next-js-layout
-  - create next js layout
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: next-js
+metadata:
+  id: next-js.create-next-js-layout
+  title: Create Next Js Layout
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create next js layout capability in a controlled, verifiable way.
+  domains: next-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-next-js-layout, create next js layout
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: next-js
 ---
 # Create Next Js Layout
 

@@ -1,36 +1,24 @@
 ---
-id: apache-kafka.configure-kafka-partitions
-name: Configure Kafka Partitions
-slug: configure-kafka-partitions
-version: 0.1.0
-status: experimental
-summary: Apply the configure kafka partitions capability in a controlled, verifiable way.
+name: configure-kafka-partitions
 description: Use when the request requires configure kafka partitions and the task can be completed within the declared boundaries.
-domains:
-  - apache-kafka
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-kafka-partitions
-  - configure kafka partitions
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-kafka
+metadata:
+  id: apache-kafka.configure-kafka-partitions
+  title: Configure Kafka Partitions
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure kafka partitions capability in a controlled, verifiable way.
+  domains: apache-kafka
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-kafka-partitions, configure kafka partitions
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-kafka
 ---
 # Configure Kafka Partitions
 

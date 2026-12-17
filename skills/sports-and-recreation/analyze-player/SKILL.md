@@ -1,36 +1,24 @@
 ---
-id: sports-and-recreation.analyze-player
-name: Analyze Player
-slug: analyze-player
-version: 0.1.0
-status: experimental
-summary: Apply the analyze player capability in a controlled, verifiable way.
+name: analyze-player
 description: Use when the request requires analyze player and the task can be completed within the declared boundaries.
-domains:
-  - sports-and-recreation
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-player
-  - analyze player
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sports-and-recreation
+metadata:
+  id: sports-and-recreation.analyze-player
+  title: Analyze Player
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze player capability in a controlled, verifiable way.
+  domains: sports-and-recreation
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-player, analyze player
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sports-and-recreation
 ---
 # Analyze Player
 

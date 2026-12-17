@@ -1,36 +1,24 @@
 ---
-id: gaming.analyze-player-behavior
-name: Analyze Player Behavior
-slug: analyze-player-behavior
-version: 0.1.0
-status: experimental
-summary: Apply the analyze player behavior capability in a controlled, verifiable way.
+name: analyze-player-behavior
 description: Use when the request requires analyze player behavior and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-player-behavior
-  - analyze player behavior
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.analyze-player-behavior
+  title: Analyze Player Behavior
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze player behavior capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-player-behavior, analyze player behavior
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Analyze Player Behavior
 

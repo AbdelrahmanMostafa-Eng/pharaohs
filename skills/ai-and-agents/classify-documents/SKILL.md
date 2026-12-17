@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.classify-documents
-name: Classify Documents
-slug: classify-documents
-version: 0.1.0
-status: experimental
-summary: Apply the classify documents capability in a controlled, verifiable way.
+name: classify-documents
 description: Use when the request requires classify documents and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - classify-documents
-  - classify documents
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.classify-documents
+  title: Classify Documents
+  version: 0.1.0
+  status: experimental
+  summary: Apply the classify documents capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: classify-documents, classify documents
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Classify Documents
 

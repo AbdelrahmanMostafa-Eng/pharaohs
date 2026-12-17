@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.calculate-safety-stock
-name: Calculate Safety Stock
-slug: calculate-safety-stock
-version: 0.1.0
-status: experimental
-summary: Apply the calculate safety stock capability in a controlled, verifiable way.
+name: calculate-safety-stock
 description: Use when the request requires calculate safety stock and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - calculate-safety-stock
-  - calculate safety stock
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.calculate-safety-stock
+  title: Calculate Safety Stock
+  version: 0.1.0
+  status: experimental
+  summary: Apply the calculate safety stock capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: calculate-safety-stock, calculate safety stock
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Calculate Safety Stock
 

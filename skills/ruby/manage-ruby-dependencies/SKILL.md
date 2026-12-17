@@ -1,36 +1,24 @@
 ---
-id: ruby.manage-ruby-dependencies
-name: Manage Ruby Dependencies
-slug: manage-ruby-dependencies
-version: 0.1.0
-status: experimental
-summary: Apply the manage ruby dependencies capability in a controlled, verifiable way.
+name: manage-ruby-dependencies
 description: Use when the request requires manage ruby dependencies and the task can be completed within the declared boundaries.
-domains:
-  - ruby
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-ruby-dependencies
-  - manage ruby dependencies
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ruby
+metadata:
+  id: ruby.manage-ruby-dependencies
+  title: Manage Ruby Dependencies
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage ruby dependencies capability in a controlled, verifiable way.
+  domains: ruby
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-ruby-dependencies, manage ruby dependencies
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ruby
 ---
 # Manage Ruby Dependencies
 

@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-lambda-function
-name: Create Aws Lambda Function
-slug: create-aws-lambda-function
-version: 0.1.0
-status: experimental
-summary: Apply the create aws lambda function capability in a controlled, verifiable way.
+name: create-aws-lambda-function
 description: Use when the request requires create aws lambda function and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-lambda-function
-  - create aws lambda function
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-lambda-function
+  title: Create Aws Lambda Function
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws lambda function capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-lambda-function, create aws lambda function
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Lambda Function
 

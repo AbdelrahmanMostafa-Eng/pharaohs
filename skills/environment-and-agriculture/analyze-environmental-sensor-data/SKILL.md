@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.analyze-environmental-sensor-data
-name: Analyze Environmental Sensor Data
-slug: analyze-environmental-sensor-data
-version: 0.1.0
-status: experimental
-summary: Apply the analyze environmental sensor data capability in a controlled, verifiable way.
+name: analyze-environmental-sensor-data
 description: Use when the request requires analyze environmental sensor data and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-environmental-sensor-data
-  - analyze environmental sensor data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.analyze-environmental-sensor-data
+  title: Analyze Environmental Sensor Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze environmental sensor data capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-environmental-sensor-data, analyze environmental sensor data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Analyze Environmental Sensor Data
 

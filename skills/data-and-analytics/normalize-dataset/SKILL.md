@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.normalize-dataset
-name: Normalize Dataset
-slug: normalize-dataset
-version: 0.1.0
-status: experimental
-summary: Apply the normalize dataset capability in a controlled, verifiable way.
+name: normalize-dataset
 description: Use when the request requires normalize dataset and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - normalize-dataset
-  - normalize dataset
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.normalize-dataset
+  title: Normalize Dataset
+  version: 0.1.0
+  status: experimental
+  summary: Apply the normalize dataset capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: normalize-dataset, normalize dataset
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Normalize Dataset
 

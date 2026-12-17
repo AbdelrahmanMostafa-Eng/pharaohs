@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.create-decarbonization-plan
-name: Create Decarbonization Plan
-slug: create-decarbonization-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create decarbonization plan capability in a controlled, verifiable way.
+name: create-decarbonization-plan
 description: Use when the request requires create decarbonization plan and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-decarbonization-plan
-  - create decarbonization plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.create-decarbonization-plan
+  title: Create Decarbonization Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create decarbonization plan capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-decarbonization-plan, create decarbonization plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Create Decarbonization Plan
 

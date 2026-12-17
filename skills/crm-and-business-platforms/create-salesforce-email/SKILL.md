@@ -1,36 +1,24 @@
 ---
-id: crm-and-business-platforms.create-salesforce-email
-name: Create Salesforce Email
-slug: create-salesforce-email
-version: 0.1.0
-status: experimental
-summary: Apply the create salesforce email capability in a controlled, verifiable way.
+name: create-salesforce-email
 description: Use when the request requires create salesforce email and the task can be completed within the declared boundaries.
-domains:
-  - crm-and-business-platforms
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-salesforce-email
-  - create salesforce email
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: crm-and-business-platforms
+metadata:
+  id: crm-and-business-platforms.create-salesforce-email
+  title: Create Salesforce Email
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create salesforce email capability in a controlled, verifiable way.
+  domains: crm-and-business-platforms
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-salesforce-email, create salesforce email
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: crm-and-business-platforms
 ---
 # Create Salesforce Email
 

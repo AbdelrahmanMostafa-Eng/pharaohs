@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.create-medical-coding-summary
-name: Create Medical Coding Summary
-slug: create-medical-coding-summary
-version: 0.1.0
-status: experimental
-summary: Apply the create medical coding summary capability in a controlled, verifiable way.
+name: create-medical-coding-summary
 description: Use when the request requires create medical coding summary and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-medical-coding-summary
-  - create medical coding summary
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.create-medical-coding-summary
+  title: Create Medical Coding Summary
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create medical coding summary capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-medical-coding-summary, create medical coding summary
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Create Medical Coding Summary
 

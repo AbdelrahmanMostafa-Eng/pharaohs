@@ -1,36 +1,24 @@
 ---
-id: human-resources.create-compensation-analysis
-name: Create Compensation Analysis
-slug: create-compensation-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the create compensation analysis capability in a controlled, verifiable way.
+name: create-compensation-analysis
 description: Use when the request requires create compensation analysis and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-compensation-analysis
-  - create compensation analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.create-compensation-analysis
+  title: Create Compensation Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create compensation analysis capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-compensation-analysis, create compensation analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Create Compensation Analysis
 

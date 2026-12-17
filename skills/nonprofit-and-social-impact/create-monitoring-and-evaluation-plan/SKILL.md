@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-monitoring-and-evaluation-plan
-name: Create Monitoring And Evaluation Plan
-slug: create-monitoring-and-evaluation-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create monitoring and evaluation plan capability in a controlled, verifiable way.
+name: create-monitoring-and-evaluation-plan
 description: Use when the request requires create monitoring and evaluation plan and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-monitoring-and-evaluation-plan
-  - create monitoring and evaluation plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-monitoring-and-evaluation-plan
+  title: Create Monitoring And Evaluation Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create monitoring and evaluation plan capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-monitoring-and-evaluation-plan, create monitoring and evaluation plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Monitoring And Evaluation Plan
 

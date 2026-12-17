@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.compare-personal-options
-name: Compare Personal Options
-slug: compare-personal-options
-version: 0.1.0
-status: experimental
-summary: Apply the compare personal options capability in a controlled, verifiable way.
+name: compare-personal-options
 description: Use when the request requires compare personal options and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - compare-personal-options
-  - compare personal options
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.compare-personal-options
+  title: Compare Personal Options
+  version: 0.1.0
+  status: experimental
+  summary: Apply the compare personal options capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: compare-personal-options, compare personal options
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Compare Personal Options
 

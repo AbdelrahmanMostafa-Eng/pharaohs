@@ -1,36 +1,24 @@
 ---
-id: unreal-engine.create-unreal-level
-name: Create Unreal Level
-slug: create-unreal-level
-version: 0.1.0
-status: experimental
-summary: Apply the create unreal level capability in a controlled, verifiable way.
+name: create-unreal-level
 description: Use when the request requires create unreal level and the task can be completed within the declared boundaries.
-domains:
-  - unreal-engine
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-unreal-level
-  - create unreal level
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: unreal-engine
+metadata:
+  id: unreal-engine.create-unreal-level
+  title: Create Unreal Level
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create unreal level capability in a controlled, verifiable way.
+  domains: unreal-engine
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-unreal-level, create unreal level
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: unreal-engine
 ---
 # Create Unreal Level
 

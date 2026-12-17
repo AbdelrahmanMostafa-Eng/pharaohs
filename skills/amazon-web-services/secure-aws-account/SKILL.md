@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.secure-aws-account
-name: Secure Aws Account
-slug: secure-aws-account
-version: 0.1.0
-status: experimental
-summary: Apply the secure aws account capability in a controlled, verifiable way.
+name: secure-aws-account
 description: Use when the request requires secure aws account and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - secure-aws-account
-  - secure aws account
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.secure-aws-account
+  title: Secure Aws Account
+  version: 0.1.0
+  status: experimental
+  summary: Apply the secure aws account capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: secure-aws-account, secure aws account
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Secure Aws Account
 

@@ -1,36 +1,24 @@
 ---
-id: accessibility.transcribe-speech
-name: Transcribe Speech
-slug: transcribe-speech
-version: 0.1.0
-status: experimental
-summary: Apply the transcribe speech capability in a controlled, verifiable way.
+name: transcribe-speech
 description: Use when the request requires transcribe speech and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - transcribe-speech
-  - transcribe speech
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.transcribe-speech
+  title: Transcribe Speech
+  version: 0.1.0
+  status: experimental
+  summary: Apply the transcribe speech capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: transcribe-speech, transcribe speech
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Transcribe Speech
 

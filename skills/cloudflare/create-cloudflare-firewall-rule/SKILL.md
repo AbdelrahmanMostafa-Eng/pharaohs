@@ -1,36 +1,24 @@
 ---
-id: cloudflare.create-cloudflare-firewall-rule
-name: Create Cloudflare Firewall Rule
-slug: create-cloudflare-firewall-rule
-version: 0.1.0
-status: experimental
-summary: Apply the create cloudflare firewall rule capability in a controlled, verifiable way.
+name: create-cloudflare-firewall-rule
 description: Use when the request requires create cloudflare firewall rule and the task can be completed within the declared boundaries.
-domains:
-  - cloudflare
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-cloudflare-firewall-rule
-  - create cloudflare firewall rule
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloudflare
+metadata:
+  id: cloudflare.create-cloudflare-firewall-rule
+  title: Create Cloudflare Firewall Rule
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create cloudflare firewall rule capability in a controlled, verifiable way.
+  domains: cloudflare
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-cloudflare-firewall-rule, create cloudflare firewall rule
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloudflare
 ---
 # Create Cloudflare Firewall Rule
 

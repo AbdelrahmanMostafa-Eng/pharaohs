@@ -1,36 +1,24 @@
 ---
-id: mathematics-and-logic.write-mathematical-proof
-name: Write Mathematical Proof
-slug: write-mathematical-proof
-version: 0.1.0
-status: experimental
-summary: Apply the write mathematical proof capability in a controlled, verifiable way.
+name: write-mathematical-proof
 description: Use when the request requires write mathematical proof and the task can be completed within the declared boundaries.
-domains:
-  - mathematics-and-logic
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-mathematical-proof
-  - write mathematical proof
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mathematics-and-logic
+metadata:
+  id: mathematics-and-logic.write-mathematical-proof
+  title: Write Mathematical Proof
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write mathematical proof capability in a controlled, verifiable way.
+  domains: mathematics-and-logic
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-mathematical-proof, write mathematical proof
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mathematics-and-logic
 ---
 # Write Mathematical Proof
 

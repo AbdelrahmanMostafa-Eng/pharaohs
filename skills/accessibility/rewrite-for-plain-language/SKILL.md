@@ -1,36 +1,24 @@
 ---
-id: accessibility.rewrite-for-plain-language
-name: Rewrite For Plain Language
-slug: rewrite-for-plain-language
-version: 0.1.0
-status: experimental
-summary: Apply the rewrite for plain language capability in a controlled, verifiable way.
+name: rewrite-for-plain-language
 description: Use when the request requires rewrite for plain language and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - rewrite-for-plain-language
-  - rewrite for plain language
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.rewrite-for-plain-language
+  title: Rewrite For Plain Language
+  version: 0.1.0
+  status: experimental
+  summary: Apply the rewrite for plain language capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: rewrite-for-plain-language, rewrite for plain language
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Rewrite For Plain Language
 

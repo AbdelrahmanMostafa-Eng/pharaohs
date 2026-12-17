@@ -1,35 +1,24 @@
 ---
-id: engineering.architecture
 name: architecture
-slug: architecture
-version: 0.1.0
-status: experimental
-summary: Design or review software architecture with explicit boundaries, trade-offs, data flows, failure modes, security boundaries, and operational constraints. Use before substantial features, integrations, migrations, or platform changes.
 description: Design or review software architecture with explicit boundaries, trade-offs, data flows, failure modes, security boundaries, and operational constraints. Use before substantial features, integrations, migrations, or platform changes.
-domains:
-  - engineering
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - architecture
-  - engineering
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: engineering.architecture
+  title: architecture
+  version: 0.1.0
+  status: experimental
+  summary: Design or review software architecture with explicit boundaries, trade-offs, data flows, failure modes, security boundaries, and operational constraints. Use before substantial features, integrations, migrations, or platform changes.
+  domains: engineering
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: architecture, engineering
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Architecture
 

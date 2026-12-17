@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.create-infrastructure-as-code
-name: Create Infrastructure As Code
-slug: create-infrastructure-as-code
-version: 0.1.0
-status: experimental
-summary: Apply the create infrastructure as code capability in a controlled, verifiable way.
+name: create-infrastructure-as-code
 description: Use when the request requires create infrastructure as code and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-infrastructure-as-code
-  - create infrastructure as code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.create-infrastructure-as-code
+  title: Create Infrastructure As Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create infrastructure as code capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-infrastructure-as-code, create infrastructure as code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Create Infrastructure As Code
 

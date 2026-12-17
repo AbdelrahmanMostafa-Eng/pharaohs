@@ -1,35 +1,24 @@
 ---
-id: platform.ai-system-engineering
 name: ai-system-engineering
-slug: ai-system-engineering
-version: 0.1.0
-status: experimental
-summary: Design, implement, or review AI features with explicit model contracts, tool permissions, retrieval quality, privacy, evaluation, and failure handling. Use for LLM, RAG, agent, prompt, embedding, or multimodal systems.
 description: Design, implement, or review AI features with explicit model contracts, tool permissions, retrieval quality, privacy, evaluation, and failure handling. Use for LLM, RAG, agent, prompt, embedding, or multimodal systems.
-domains:
-  - platform
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - ai-system-engineering
-  - platform
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: platform.ai-system-engineering
+  title: ai-system-engineering
+  version: 0.1.0
+  status: experimental
+  summary: Design, implement, or review AI features with explicit model contracts, tool permissions, retrieval quality, privacy, evaluation, and failure handling. Use for LLM, RAG, agent, prompt, embedding, or multimodal systems.
+  domains: platform
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: ai-system-engineering, platform
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # AI-system engineering
 

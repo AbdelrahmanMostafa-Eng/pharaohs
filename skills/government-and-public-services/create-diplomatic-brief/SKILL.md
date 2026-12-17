@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.create-diplomatic-brief
-name: Create Diplomatic Brief
-slug: create-diplomatic-brief
-version: 0.1.0
-status: experimental
-summary: Apply the create diplomatic brief capability in a controlled, verifiable way.
+name: create-diplomatic-brief
 description: Use when the request requires create diplomatic brief and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-diplomatic-brief
-  - create diplomatic brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.create-diplomatic-brief
+  title: Create Diplomatic Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create diplomatic brief capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-diplomatic-brief, create diplomatic brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Create Diplomatic Brief
 

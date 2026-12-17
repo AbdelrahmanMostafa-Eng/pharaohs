@@ -1,36 +1,24 @@
 ---
-id: rust.configure-rust-build
-name: Configure Rust Build
-slug: configure-rust-build
-version: 0.1.0
-status: experimental
-summary: Apply the configure rust build capability in a controlled, verifiable way.
+name: configure-rust-build
 description: Use when the request requires configure rust build and the task can be completed within the declared boundaries.
-domains:
-  - rust
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-rust-build
-  - configure rust build
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: rust
+metadata:
+  id: rust.configure-rust-build
+  title: Configure Rust Build
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure rust build capability in a controlled, verifiable way.
+  domains: rust
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-rust-build, configure rust build
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: rust
 ---
 # Configure Rust Build
 

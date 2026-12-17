@@ -1,36 +1,24 @@
 ---
-id: vercel.troubleshoot-vercel-deployment
-name: Troubleshoot Vercel Deployment
-slug: troubleshoot-vercel-deployment
-version: 0.1.0
-status: experimental
-summary: Apply the troubleshoot vercel deployment capability in a controlled, verifiable way.
+name: troubleshoot-vercel-deployment
 description: Use when the request requires troubleshoot vercel deployment and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - troubleshoot-vercel-deployment
-  - troubleshoot vercel deployment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.troubleshoot-vercel-deployment
+  title: Troubleshoot Vercel Deployment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the troubleshoot vercel deployment capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: troubleshoot-vercel-deployment, troubleshoot vercel deployment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Troubleshoot Vercel Deployment
 

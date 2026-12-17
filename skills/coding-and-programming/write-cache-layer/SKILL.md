@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-cache-layer
-name: Write Cache Layer
-slug: write-cache-layer
-version: 0.1.0
-status: experimental
-summary: Apply the write cache layer capability in a controlled, verifiable way.
+name: write-cache-layer
 description: Use when the request requires write cache layer and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-cache-layer
-  - write cache layer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-cache-layer
+  title: Write Cache Layer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write cache layer capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-cache-layer, write cache layer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Cache Layer
 

@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-jewelry-concept
-name: Create Jewelry Concept
-slug: create-jewelry-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create jewelry concept capability in a controlled, verifiable way.
+name: create-jewelry-concept
 description: Use when the request requires create jewelry concept and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-jewelry-concept
-  - create jewelry concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-jewelry-concept
+  title: Create Jewelry Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create jewelry concept capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-jewelry-concept, create jewelry concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Jewelry Concept
 

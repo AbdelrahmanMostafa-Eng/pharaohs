@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-awareness-campaign
-name: Create Awareness Campaign
-slug: create-awareness-campaign
-version: 0.1.0
-status: experimental
-summary: Apply the create awareness campaign capability in a controlled, verifiable way.
+name: create-awareness-campaign
 description: Use when the request requires create awareness campaign and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-awareness-campaign
-  - create awareness campaign
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-awareness-campaign
+  title: Create Awareness Campaign
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create awareness campaign capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-awareness-campaign, create awareness campaign
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Awareness Campaign
 

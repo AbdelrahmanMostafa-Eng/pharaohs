@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.create-healthcare-policy
-name: Create Healthcare Policy
-slug: create-healthcare-policy
-version: 0.1.0
-status: experimental
-summary: Apply the create healthcare policy capability in a controlled, verifiable way.
+name: create-healthcare-policy
 description: Use when the request requires create healthcare policy and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-healthcare-policy
-  - create healthcare policy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.create-healthcare-policy
+  title: Create Healthcare Policy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create healthcare policy capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-healthcare-policy, create healthcare policy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Create Healthcare Policy
 

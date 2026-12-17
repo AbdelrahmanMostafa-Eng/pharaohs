@@ -1,36 +1,24 @@
 ---
-id: mongodb.migrate-mongodb-data
-name: Migrate Mongodb Data
-slug: migrate-mongodb-data
-version: 0.1.0
-status: experimental
-summary: Apply the migrate mongodb data capability in a controlled, verifiable way.
+name: migrate-mongodb-data
 description: Use when the request requires migrate mongodb data and the task can be completed within the declared boundaries.
-domains:
-  - mongodb
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - migrate-mongodb-data
-  - migrate mongodb data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mongodb
+metadata:
+  id: mongodb.migrate-mongodb-data
+  title: Migrate Mongodb Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the migrate mongodb data capability in a controlled, verifiable way.
+  domains: mongodb
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: migrate-mongodb-data, migrate mongodb data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mongodb
 ---
 # Migrate Mongodb Data
 

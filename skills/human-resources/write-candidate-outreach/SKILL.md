@@ -1,36 +1,24 @@
 ---
-id: human-resources.write-candidate-outreach
-name: Write Candidate Outreach
-slug: write-candidate-outreach
-version: 0.1.0
-status: experimental
-summary: Apply the write candidate outreach capability in a controlled, verifiable way.
+name: write-candidate-outreach
 description: Use when the request requires write candidate outreach and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-candidate-outreach
-  - write candidate outreach
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.write-candidate-outreach
+  title: Write Candidate Outreach
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write candidate outreach capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-candidate-outreach, write candidate outreach
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Write Candidate Outreach
 

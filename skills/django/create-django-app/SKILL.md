@@ -1,36 +1,24 @@
 ---
-id: django.create-django-app
-name: Create Django App
-slug: create-django-app
-version: 0.1.0
-status: experimental
-summary: Apply the create django app capability in a controlled, verifiable way.
+name: create-django-app
 description: Use when the request requires create django app and the task can be completed within the declared boundaries.
-domains:
-  - django
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-django-app
-  - create django app
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: django
+metadata:
+  id: django.create-django-app
+  title: Create Django App
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create django app capability in a controlled, verifiable way.
+  domains: django
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-django-app, create django app
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: django
 ---
 # Create Django App
 

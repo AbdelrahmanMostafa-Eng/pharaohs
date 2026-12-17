@@ -1,36 +1,24 @@
 ---
-id: audio-and-music.edit-podcast
-name: Edit Podcast
-slug: edit-podcast
-version: 0.1.0
-status: experimental
-summary: Apply the edit podcast capability in a controlled, verifiable way.
+name: edit-podcast
 description: Use when the request requires edit podcast and the task can be completed within the declared boundaries.
-domains:
-  - audio-and-music
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - edit-podcast
-  - edit podcast
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: audio-and-music
+metadata:
+  id: audio-and-music.edit-podcast
+  title: Edit Podcast
+  version: 0.1.0
+  status: experimental
+  summary: Apply the edit podcast capability in a controlled, verifiable way.
+  domains: audio-and-music
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: edit-podcast, edit podcast
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: audio-and-music
 ---
 # Edit Podcast
 

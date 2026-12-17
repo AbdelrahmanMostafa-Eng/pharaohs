@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.write-founder-story
-name: Write Founder Story
-slug: write-founder-story
-version: 0.1.0
-status: experimental
-summary: Apply the write founder story capability in a controlled, verifiable way.
+name: write-founder-story
 description: Use when the request requires write founder story and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-founder-story
-  - write founder story
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.write-founder-story
+  title: Write Founder Story
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write founder story capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-founder-story, write founder story
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Write Founder Story
 

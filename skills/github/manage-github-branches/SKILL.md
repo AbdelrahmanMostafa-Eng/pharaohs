@@ -1,36 +1,24 @@
 ---
-id: github.manage-github-branches
-name: Manage Github Branches
-slug: manage-github-branches
-version: 0.1.0
-status: experimental
-summary: Apply the manage github branches capability in a controlled, verifiable way.
+name: manage-github-branches
 description: Use when the request requires manage github branches and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-github-branches
-  - manage github branches
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.manage-github-branches
+  title: Manage Github Branches
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage github branches capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-github-branches, manage github branches
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Manage Github Branches
 

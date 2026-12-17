@@ -1,36 +1,24 @@
 ---
-id: google-cloud.create-gcp-budget-alert
-name: Create Gcp Budget Alert
-slug: create-gcp-budget-alert
-version: 0.1.0
-status: experimental
-summary: Apply the create gcp budget alert capability in a controlled, verifiable way.
+name: create-gcp-budget-alert
 description: Use when the request requires create gcp budget alert and the task can be completed within the declared boundaries.
-domains:
-  - google-cloud
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-gcp-budget-alert
-  - create gcp budget alert
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-cloud
+metadata:
+  id: google-cloud.create-gcp-budget-alert
+  title: Create Gcp Budget Alert
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create gcp budget alert capability in a controlled, verifiable way.
+  domains: google-cloud
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-gcp-budget-alert, create gcp budget alert
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-cloud
 ---
 # Create Gcp Budget Alert
 

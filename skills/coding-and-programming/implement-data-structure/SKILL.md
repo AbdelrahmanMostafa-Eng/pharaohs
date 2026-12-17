@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.implement-data-structure
-name: Implement Data Structure
-slug: implement-data-structure
-version: 0.1.0
-status: experimental
-summary: Apply the implement data structure capability in a controlled, verifiable way.
+name: implement-data-structure
 description: Use when the request requires implement data structure and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - implement-data-structure
-  - implement data structure
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.implement-data-structure
+  title: Implement Data Structure
+  version: 0.1.0
+  status: experimental
+  summary: Apply the implement data structure capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: implement-data-structure, implement data structure
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Implement Data Structure
 

@@ -1,36 +1,24 @@
 ---
-id: flutter.build-flutter-application
-name: Build Flutter Application
-slug: build-flutter-application
-version: 0.1.0
-status: experimental
-summary: Apply the build flutter application capability in a controlled, verifiable way.
+name: build-flutter-application
 description: Use when the request requires build flutter application and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - build-flutter-application
-  - build flutter application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.build-flutter-application
+  title: Build Flutter Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the build flutter application capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: build-flutter-application, build flutter application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Build Flutter Application
 

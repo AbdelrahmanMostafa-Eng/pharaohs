@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.review-discovery-documents
-name: Review Discovery Documents
-slug: review-discovery-documents
-version: 0.1.0
-status: experimental
-summary: Apply the review discovery documents capability in a controlled, verifiable way.
+name: review-discovery-documents
 description: Use when the request requires review discovery documents and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - review-discovery-documents
-  - review discovery documents
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.review-discovery-documents
+  title: Review Discovery Documents
+  version: 0.1.0
+  status: experimental
+  summary: Apply the review discovery documents capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: review-discovery-documents, review discovery documents
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Review Discovery Documents
 

@@ -1,36 +1,24 @@
 ---
-id: apache-spark.join-spark-data
-name: Join Spark Data
-slug: join-spark-data
-version: 0.1.0
-status: experimental
-summary: Apply the join spark data capability in a controlled, verifiable way.
+name: join-spark-data
 description: Use when the request requires join spark data and the task can be completed within the declared boundaries.
-domains:
-  - apache-spark
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - join-spark-data
-  - join spark data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-spark
+metadata:
+  id: apache-spark.join-spark-data
+  title: Join Spark Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the join spark data capability in a controlled, verifiable way.
+  domains: apache-spark
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: join-spark-data, join spark data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-spark
 ---
 # Join Spark Data
 

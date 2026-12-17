@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.write-policy-memo
-name: Write Policy Memo
-slug: write-policy-memo
-version: 0.1.0
-status: experimental
-summary: Apply the write policy memo capability in a controlled, verifiable way.
+name: write-policy-memo
 description: Use when the request requires write policy memo and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-policy-memo
-  - write policy memo
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.write-policy-memo
+  title: Write Policy Memo
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write policy memo capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-policy-memo, write policy memo
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Write Policy Memo
 

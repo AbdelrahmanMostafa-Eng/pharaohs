@@ -1,49 +1,23 @@
 ---
-id: _core.task-framing
-name: Task Framing
-slug: task-framing
-version: 1.0.0
-status: experimental
-summary: Convert an ambiguous request into a precise, actionable task contract.
+name: task-framing
 description: Use at the beginning of a task when the desired outcome, constraints, inputs, audience, or success criteria are unclear or distributed across the conversation.
-domains:
-  - _core
-capabilities:
-  - clarification
-  - requirements-analysis
-  - acceptance-criteria
-skill_type: procedure
-keywords:
-  - clarify
-  - requirements
-  - scope
-  - goal
-  - constraints
-  - acceptance criteria
-  - vague
-  - ambiguous
-  - unclear request
-  - problem statement
-  - definition of done
-inputs:
-  - conversation
-  - user-request
-  - available-context
-outputs:
-  - task-contract
-  - clarified-assumptions
-  - acceptance-criteria
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: production
-  test_status: pending
+metadata:
+  id: _core.task-framing
+  title: Task Framing
+  version: 1.0.0
+  status: experimental
+  summary: Convert an ambiguous request into a precise, actionable task contract.
+  domains: _core
+  capabilities: clarification, requirements-analysis, acceptance-criteria
+  skill_type: procedure
+  keywords: clarify, requirements, scope, goal, constraints, acceptance criteria, vague, ambiguous, unclear request, problem statement, definition of done
+  inputs: conversation, user-request, available-context
+  outputs: task-contract, clarified-assumptions, acceptance-criteria
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: production
+  quality.test_status: pending
 ---
 # Task Framing
 

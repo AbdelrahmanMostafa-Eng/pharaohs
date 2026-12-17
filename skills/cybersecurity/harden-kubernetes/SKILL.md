@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.harden-kubernetes
-name: Harden Kubernetes
-slug: harden-kubernetes
-version: 0.1.0
-status: experimental
-summary: Apply the harden kubernetes capability in a controlled, verifiable way.
+name: harden-kubernetes
 description: Use when the request requires harden kubernetes and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - harden-kubernetes
-  - harden kubernetes
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.harden-kubernetes
+  title: Harden Kubernetes
+  version: 0.1.0
+  status: experimental
+  summary: Apply the harden kubernetes capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: harden-kubernetes, harden kubernetes
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Harden Kubernetes
 

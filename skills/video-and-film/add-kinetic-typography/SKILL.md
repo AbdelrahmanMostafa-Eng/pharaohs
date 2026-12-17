@@ -1,36 +1,24 @@
 ---
-id: video-and-film.add-kinetic-typography
-name: Add Kinetic Typography
-slug: add-kinetic-typography
-version: 0.1.0
-status: experimental
-summary: Apply the add kinetic typography capability in a controlled, verifiable way.
+name: add-kinetic-typography
 description: Use when the request requires add kinetic typography and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - add-kinetic-typography
-  - add kinetic typography
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.add-kinetic-typography
+  title: Add Kinetic Typography
+  version: 0.1.0
+  status: experimental
+  summary: Apply the add kinetic typography capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: add-kinetic-typography, add kinetic typography
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Add Kinetic Typography
 

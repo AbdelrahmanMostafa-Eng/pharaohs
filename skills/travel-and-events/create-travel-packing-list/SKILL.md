@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-travel-packing-list
-name: Create Travel Packing List
-slug: create-travel-packing-list
-version: 0.1.0
-status: experimental
-summary: Apply the create travel packing list capability in a controlled, verifiable way.
+name: create-travel-packing-list
 description: Use when the request requires create travel packing list and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-travel-packing-list
-  - create travel packing list
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-travel-packing-list
+  title: Create Travel Packing List
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create travel packing list capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-travel-packing-list, create travel packing list
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Travel Packing List
 

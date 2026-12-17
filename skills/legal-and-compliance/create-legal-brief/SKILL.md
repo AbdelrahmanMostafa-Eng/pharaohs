@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.create-legal-brief
-name: Create Legal Brief
-slug: create-legal-brief
-version: 0.1.0
-status: experimental
-summary: Apply the create legal brief capability in a controlled, verifiable way.
+name: create-legal-brief
 description: Use when the request requires create legal brief and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-legal-brief
-  - create legal brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.create-legal-brief
+  title: Create Legal Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create legal brief capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-legal-brief, create legal brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Create Legal Brief
 

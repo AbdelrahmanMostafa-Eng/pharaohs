@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.optimize-inventory
-name: Optimize Inventory
-slug: optimize-inventory
-version: 0.1.0
-status: experimental
-summary: Apply the optimize inventory capability in a controlled, verifiable way.
+name: optimize-inventory
 description: Use when the request requires optimize inventory and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-inventory
-  - optimize inventory
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.optimize-inventory
+  title: Optimize Inventory
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize inventory capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-inventory, optimize inventory
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Optimize Inventory
 

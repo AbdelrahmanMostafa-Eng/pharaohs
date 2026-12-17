@@ -1,36 +1,24 @@
 ---
-id: repository-and-community-operations.create-versioning-policy
-name: Create Versioning Policy
-slug: create-versioning-policy
-version: 0.1.0
-status: experimental
-summary: Apply the create versioning policy capability in a controlled, verifiable way.
+name: create-versioning-policy
 description: Use when the request requires create versioning policy and the task can be completed within the declared boundaries.
-domains:
-  - repository-and-community-operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-versioning-policy
-  - create versioning policy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: repository-and-community-operations
+metadata:
+  id: repository-and-community-operations.create-versioning-policy
+  title: Create Versioning Policy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create versioning policy capability in a controlled, verifiable way.
+  domains: repository-and-community-operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-versioning-policy, create versioning policy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: repository-and-community-operations
 ---
 # Create Versioning Policy
 

@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.manage-certificates
-name: Manage Certificates
-slug: manage-certificates
-version: 0.1.0
-status: experimental
-summary: Apply the manage certificates capability in a controlled, verifiable way.
+name: manage-certificates
 description: Use when the request requires manage certificates and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-certificates
-  - manage certificates
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.manage-certificates
+  title: Manage Certificates
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage certificates capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-certificates, manage certificates
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Manage Certificates
 

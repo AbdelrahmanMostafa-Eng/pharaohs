@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.optimize-inference-cost
-name: Optimize Inference Cost
-slug: optimize-inference-cost
-version: 0.1.0
-status: experimental
-summary: Apply the optimize inference cost capability in a controlled, verifiable way.
+name: optimize-inference-cost
 description: Use when the request requires optimize inference cost and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-inference-cost
-  - optimize inference cost
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.optimize-inference-cost
+  title: Optimize Inference Cost
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize inference cost capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-inference-cost, optimize inference cost
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Optimize Inference Cost
 

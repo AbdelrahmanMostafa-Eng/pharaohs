@@ -1,52 +1,24 @@
 ---
-id: research-and-intelligence.evidence-synthesis
-name: Evidence Synthesis
-slug: evidence-synthesis
-version: 1.0.0
-status: stable
-summary: Combine reliable evidence into a transparent, balanced answer while separating facts, inferences, and uncertainty.
+name: evidence-synthesis
 description: Use when answering a research question requires multiple sources, conflicting evidence, time-sensitive facts, or an auditable explanation.
-domains:
-  - research-and-intelligence
-  - writing-and-publishing
-capabilities:
-  - research
-  - source-evaluation
-  - synthesis
-  - citation
-  - uncertainty-analysis
-skill_type: workflow
-keywords:
-  - research
-  - evidence
-  - sources
-  - citations
-  - literature review
-  - compare evidence
-inputs:
-  - research-question
-  - source-material
-  - audience
-  - date-boundary
-outputs:
-  - evidence-matrix
-  - synthesized-answer
-  - citations
-  - limitations
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-related_skills:
-  - _core.task-framing
-  - _core.verification-before-completion
-quality:
-  maturity: production
-  test_status: scenario-tested
+metadata:
+  id: research-and-intelligence.evidence-synthesis
+  title: Evidence Synthesis
+  version: 1.0.0
+  status: stable
+  summary: Combine reliable evidence into a transparent, balanced answer while separating facts, inferences, and uncertainty.
+  domains: research-and-intelligence, writing-and-publishing
+  capabilities: research, source-evaluation, synthesis, citation, uncertainty-analysis
+  skill_type: workflow
+  keywords: research, evidence, sources, citations, literature review, compare evidence
+  inputs: research-question, source-material, audience, date-boundary
+  outputs: evidence-matrix, synthesized-answer, citations, limitations
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  related_skills: _core.task-framing, _core.verification-before-completion
+  quality.maturity: production
+  quality.test_status: scenario-tested
 ---
 # Evidence Synthesis
 

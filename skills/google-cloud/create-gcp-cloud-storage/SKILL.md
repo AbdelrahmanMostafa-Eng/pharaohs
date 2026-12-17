@@ -1,36 +1,24 @@
 ---
-id: google-cloud.create-gcp-cloud-storage
-name: Create Gcp Cloud Storage
-slug: create-gcp-cloud-storage
-version: 0.1.0
-status: experimental
-summary: Apply the create gcp cloud storage capability in a controlled, verifiable way.
+name: create-gcp-cloud-storage
 description: Use when the request requires create gcp cloud storage and the task can be completed within the declared boundaries.
-domains:
-  - google-cloud
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-gcp-cloud-storage
-  - create gcp cloud storage
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-cloud
+metadata:
+  id: google-cloud.create-gcp-cloud-storage
+  title: Create Gcp Cloud Storage
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create gcp cloud storage capability in a controlled, verifiable way.
+  domains: google-cloud
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-gcp-cloud-storage, create gcp cloud storage
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-cloud
 ---
 # Create Gcp Cloud Storage
 

@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.perform-copyright-research
-name: Perform Copyright Research
-slug: perform-copyright-research
-version: 0.1.0
-status: experimental
-summary: Apply the perform copyright research capability in a controlled, verifiable way.
+name: perform-copyright-research
 description: Use when the request requires perform copyright research and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-copyright-research
-  - perform copyright research
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.perform-copyright-research
+  title: Perform Copyright Research
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform copyright research capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-copyright-research, perform copyright research
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Perform Copyright Research
 

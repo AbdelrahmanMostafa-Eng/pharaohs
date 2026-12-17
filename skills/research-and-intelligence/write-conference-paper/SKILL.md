@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.write-conference-paper
-name: Write Conference Paper
-slug: write-conference-paper
-version: 0.1.0
-status: experimental
-summary: Apply the write conference paper capability in a controlled, verifiable way.
+name: write-conference-paper
 description: Use when the request requires write conference paper and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-conference-paper
-  - write conference paper
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.write-conference-paper
+  title: Write Conference Paper
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write conference paper capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-conference-paper, write conference paper
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Write Conference Paper
 

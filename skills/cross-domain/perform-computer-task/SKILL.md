@@ -1,36 +1,24 @@
 ---
-id: cross-domain.perform-computer-task
-name: Perform Computer Task
-slug: perform-computer-task
-version: 0.1.0
-status: experimental
-summary: Apply the perform computer task capability in a controlled, verifiable way.
+name: perform-computer-task
 description: Use when the request requires perform computer task and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-computer-task
-  - perform computer task
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.perform-computer-task
+  title: Perform Computer Task
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform computer task capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-computer-task, perform computer task
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Perform Computer Task
 

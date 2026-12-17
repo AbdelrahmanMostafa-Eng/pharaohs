@@ -1,36 +1,24 @@
 ---
-id: flutter.create-flutter-state-management
-name: Create Flutter State Management
-slug: create-flutter-state-management
-version: 0.1.0
-status: experimental
-summary: Apply the create flutter state management capability in a controlled, verifiable way.
+name: create-flutter-state-management
 description: Use when the request requires create flutter state management and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-flutter-state-management
-  - create flutter state management
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.create-flutter-state-management
+  title: Create Flutter State Management
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create flutter state management capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-flutter-state-management, create flutter state management
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Create Flutter State Management
 

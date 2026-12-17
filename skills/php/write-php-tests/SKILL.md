@@ -1,36 +1,24 @@
 ---
-id: php.write-php-tests
-name: Write Php Tests
-slug: write-php-tests
-version: 0.1.0
-status: experimental
-summary: Apply the write php tests capability in a controlled, verifiable way.
+name: write-php-tests
 description: Use when the request requires write php tests and the task can be completed within the declared boundaries.
-domains:
-  - php
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-php-tests
-  - write php tests
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: php
+metadata:
+  id: php.write-php-tests
+  title: Write Php Tests
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write php tests capability in a controlled, verifiable way.
+  domains: php
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-php-tests, write php tests
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: php
 ---
 # Write Php Tests
 

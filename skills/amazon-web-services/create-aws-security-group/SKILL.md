@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-security-group
-name: Create Aws Security Group
-slug: create-aws-security-group
-version: 0.1.0
-status: experimental
-summary: Apply the create aws security group capability in a controlled, verifiable way.
+name: create-aws-security-group
 description: Use when the request requires create aws security group and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-security-group
-  - create aws security group
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-security-group
+  title: Create Aws Security Group
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws security group capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-security-group, create aws security group
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Security Group
 

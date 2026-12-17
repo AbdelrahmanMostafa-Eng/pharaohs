@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.calculate-inferential-statistics
-name: Calculate Inferential Statistics
-slug: calculate-inferential-statistics
-version: 0.1.0
-status: experimental
-summary: Apply the calculate inferential statistics capability in a controlled, verifiable way.
+name: calculate-inferential-statistics
 description: Use when the request requires calculate inferential statistics and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - calculate-inferential-statistics
-  - calculate inferential statistics
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.calculate-inferential-statistics
+  title: Calculate Inferential Statistics
+  version: 0.1.0
+  status: experimental
+  summary: Apply the calculate inferential statistics capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: calculate-inferential-statistics, calculate inferential statistics
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Calculate Inferential Statistics
 

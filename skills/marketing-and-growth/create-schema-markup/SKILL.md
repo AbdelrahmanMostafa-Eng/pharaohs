@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-schema-markup
-name: Create Schema Markup
-slug: create-schema-markup
-version: 0.1.0
-status: experimental
-summary: Apply the create schema markup capability in a controlled, verifiable way.
+name: create-schema-markup
 description: Use when the request requires create schema markup and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-schema-markup
-  - create schema markup
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-schema-markup
+  title: Create Schema Markup
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create schema markup capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-schema-markup, create schema markup
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Schema Markup
 

@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-rate-limiter
-name: Write Rate Limiter
-slug: write-rate-limiter
-version: 0.1.0
-status: experimental
-summary: Apply the write rate limiter capability in a controlled, verifiable way.
+name: write-rate-limiter
 description: Use when the request requires write rate limiter and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-rate-limiter
-  - write rate limiter
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-rate-limiter
+  title: Write Rate Limiter
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write rate limiter capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-rate-limiter, write rate limiter
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Rate Limiter
 

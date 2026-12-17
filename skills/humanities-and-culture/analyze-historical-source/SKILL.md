@@ -1,36 +1,24 @@
 ---
-id: humanities-and-culture.analyze-historical-source
-name: Analyze Historical Source
-slug: analyze-historical-source
-version: 0.1.0
-status: experimental
-summary: Apply the analyze historical source capability in a controlled, verifiable way.
+name: analyze-historical-source
 description: Use when the request requires analyze historical source and the task can be completed within the declared boundaries.
-domains:
-  - humanities-and-culture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-historical-source
-  - analyze historical source
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: humanities-and-culture
+metadata:
+  id: humanities-and-culture.analyze-historical-source
+  title: Analyze Historical Source
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze historical source capability in a controlled, verifiable way.
+  domains: humanities-and-culture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-historical-source, analyze historical source
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: humanities-and-culture
 ---
 # Analyze Historical Source
 

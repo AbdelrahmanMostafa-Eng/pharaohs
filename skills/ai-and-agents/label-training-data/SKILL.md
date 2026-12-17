@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.label-training-data
-name: Label Training Data
-slug: label-training-data
-version: 0.1.0
-status: experimental
-summary: Apply the label training data capability in a controlled, verifiable way.
+name: label-training-data
 description: Use when the request requires label training data and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - label-training-data
-  - label training data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.label-training-data
+  title: Label Training Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the label training data capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: label-training-data, label training data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Label Training Data
 

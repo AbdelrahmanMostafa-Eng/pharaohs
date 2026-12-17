@@ -1,36 +1,24 @@
 ---
-id: node-js.optimize-node-js-application
-name: Optimize Node Js Application
-slug: optimize-node-js-application
-version: 0.1.0
-status: experimental
-summary: Apply the optimize node js application capability in a controlled, verifiable way.
+name: optimize-node-js-application
 description: Use when the request requires optimize node js application and the task can be completed within the declared boundaries.
-domains:
-  - node-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-node-js-application
-  - optimize node js application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: node-js
+metadata:
+  id: node-js.optimize-node-js-application
+  title: Optimize Node Js Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize node js application capability in a controlled, verifiable way.
+  domains: node-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-node-js-application, optimize node js application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: node-js
 ---
 # Optimize Node Js Application
 

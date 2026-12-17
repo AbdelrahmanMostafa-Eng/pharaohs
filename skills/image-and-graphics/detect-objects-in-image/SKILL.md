@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.detect-objects-in-image
-name: Detect Objects In Image
-slug: detect-objects-in-image
-version: 0.1.0
-status: experimental
-summary: Apply the detect objects in image capability in a controlled, verifiable way.
+name: detect-objects-in-image
 description: Use when the request requires detect objects in image and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - detect-objects-in-image
-  - detect objects in image
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.detect-objects-in-image
+  title: Detect Objects In Image
+  version: 0.1.0
+  status: experimental
+  summary: Apply the detect objects in image capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: detect-objects-in-image, detect objects in image
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Detect Objects In Image
 

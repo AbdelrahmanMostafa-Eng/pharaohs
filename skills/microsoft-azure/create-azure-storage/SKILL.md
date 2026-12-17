@@ -1,36 +1,24 @@
 ---
-id: microsoft-azure.create-azure-storage
-name: Create Azure Storage
-slug: create-azure-storage
-version: 0.1.0
-status: experimental
-summary: Apply the create azure storage capability in a controlled, verifiable way.
+name: create-azure-storage
 description: Use when the request requires create azure storage and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-azure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-azure-storage
-  - create azure storage
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-azure
+metadata:
+  id: microsoft-azure.create-azure-storage
+  title: Create Azure Storage
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create azure storage capability in a controlled, verifiable way.
+  domains: microsoft-azure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-azure-storage, create azure storage
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-azure
 ---
 # Create Azure Storage
 

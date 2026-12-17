@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.create-symptom-intake-form
-name: Create Symptom Intake Form
-slug: create-symptom-intake-form
-version: 0.1.0
-status: experimental
-summary: Apply the create symptom intake form capability in a controlled, verifiable way.
+name: create-symptom-intake-form
 description: Use when the request requires create symptom intake form and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-symptom-intake-form
-  - create symptom intake form
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.create-symptom-intake-form
+  title: Create Symptom Intake Form
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create symptom intake form capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-symptom-intake-form, create symptom intake form
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Create Symptom Intake Form
 
