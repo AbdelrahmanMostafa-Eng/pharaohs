@@ -67,12 +67,16 @@ def resolve_profile(value: str | None) -> str:
     return name if name in PROFILES else "strict"
 
 
-def _failure(profile: str, what: str) -> Decision:
+def _failure(profile: str, what: str, can_ask: bool = True) -> Decision:
     action = ON_ERROR[profile]
+    if action == "ask" and not can_ask:
+        action = "deny"  # the harness would let an unsupported ask through
     return Decision(action, None, (), f"Pharaohs ({profile}): {what}, so this call is treated as {action}.")
 
 
-def decide(text: str, profile: str = DEFAULT_PROFILE, *, assessor: Callable[[str], Any] = assess) -> Decision:
+def decide(
+    text: str, profile: str = DEFAULT_PROFILE, *, assessor: Callable[[str], Any] = assess, can_ask: bool = True
+) -> Decision:
     """Return what ``profile`` does with ``text``. Fails closed when the assessment raises."""
     profile = resolve_profile(profile)
     try:
@@ -94,7 +98,7 @@ def decide(text: str, profile: str = DEFAULT_PROFILE, *, assessor: Callable[[str
             if any(enforcement.get(did) == "deny" for did in declarations):
                 action = "deny"
     except Exception:  # any engine fault must fail closed, never through
-        return _failure(profile, "the risk assessment failed")
+        return _failure(profile, "the risk assessment failed", can_ask)
     cited = f"; declarations {', '.join(declarations)}" if declarations else ""
     hint = " Each declaration is listed in AGENTS.md." if declarations else ""
     reason = f"Pharaohs ({profile}): {level} risk{cited}.{hint}"
@@ -315,11 +319,11 @@ def _shim_handler(shim: Shim) -> Callable[[str, Mapping[str, str]], tuple[str, s
             if not isinstance(payload, dict):
                 raise ValueError("hook input is not an object")
         except ValueError:
-            return _answer(shim, _failure(profile, "the hook input could not be read"))
+            return _answer(shim, _failure(profile, "the hook input could not be read", shim.can_ask))
         text = shim_subject(shim, *_arguments(payload))
         if text is None:
             return "", "", 0
-        return _answer(shim, decide(text, profile))
+        return _answer(shim, decide(text, profile, can_ask=shim.can_ask))
 
     return handle
 

@@ -24,7 +24,7 @@ from .policy.citations import INDEX_PATH
 from .schema import validate_payload
 
 MODERN = ("2026-07-28",)
-LEGACY = ("2025-11-25",)
+LEGACY = ("2025-11-25", "2025-06-18", "2025-03-26")  # same tools surface; older clients ignore new fields
 SUPPORTED = [*MODERN, *LEGACY]
 META_VERSION = "io.modelcontextprotocol/protocolVersion"
 META_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"

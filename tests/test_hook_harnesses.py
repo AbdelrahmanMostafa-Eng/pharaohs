@@ -162,6 +162,13 @@ class CommonBehaviourTests(unittest.TestCase):
             self.assertTrue(out or code == 2, harness)
             self.assertNotIn('"allow"', out, harness)
 
+    def test_a_failure_names_the_answer_the_harness_gets(self) -> None:
+        out, err, code = run("kiro", "not json", "standard")
+        self.assertEqual(code, 2)
+        self.assertIn("treated as deny", err)
+        out, _, _ = run("qwen-code", "not json", "standard")
+        self.assertIn("treated as ask", out)
+
     def test_disabled(self) -> None:
         for harness in hooks.SHIMS:
             raw = json.dumps(RegistryTests().shell_payload(harness, DANGER))

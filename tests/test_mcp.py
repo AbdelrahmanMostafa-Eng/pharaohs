@@ -48,7 +48,7 @@ class ModernTests(unittest.TestCase):
     def test_discover_names_both_eras_and_carries_caching_hints(self) -> None:
         result = self.call("server/discover")["result"]
         self.assertEqual(result["resultType"], "complete")
-        self.assertEqual(result["supportedVersions"], ["2026-07-28", "2025-11-25"])
+        self.assertEqual(result["supportedVersions"], ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"])
         self.assertEqual(result["capabilities"], {"tools": {}})
         self.assertEqual(result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"], "pharaohs")
         self.assertGreaterEqual(result["ttlMs"], 0)
@@ -167,7 +167,8 @@ class ModernTests(unittest.TestCase):
         assert response is not None
         self.assertEqual(response["error"]["code"], -32022)
         self.assertEqual(
-            response["error"]["data"], {"supported": ["2026-07-28", "2025-11-25"], "requested": "1900-01-01"}
+            response["error"]["data"],
+            {"supported": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"], "requested": "1900-01-01"},
         )
 
     def test_unknown_method_and_malformed_messages(self) -> None:
@@ -216,6 +217,19 @@ class LegacyTests(unittest.TestCase):
         )
         assert init is not None
         self.assertEqual(init["result"]["protocolVersion"], "2025-11-25")
+
+    def test_2025_era_versions_are_echoed(self) -> None:
+        for version in ("2025-06-18", "2025-03-26"):
+            init = mcp.Server(ROOT).handle(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "method": "initialize",
+                    "params": {"protocolVersion": version, "capabilities": {}},
+                }
+            )
+            assert init is not None
+            self.assertEqual(init["result"]["protocolVersion"], version)
 
 
 class StdioTests(unittest.TestCase):
