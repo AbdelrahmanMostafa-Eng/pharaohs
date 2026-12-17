@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import ClassVar
 
 from pharaohs import ledger
+from pharaohs.cli import _read_anchor as cli_read_anchor
 from pharaohs.cli import main
 from pharaohs.schema import validate_payload
 
@@ -305,6 +306,10 @@ class CliTests(unittest.TestCase):
             code, out, _ = run("ledger", "verify", path, "--anchor", str(anchor_file))
             self.assertEqual(code, 0)
             self.assertIn("against the anchor", out)
+            anchor = json.loads(anchor_file.read_text(encoding="utf-8"))
+            self.assertEqual(run("ledger", "verify", path, "--anchor", f"{anchor['seq']}:{anchor['hash']}")[0], 0)
+            # A path with a drive-letter colon is still a file, not SEQ:HASH.
+            self.assertTrue(cli_read_anchor(str(anchor_file.resolve())))
             code, out, _ = run("ledger", "verify", path, "--json")
             self.assertEqual(json.loads(out)["count"], 2)
             self.assertEqual(run("ledger", "status", path, "--root", tmp)[0], 1)

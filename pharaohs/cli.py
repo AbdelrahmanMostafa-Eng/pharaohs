@@ -684,7 +684,8 @@ def _read_anchor(value: str) -> dict[str, Any]:
     from .ledger import parse_anchor
 
     candidate = Path(value)
-    if ":" not in value and candidate.is_file():
+    # A file wins over the SEQ:HASH form: a Windows path ("C:\\...") has a colon too.
+    if candidate.is_file():
         return parse_anchor(json.loads(candidate.read_text(encoding="utf-8")))
     return parse_anchor(value)
 
