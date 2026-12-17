@@ -11,6 +11,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 from pharaohs.cli import main
+from pharaohs.skilllib import frontmatter
 from pharaohs.skilllib.frontmatter import (
     is_spec_layout,
     parse_front_matter,
@@ -80,6 +81,11 @@ class ConversionTests(unittest.TestCase):
         internal["keywords"] = ["a, b"]
         with self.assertRaisesRegex(ValueError, "commas"):
             render_spec(internal)
+
+    def test_a_line_separator_in_the_body_is_kept(self):
+        text = "---\nname: demo\ndescription: Demo skill.\n---\n# Demo\nA\u2028B\x0cC\n"
+        _meta, body = frontmatter.parse_raw_front_matter(text)
+        self.assertEqual(body, "# Demo\nA\u2028B\x0cC")
 
     def test_spec_lint(self):
         good = {"name": "a-b", "description": "d", "metadata": {"x": "y"}}
