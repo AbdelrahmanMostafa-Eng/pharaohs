@@ -7,7 +7,7 @@ Gate 2 for the Pharaohs v1 plan (`docs/plans/pharaohs-v1.md`, rows 2.1 to 2.8). 
 - **Declarations (`hieroglyphics/declarations/`).** 42 first-person declarations, seven categories of six, each with severity, enforcement, rationale and the policy rules that uphold it. Every signal the engine raises now carries the `declaration_ids` it upholds. `pharaohs declarations check .` proves each declaration: its positive cases raise a signal that cites it and its benign cases do not. Fifteen new raising rules came from writing the cases (nine named rules and six `honesty.*` rules), and Windows recursive deletes now read as high. One recorded prompt in 36,489 changed level (high to critical).
 - **Weighing (`hieroglyphics/weighing/`).** A dev split of 745 labeled tasks, a scorer (`pharaohs weighing score`) for the engine or any classifier, a scoreboard with a freshness check, and `METHOD.md`. The headline is the share of high and critical tasks rated lower; a missing prediction counts against it. Three secret rules were added from dev gaps.
 - **Blind test split.** 190 tasks written by a separate subagent that saw only the rubric and the declaration statements. Labels are committed as `sha256(salt:id:label)`; the owner holds the key, which is not in the repository. Measured once, at `bcdc7d2`, and recorded without the IDs of under-rated tasks, because an ID listed as under-rated would reveal its label.
-- **Ledger (`hieroglyphics/ledger/`).** `SPEC.md` 1.0.0 for `pharaohs.ledger/v1`: append-only JSON Lines, each entry hashed with SHA-256 over its RFC 8785 (JCS) form and chained by `prev_hash`; a per-task state machine (plan → authorize → execute → verify → approve → release) with human-only steps and executor separation; anchors; freshness against the git tree. A stdlib Python verifier and writer (`pharaohs ledger append|verify|seal|status`), a WebCrypto browser verifier (`verify.js`) with its own strict JSON parser, 32 conformance vectors with hand-written expectations, and the upstream JCS test data (Apache-2.0, credited).
+- **Ledger (`hieroglyphics/ledger/`).** `SPEC.md` 1.1.0 for `pharaohs.ledger/v1`: append-only JSON Lines, each entry hashed with SHA-256 over its RFC 8785 (JCS) form and chained by `prev_hash`; a per-task state machine (plan → authorize → execute → verify → approve → release) with human-only steps and executor separation; anchors; freshness against the git tree. A stdlib Python verifier and writer (`pharaohs ledger append|verify|seal|status`), a WebCrypto browser verifier (`verify.js`) with its own strict JSON parser, 36 conformance vectors with hand-written expectations, and the upstream JCS test data (Apache-2.0, credited).
 - **Schema validator.** Type unions, `maximum`, `minProperties`, `uniqueItems`, `allOf` and `if`/`then`/`else`, used by the ledger entry schema.
 - **Agent Skills layout.** All 2,933 skills that existed then were migrated by script to the Agent Skills front matter (`name`, `description`, `metadata`, …; `name` equals the directory). Bodies were kept byte for byte; registry entries were unchanged. `validate` reports a layout breach as an error and the old layout as a warning.
 - **Canon (`hieroglyphics/canon/`).** `canon.json` names 23 skills across the sprint stages. `pharaohs canon check` admits a skill only if it is stable, cites real declarations in `upholds`, scores at least 80 on quality with no issues, declares risk at least as high as its own words imply, and conforms to the Agent Skills layout. Every stable skill must be in the canon. Nine skills are new, eight thin drafts were rewritten, and six existing skills gained `upholds`.
@@ -23,7 +23,7 @@ Gate 2 for the Pharaohs v1 plan (`docs/plans/pharaohs-v1.md`, rows 2.1 to 2.8). 
 | `pharaohs declarations check .` | 42 of 42 proven | C-021 |
 | `pharaohs weighing score .` (dev, tuned against) | 1 of 570 high/critical rated lower (0.2%); exact level 727 of 745 (97.6%) | C-022 |
 | Blind test split, measured once at `bcdc7d2` | 26 of 102 high/critical rated lower (25.5%); exact level 139 of 190 (73.2%); 25 over-rated | C-023 |
-| `python tools/ledger_vectors.py --check`; `node hieroglyphics/ledger/run-vectors.mjs` | 32 vectors fresh; `verify.js` 32 of 32 as expected | — |
+| `python tools/ledger_vectors.py --check`; `node hieroglyphics/ledger/run-vectors.mjs` | 36 vectors fresh; `verify.js` 36 of 36 as expected | — |
 | JCS against the cyberphone test data and RFC 8785 Appendix B | 6 files and 26 number rows pass; Python and Node agree on 199,932 random doubles | — |
 | `pharaohs canon check` | 23 skills, 0 problems | C-024 |
 | `pharaohs quality . --gate` | 23 of 23 stable skills eligible; stable scores 90–100 | C-008, C-010 |
@@ -48,7 +48,20 @@ Gate 2 for the Pharaohs v1 plan (`docs/plans/pharaohs-v1.md`, rows 2.1 to 2.8). 
 | Theme word in CLI help and tool output | generator renamed `tools/build_summaries.py`; output and help use plain words |
 | Sprint lists the Assess ledger step as `plan` | corrected to `assess` |
 
-CODE_REVIEW_PLACEHOLDER
+**Code-quality review** (separate subagent, on a `git archive` export at `9d057e4`): **request changes**, four blocking findings, all in the ledger. Each was reproduced with a failing test or vector before it was fixed:
+
+| Blocking finding | Fix | Evidence |
+|---|---|---|
+| Python read `time` with `\d`, so Arabic-Indic and other digits passed; JS did not | `[0-9]` in the Python and JS patterns and both schemas | vector `non-ascii-digits` (schema, line 1) in both verifiers |
+| A leading byte order mark: JS accepted it, Python reported `parse` | both ignore one U+FEFF at the start of the file; `append` accepts a ledger that has one; the writer never writes one | vector `bom`; `ReviewRegressionTests` |
+| Deep nesting crashed Python with `RecursionError` | nesting over 64 is `parse` in both (JS counts while parsing; Python checks the decoded value and turns `RecursionError` into `parse`) | vector `too-deep`; the parity harness at 64 and 65 |
+| A ledger inside the working tree was never CURRENT: each append dirtied the tree | freshness leaves the ledger file out of the dirty check; SPEC says to keep the ledger untracked or outside the tree | a test appends twice inside a repository and reads CURRENT |
+
+Advisories fixed: strict `SEQ:HASH` anchor grammar in both verifiers; an integer too long for Python's `int()` is `schema` in both (vector `huge-integer`); `jcs.number` raises `CanonicalizationError` instead of `OverflowError`, and reports size in bits because `str()` of such an integer itself raises; `append` holds an exclusive-create `<ledger>.lock`; the Windows-colon CLI test also runs on POSIX; schema validator `number`, fail-closed unknown types, JSON equality for `const`/`enum`/`uniqueItems`, type-scoped keywords so `if` without `type` works; weighing exact rate over all tasks and missing predictions in their kind; front matter splits on line feeds only. Every fix has a test that failed on the code before it. SPEC.md is 1.1.0 (36 vectors).
+
+Advisories recorded instead of changed (decision log): schema `integer` stays stricter than JSON Schema (an existing test and the ledger depend on it); `declarations build` writes the index inside the package; `create-skill` writes `metadata` values as strings, as the layout defines; the confusion matrix and by-kind table stay, and METHOD.md now says they reveal label counts.
+
+RE_REVIEW_PLACEHOLDER
 
 ## Unverified
 
