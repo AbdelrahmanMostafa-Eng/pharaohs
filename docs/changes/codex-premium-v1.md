@@ -56,3 +56,21 @@ Run pharaohs assess with --explain or --trace-json, route with --explain, or exp
 - `tests/golden/assessment-explanations.json`
 - `tests/golden/route-explanation.json`
 - `tests/test_explain_commands.py`
+
+## C. Static skill auditing
+
+Run pharaohs audit-skill PATH with an optional justified allowlist. The scanner detected the expected rule in all 12 positive samples and flagged zero of 20 benign samples. The five baseline recipes and policy ratchet passed.
+
+- `docs/changes/codex-premium-v1.md`
+- `docs/reference/skill-audit.md`
+- `examples/audit/allowlist.json`
+- `pharaohs/cli.py`
+- `pharaohs/resources/schemas/audit-allowlist.schema.json`
+- `pharaohs/resources/schemas/skill-audit.schema.json`
+- `pharaohs/skill_audit.py`
+- `reports/codex-premium/skill-audit.json`
+- `reports/codex-premium/track-c.json`
+- `schemas/audit-allowlist.schema.json`
+- `schemas/skill-audit.schema.json`
+- `tests/fixtures/skill-audit/corpus.json`
+- `tests/test_skill_audit.py`

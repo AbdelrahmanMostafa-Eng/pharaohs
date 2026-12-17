@@ -79,6 +79,11 @@ def build_parser() -> argparse.ArgumentParser:
     explain_parser.add_argument("--root", default=".")
     explain_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
 
+    audit_parser = subparsers.add_parser("audit-skill", help="scan local agent instructions and hook files")
+    audit_parser.add_argument("path")
+    audit_parser.add_argument("--allowlist", help="justified JSON exceptions")
+    audit_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
     validate_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
@@ -880,6 +885,27 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> int:
+    if args.command == "audit-skill":
+        from .skill_audit import audit
+
+        try:
+            report = audit(Path(args.path), Path(args.allowlist) if args.allowlist else None)
+        except (ValueError, OSError) as exc:
+            print(f"audit-skill: {_printable(str(exc))}", file=sys.stderr)
+            return 2
+        if args.json:
+            _json_print(report)
+        else:
+            for item in report["findings"]:
+                print(
+                    f"{_printable(item['path'])}:{item['line']}:{item['column']} "
+                    f"{item['severity']} {item['rule']}: {item['message']}"
+                )
+            print(
+                f"Scanned {report['files_scanned']} files; {len(report['findings'])} findings, "
+                f"{len(report['suppressed'])} justified exceptions."
+            )
+        return int(bool(report["findings"]))
     if args.command == "explain":
         from .explanations import lookup
 
