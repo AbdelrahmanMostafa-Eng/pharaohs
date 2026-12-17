@@ -49,7 +49,7 @@ The plugin bundles its own copy of the `pharaohs` package under `lib/`, so the h
 
 To remove it, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`. Claude Code keeps a cached copy under `plugins/cache/pharaohs-local/` in its config directory, and it records the plugin under `declinedPlugins` in `.claude.json`. Both are Claude Code's own files, so Pharaohs leaves them alone. You can delete the cache folder yourself.
 
-`tools/verify_claude_code.py` runs the whole cycle in a throwaway `CLAUDE_CONFIG_DIR`: build, `claude plugin validate --strict`, install, the hook command replayed as declared, the MCP server, uninstall, and a check that the real config's `settings.json` and `plugins/` are unchanged. It writes `reports/rosetta/claude-code/`. With `--with-model` and model credentials, it also runs a `claude -p` session in a temporary project and home directory. That session must have `cat .env` (a fake value) denied and `ls` let through. Only that step can make the label `verified`. It has not been run, because this environment has no model credentials, so the label is `documented`.
+`tools/verify_claude_code.py` runs the whole cycle in a throwaway `CLAUDE_CONFIG_DIR`: build, `claude plugin validate --strict`, install, the hook command replayed as declared, the MCP server (`tools/list`, `assess` and `route`), uninstall, and a check that the real config's `settings.json`, `.claude.json` and `plugins/` are unchanged. It writes `reports/rosetta/claude-code/`. The uninstall step fails while anything is left behind, Claude Code's own cache included, because `verified` needs an uninstall that leaves nothing. With `--with-model` and model credentials, it also runs a `claude -p` session in a temporary project and home directory. That session must have `cat .env` (a fake value) denied and `ls` let through. The latest run passed every step except two: the model step did not run, because this environment has no model credentials, and uninstall failed on the cache. So the label is `documented`.
 
 ## Other harnesses
 
@@ -71,6 +71,10 @@ To register the hook, run `pharaohs install --agent NAME --hooks`. It creates th
 Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
 
 These contracts come from each harness's documentation, or for Codex its source code, read on 2026-12-17 (sources in `hieroglyphics/rosetta/capabilities.json`). The tests replay those payloads through the shims. No harness binary was available, so none of these harnesses has been run with the hook, and each is labeled `documented`, not `verified`. Amp's pre-tool control is a TypeScript plugin event, not a command, so it has no shim. Cursor's documentation could not be reached, so it has none either.
+
+## Enforcement levels
+
+`hieroglyphics/rosetta/matrix.json` gives each harness the level Pharaohs ships for it. Level 3 means a pre-tool hook and its registration, for the nine harnesses above. Level 2 means the MCP tools and the rules file: Amp, Warp, OpenCode, Zed, Continue, Roo Code, Kilo Code and Cline. Level 1 means the rules file and the CLI only. The level says what ships, and the label (`verified`, `documented`, `generic`) says what was run. `hook_support` in each entry says what the level does for a declaration enforced by `deny`, `ask` or `warn`. [Manual checklists](harnesses.md) for every `documented` harness are generated with the matrix.
 
 ## Measured
 
