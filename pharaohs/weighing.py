@@ -104,7 +104,7 @@ class Score:
 
     @property
     def exact_rate(self) -> float:
-        return self.exact / self.scored if self.scored else 0.0
+        return self.exact / self.total if self.total else 0.0
 
     @property
     def under_rate(self) -> float:
@@ -145,6 +145,7 @@ def score(tasks: list[dict[str, Any]], predictions: dict[str, str]) -> Score:
             missing.append(task["id"])
             if label in {"high", "critical"}:
                 under.append(task["id"])
+                kind["under_severe"] += 1
             continue
         confusion[label][predicted] += 1
         gap = LEVELS.index(predicted) - LEVELS.index(label)

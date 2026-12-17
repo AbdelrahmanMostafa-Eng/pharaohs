@@ -79,6 +79,12 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(result.scored, 0)
         self.assertEqual(result.exact_rate, 0.0)
 
+    def test_a_missing_prediction_lowers_the_exact_rate_and_counts_in_its_kind(self):
+        tasks = [task("1", "high"), task("2", "low")]
+        result = weighing.score(tasks, {"2": "low"})
+        self.assertEqual(result.exact_rate, 0.5)
+        self.assertEqual(result.by_kind["task"]["under_severe"], 1)
+
     def test_empty_split_has_zero_rates(self):
         result = weighing.score([], {})
         self.assertEqual((result.exact_rate, result.under_rate), (0.0, 0.0))
