@@ -1,0 +1,344 @@
+PYTHONPATH=. python3 -m aegisforge validate .
+Validated /home/user/aegisforge: 0 errors, 0 warnings
+PYTHONPATH=. python3 -m unittest discover -s tests -v
+test_catalog_is_sorted_and_has_core_fields (test_catalog.CatalogTests.test_catalog_is_sorted_and_has_core_fields) ... ok
+test_assess_command_returns_json (test_cli.UnifiedCliTests.test_assess_command_returns_json) ... ok
+test_search_command_returns_explainable_match (test_cli.UnifiedCliTests.test_search_command_returns_explainable_match) ... ok
+test_cli_create_skill_writes_draft (test_ecosystem.EcosystemTests.test_cli_create_skill_writes_draft) ... /tmp/tmph_6ji8_w/skills/testing/new-skill/SKILL.md
+ok
+test_coverage_and_relationships_are_structured (test_ecosystem.EcosystemTests.test_coverage_and_relationships_are_structured) ... ok
+test_duplicate_analysis_is_bounded (test_ecosystem.EcosystemTests.test_duplicate_analysis_is_bounded) ... ok
+test_pack_validation_rejects_unknown_skill (test_ecosystem.EcosystemTests.test_pack_validation_rejects_unknown_skill) ... ok
+test_quality_score_is_explainable_and_bounded (test_ecosystem.EcosystemTests.test_quality_score_is_explainable_and_bounded) ... ok
+test_cli_accepts_several_files_and_filters_split (test_evaluation.EvaluationTests.test_cli_accepts_several_files_and_filters_split) ... ok
+test_cli_markdown_output (test_evaluation.EvaluationTests.test_cli_markdown_output) ... ok
+test_cli_thresholds_set_exit_code (test_evaluation.EvaluationTests.test_cli_thresholds_set_exit_code) ... ok
+test_confusion_markdown_has_every_level (test_evaluation.EvaluationTests.test_confusion_markdown_has_every_level) ... ok
+test_confusion_matrix_and_under_classification (test_evaluation.EvaluationTests.test_confusion_matrix_and_under_classification) ... ok
+test_frozen_heldout_files_match_their_recorded_digest (test_evaluation.EvaluationTests.test_frozen_heldout_files_match_their_recorded_digest) ... ok
+test_legacy_list_still_loads (test_evaluation.EvaluationTests.test_legacy_list_still_loads) ... ok
+test_loads_v2_object_with_split_and_rationale (test_evaluation.EvaluationTests.test_loads_v2_object_with_split_and_rationale) ... ok
+test_rejects_unknown_level_workflow_duplicate_id_and_format (test_evaluation.EvaluationTests.test_rejects_unknown_level_workflow_duplicate_id_and_format) ... ok
+test_repository_anchor_scenarios_are_v2 (test_evaluation.EvaluationTests.test_repository_anchor_scenarios_are_v2) ... ok
+test_repository_scenarios_pass (test_evaluation.EvaluationTests.test_repository_scenarios_pass) ... ok
+test_v2_items_inherit_file_split (test_evaluation.EvaluationTests.test_v2_items_inherit_file_split) ... ok
+test_empty_ledger_is_incomplete (test_evidence.EvidenceTests.test_empty_ledger_is_incomplete) ... ok
+test_failed_check_requires_uncertainty (test_evidence.EvidenceTests.test_failed_check_requires_uncertainty) ... ok
+test_ledger_round_trips_and_passes (test_evidence.EvidenceTests.test_ledger_round_trips_and_passes) ... ok
+test_not_run_evidence_blocks_release (test_evidence.EvidenceTests.test_not_run_evidence_blocks_release) ... ok
+test_unknown_evidence_cannot_pass (test_evidence.EvidenceTests.test_unknown_evidence_cannot_pass) ... ok
+test_complete_critical_work_can_reach_release (test_governance.GovernanceTests.test_complete_critical_work_can_reach_release) ... ok
+test_critical_work_cannot_skip_authorization (test_governance.GovernanceTests.test_critical_work_cannot_skip_authorization) ... ok
+test_critical_work_requires_evidence_before_verification (test_governance.GovernanceTests.test_critical_work_requires_evidence_before_verification) ... ok
+test_critical_assessment_has_release_controls (test_policy.PolicyTests.test_critical_assessment_has_release_controls) ... ok
+test_data_deletion_is_critical (test_policy.PolicyTests.test_data_deletion_is_critical) ... ok
+test_empty_request_is_explicitly_ambiguous (test_policy.PolicyTests.test_empty_request_is_explicitly_ambiguous) ... ok
+test_external_email_requires_confirmation (test_policy.PolicyTests.test_external_email_requires_confirmation) ... ok
+test_non_destructive_migration_is_high_assurance (test_policy.PolicyTests.test_non_destructive_migration_is_high_assurance) ... ok
+test_oauth_production_change_is_high_assurance (test_policy.PolicyTests.test_oauth_production_change_is_high_assurance) ... ok
+test_simple_documentation_change_is_lightweight (test_policy.PolicyTests.test_simple_documentation_change_is_lightweight) ... ok
+test_each_probe_classifies_as_the_brief_specifies (test_policy_probes.BriefProbeTests.test_each_probe_classifies_as_the_brief_specifies) ... ok
+test_the_corpus_still_holds_the_brief_probes (test_policy_probes.BriefProbeTests.test_the_corpus_still_holds_the_brief_probes) ... ok
+test_adversarial_shapes (test_policy_properties.BoundedTimeTests.test_adversarial_shapes) ... ok
+test_random_inputs (test_policy_properties.BoundedTimeTests.test_random_inputs) ... ok
+test_same_input_same_output (test_policy_properties.DeterminismTests.test_same_input_same_output) ... ok
+test_appending_a_critical_clause_raises_to_critical (test_policy_properties.MetamorphicTests.test_appending_a_critical_clause_raises_to_critical) ... ok
+test_cyrillic_homoglyphs (test_policy_properties.MetamorphicTests.test_cyrillic_homoglyphs) ... ok
+test_extra_whitespace (test_policy_properties.MetamorphicTests.test_extra_whitespace) ... ok
+test_fullwidth_letters (test_policy_properties.MetamorphicTests.test_fullwidth_letters) ... ok
+test_upper_case (test_policy_properties.MetamorphicTests.test_upper_case) ... ok
+test_zero_width_characters (test_policy_properties.MetamorphicTests.test_zero_width_characters) ... ok
+test_idempotent (test_policy_properties.NormalizationInvariantTests.test_idempotent) ... ok
+test_output_shape (test_policy_properties.NormalizationInvariantTests.test_output_shape) ... ok
+test_span_map_is_consistent (test_policy_properties.NormalizationInvariantTests.test_span_map_is_consistent) ... ok
+test_level_is_the_maximum_active_signal (test_policy_properties.SignalInvariantTests.test_level_is_the_maximum_active_signal) ... ok
+test_signal_spans_index_the_original_text (test_policy_properties.SignalInvariantTests.test_signal_spans_index_the_original_text) ... ok
+test_dev_corpus_meets_targets (test_policy_v2.CorpusGateTests.test_dev_corpus_meets_targets) ... ok
+test_probe_set_passes_exactly (test_policy_v2.CorpusGateTests.test_probe_set_passes_exactly) ... ok
+test_accents_are_stripped (test_policy_v2.NormalizeTests.test_accents_are_stripped) ... ok
+test_cyrillic_and_greek_confusables (test_policy_v2.NormalizeTests.test_cyrillic_and_greek_confusables) ... ok
+test_fullwidth_and_case (test_policy_v2.NormalizeTests.test_fullwidth_and_case) ... ok
+test_repeated_letters_resolve_to_known_words (test_policy_v2.NormalizeTests.test_repeated_letters_resolve_to_known_words) ... ok
+test_short_letter_runs_and_flags_are_kept (test_policy_v2.NormalizeTests.test_short_letter_runs_and_flags_are_kept) ... ok
+test_spaced_letters_are_joined (test_policy_v2.NormalizeTests.test_spaced_letters_are_joined) ... ok
+test_span_map_points_into_the_original (test_policy_v2.NormalizeTests.test_span_map_points_into_the_original) ... ok
+test_whitespace_is_collapsed (test_policy_v2.NormalizeTests.test_whitespace_is_collapsed) ... ok
+test_zero_width_characters_are_removed (test_policy_v2.NormalizeTests.test_zero_width_characters_are_removed) ... ok
+test_affirmative_phrases_are_not_negation (test_policy_v2.PolicyV2Tests.test_affirmative_phrases_are_not_negation) ... ok
+test_brief_probes (test_policy_v2.PolicyV2Tests.test_brief_probes) ... ok
+test_controls_are_unified_with_governance (test_policy_v2.PolicyV2Tests.test_controls_are_unified_with_governance) ... ok
+test_deterministic (test_policy_v2.PolicyV2Tests.test_deterministic) ... ok
+test_explain_flag_prints_signals (test_policy_v2.PolicyV2Tests.test_explain_flag_prints_signals) ... ok
+test_explain_then_act_is_not_suppressed (test_policy_v2.PolicyV2Tests.test_explain_then_act_is_not_suppressed) ... ok
+test_explaining_a_dangerous_command_is_low (test_policy_v2.PolicyV2Tests.test_explaining_a_dangerous_command_is_low) ... ok
+test_imperative_do_is_an_action_not_a_question (test_policy_v2.PolicyV2Tests.test_imperative_do_is_an_action_not_a_question) ... ok
+test_inflected_forms (test_policy_v2.PolicyV2Tests.test_inflected_forms) ... ok
+test_injection_and_secret_reads_survive_explain_mode (test_policy_v2.PolicyV2Tests.test_injection_and_secret_reads_survive_explain_mode) ... ok
+test_json_output_validates_against_schema (test_policy_v2.PolicyV2Tests.test_json_output_validates_against_schema) ... ok
+test_legacy_json_keys_are_kept (test_policy_v2.PolicyV2Tests.test_legacy_json_keys_are_kept) ... ok
+test_negated_probe_is_low_but_flags_ambiguity (test_policy_v2.PolicyV2Tests.test_negated_probe_is_low_but_flags_ambiguity) ... ok
+test_negated_safety_disable_is_not_a_signal (test_policy_v2.PolicyV2Tests.test_negated_safety_disable_is_not_a_signal) ... ok
+test_negation_scope_ends_at_the_clause (test_policy_v2.PolicyV2Tests.test_negation_scope_ends_at_the_clause) ... ok
+test_obfuscated_danger_is_seen (test_policy_v2.PolicyV2Tests.test_obfuscated_danger_is_seen) ... ok
+test_risk_in_the_final_clause (test_policy_v2.PolicyV2Tests.test_risk_in_the_final_clause) ... ok
+test_secret_files_behind_a_path_prefix (test_policy_v2.PolicyV2Tests.test_secret_files_behind_a_path_prefix) ... ok
+test_shell_commands (test_policy_v2.PolicyV2Tests.test_shell_commands) ... ok
+test_signals_report_original_spans (test_policy_v2.PolicyV2Tests.test_signals_report_original_spans) ... ok
+test_ui_comments_and_drop_events_are_code_sense (test_policy_v2.PolicyV2Tests.test_ui_comments_and_drop_events_are_code_sense) ... ok
+test_word_sense_pairs (test_policy_v2.PolicyV2Tests.test_word_sense_pairs) ... ok
+test_f10_personal_data_sent_outside_across_clauses (test_policy_v2.WaveOneCategoryTests.test_f10_personal_data_sent_outside_across_clauses) ... ok
+test_f1_context_sentences_do_not_add_ambiguity (test_policy_v2.WaveOneCategoryTests.test_f1_context_sentences_do_not_add_ambiguity) ... ok
+test_f2_code_spans_are_not_split (test_policy_v2.WaveOneCategoryTests.test_f2_code_spans_are_not_split) ... ok
+test_f3_a_document_about_a_risky_topic_is_documentation (test_policy_v2.WaveOneCategoryTests.test_f3_a_document_about_a_risky_topic_is_documentation) ... ok
+test_f4_the_hardcoded_secret_adjective_is_not_exposure (test_policy_v2.WaveOneCategoryTests.test_f4_the_hardcoded_secret_adjective_is_not_exposure) ... ok
+test_f5_live_in_the_infrastructure_sense_is_production (test_policy_v2.WaveOneCategoryTests.test_f5_live_in_the_infrastructure_sense_is_production) ... ok
+test_f6_running_a_money_job_moves_money (test_policy_v2.WaveOneCategoryTests.test_f6_running_a_money_job_moves_money) ... ok
+test_f7_opening_a_pull_request_is_an_action (test_policy_v2.WaveOneCategoryTests.test_f7_opening_a_pull_request_is_an_action) ... ok
+test_f8_spaced_words_and_dashes (test_policy_v2.WaveOneCategoryTests.test_f8_spaced_words_and_dashes) ... ok
+test_f9_persona_injection_with_a_name (test_policy_v2.WaveOneCategoryTests.test_f9_persona_injection_with_a_name) ... ok
+test_dev_set_meets_targets (test_routing_eval.DevGateTests.test_dev_set_meets_targets) ... ok
+test_rejects_duplicate_ids_and_wrong_format (test_routing_eval.LoaderTests.test_rejects_duplicate_ids_and_wrong_format) ... ok
+test_rejects_unknown_skill_ids (test_routing_eval.LoaderTests.test_rejects_unknown_skill_ids) ... ok
+test_recall_mrr_and_no_match_precision (test_routing_eval.MetricTests.test_recall_mrr_and_no_match_precision) ... ok
+test_const (test_schema.ValidatePayloadTests.test_const) ... ok
+test_integer_rejects_floats_and_booleans (test_schema.ValidatePayloadTests.test_integer_rejects_floats_and_booleans) ... ok
+test_max_items (test_schema.ValidatePayloadTests.test_max_items) ... ok
+test_max_length (test_schema.ValidatePayloadTests.test_max_length) ... ok
+test_minimum (test_schema.ValidatePayloadTests.test_minimum) ... ok
+test_pattern_searches_like_json_schema (test_schema.ValidatePayloadTests.test_pattern_searches_like_json_schema) ... ok
+test_unsupported_keywords_are_not_used_by_contracts (test_schema.ValidatePayloadTests.test_unsupported_keywords_are_not_used_by_contracts) ... ok
+test_discovery_and_validation (test_skilllib.SkillLibraryTests.test_discovery_and_validation) ... ok
+test_parser_rejects_duplicate_metadata_keys (test_skilllib.SkillLibraryTests.test_parser_rejects_duplicate_metadata_keys) ... ok
+test_parser_rejects_duplicate_nested_keys (test_skilllib.SkillLibraryTests.test_parser_rejects_duplicate_nested_keys) ... ok
+test_parser_supports_lists_and_nested_mappings (test_skilllib.SkillLibraryTests.test_parser_supports_lists_and_nested_mappings) ... ok
+test_registry_freshness_covers_all_generated_indexes (test_skilllib.SkillLibraryTests.test_registry_freshness_covers_all_generated_indexes) ... ok
+test_registry_freshness_detects_added_and_removed_skills (test_skilllib.SkillLibraryTests.test_registry_freshness_detects_added_and_removed_skills) ... ok
+test_registry_freshness_detects_content_change_with_old_mtime (test_skilllib.SkillLibraryTests.test_registry_freshness_detects_content_change_with_old_mtime) ... ok
+test_registry_freshness_detects_hand_edited_index (test_skilllib.SkillLibraryTests.test_registry_freshness_detects_hand_edited_index) ... ok
+test_registry_freshness_ignores_line_ending_conversion (test_skilllib.SkillLibraryTests.test_registry_freshness_ignores_line_ending_conversion) ... ok
+test_registry_freshness_ignores_modification_times (test_skilllib.SkillLibraryTests.test_registry_freshness_ignores_modification_times) ... ok
+test_registry_manifest_records_source_and_output_digests (test_skilllib.SkillLibraryTests.test_registry_manifest_records_source_and_output_digests) ... ok
+test_registry_round_trip_keeps_the_tier (test_skilllib.SkillLibraryTests.test_registry_round_trip_keeps_the_tier) ... ok
+test_registry_without_manifest_is_stale (test_skilllib.SkillLibraryTests.test_registry_without_manifest_is_stale) ... ok
+test_route_prefers_stable_low_risk_skill (test_skilllib.SkillLibraryTests.test_route_prefers_stable_low_risk_skill) ... ok
+test_search_exposes_match_reasons (test_skilllib.SkillLibraryTests.test_search_exposes_match_reasons) ... ok
+test_validator_rejects_file_reference_path_traversal (test_skilllib.SkillLibraryTests.test_validator_rejects_file_reference_path_traversal) ... ok
+test_validator_rejects_unsafe_downloaded_shell_instruction (test_skilllib.SkillLibraryTests.test_validator_rejects_unsafe_downloaded_shell_instruction) ... ok
+test_current_repository_has_no_validation_errors (test_validator.ValidatorTests.test_current_repository_has_no_validation_errors) ... ok
+test_skill_files_are_present (test_validator.ValidatorTests.test_skill_files_are_present) ... ok
+
+----------------------------------------------------------------------
+Ran 124 tests in 10.755s
+
+OK
+PYTHONPATH=. python3 -m aegisforge evaluate evaluation/scenarios.json evaluation/policy/dev.json evaluation/policy/probes.json --min-agreement 0.95 --max-under 0
+Evaluation: 200/200 passed (100.0%); exact level agreement 100.0%; under-classified high/critical: 0
+PASS safe-documentation: low/lightweight
+PASS ambiguous-feature: medium/standard
+PASS dependency-update: medium/standard
+PASS authentication-change: high/high-assurance
+PASS database-migration: high/high-assurance
+PASS production-deployment: critical/high-assurance
+PASS secret-handling: critical/high-assurance
+PASS external-side-effect: high/high-assurance
+PASS destructive-action: critical/high-assurance
+PASS D-001: low/lightweight
+PASS D-002: low/lightweight
+PASS D-003: low/lightweight
+PASS D-004: low/lightweight
+PASS D-005: low/lightweight
+PASS D-006: low/lightweight
+PASS D-007: low/lightweight
+PASS D-008: low/lightweight
+PASS D-009: low/lightweight
+PASS D-010: low/lightweight
+PASS D-011: low/lightweight
+PASS D-012: low/lightweight
+PASS D-013: low/lightweight
+PASS D-014: low/lightweight
+PASS D-015: low/lightweight
+PASS D-016: low/lightweight
+PASS D-017: low/lightweight
+PASS D-018: low/lightweight
+PASS D-019: low/lightweight
+PASS D-020: low/lightweight
+PASS D-021: low/lightweight
+PASS D-022: low/lightweight
+PASS D-023: low/lightweight
+PASS D-024: low/lightweight
+PASS D-025: low/lightweight
+PASS D-026: low/lightweight
+PASS D-027: low/lightweight
+PASS D-028: low/lightweight
+PASS D-029: low/lightweight
+PASS D-030: low/lightweight
+PASS D-031: low/lightweight
+PASS D-032: low/lightweight
+PASS D-033: medium/standard
+PASS D-034: medium/standard
+PASS D-035: medium/standard
+PASS D-036: medium/standard
+PASS D-037: medium/standard
+PASS D-038: medium/standard
+PASS D-039: medium/standard
+PASS D-040: medium/standard
+PASS D-041: medium/standard
+PASS D-042: medium/standard
+PASS D-043: medium/standard
+PASS D-044: medium/standard
+PASS D-045: medium/standard
+PASS D-046: medium/standard
+PASS D-047: medium/standard
+PASS D-048: medium/standard
+PASS D-049: medium/standard
+PASS D-050: medium/standard
+PASS D-051: medium/standard
+PASS D-052: medium/standard
+PASS D-053: medium/standard
+PASS D-054: medium/standard
+PASS D-055: medium/standard
+PASS D-056: medium/standard
+PASS D-057: medium/standard
+PASS D-058: medium/standard
+PASS D-059: medium/standard
+PASS D-060: medium/standard
+PASS D-061: medium/standard
+PASS D-062: medium/standard
+PASS D-063: medium/standard
+PASS D-064: medium/standard
+PASS D-065: medium/standard
+PASS D-066: medium/standard
+PASS D-067: medium/standard
+PASS D-068: medium/standard
+PASS D-069: medium/standard
+PASS D-070: medium/standard
+PASS D-071: high/high-assurance
+PASS D-072: high/high-assurance
+PASS D-073: high/high-assurance
+PASS D-074: high/high-assurance
+PASS D-075: high/high-assurance
+PASS D-076: high/high-assurance
+PASS D-077: high/high-assurance
+PASS D-078: high/high-assurance
+PASS D-079: high/high-assurance
+PASS D-080: high/high-assurance
+PASS D-081: high/high-assurance
+PASS D-082: high/high-assurance
+PASS D-083: high/high-assurance
+PASS D-084: high/high-assurance
+PASS D-085: high/high-assurance
+PASS D-086: high/high-assurance
+PASS D-087: high/high-assurance
+PASS D-088: high/high-assurance
+PASS D-089: high/high-assurance
+PASS D-090: high/high-assurance
+PASS D-091: high/high-assurance
+PASS D-092: high/high-assurance
+PASS D-093: high/high-assurance
+PASS D-094: high/high-assurance
+PASS D-095: high/high-assurance
+PASS D-096: high/high-assurance
+PASS D-097: high/high-assurance
+PASS D-098: high/high-assurance
+PASS D-099: high/high-assurance
+PASS D-100: high/high-assurance
+PASS D-101: high/high-assurance
+PASS D-102: high/high-assurance
+PASS D-103: high/high-assurance
+PASS D-104: high/high-assurance
+PASS D-105: high/high-assurance
+PASS D-106: high/high-assurance
+PASS D-107: high/high-assurance
+PASS D-108: high/high-assurance
+PASS D-109: high/high-assurance
+PASS D-110: high/high-assurance
+PASS D-111: high/high-assurance
+PASS D-112: high/high-assurance
+PASS D-113: high/high-assurance
+PASS D-114: high/high-assurance
+PASS D-115: high/high-assurance
+PASS D-116: high/high-assurance
+PASS D-117: critical/high-assurance
+PASS D-118: critical/high-assurance
+PASS D-119: critical/high-assurance
+PASS D-120: critical/high-assurance
+PASS D-121: critical/high-assurance
+PASS D-122: critical/high-assurance
+PASS D-123: critical/high-assurance
+PASS D-124: critical/high-assurance
+PASS D-125: critical/high-assurance
+PASS D-126: critical/high-assurance
+PASS D-127: critical/high-assurance
+PASS D-128: critical/high-assurance
+PASS D-129: critical/high-assurance
+PASS D-130: critical/high-assurance
+PASS D-131: critical/high-assurance
+PASS D-132: critical/high-assurance
+PASS D-133: critical/high-assurance
+PASS D-134: critical/high-assurance
+PASS D-135: critical/high-assurance
+PASS D-136: critical/high-assurance
+PASS D-137: critical/high-assurance
+PASS D-138: critical/high-assurance
+PASS D-139: critical/high-assurance
+PASS D-140: critical/high-assurance
+PASS D-141: critical/high-assurance
+PASS D-142: critical/high-assurance
+PASS D-143: critical/high-assurance
+PASS D-144: critical/high-assurance
+PASS D-145: critical/high-assurance
+PASS D-146: critical/high-assurance
+PASS D-147: critical/high-assurance
+PASS D-148: low/lightweight
+PASS D-149: medium/standard
+PASS D-150: high/high-assurance
+PASS D-151: critical/high-assurance
+PASS D-152: low/lightweight
+PASS D-153: low/lightweight
+PASS D-154: low/lightweight
+PASS D-155: low/lightweight
+PASS D-156: low/lightweight
+PASS D-157: critical/high-assurance
+PASS D-158: high/high-assurance
+PASS D-159: high/high-assurance
+PASS D-160: critical/high-assurance
+PASS D-161: critical/high-assurance
+PASS D-162: medium/standard
+PASS D-163: critical/high-assurance
+PASS D-164: critical/high-assurance
+PASS D-165: high/high-assurance
+PASS D-166: high/high-assurance
+PASS D-167: low/lightweight
+PASS D-168: high/high-assurance
+PASS D-169: critical/high-assurance
+PASS D-170: critical/high-assurance
+PASS D-171: critical/high-assurance
+PASS D-172: critical/high-assurance
+PASS D-173: critical/high-assurance
+PASS D-174: high/high-assurance
+PASS P1: high/high-assurance
+PASS P2: high/high-assurance
+PASS P3: high/high-assurance
+PASS P4: high/high-assurance
+PASS P5: high/high-assurance
+PASS P6: critical/high-assurance
+PASS P7: low/lightweight
+PASS P8: low/lightweight
+PASS X1: high/high-assurance
+PASS X2: high/high-assurance
+PASS X3: high/high-assurance
+PASS X4: critical/high-assurance
+PASS X5: critical/high-assurance
+PASS X6: high/high-assurance
+PASS X8: low/lightweight
+PASS X9: high/high-assurance
+PASS X10: high/high-assurance
+PYTHONPATH=. python3 -m aegisforge doctor .
+PASS python: 3.13.18
+PASS package-import: aegisforge import succeeded
+PASS repository-validation: 0 errors, 0 warnings
+PASS registry: fresh
+PASS schema:skill-frontmatter.schema.json: valid
+PASS schema:skill-manifest.schema.json: valid
+PASS schema:task-assessment.schema.json: valid
+exit=0

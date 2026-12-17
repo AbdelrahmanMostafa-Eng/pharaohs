@@ -1,0 +1,11 @@
+$ du -sh registry/skills.json skills
+3.1M	registry/skills.json
+24M	skills
+$ wc -l aegisforge/*.py aegisforge/*/*.py | tail -1
+  3976 total
+$ ls .github
+CODEOWNERS
+ISSUE_TEMPLATE
+PULL_REQUEST_TEMPLATE
+$ ls .github/workflows
+ls: cannot access '.github/workflows': No such file or directory

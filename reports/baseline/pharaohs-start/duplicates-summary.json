@@ -1,0 +1,10 @@
+{
+ "command": "PYTHONPATH=. python3 -m aegisforge duplicates . --json",
+ "pairs_returned": 5000,
+ "note": "output is capped at 5,000 pairs by the tool; the true total is unknown until task 1.8 removes the cap",
+ "classification": {
+  "exact duplicate": 71,
+  "high overlap": 4929
+ },
+ "min_similarity": 0.964
+}
