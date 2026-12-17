@@ -31,7 +31,7 @@ Gate 2 for the Pharaohs v1 plan (`docs/plans/pharaohs-v1.md`, rows 2.1 to 2.8). 
 | Migration | dry run: 2,933 files, 0 problems; registry entries identical before and after | — |
 | ruff, ruff format, `mypy --strict` | 0 findings (34 source files) | — |
 | Coverage (`make test-coverage`; floor 90%) | core 97%, CLI 91%; new modules: `jcs.py` 100%, `weighing.py` 99%, `ledger.py` 95%, `canon.py` 96% | C-003, C-004 |
-| CI (Linux and Windows × Python 3.11–3.13) | CI_PLACEHOLDER | — |
+| CI (Linux and Windows × Python 3.11–3.13) | all 6 jobs succeeded at `a950aa5` (ubuntu-latest and windows-latest × Python 3.11, 3.12, 3.13) | — |
 
 ## Reviews
 
