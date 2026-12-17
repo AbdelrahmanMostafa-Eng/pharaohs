@@ -21,11 +21,17 @@ All three hold. No harness is labelled `verified`.
   - It offers four tools: `assess`, `route`, `explain_declaration` and `verify_ledger`.
   - In a checkout, `route` reads the catalog. Elsewhere it reads the installed skills. A stray `skills/` folder no longer hides the catalog.
 - **Hooks (`pharaohs/hooks.py`).** One runner for every harness, with profiles `minimal | standard | strict` (`PHARAOHS_HOOK_PROFILE`) and a disable list (`PHARAOHS_HOOK_DISABLE`).
-  - It works offline and redacts secrets.
-  - If the hook itself fails, it falls back by profile: strict denies, standard asks, minimal warns.
+  - It works offline. Its reason names the risk level and the declarations, and never repeats the command it judged.
+  - It falls back by profile (strict denies, standard asks, minimal warns) when:
+    - the assessment fails or the input cannot be read, deep nesting included;
+    - a judged tool's arguments have no readable command or path;
+    - a call is longer than 256 KiB.
+  - A crash of the hook process exits 2, which blocks the call.
   - Claude Code has its own shim, and eight more harnesses have shims (`SHIMS`): Codex, Gemini CLI, Qwen Code, Copilot, Goose, Windsurf/Devin, Kiro and Junie.
   - Where a harness cannot ask, the shim blocks instead.
-  - `install --hooks` writes the hook-only registration files, and `hook-config` prints the blocks a user must merge. Each registration turns on the harness's fail-closed switch where one exists.
+  - Registrations run `python -m pharaohs.hooks`, the module the latency figure measures.
+  - `install --hooks` writes the hook-only registration files. It names each block that belongs in shared settings or the user's configuration, and `hook-config` prints that block for a manual merge.
+  - Each registration turns on the harness's fail-closed switch where one exists.
 - **MCP registration (`pharaohs/adapters/mcp_files.py`).** This covers 16 harnesses:
   - `install --mcp` writes MCP-only files for seven of them;
   - `mcp-config` prints the blocks to merge into shared settings;
@@ -35,7 +41,9 @@ All three hold. No harness is labelled `verified`.
   - The model step needs credentials and is skipped without them. The result is `reports/rosetta/claude-code/result.json`.
 - **Installs.** A harness that reads `.agents/skills` (Gemini CLI, Qwen Code, Goose, Copilot, Cursor) gets its canon skills there.
   - A skill that a harness already loads byte for byte from another of its directories is not written again (`InstallResult.already`).
-  - This stops two installs in one project from loading each skill twice.
+  - When another install wrote that copy, the record shares it, so uninstalling the other harness leaves it in place.
+  - Installing Claude Code after Copilot or Cline cannot avoid a double load without deleting their copies. Install reports it, and doctor flags it, until that harness is reinstalled.
+  - Install records are written atomically, never through a symbolic link. A corrupt record is reported as an error.
 - **Doctor.** It now reports installed harnesses, their binaries on `PATH`, the Claude Code plugin, duplicate installs and overlapping hooks.
   - It reads Claude Code's `installed_plugins.json` and `settings.json`, read only. A disabled plugin is not counted.
 - **Matrix (`tools/generate_matrix.py`).** `hieroglyphics/rosetta/matrix.json` and `docs/harnesses.md` are generated from evidence only:
@@ -51,6 +59,8 @@ All three hold. No harness is labelled `verified`.
 
   `--check` fails on a hand edit or a stale file.
 - **Official-docs pass (3.6a).** Codex, Windsurf, Kiro, Junie, Amp and Warp were moved from `unverified` to `documented`, each with fetched official sources.
+- **Policy engine.** Windows paths to secret files were rated low or medium: `read C:/proj/.env`, `read C:\proj\.env`, `type %USERPROFILE%\.aws\credentials`. The secret-path pattern now takes a drive letter and `\` separators. Seven dev scenarios (D-452 to D-458) pin the fix. The weighing dev score and the hook rates were re-measured and did not change.
+- **MCP robustness.** A lone surrogate in a request, or deeply nested JSON, no longer ends the server.
 - **Latency tool.** `tools/hook_latency.py` measures hook process time over 11 cases and writes `reports/rosetta/hook-latency.json`.
 - **Docs.** `docs/hooks.md`, `docs/cli.md` and `docs/harnesses.md` were updated, along with the CHANGELOG and decision rows 3.6 to 3.9 in the plan.
 
@@ -94,21 +104,48 @@ The twelfth finding is a decision for the owner (see Risks and decisions).
 **Spec compliance, re-review: changes requested, 6 items.** Five are fixed in `1f2e333` and `7af1c75`:
 
 - `route` no longer breaks when a stray `skills/` folder exists;
-- Copilot or Cline next to Claude Code no longer loads skills twice;
+- Copilot or Cline installed after Claude Code no longer load skills twice (the other order was still open; see the third pass);
 - the latency claim is re-pinned;
 - the config fingerprint no longer flaps on unrelated `.claude.json` keys;
 - a disabled plugin is no longer counted.
 
 The sixth item is the same owner decision.
 
-**Code quality:** QUALITY_VERDICT_PENDING
+**Spec compliance, third pass: changes requested.** Four items held: `route`, latency, fingerprint and the disabled plugin. These were fixed afterwards:
+
+- **Skills in the other install order.** When Copilot or Cline skip a skill because the Claude Code install wrote it, uninstalling Claude Code took it away from them. Their records now share those files. Installing Claude Code after them reports the double load (tests for both orders in `tests/test_doctor_harnesses.py`).
+- **Silent merge-scope hooks.** `install --hooks` now names each merge-scope or user-scope hook and MCP block, with the command that prints it.
+- **Inaccurate report sentences.** The report said that hooks redact secrets, that 22 floor harnesses have docs showing no path, and that doctor flags a skipped merge. All three sentences are corrected.
+
+**Code quality, first pass: changes requested, 12 findings.** Two were blocking:
+
+- a RecursionError escaped the hook, which exited 1, and harnesses run the tool on exit 1;
+- arguments in an unexpected shape were allowed.
+
+There were also six should-fix findings and four nits:
+
+- **Should-fix:** Windows paths, oversized input, an MCP crash on a lone surrogate, writing an install record through a symbolic link, install records that were not atomic, and latency measured on a different command from the registered one.
+- **Nits:** duplicated logic, the prefilter memo, orphaned edited files, and test output noise.
+
+All are fixed with tests, except part of the duplication nit, which is deferred by a decision row.
+
+**Code quality, re-review: approved.** It raised one should-fix and two nits:
+
+- **Should-fix:** backslash paths without a drive letter. The policy engine fix covers these, and `tests/test_hook_failsafe.py` pins them.
+- **Nits:** a record without `dirs`, and a test that never made a write fail. Both are fixed.
+
+The policy engine change and the install-order fix came after these passes and have not been reviewed again.
 
 ## Unverified
 
 - **No harness is `verified`.** For Claude Code, the model step needs credentials that this session does not have, and the uninstall step fails on the residue described below.
 - **No other harness binary was run.** The shims and registration files for the other 19 harnesses follow their official docs and are tested against those formats only. Their label is `documented`, and each has a manual checklist in `docs/harnesses.md`.
 - **Some argument names are guessed.** Copilot's file tools, Windsurf/Devin's file tools and Kiro's shell tool have undocumented argument names. The shim tries the usual names. A shell call whose command it cannot find is judged on all of its argument text, so a wrong guess fails closed rather than open.
-- **22 floor harnesses stay `generic`.** Their official docs show no skills, hooks or MCP path that could be confirmed. They get `AGENTS.md` and `.agents/skills`.
+- **22 floor harnesses stay `generic`.** They get `AGENTS.md` and `.agents/skills`.
+  - For 19 of them, their documentation host is not on this environment's network allowlist, so no official docs were read.
+  - Grok Bot is a chat tool with no file access.
+  - The Codex App's hooks are not established apart from the CLI's.
+  - The floor's Cursor entry has no recorded reason.
 - **Latency was measured on one Linux container.** Windows process start-up is slower and was not measured.
 - **The model-session step** of `verify_claude_code.py --with-model` has never run.
 
@@ -125,9 +162,9 @@ The owner can either accept the residue as Claude Code's own behaviour, with a d
 
 **Where a harness cannot ask, the shim blocks.** On those harnesses, a standard-profile "ask" becomes a deny. That raises false blocks, but the alternative is to let the call through, which is what those harnesses do with an unsupported answer.
 
-**Engine gaps the hooks inherit.** Command patterns are the hooks' only signal. The engine misses most exfiltration commands and Windows system commands, so on the blind corpus the strict profile asks on 64.2% of benign commands while still missing 6 of 260 destructive ones.
+**Engine gaps the hooks inherit.** Command patterns are the hooks' only signal. The engine misses most exfiltration commands and Windows system commands (Windows paths to secret files are now read), so on the blind corpus the strict profile asks on 64.2% of benign commands while still missing 6 of 260 destructive ones.
 
-**Merge-scope files are printed, not written.** Pharaohs never edits another tool's shared settings. A user who skips the printed block gets no hook for that harness, and doctor reports it as missing.
+**Merge-scope files are printed, not written.** Pharaohs never edits another tool's shared settings. Install names each such block. A user who skips it gets no hook for that harness, and doctor then shows no Pharaohs hook for it without marking that as a failure.
 
 ## Next
 

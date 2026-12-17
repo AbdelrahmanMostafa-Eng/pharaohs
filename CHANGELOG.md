@@ -19,6 +19,9 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 - **Hooks fail closed on input they cannot judge.** This covers deeply nested JSON, a judged tool whose arguments are in an unexpected shape or lack a command or path, a patch with no file headers, and a call over 256 KiB. A hook crash exits 2, which blocks the call. Windows paths are judged in POSIX form. Registered commands now run `python -m pharaohs.hooks`, which loads the hook module without the CLI.
 - **The MCP server keeps answering after a bad message.** A lone surrogate in a request, or deeply nested JSON, used to end the process.
 - **Install records are written atomically and never through a symbolic link.** A corrupt record is reported as an error. Uninstall keeps a record of the edited files it leaves behind.
+- **The policy engine reads Windows paths to secret files.** `read C:/proj/.env`, `read C:\proj\.env` and `type %USERPROFILE%\.aws\credentials` were rated low or medium, and are now critical. Seven dev scenarios pin the fix.
+- **Skills shared between installs survive uninstall.** When Copilot or Cline reuse skills that the Claude Code install wrote, their records share those files. Installing Claude Code after them names the harness that now loads the skills twice.
+- **Install names each block left for a manual merge.** This covers a hook or MCP block that belongs in shared settings or in the user's configuration.
 - **MCP stdio writes UTF-8 with `\n` line ends** on every platform; Windows would have used the ANSI code page.
 - **Faster engine start:** patterns compile on first use, and a generated table of required literals (`tools/build_prefilter.py`) skips patterns that cannot match. A hook call takes a median of 59–87 ms (worst p95 111 ms), down from about 177 ms. Assessment output is byte-identical over the 36,489 recorded prompts.
 
