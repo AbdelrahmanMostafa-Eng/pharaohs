@@ -10,7 +10,7 @@ Assess → Frame → Plan → Build → Review → Verify → Ship → Reflect
 
 | Stage | Consumes | Produces | Ledger step | Canon skills |
 |---|---|---|---|---|
-| Assess | the request | a task assessment: level, mode, controls, declarations at stake | `plan` (the assessment is attached) | `core.risk-assessment` |
+| Assess | the request | a task assessment: level, mode, controls, declarations at stake | `assess` (records judgment; does not move the task) | `core.risk-assessment` |
 | Frame | the assessment and the request | a task contract and, for standard work and above, a reviewed scope with non-goals | `plan` | `_core.task-framing`, `engineering.scope-review` |
 | Plan | the reviewed scope | an implementation plan with checks and rollbacks; architecture findings for new boundaries | `plan`; `authorize` for high and critical work | `engineering.implementation-planning`, `engineering.architecture` |
 | Build | the plan | tested changes | `execute` | `software-engineering.test-driven-development`, `software-engineering.systematic-debugging`, `engineering.subagent-execution`, `engineering.data-migration` |
