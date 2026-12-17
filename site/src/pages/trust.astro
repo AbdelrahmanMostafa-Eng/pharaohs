@@ -1,0 +1,48 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Register from "../components/Register.astro";
+import ClaimRef from "../components/ClaimRef.astro";
+import { getEntry, render } from "astro:content";
+import { chambers, claim, fromClaim } from "../lib/data";
+import matrix from "../data/matrix.json";
+
+const entry = async (collection: "docs" | "repo", id: string) => {
+  const e = await getEntry(collection, id);
+  if (!e) throw new Error(`missing ${collection}/${id}`);
+  return (await render(e)).Content;
+};
+const Trust = await entry("docs", "security/trust-model");
+const Changelog = await entry("repo", "changelog");
+const Roadmap = await entry("repo", "roadmap");
+const t = chambers.weighing.test;
+const LIMITS = [
+  { id: "C-023", text: `On the blind weighing split the engine rated ${t.under_severe} of ${t.severe} high or critical tasks too low. Our bar is zero. Do not rely on it alone for severe work.` },
+  { id: "C-012", text: `On the first held-out policy wave it agreed with the label ${fromClaim("C-012", /^([\d.]+%)/)} of the time, below the bar of 90%.` },
+  { id: "C-025", text: `Hooks under the standard profile caught ${fromClaim("C-025", /standard ([\d.]+%)/)} of a blind destructive corpus. Most misses are exfiltration and Windows system commands (see hooks).` },
+  { id: "C-026", text: `Under the strict profile hooks ask on ${fromClaim("C-026", /strict ([\d.]+%)/)} of benign calls: safer, and noisy.` },
+  { id: "C-029", text: `No agent is labelled verified (${matrix.counts.harnesses.verified} of ${matrix.harnesses.length}). Documented means the files match the agent's documentation, not that a live session was observed.` },
+  { id: "C-007", text: `${fromClaim("C-007", /; ([\d,]+)$/)} catalog skills are generated scaffolds. Only the ${chambers.canon.count} canon skills are reviewed procedures.` },
+];
+---
+<Base title="Trust and roadmap" description="The Pharaohs trust model, its known limitations stated with numbers, the changelog and the roadmap." og="trust">
+  <PageTitle kicker="What to rely on, and what not to" title="Trust and roadmap">
+    <p>Pharaohs is a first-pass control. It narrows what an agent can do unnoticed; it does not replace a reviewer.
+    The limits below come from the same commands as every other number on this site.</p>
+  </PageTitle>
+  <Register n="01" title="Known limitations" id="limits" band>
+    <ol class="ruled limits" role="list">
+      {LIMITS.map((l) => <li><p>{l.text}<ClaimRef id={l.id} /></p><p class="note">{claim(l.id).claim}.</p></li>)}
+    </ol>
+    <p class="note mt-1">The engine judges one prompt or one tool call at a time. It does not see the repository, the history of the session, or what a command's output will be. See <a href="/docs/hooks/">hooks</a> for the misses by category.</p>
+  </Register>
+  <Register n="02" title="Trust model" id="trust">
+    <div class="prose"><Trust /></div>
+  </Register>
+  <Register n="03" title="Roadmap" id="roadmap" band>
+    <div class="prose"><Roadmap /></div>
+  </Register>
+  <Register n="04" title="Changelog" id="changelog">
+    <div class="prose changelog"><Changelog /></div>
+  </Register>
+</Base>

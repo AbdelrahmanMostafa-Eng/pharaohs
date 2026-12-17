@@ -1,0 +1,72 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Register from "../components/Register.astro";
+import ClaimRef from "../components/ClaimRef.astro";
+import Command from "../components/Command.astro";
+import matrix from "../data/matrix.json";
+import { REPO } from "../lib/data";
+
+const c = matrix.counts;
+const order = (h: { level: number; name: string }) => -h.level * 100 + h.name.charCodeAt(0) / 1000;
+const harnesses = [...matrix.harnesses].sort((a, b) => order(a) - order(b));
+const LEVELS = [
+  { n: 3, name: "Hook", text: "A Pharaohs pre-tool hook ships with its registration, so a declaration marked deny can block the call before it runs." },
+  { n: 2, name: "MCP and rules", text: "The agent reads the rules file and can call the assess tool over MCP, but nothing stops a call it decides to make." },
+  { n: 1, name: "Rules only", text: "The rules file and the CLI. The agent is told the declarations; enforcement is up to the person reviewing its work." },
+];
+const floor = matrix.floor as { name: string; harness: string; label: string; reason?: string }[];
+---
+<Base title="Rosetta" description={`Install Pharaohs into ${matrix.harnesses.length} coding agents. Each row says how far the agent enforces the declarations, and none is labelled verified without a passing clean-session test.`} og="rosetta">
+  <PageTitle kicker={`${matrix.harnesses.length} agents with an adapter · ${floor.length} in the reference floor`} title="One set of declarations, many agents">
+    <p>Pharaohs writes each agent's own files: its skills folder, its rules file, and where the agent has one, its hook and MCP configuration.
+    How much that enforces depends on the agent. A badge says how much we have proven:
+    <span class="badge badge-verified">verified</span> {c.harnesses.verified},
+    <span class="badge badge-documented">documented</span> {c.harnesses.documented},
+    <span class="badge badge-generic">generic</span> {c.harnesses.generic}<ClaimRef id="C-029" />.</p>
+  </PageTitle>
+
+  <Register n="01" title="What the badges mean" id="badges" band>
+    <dl class="key">
+      <div><dt><span class="badge badge-verified">verified</span></dt><dd>A clean-session test passed: install, a model session that hits the hook, and an uninstall that leaves nothing behind. None has passed yet; Claude Code is closest, and the model step needs an account.</dd></div>
+      <div><dt><span class="badge badge-documented">documented</span></dt><dd>The adapter writes files in the formats the agent's official documentation describes, and a manual checklist exists. Not yet proven in a live session.</dd></div>
+      <div><dt><span class="badge badge-generic">generic</span></dt><dd>Only the portable pieces: <code>AGENTS.md</code>, the skills and the CLI. No agent-specific file is written.</dd></div>
+    </dl>
+    <ol class="levels mt-2" role="list">
+      {LEVELS.map((l) => <li><span class="lv-n mono">Level {l.n}</span><span class="lv-name">{l.name}</span><span class="note">{l.text} {c.levels[String(l.n) as "1" | "2" | "3"]} agents.</span></li>)}
+    </ol>
+  </Register>
+
+  <Register n="02" title="Agents" id="agents" full>
+    <ul class="ruled agents" role="list">
+      {harnesses.map((h) => (
+        <li id={h.id}>
+          <div class="ag-head">
+            <h3 class="ag-name">{h.name}</h3>
+            <span class={`badge badge-${h.label}`}>{h.label}</span>
+            <span class="mono note">level {h.level}</span>
+            {h.hook_support && <span class="mono note">deny → {h.hook_support.deny}</span>}
+          </div>
+          <p class="note ag-why">{h.level_basis}. {h.label !== "generic" && <>Why not verified: {h.reason}.</>}</p>
+          <details class="ag-cmds">
+            <summary>Install and remove</summary>
+            <div class="ag-grid">
+              <div><h4>Install, in a throwaway project first</h4><Command lines={h.install} label={`Install for ${h.name}`} /></div>
+              <div><h4>Remove</h4><Command lines={h.uninstall} label={`Uninstall for ${h.name}`} />
+                {h.checklist && <p class="note mt-1"><a href={`/docs/${h.checklist.replace(/^docs\//, "").replace(/\.md#/, "/#")}`}>Manual checklist</a></p>}</div>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  </Register>
+
+  <Register n="03" title="The reference floor" id="floor" band>
+    <p>The union of the agents that three reference projects list as supported. Where we have no adapter, the agent gets the generic install and the reason is stated.</p>
+    <table class="floor mt-1">
+      <thead><tr><th>Agent</th><th>Label</th><th>Why</th></tr></thead>
+      <tbody>{floor.map((f) => <tr><td>{f.name}</td><td><span class={`badge badge-${f.label}`}>{f.label}</span></td><td class="note">{f.reason ?? (f.harness ? `adapter: ${f.harness}` : "")}</td></tr>)}</tbody>
+    </table>
+    <p class="note mt-1">Source: <a href={`${REPO}/blob/main/hieroglyphics/rosetta/matrix.json`}>hieroglyphics/rosetta/matrix.json</a>, generated by <code>tools/generate_matrix.py</code> from evidence files only.</p>
+  </Register>
+</Base>

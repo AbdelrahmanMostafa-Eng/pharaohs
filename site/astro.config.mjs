@@ -19,7 +19,8 @@ export default defineConfig({
   vite: { build: { assetsInlineLimit: 0 } },
   markdown: {
     processor: unified({ remarkPlugins: [remarkRepoLinks] }),
-    shikiConfig: { theme: "css-variables" },
+    // Plain code blocks: syntax highlighting writes inline style attributes, which the CSP forbids.
+    syntaxHighlight: false,
   },
   integrations: [mdx()],
   devToolbar: { enabled: false },

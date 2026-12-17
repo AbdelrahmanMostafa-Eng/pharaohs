@@ -1,0 +1,19 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageTitle from "../../components/PageTitle.astro";
+import Register from "../../components/Register.astro";
+import { allDocs, GROUP_ORDER } from "../../lib/docs";
+
+const docs = await allDocs();
+const groups = GROUP_ORDER.map((g) => ({ g, items: docs.filter((d) => d.group === g) })).filter((x) => x.items.length);
+---
+<Base title="Docs" description="The Pharaohs documentation, rendered from the repository: the method, the CLI, hooks, harnesses, governance, evaluation and the claims ledger." og="docs">
+  <PageTitle kicker={`${docs.length} documents, rendered from the repository`} title="Documentation">
+    <p>Start with <a href="/docs/method/">the method</a>, then <a href="/docs/getting-started/">getting started</a>. Every number on this site is traced in <a href="/docs/claims/">the claims ledger</a>.</p>
+  </PageTitle>
+  {groups.map(({ g, items }, i) => (
+    <Register n={String(i + 1).padStart(2, "0")} title={g} id={g.toLowerCase().replace(/\W+/g, "-")} band={i % 2 === 0}>
+      <ul class="ruled doc-index" role="list">{items.map((d) => <li><a href={`/docs/${d.id}/`}>{d.title}</a> <span class="mono note">{d.kind === "docs" ? `docs/${d.id}.md` : "site"}</span></li>)}</ul>
+    </Register>
+  ))}
+</Base>

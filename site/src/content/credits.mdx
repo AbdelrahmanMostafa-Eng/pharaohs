@@ -1,0 +1,46 @@
+---
+title: Credits and sources
+description: "Fonts, software, reference projects and the Egyptological sources behind the site's design, with the status of each source."
+---
+
+# Credits and sources
+
+## The design is Egyptian-inspired
+
+The balance, the feather shape and the cartouche outline on this site are original line art drawn for it. They are not copies of museum objects, photographs or anyone else's artwork.
+
+- **No hieroglyphs.** The site uses no real hieroglyphs, because each sign's meaning would first have to be checked against a primary source.
+- **The pigment names describe the palette.** The colour names come from pigments used in ancient Egyptian painting: Egyptian blue, malachite green, red ochre. They describe the colours of this site's palette. They are not measurements of any object.
+
+## Egyptological sources
+
+The research notes (`docs/plans/pharaohs-v1-research.md`, section 4) summarised the sources below from search results. For this release, we tried to open each page from the build environment. Every attempt was refused or returned an empty page: HTTP 403 from UCL and the British Museum, HTTP 429 from the Metropolitan and Brooklyn museums, and empty responses from eScholarship. **Every statement drawn from them is therefore unverified until a person opens the pages.**
+
+| Topic | Source | Status |
+|---|---|---|
+| Book of the Dead, spell 125; the declarations and the 42 assessors; variation between manuscripts | UCL Digital Egypt, "Book of the Dead, spell 125" (ucl.ac.uk/museums-static/digitalegypt/literature/religious/bd125b.html); M. A. Stadler, "Judgment after Death (Negative Confession)", *UCLA Encyclopedia of Egyptology* (escholarship.org/uc/item/07s1t6kj) | unverified: fetch refused (403) or empty |
+| The weighing of the heart: Maat, Anubis, Thoth | British Museum, Papyrus of Ani, EA 10470/3 (britishmuseum.org/collection/object/Y_EA10470-32); Metropolitan Museum objects 548344 and 552611 | unverified: fetch refused (403, 429) |
+| The cartouche as an elongated shen ring around a royal name | *UCLA Encyclopedia of Egyptology* (escholarship.org/uc/item/3g726122); Metropolitan Museum essay "Kings and Queens of Egypt" | unverified: empty response, 429 |
+| Pigments: Egyptian blue as a manufactured pigment, malachite green, red ochre | Metropolitan Museum, "Paint like an Egyptian"; Brooklyn Museum, "Ancient Egyptian pigment color analysis" | unverified: fetch refused (429) |
+| Red ink for headings and rubrics | Brooklyn Museum object 118297; Metropolitan Museum object 553721 | unverified: fetch refused (429) |
+| Registers: figures arranged in horizontal rows | Metropolitan Museum object 548338 and its educator guide | unverified: fetch refused (429) |
+
+If you can open these pages and a statement on the [method page](/docs/method/) does not match them, please [open an issue](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/issues). We will correct the page or remove the statement.
+
+## Fonts
+
+All three are under the SIL Open Font License 1.1 and are served from this site as subsets.
+
+- **Cormorant** by Christian Thalmann.
+- **Source Sans 3** by Paul D. Hunt for Adobe.
+- **IBM Plex Mono** by IBM.
+
+## Software
+
+- [Astro](https://astro.build) builds the site (MIT).
+- The assessor runs the Pharaohs engine itself, unchanged, in a Python function.
+- The ledger verifier in your browser is `hieroglyphics/ledger/verify.js` from the repository.
+
+## Reference projects
+
+**obra/superpowers**, **affaan-m/ECC** and **garrytan/gstack** shaped the workflow. They are MIT-licensed, and no text or code from them is included. The ideas each one contributed are on the [method page](/docs/method/#credits-for-the-method).

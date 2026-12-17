@@ -188,13 +188,31 @@ def _trim_route(route: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+LEDGER_SAMPLES = (
+    "valid",
+    "edited",
+    "edited-rehashed",
+    "reordered",
+    "deleted",
+    "inserted",
+    "truncated",
+    "self-verified",
+    "skipped-authorization",
+    "agent-approves",
+)
+
+
 def ledger() -> dict[str, Any]:
     vectors = ROOT / "hieroglyphics" / "ledger" / "vectors"
     manifest = json.loads((vectors / "manifest.json").read_text(encoding="utf-8"))
-    return {
-        "sample": (vectors / "valid.jsonl").read_text(encoding="utf-8"),
-        "vectors": manifest["vectors"],
-    }
+    by_name = {v["name"]: v for v in manifest["vectors"]}
+    samples = []
+    for name in LEDGER_SAMPLES:
+        v = by_name[name]
+        anchor = f"{v['anchor']['seq']}:{v['anchor']['hash']}" if v.get("anchor") else ""
+        text = (vectors / v["file"]).read_text(encoding="utf-8")
+        samples.append({"name": name, "about": v["about"], "anchor": anchor, "expect": v["expect"], "text": text})
+    return {"vectors": len(manifest["vectors"]), "samples": samples}
 
 
 def policy_levels() -> dict[str, list[str]]:

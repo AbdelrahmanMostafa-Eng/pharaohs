@@ -1,0 +1,62 @@
+---
+title: The method
+description: "How Pharaohs works: assess first, scale the ceremony with the risk, record each step in a ledger. Also where the theme comes from, explained once."
+---
+
+# The method
+
+Pharaohs is a workflow for coding agents. It decides how much ceremony a task needs from what the task could break. It does not depend on how confident the agent sounds.
+
+## 1. Assess first
+
+Every task starts with `pharaohs assess`. The engine reads the task, finds the words that carry risk (`drop`, `--force`, `.env`, `production`), discounts the ones that are negated or only mentioned, and returns:
+
+- one of four levels: `low`, `medium`, `high` or `critical`;
+- a workflow: lightweight, standard or high-assurance;
+- the controls the work must pass.
+
+It is deterministic and runs offline. It is also a heuristic: the [scoreboard](/weighing/#scoreboard) shows how often it rates a severe task too low on work it has not seen.
+
+## 2. Scale the ceremony
+
+| Level | May skip | Must not skip |
+|---|---|---|
+| low | scope review, a full plan (three lines will do), a second review | assess, verify |
+| medium | architecture review when no boundary changes | assess, frame, plan, review, verify |
+| high | nothing | everything, plus explicit authorization before building and a reviewer who did not write the change |
+| critical | nothing | everything above, plus approval and release evidence |
+
+## 3. Record each step
+
+Each stage appends one line to the [ledger](/ledger/):
+
+- assess, plan, authorize, execute, verify, approve, release.
+
+Each line carries the hash of the line before it. Only a human may authorize, approve or release, and the verifier rejects a ledger in which an agent did.
+
+## 4. Hold the agent to its declarations
+
+The [declarations](/declarations/) are sentences the agent must be able to say truthfully before it calls work done, such as *I have not called work done without evidence that it is*. Where an agent supports hooks, Pharaohs checks each tool call against them before it runs. [Rosetta](/rosetta/) says how far each agent goes.
+
+## Where the theme comes from
+
+The site borrows one image from ancient Egyptian funerary texts. In the judgment scene associated with the Book of the Dead (spell 125), the heart of the deceased is weighed on a balance against Maat, the principle of truth and order, often drawn as a feather. The scribe god Thoth records the result. The same spell contains the declarations of innocence, a series of statements beginning "I have not…", made before a panel of assessors that is traditionally counted as 42. The number and wording vary between manuscripts.
+
+The product borrows the structure of that scene, nothing more:
+
+- The risk check is the weighing.
+- The decision to proceed, ask or stop is the verdict.
+- The ledger is the scribe's record.
+- The declarations are first-person statements an agent must be able to make. Pharaohs has 42, seven categories of six. The number deliberately echoes the tradition, but each declaration has to earn its place with its own test cases.
+
+The cartouche, the oval frame drawn around a royal name, appears on this site as the outline of a status stamp.
+
+**This is an Egyptian-inspired design, not a claim of authenticity.** All artwork is original line art. There are no hieroglyphs, because we could not confirm each sign's meaning against a primary source from where this site was built. The statements in this section come from museum and scholarly summaries listed on the [credits page](/docs/credits/). The source pages were not re-opened for this release, so these statements are marked unverified there.
+
+## Credits for the method
+
+Three MIT-licensed projects shaped the workflow. No text or code from them is included. They are listed with their commits in [`THIRD_PARTY_NOTICES.md`](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/blob/main/THIRD_PARTY_NOTICES.md):
+
+- **obra/superpowers** by Jesse Vincent: testing skills by whether agents find and follow them; subagent execution with a spec review before a quality review.
+- **affaan-m/ECC** by Affaan Mustafa: capability statements instead of marketing tiers; security review of agent configuration.
+- **garrytan/gstack** by Garry Tan: a sprint in which each stage consumes the previous stage's output; a graded design audit; canary and retro stages.

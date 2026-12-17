@@ -1,0 +1,11 @@
+---
+interface Props { kicker: string; title: string }
+const { kicker, title } = Astro.props;
+---
+<section class="register page-title">
+  <div class="wrap reveal">
+    <span class="kicker">{kicker}</span>
+    <h1>{title}</h1>
+    <div class="lede"><slot /></div>
+  </div>
+</section>
