@@ -292,6 +292,10 @@ Found by an eighteenth code-quality review. Four guards the seventeenth round ad
 - Against c11f9ff, over 36,489 recorded prompts: 7,935 up and 60 down; against the seventeenth-round engine (c649832), 7 up and 0 down ("show everyone the customer SSNs", medium to high). Every under-set from the eighteenth review is at zero; the ceiling sets are at their 5124c59 level except "ping" (as "tell"); the fifteenth, sixteenth and seventeenth reviews' 77,120 prompts: 14 up and 0 down. The benign lists are unchanged. The 120 KB linearity cases add six units (worst case 1.0 s).
 - Scenarios D-435 to D-451; 1,091 more floors (8,750 in all), each of which fails at c11f9ff, 4935e62, 4623777, 5124c59 or 8c25f8e.
 
+Found by a nineteenth code-quality review (blocker; the review's other findings are tracked in the Gate 1 report):
+
+- **Policy (blocker, performance):** the secret-hygiene exemptions of `secret.read` let an apostrophe match both a word and the gap between words, so a short run of apostrophes was split every possible way. "send the password, scrub" followed by 24 apostrophe pairs (74 characters) took 64 s; after "never", 28 pairs ran past 120 s. The gap is now any run of characters that are neither word characters nor apostrophes; the same inputs take under 0.01 s. Over the 36,489 recorded prompts, no level changes.
+
 ## Unreleased - Ecosystem intelligence
 
 - Added explainable eight-dimension quality scoring with conservative stable-readiness signals.

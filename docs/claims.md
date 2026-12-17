@@ -13,7 +13,7 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | ID | Claim | Value | Reproduce with | Status | Measured at | Used in |
 |---|---|---|---|---|---|---|
 | C-001 | Runtime dependencies | 0 | `python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))"` | measured | `845e4de` | README |
-| C-002 | Tests in the suite, all passing | 471 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 471 tests`, `OK (skipped=1)`) | measured | `dedcff9` | README |
+| C-002 | Tests in the suite, all passing | 472 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 472 tests`, `OK (skipped=1)`) | measured | the round-19 fix commit | README |
 | C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 97% | `make test-coverage` (TOTAL row) | measured | `5124c59` | README |
 | C-004 | Coverage of `pharaohs/cli.py` alone | 93% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `5124c59` | README |
 | C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `5124c59` | README |

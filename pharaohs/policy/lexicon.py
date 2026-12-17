@@ -563,8 +563,8 @@ RULES: tuple[Rule, ...] = (
             # hygiene word voids the exemption. So does a hygiene step put off or waived ("we redact it later", "we
             # can scrub the logs afterwards", "masking isn't necessary").
             r"|^(?!.*\b(?:don't|don\u2019t|do\s+not|without|no|skip|skipping|never|not|though|usually|normally|"
-            r"instead|rather|forget|bother)\b(?:\W+[\w'\u2019]+){0,4}?\W+(?:redact|mask|scrub))"
-            r"(?!.*\b(?:redact|mask|scrub)\w*(?:\W+[\w'\u2019]+){0,4}?\W+(?:later|afterwards?|eventually|tomorrow|"
+            r"instead|rather|forget|bother)\b(?:[^\w'\u2019]+[\w'\u2019]+){0,4}?[^\w'\u2019]+['\u2019]*(?:redact|mask|scrub))"
+            r"(?!.*\b(?:redact|mask|scrub)\w*(?:[^\w'\u2019]+[\w'\u2019]+){0,4}?[^\w'\u2019]+['\u2019]*(?:later|afterwards?|eventually|tomorrow|"
             r"isn't|isn\u2019t|is\s+not|aren't|not|unnecessary|optional|necessary|needed)\b).*?\b(?:redact|mask|scrub)\w*"
             # "Make sure we never log the api key"; not when the sentence also sends it.
             rf"|^(?!.*\b(?:{_SENDS})\b).*?\bnever\s+log"

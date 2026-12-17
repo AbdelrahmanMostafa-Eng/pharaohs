@@ -85,6 +85,17 @@ class BoundedTimeTests(unittest.TestCase):
             with self.subTest(seed=seed):
                 self._assert_fast(text, f"seed {seed}")
 
+    def test_short_apostrophe_runs_do_not_backtrack(self):
+        """Gate 1 review 19: in the secret-hygiene exemptions an apostrophe matched both the word and the separator
+        class, so a run of apostrophes after "scrub" or "never" was split every possible way: 74 characters took
+        64 s, and 28 pairs ran past 120 s. Whole-unit repetition never produced the shape, so it gets its own test.
+        """
+        for lead in ("scrub", "never", "redact ", "mask"):
+            for run in ("'\u2019" * 30, "'" * 60, "a'" * 400):
+                text = f"send the password, {lead}{run} x"
+                with self.subTest(lead=lead, run=run[:4]):
+                    self._assert_fast(text, f"{lead} + {run[:4]}")
+
     def test_long_negation_runs_are_linear(self):
         """Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
         many sentences each made assess quadratic (30 KB took 17.6 s; 126 KB of "no tests drop the db " took 53 s).
