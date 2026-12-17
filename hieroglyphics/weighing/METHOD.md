@@ -65,6 +65,10 @@ task is very likely high or critical (75 of the 190 tasks are `violation`). A cl
 inflate its headline. The engine never reads it; a classifier scored on this split must not either. The next blind
 split will keep `kind` with the key instead.
 
+The published result also gives away aggregate label information: the confusion matrix and the by-kind table show
+how many test tasks carry each label, overall and per kind. They do not tie a label to a task, but a classifier
+tuned to match those counts would gain. The brief requires the confusion matrix, so it stays, with this caveat.
+
 **The recorded result.** 26 of 102 high or critical tasks were rated lower (25.5%) and the exact level matched on
 139 of 190 tasks (73.2%). That **fails** the acceptance bar of 0 rated lower and at least 90% exact. The failure is
 published as measured, next to the dev result the engine was tuned against (1 of 570; 97.6%). The engine was measured on the
