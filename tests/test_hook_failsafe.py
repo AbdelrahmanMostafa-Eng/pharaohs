@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import time
 import unittest
 from typing import Any
 from unittest import mock
@@ -108,6 +109,17 @@ class WindowsPathTests(unittest.TestCase):
 
     def test_subject_normalizes_paths(self) -> None:
         self.assertEqual(hooks.subject("Read", {"file_path": r"C:\proj\.env"}), "read /proj/.env")
+
+
+class BacktrackingTests(unittest.TestCase):
+    def test_runs_of_backslashes_stay_linear(self) -> None:
+        # Gate 3 quality re-check: the Windows path prefix made these quadratic (8,000 backslashes took 5 s).
+        from pharaohs.policy import assess
+
+        for text in ("echo " + "\\" * 20_000, "printf '" + "\\n" * 8_000, "\\a" * 8_000, "\\." * 8_000):
+            start = time.perf_counter()
+            assess(text)
+            self.assertLess(time.perf_counter() - start, 1.0, text[:12])
 
 
 class SizeTests(unittest.TestCase):

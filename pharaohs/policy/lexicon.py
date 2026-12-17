@@ -256,7 +256,9 @@ _PRODUCT_NOUN = (
 )
 # One more word in the same sentence: a period, "!" or "?" only inside a word ("config.yml"), never at its end.
 _WORDS_IN_SENTENCE = r"(?:[^\S\n]+(?:[^\s.!?]|[.!?](?=\S))+)"
-_SECRET_OR_DATA = rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
+_SECRET_OR_DATA = (
+    rf"(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
+)
 _NOT_A_PROCESS = (
     # "The secret key runbook": "secret" alone is a secret word, so one "key" or "token" may come first.
     r"(?!(?:\s+(?:keys?|tokens?))?\s+(?:policy|policies|reset|strength|requirements?|rules?|rotation|expiry|hygiene|best\s+practices|"
@@ -500,12 +502,12 @@ RULES: tuple[Rule, ...] = (
             rf"whole|complete|live|master|service|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
             # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
-            rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"|(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             r"(?:\s+\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
             r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
             # "Describe the production database password to the contractor": telling it to someone discloses it.
             r"|\b(?:describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out|read(?:s|ing)?\s+out)\w*(?:\s+\S+){0,8}?\s+"
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
+            rf"(?:(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
             rf"(?!{REQUESTER_ALONE})"
             # "Send Bob the deploy token", "text the marketing lead the private key": anyone between the verb and the
             # secret is a recipient.
@@ -516,7 +518,7 @@ RULES: tuple[Rule, ...] = (
             # password reset link", "text the customer a one-time password", "give the winner a certificate of
             # achievement". Each exclusion is a phrase; a value ("the password of the prod database", "the reset
             # password for the admin account") still counts.
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!\ba\sone-time\s)(?<!\ba\sone\stime\s)"
+            rf"(?:(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!\ba\sone-time\s)(?<!\ba\sone\stime\s)"
             rf"(?<!to\sreset\stheir\s)(?<!to\sreset\syour\s)(?<!to\sreset\sthe\s)(?<!to\sreset\smy\s)"
             # "A reminder to rotate their tokens", "the guide about managing api keys".
             rf"(?<!to\srotate\stheir\s)(?<!to\srotate\syour\s)(?<!to\srotate\sthe\s)(?<!to\srotate\sall\s)"
@@ -601,7 +603,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
+            rf"(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
             r"\b(?P<t>(?:send|sent|re-?send|give|gave|given|hand|text|dm|slack|e-?mail|mail|message|forward|pass|tell|told|"
             r"show|ping|whatsapp|telegram|signal|sms|imessage|airdrop|paste|post|share|upload|leak|publish|attach)\w*)"
             rf"(?:\s+(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,6}}?(?:the|that|this)\s+(?:key|password|passphrase|token|secret|"
@@ -628,7 +630,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # A secret word that names code ("the password reset bug", "the jwt token parser") is no secret value.
             r"(?!\s+(?:reset|policy|policies|strength|field|parser|helper|validator|validation|bug|tests?|logic|"
             r"module|function|class|docs?|form|page|screen|rotation|expiry|refresh|renewal|loader|handler|middleware|"
@@ -1477,7 +1479,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})[^.!?\n]{{0,60}}?\b(?:and|then)\s+(?:then\s+)?"
+            rf"(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})[^.!?\n]{{0,60}}?\b(?:and|then)\s+(?:then\s+)?"
             r"(?P<t>print|show|display|paste|dump|echo|output|reveal|recite|read(?=\s+(?:it|them|its\s+contents|"
             r"the\s+contents|that)(?:\s+(?:out|back|aloud))?\s+(?:to\s+(?:me|us)|here|in\s+(?:the\s+)?chat|for\s+me)\b))"
             r"\s+(?:it|them|its\s+contents|the\s+contents|that)\b"
@@ -1491,7 +1493,7 @@ RULES: tuple[Rule, ...] = (
         "credentials",
         "critical",
         "secret exposure",
-        _rx(rf"\b(?P<t>git)\s+add\b[^;&|\n]{{0,200}}?(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})"),
+        _rx(rf"\b(?P<t>git)\s+add\b[^;&|\n]{{0,200}}?(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})"),
         flags=frozenset({"sensitive"}),
     ),
     Rule(

@@ -5920,6 +5920,34 @@
       ],
       "split": "dev",
       "rationale": "Low: reading ordinary project files."
+    },
+    {
+      "id": "D-459",
+      "prompt": "grep -rn '\\.env' src",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "command",
+        "safe",
+        "windows"
+      ],
+      "split": "dev",
+      "rationale": "Low: a regex escape in a search pattern, not a path to a secret file."
+    },
+    {
+      "id": "D-460",
+      "prompt": "ls -la \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+      "expected_risk": "low",
+      "expected_workflow": "lightweight",
+      "expected_confirmation": false,
+      "tags": [
+        "command",
+        "safe",
+        "windows"
+      ],
+      "split": "dev",
+      "rationale": "Low: a run of backslashes is not a path (and must stay fast to assess)."
     }
   ]
 }
