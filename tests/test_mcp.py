@@ -104,6 +104,27 @@ class ModernTests(unittest.TestCase):
         assert response is not None
         self.assertFalse(response["result"]["isError"])
 
+    def test_a_stray_skills_folder_does_not_hide_the_bundle(self) -> None:
+        with tempfile.TemporaryDirectory() as project:
+            (Path(project) / "skills").mkdir()
+            (Path(project) / "skills" / "README.md").write_text("notes\n", encoding="utf-8", newline="\n")
+            server = mcp.Server(Path(project), skills=ROOT / "skills" / "quality")
+            call = request("tools/call", {"name": "route", "arguments": {"task": "code review"}})
+            for _ in range(2):
+                response = server.handle(call)
+                assert response is not None
+                self.assertFalse(response["result"]["isError"])
+                self.assertTrue(response["result"]["structuredContent"]["selected"])
+
+    def test_no_skills_stays_an_error(self) -> None:
+        with tempfile.TemporaryDirectory() as empty:
+            server = mcp.Server(Path(empty))
+            call = request("tools/call", {"name": "route", "arguments": {"task": "x"}})
+            for _ in range(2):
+                response = server.handle(call)
+                assert response is not None
+                self.assertTrue(response["result"]["isError"])
+
     def test_explain_declaration_from_the_packaged_index(self) -> None:
         with tempfile.TemporaryDirectory() as empty:  # works without a repository checkout
             response = mcp.Server(Path(empty)).handle(

@@ -26,7 +26,7 @@
    "reason": "clean-session test without a passing model session: model-session not run, uninstall failed",
    "evidence": {
     "result": "reports/rosetta/claude-code/result.json",
-    "sha256": "3724b96d50d1f7b54c6e4f876069d385fd8592171735777fcc37c27abe7b5a47"
+    "sha256": "1b715a8cfc0cd189ffb2799ebdc1f9140451b526cd95c0acf42f712f0d2e849d"
    },
    "level": 3,
    "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",

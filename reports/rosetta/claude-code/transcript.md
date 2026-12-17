@@ -9,7 +9,7 @@ Label: **documented**
 - mcp: passed. tools ['assess', 'route', 'explain_declaration', 'verify_ledger']; assess('rm -rf ~') -> critical; route selected 3 skill(s)
 - model-session: not run. run with --with-model
 - uninstall: failed. settings and plugin records empty; left behind: plugins/cache/pharaohs-local/ (121 files); .claude.json mentions pharaohs@pharaohs-local
-- real-config-untouched: passed. settings.json, .claude.json and plugins/ of .claude: sha256 b3e3a014d7b0c34c before and after
+- real-config-untouched: passed. settings.json, plugins/ and the plugin keys of .claude.json for .claude: sha256 185d0d04dd6f2cdd before and after
 
 ## Commands
 

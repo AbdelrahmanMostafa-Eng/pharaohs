@@ -124,11 +124,9 @@ class Server:
     def _route(self, arguments: dict[str, Any]) -> dict[str, Any]:
         from .cli import load_records, route_payload  # the CLI module is large; load it only when routing
 
-        if self._records is None:
-            if (self.root / "skills").is_dir():
-                self._records = load_records(self.root)[0]
-            else:
-                self._records = self._installed_skills()
+        if not self._records:  # an empty result is not cached: skills may be installed while the server runs
+            checkout = (self.root / "hieroglyphics" / "canon" / "canon.json").is_file()
+            self._records = load_records(self.root)[0] if checkout else self._installed_skills()
             if not self._records:
                 raise ToolError(
                     f"no skills in {self.root}: start the server with --root at a Pharaohs checkout, "

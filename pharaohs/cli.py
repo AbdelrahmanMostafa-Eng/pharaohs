@@ -724,6 +724,8 @@ def _run_install(args: argparse.Namespace) -> int:
         if args.command == "install":
             result = adapter.install(_root(args.root), project, hooks=args.hooks, mcp=args.mcp)
             print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
+            for name in result.already:
+                print(f"  not written again: {_printable(name)}, which {args.agent} already loads from another folder")
             hook_paths = {item.path for item in adapter.render_hooks()}
             mcp_paths = {item.path for item in adapter.render_mcp()}
             for path in result.skipped:

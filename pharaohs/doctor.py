@@ -58,14 +58,24 @@ def _objects(value: Any) -> Iterator[Mapping[str, Any]]:
 
 
 def _claude_plugins(environ: Mapping[str, str]) -> list[str]:
-    """Pharaohs plugins recorded in Claude Code's user configuration; read only, and only that one file."""
+    """Enabled Pharaohs plugins in Claude Code's user configuration. Reads ``plugins/installed_plugins.json`` and
+    ``settings.json`` (``enabledPlugins``) and nothing else, and never writes."""
     base = environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
     path = Path(base) / "plugins" / "installed_plugins.json"
     try:
         plugins = json.loads(path.read_text(encoding="utf-8")).get("plugins", {})
     except (OSError, UnicodeDecodeError, ValueError, AttributeError):
         return []
-    return sorted(name for name in plugins if isinstance(name, str) and name.split("@")[0] == "pharaohs")
+    try:
+        enabled = json.loads((Path(base) / "settings.json").read_text(encoding="utf-8")).get("enabledPlugins", {})
+    except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+        enabled = {}
+    enabled = enabled if isinstance(enabled, dict) else {}
+    return sorted(
+        name
+        for name in plugins
+        if isinstance(name, str) and name.split("@")[0] == "pharaohs" and enabled.get(name) is not False
+    )
 
 
 def survey(

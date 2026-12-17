@@ -52,12 +52,21 @@ HOOK_CASES = [
 
 
 def _fingerprint(config: Path) -> str:
-    """A digest of the parts of a Claude config a plugin install would change, ``.claude.json`` included."""
+    """A digest of the parts of a Claude config a plugin install would change.
+
+    ``.claude.json`` changes whenever any Claude Code session runs, so only its plugin-related keys are hashed.
+    """
     digest = hashlib.sha256()
-    state = [config / ".claude.json", config.parent / ".claude.json"]
-    for path in [config / "settings.json", *state, *sorted((config / "plugins").rglob("*"))]:
+    for path in [config / "settings.json", *sorted((config / "plugins").rglob("*"))]:
         if path.is_file():
             digest.update(path.as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    for path in (config / ".claude.json", config.parent / ".claude.json"):
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            continue
+        keys = {k: v for k, v in state.items() if "plugin" in k.lower() or "marketplace" in k.lower()}
+        digest.update(path.as_posix().encode() + b"\0" + json.dumps(keys, sort_keys=True).encode("utf-8"))
     return digest.hexdigest()
 
 
@@ -261,7 +270,7 @@ def main(argv: list[str] | None = None) -> int:
     run.step(
         "real-config-untouched",
         "passed" if before == after else "failed",
-        f"settings.json, .claude.json and plugins/ of {real.name}: sha256 {before[:16]} before and after",
+        f"settings.json, plugins/ and the plugin keys of .claude.json for {real.name}: sha256 {before[:16]} before and after",
     )
     verified = all(step["status"] == "passed" for step in run.steps)
     result = {

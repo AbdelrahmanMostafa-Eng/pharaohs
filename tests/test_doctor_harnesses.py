@@ -131,6 +131,14 @@ class SurveyTests(unittest.TestCase):
         failed = [c["name"] for c in doctor.checks(doctor.survey(self.project, environ=environ)) if not c["ok"]]
         self.assertEqual(failed, ["duplicate-skills"])
 
+    def test_a_disabled_plugin_is_not_counted(self) -> None:
+        environ = self.plugin_config()
+        write(
+            Path(environ["CLAUDE_CONFIG_DIR"]) / "settings.json",
+            json.dumps({"enabledPlugins": {"pharaohs@pharaohs-local": False}}),
+        )
+        self.assertEqual(doctor.survey(self.project, environ=environ)["plugins"], [])
+
     def test_binaries_on_path_are_listed(self) -> None:
         bin_dir = self.project / "bin"
         name = "codex.exe" if os.name == "nt" else "codex"
@@ -139,6 +147,17 @@ class SurveyTests(unittest.TestCase):
         environ = {"PATH": str(bin_dir), "CLAUDE_CONFIG_DIR": str(self.project / "none"), "PATHEXT": ".EXE"}
         report = doctor.survey(self.project, environ=environ)
         self.assertEqual([b["agent"] for b in report["binaries"]], ["codex"])
+
+    def test_a_skill_the_harness_already_reads_elsewhere_is_not_written_again(self) -> None:
+        adapters = registry()
+        adapters["claude-code"].install(ROOT, self.project)
+        for agent in ("copilot", "cline"):
+            result = adapters[agent].install(ROOT, self.project)
+            self.assertTrue(result.already, agent)
+        self.assertEqual(doctor.survey(self.project)["duplicates"], [])
+        for agent in ("cline", "copilot", "claude-code"):
+            adapters[agent].uninstall(self.project)
+        self.assertEqual(list(self.project.iterdir()), [])
 
     def test_other_hooks_and_unreadable_files_are_ignored(self) -> None:
         write(self.project / ".claude/settings.json", settings({"type": "command", "command": "npm run lint"}))

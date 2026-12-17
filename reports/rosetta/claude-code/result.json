@@ -50,7 +50,7 @@
     {
       "step": "real-config-untouched",
       "status": "passed",
-      "detail": "settings.json, .claude.json and plugins/ of .claude: sha256 b3e3a014d7b0c34c before and after"
+      "detail": "settings.json, plugins/ and the plugin keys of .claude.json for .claude: sha256 185d0d04dd6f2cdd before and after"
     }
   ]
 }

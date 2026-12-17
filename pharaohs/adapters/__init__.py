@@ -154,6 +154,7 @@ def _digest(path: Path) -> str:
 class InstallResult:
     written: list[str]
     skipped: list[str]  # optional files left alone because a file Pharaohs did not write was already there
+    already: list[str] = field(default_factory=list)  # skills the harness already loads, identical, from elsewhere
 
 
 @dataclass
@@ -217,13 +218,32 @@ class Adapter:
             ]
         return [RenderedFile(rules_file, text, optional=True)]
 
+    def skills_target(self) -> str | None:
+        """Where the canon skills go: the shared directory when the harness reads it, else its own."""
+        if SHARED_SKILLS in SKILLS_READ.get(self.id, ()):
+            return SHARED_SKILLS
+        own = self.harness.capabilities["skills_dir"]
+        return str(own) if own else None
+
+    def _loaded_elsewhere(self, project: Path, files: list[RenderedFile]) -> set[str]:
+        """Skills whose identical ``SKILL.md`` the harness already reads from another of its skills directories."""
+        target = self.skills_target()
+        others = [d for d in SKILLS_READ.get(self.id, ()) if d != target]
+        found: set[str] = set()
+        for item in files:
+            if target and others and item.path.startswith(f"{target}/") and item.path.endswith("/SKILL.md"):
+                name = item.path[len(target) + 1 :].split("/")[0]
+                for directory in others:
+                    copy = project / PurePosixPath(directory) / name / "SKILL.md"
+                    if copy.is_file() and not copy.is_symlink() and _digest(copy) == item.sha256:
+                        found.add(name)
+        return found
+
     def render_skills(self, root: Path) -> list[RenderedFile]:
         """The canon skills, byte for byte, in the harness's skills directory."""
-        skills_dir = self.harness.capabilities["skills_dir"]
+        skills_dir = self.skills_target()
         if not skills_dir:
             return []
-        if SHARED_SKILLS in SKILLS_READ.get(self.id, ()):
-            skills_dir = SHARED_SKILLS
         files: list[RenderedFile] = []
         for name, directory in canon_skills(root):
             for path in sorted(directory.rglob("*")):
@@ -261,6 +281,10 @@ class Adapter:
         if record_path.exists():
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
         files = self.render(root, hooks=hooks, mcp=mcp)
+        already = sorted(self._loaded_elsewhere(project, files))
+        if already:
+            prefixes = tuple(f"{self.skills_target()}/{name}/" for name in already)
+            files = [item for item in files if not item.path.startswith(prefixes)]
         others = self._others(project)
         to_write: list[tuple[RenderedFile, Path]] = []
         shared: list[RenderedFile] = []
@@ -297,7 +321,7 @@ class Adapter:
         for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(item.content)
-        return InstallResult([item.path for item, _ in to_write], skipped)
+        return InstallResult([item.path for item, _ in to_write], skipped, already)
 
     def _record(self, project: Path) -> dict[str, Any]:
         path = self._record_path(project)
