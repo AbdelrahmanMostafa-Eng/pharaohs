@@ -44,7 +44,7 @@ aegisforge = "pharaohs._legacy:main"
 include = ["pharaohs*"]
 
 [tool.setuptools.package-data]
-"pharaohs" = ["py.typed", "resources/schemas/*.json", "policy/declarations_index.json"]
+"pharaohs" = ["py.typed", "resources/schemas/*.json", "resources/rosetta/*.json", "policy/declarations_index.json"]
 
 [tool.pytest.ini_options]
 addopts = "-q"

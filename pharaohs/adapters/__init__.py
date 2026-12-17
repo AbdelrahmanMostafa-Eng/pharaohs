@@ -1,0 +1,292 @@
+"""Render one source into each agent harness's native files, and install or remove them without residue.
+
+Every harness in ``resources/rosetta/capabilities.json`` gets an :class:`Adapter`. The base adapter renders the
+canon skills into the harness's skills directory; subclasses add rules files, hooks and MCP configuration where the
+harness supports them.
+
+An install writes a record of every file it created, with its SHA-256, under ``.pharaohs/installs/``. It never
+changes a file it did not write, and refuses any path that leaves the project through a symbolic link. Uninstall
+removes only files whose content is unchanged, and the directories the install created, if they are empty.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from ..schema import load_schema, validate_payload
+from ..skilllib.frontmatter import read_skill_file
+
+RESOURCES = Path(__file__).resolve().parent.parent / "resources"
+DATA = RESOURCES / "rosetta" / "capabilities.json"
+SCHEMA = RESOURCES / "schemas" / "harness-capabilities.schema.json"
+CANON = Path("hieroglyphics") / "canon" / "canon.json"
+RECORDS = Path(".pharaohs") / "installs"
+RECORD_FORMAT = "pharaohs.install/v1"
+CAPABILITY_FIELDS = (
+    "skills_dir",
+    "rules_file",
+    "slash_commands",
+    "hook_pre_tool",
+    "hook_post_tool",
+    "hook_stop",
+    "mcp_client",
+    "subagents",
+    "plugin_install",
+    "headless_mode",
+)
+
+
+class AdapterError(Exception):
+    """An adapter refused to act; nothing was changed."""
+
+
+@dataclass(frozen=True)
+class Harness:
+    id: str
+    name: str
+    tier: str
+    target_level: int
+    status: str
+    evidence: str
+    sources: tuple[str, ...]
+    binary: str | None
+    config_env: str | None
+    markers: tuple[str, ...]
+    capabilities: dict[str, Any]
+    unverified: tuple[str, ...]
+    notes: str
+
+
+@dataclass(frozen=True)
+class RenderedFile:
+    path: str  # POSIX path relative to the project root
+    content: bytes
+
+    @property
+    def sha256(self) -> str:
+        return hashlib.sha256(self.content).hexdigest()
+
+
+def load_harnesses(path: Path = DATA) -> dict[str, Harness]:
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    findings = validate_payload(payload, load_schema(SCHEMA))
+    if findings:
+        raise AdapterError(f"{path.name} does not meet its schema: {findings[0]}")
+    harnesses: dict[str, Harness] = {}
+    for item in payload["harnesses"]:
+        if item["id"] in harnesses:
+            raise AdapterError(f"{path.name} lists {item['id']} twice")
+        harnesses[item["id"]] = Harness(
+            id=item["id"],
+            name=item["name"],
+            tier=item["tier"],
+            target_level=item["target_level"],
+            status=item["status"],
+            evidence=item["evidence"],
+            sources=tuple(item["sources"]),
+            binary=item["binary"],
+            config_env=item["config_env"],
+            markers=tuple(item["markers"]),
+            capabilities={name: item["capabilities"][name] for name in CAPABILITY_FIELDS},
+            unverified=tuple(item["unverified"]),
+            notes=item["notes"],
+        )
+    return harnesses
+
+
+def canon_skills(root: Path) -> list[tuple[str, Path]]:
+    """``(name, directory)`` for each canon skill, in canon order. ``name`` is the Agent Skills name."""
+    manifest = root / CANON
+    if not manifest.is_file():
+        raise AdapterError(f"no canon at {CANON.as_posix()}; pass the Pharaohs repository as --root")
+    skills: list[tuple[str, Path]] = []
+    seen: set[str] = set()
+    for entry in json.loads(manifest.read_text(encoding="utf-8"))["skills"]:
+        domain, _, slug = entry["id"].partition(".")
+        directory = root / "skills" / domain / slug
+        skill = directory / "SKILL.md"
+        if not skill.is_file() or read_skill_file(skill)[0].get("id") != entry["id"]:
+            raise AdapterError(f"canon skill {entry['id']} is not at {skill.relative_to(root).as_posix()}")
+        if directory.name in seen:
+            raise AdapterError(f"two canon skills share the directory name {directory.name}")
+        seen.add(directory.name)
+        skills.append((directory.name, directory))
+    return skills
+
+
+def _inside(project: Path, relative: str) -> Path:
+    """The target path, refusing one that a symbolic link would carry outside the project."""
+    target = project / PurePosixPath(relative)
+    base = project.resolve()
+    if base != target.resolve() and base not in target.resolve().parents:
+        raise AdapterError(f"{relative} resolves outside the project; refusing to write there")
+    return target
+
+
+def _digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@dataclass
+class Adapter:
+    harness: Harness
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def id(self) -> str:
+        return self.harness.id
+
+    def capabilities(self) -> dict[str, Any]:
+        return dict(self.harness.capabilities)
+
+    def detect(self, project: Path, environ: Mapping[str, str] | None = None) -> dict[str, Any]:
+        """What is present, read without opening any configuration file."""
+        environ = os.environ if environ is None else environ
+        binary = self.harness.binary
+        variable = self.harness.config_env
+        return {
+            "binary": shutil.which(binary) if binary else None,
+            "project": [marker for marker in self.harness.markers if (project / PurePosixPath(marker)).exists()],
+            "config_dir": environ.get(variable) if variable else None,
+        }
+
+    def render(self, root: Path) -> list[RenderedFile]:
+        """The files this harness gets, from the canon in ``root``. Subclasses extend this."""
+        skills_dir = self.harness.capabilities["skills_dir"]
+        if not skills_dir:
+            return []
+        files: list[RenderedFile] = []
+        for name, directory in canon_skills(root):
+            for path in sorted(directory.rglob("*")):
+                if path.is_file() and "__pycache__" not in path.parts:
+                    relative = path.relative_to(directory).as_posix()
+                    files.append(RenderedFile(f"{skills_dir}/{name}/{relative}", path.read_bytes()))
+        return files
+
+    def write(self, root: Path, output: Path) -> list[str]:
+        """Write the rendered files under ``output`` (an export, not an install: no record, no checks)."""
+        written: list[str] = []
+        for item in self.render(root):
+            target = output / PurePosixPath(item.path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(item.content)
+            written.append(item.path)
+        return written
+
+    def _record_path(self, project: Path) -> Path:
+        return project / RECORDS / f"{self.id}.json"
+
+    def _others(self, project: Path) -> dict[str, str]:
+        """Files recorded by other harnesses' installs in this project: path to SHA-256."""
+        owned: dict[str, str] = {}
+        records = project / RECORDS
+        for record in sorted(records.glob("*.json")) if records.is_dir() else []:
+            if record.stem != self.id:
+                for entry in json.loads(record.read_text(encoding="utf-8")).get("files", []):
+                    owned[entry["path"]] = entry["sha256"]
+        return owned
+
+    def install(self, root: Path, project: Path) -> list[str]:
+        """Write the rendered files into ``project``; returns the paths written. Checks everything first."""
+        record_path = self._record_path(project)
+        if record_path.exists():
+            raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
+        files = self.render(root)
+        others = self._others(project)
+        to_write: list[tuple[RenderedFile, Path]] = []
+        shared: list[RenderedFile] = []
+        for item in files:
+            target = _inside(project, item.path)
+            if target.exists() or target.is_symlink():
+                same = target.is_file() and not target.is_symlink() and _digest(target) == item.sha256
+                if same and others.get(item.path) == item.sha256:
+                    shared.append(item)  # written, identically, by another harness's install
+                    continue
+                raise AdapterError(f"{item.path} exists and was not written by Pharaohs; refusing to change it")
+            to_write.append((item, target))
+        _inside(project, RECORDS.as_posix())
+        created: list[str] = []
+        for _item, target in to_write:
+            parent = target.parent
+            missing: list[Path] = []
+            while not parent.exists():
+                missing.append(parent)
+                parent = parent.parent
+            created.extend(path.relative_to(project).as_posix() for path in missing)
+        record = {
+            "format": RECORD_FORMAT,
+            "agent": self.id,
+            "files": [{"path": item.path, "sha256": item.sha256} for item in [*shared, *(i for i, _ in to_write)]],
+            "dirs": sorted(set(created), key=lambda path: (-path.count("/"), path)),
+        }
+        record_path.parent.mkdir(parents=True, exist_ok=True)
+        record_path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+        for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(item.content)
+        return [item.path for item, _ in to_write]
+
+    def _record(self, project: Path) -> dict[str, Any]:
+        path = self._record_path(project)
+        if not path.is_file():
+            raise AdapterError(f"{self.id} is not installed in {project}")
+        record: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+        if record.get("format") != RECORD_FORMAT or record.get("agent") != self.id:
+            raise AdapterError(f"{path} is not a {self.id} install record")
+        return record
+
+    def uninstall(self, project: Path) -> tuple[list[str], list[str]]:
+        """Remove what the install wrote. Returns ``(removed, kept)``; an edited file is kept."""
+        record = self._record(project)
+        others = self._others(project)
+        removed: list[str] = []
+        kept: list[str] = []
+        for entry in record["files"]:
+            target = _inside(project, entry["path"])
+            if entry["path"] in others or not target.is_file():
+                continue  # another install still uses it, or it is already gone
+            if _digest(target) == entry["sha256"]:
+                target.unlink()
+                removed.append(entry["path"])
+            else:
+                kept.append(entry["path"])
+        self._record_path(project).unlink()
+        for directory in [*record["dirs"], RECORDS.as_posix(), RECORDS.parent.as_posix()]:
+            path = project / PurePosixPath(directory)
+            if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
+                path.rmdir()
+        return removed, kept
+
+    def doctor(self, project: Path) -> list[dict[str, Any]]:
+        """Checks of one harness in one project: the install record and each file it lists."""
+        detected = self.detect(project)
+        checks: list[dict[str, Any]] = [
+            {"name": "binary", "ok": True, "detail": detected["binary"] or "not found on PATH (not required)"},
+        ]
+        try:
+            record = self._record(project)
+        except AdapterError as error:
+            checks.append({"name": "installed", "ok": False, "detail": str(error)})
+            return checks
+        checks.append({"name": "installed", "ok": True, "detail": f"{len(record['files'])} file(s) recorded"})
+        missing = [entry["path"] for entry in record["files"] if not (project / PurePosixPath(entry["path"])).is_file()]
+        edited = [
+            entry["path"]
+            for entry in record["files"]
+            if entry["path"] not in missing and _digest(project / PurePosixPath(entry["path"])) != entry["sha256"]
+        ]
+        checks.append({"name": "files-present", "ok": not missing, "detail": ", ".join(missing) or "all present"})
+        checks.append({"name": "files-unchanged", "ok": not edited, "detail": ", ".join(edited) or "all unchanged"})
+        return checks
+
+
+def registry(path: Path = DATA) -> dict[str, Adapter]:
+    """One adapter per harness, sorted by ID."""
+    return {key: Adapter(harness) for key, harness in sorted(load_harnesses(path).items())}

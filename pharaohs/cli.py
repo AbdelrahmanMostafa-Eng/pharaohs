@@ -14,7 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from . import __version__
+from . import __version__, adapters
 from ._identity import NAME
 from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
@@ -141,6 +141,9 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser = subparsers.add_parser("doctor", help="diagnose installation, registry, schema, and test readiness")
     doctor_parser.add_argument("path", nargs="?", default=".", help="repository path")
     doctor_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    doctor_parser.add_argument(
+        "--agent", choices=_agent_ids(), help="check this harness's install in the project at PATH instead"
+    )
 
     index_parser = subparsers.add_parser("index", help="write generated registry indexes")
     index_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -245,9 +248,18 @@ def build_parser() -> argparse.ArgumentParser:
             )
             p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
-    export_parser.add_argument("--agent", required=True, choices=("claude-code", "cursor", "codex", "generic"))
+    export_parser.add_argument("--agent", required=True, choices=_agent_ids())
     export_parser.add_argument("--root", default=".")
     export_parser.add_argument("--output", required=True)
+    for verb, text in (
+        ("install", "install the canon into a project for an agent harness (reversible)"),
+        ("uninstall", "remove what install wrote; edited files are kept"),
+    ):
+        verb_parser = subparsers.add_parser(verb, help=text)
+        verb_parser.add_argument("--agent", required=True, choices=_agent_ids())
+        verb_parser.add_argument("--project", default=".", help="the project to change (default: .)")
+        if verb == "install":
+            verb_parser.add_argument("--root", default=".", help="the Pharaohs repository holding the canon")
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
@@ -572,7 +584,55 @@ def _run_evaluate(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _agent_ids() -> list[str]:
+    try:
+        return sorted(item["id"] for item in json.loads(adapters.DATA.read_text(encoding="utf-8"))["harnesses"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def _adapter(agent: str) -> adapters.Adapter:
+    try:
+        return adapters.registry()[agent]
+    except adapters.AdapterError as error:
+        raise SystemExit(f"adapters: {error}") from None
+
+
+def _run_agent_doctor(args: argparse.Namespace) -> int:
+    checks = _adapter(args.agent).doctor(Path(args.path))
+    payload = {"agent": args.agent, "ok": all(check["ok"] for check in checks), "checks": checks}
+    if args.json:
+        _json_print(payload)
+    else:
+        for check in checks:
+            print(f"{'PASS' if check['ok'] else 'FAIL'} {check['name']}: {_printable(str(check['detail']))}")
+    return 0 if payload["ok"] else 1
+
+
+def _run_install(args: argparse.Namespace) -> int:
+    adapter = _adapter(args.agent)
+    project = Path(args.project)
+    if not project.is_dir():
+        print(f"install: {project} is not a directory", file=sys.stderr)
+        return 2
+    try:
+        if args.command == "install":
+            written = adapter.install(_root(args.root), project)
+            print(f"Installed {len(written)} file(s) for {args.agent} in {project}")
+        else:
+            removed, kept = adapter.uninstall(project)
+            print(f"Removed {len(removed)} file(s) for {args.agent} from {project}")
+            for path in kept:
+                print(f"  kept (edited since install): {_printable(path)}")
+    except adapters.AdapterError as error:
+        print(f"{args.command}: {_printable(str(error))}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def _run_doctor(args: argparse.Namespace) -> int:
+    if args.agent:
+        return _run_agent_doctor(args)
     root = _root(args.path)
     checks: list[dict[str, Any]] = []
     checks.append({"name": "python", "ok": sys.version_info >= (3, 11), "detail": platform.python_version()})
@@ -962,11 +1022,17 @@ def _run_export(args: argparse.Namespace) -> int:
         target = skills_out / Path(record.path).relative_to("skills")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-    (output / "manifest.json").write_text(
-        json.dumps({"agent": args.agent, "count": len(records), "skills": [r.id for r in records]}, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    native: list[str] = []
+    try:
+        if (root / adapters.CANON).is_file():
+            native = _adapter(args.agent).write(root, output)
+        else:
+            print(f"export: no canon in {root}; native files skipped", file=sys.stderr)
+    except adapters.AdapterError as error:
+        print(f"export: {_printable(str(error))}", file=sys.stderr)
+        return 2
+    manifest = {"agent": args.agent, "count": len(records), "skills": [r.id for r in records], "native": native}
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Exported {len(records)} skills for {args.agent} to {output}")
     return 0
 
@@ -1127,6 +1193,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_intelligence(args)
     if args.command == "export":
         return _run_export(args)
+    if args.command in {"install", "uninstall"}:
+        return _run_install(args)
     if args.command == "create-skill":
         return _run_create_skill(args)
     return 2

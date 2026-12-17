@@ -137,7 +137,7 @@ docs/            Guides, plans, the claims ledger and the evaluation method
 tests/           The test suite
 tools/           Catalog, re-tiering and release utilities
 templates/       Plans, evidence ledgers, threat models and readiness reports
-adapters/        Notes for individual agents (not yet tested in those agents)
+adapters/        Notes for individual agents; the adapter code is pharaohs/adapters/
 ```
 
 ## Development
