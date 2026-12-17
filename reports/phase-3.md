@@ -68,13 +68,13 @@ All three hold. No harness is labelled `verified`.
 
 | Check | Result | Ledger |
 |---|---|---|
-| `make check`: validate, tests, evaluate, doctor, declarations, weighing, ledger vectors, canon, chambers, hook rates, matrix freshness, quality gate | exit 0 at `1f2e333` | — |
-| Tests | 733 run, all pass (1 skipped on a root or Windows user) | C-002 |
+| `make check`: validate, tests, evaluate, doctor, declarations, weighing, ledger vectors, canon, chambers, hook rates, matrix freshness, quality gate | exit 0 at `0267266` | — |
+| Tests | 764 run, all pass (1 skipped on a root or Windows user) | C-002 |
 | Coverage of the core; of `cli.py` alone | 96%; 89% | C-003, C-004 |
-| `ruff check`, `ruff format --check`, `mypy --strict pharaohs tools` | 0 findings at `7af1c75` | C-005 |
+| `ruff check`, `ruff format --check`, `mypy --strict pharaohs tools` | 0 findings at `0267266` | C-005 |
 | Hook catch rate on the blind destructive corpus (asked or denied) | minimal 26.9%, standard 76.9%, strict 97.7% | C-025 |
 | Hook false-ask rate on the blind benign corpus | minimal 0.0%, standard 2.7%, strict 64.2% | C-026 |
-| Hook process time (25 runs × 11 cases, Linux, Python 3.13) | median 59–87 ms; worst p95 111 ms; budget 150 ms | C-027 |
+| Hook process time (25 runs × 11 cases, Linux, Python 3.13) | median 62–80 ms; worst p95 95 ms; budget 150 ms | C-027 |
 | `tools/generate_matrix.py --check` | fresh. Harnesses: verified 0, documented 16, generic 4. Floor: documented 11, generic 22. Levels: 3 → 9, 2 → 8, 1 → 3 | C-029 |
 | `tools/verify_claude_code.py`, latest run | **passed:** build, validate, install, hook, MCP, real config untouched. **Failed:** uninstall. **Not run:** model session. Label: `documented` | — |
 
@@ -143,7 +143,9 @@ All are fixed with tests, except part of the duplication nit, which is deferred 
 
 **Spec compliance, fourth and fifth passes.** The fourth pass found the same install crash, which is fixed. The fifth pass approved.
 
-The fix for the quadratic matching came after the last quality pass. It is re-checked below.
+**Code quality, fourth pass: approved.** All three third-pass findings were confirmed fixed, and nothing new was found. 32,000 backslashes now take 0.05 s, against 86 s before, and the 12,000-backslash hook call takes 0.02 s. Nineteen more repeated units of about 32 KB each took 0.15 s at most. False positives are unchanged, and 40 more random install and uninstall trials found 0 problems.
+
+Both reviewers have approved. What remains open is the owner decision below.
 
 ## Unverified
 
