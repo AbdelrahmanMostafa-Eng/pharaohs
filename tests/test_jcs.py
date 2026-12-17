@@ -50,6 +50,10 @@ class SerializationTests(unittest.TestCase):
         value = {"b": [True, False, None, {"z": [], "y": {}}], "a": -0.0}
         self.assertEqual(jcs.canonicalize(value), b'{"a":0,"b":[true,false,null,{"y":{},"z":[]}]}')
 
+    def test_an_integer_too_long_for_str_is_refused_cleanly(self):
+        with self.assertRaisesRegex(jcs.CanonicalizationError, "bits is outside the double range"):
+            jcs.canonicalize(10**5000)
+
     def test_integers_must_fit_a_double(self):
         self.assertEqual(jcs.canonicalize(2**53), b"9007199254740992")
         self.assertEqual(jcs.canonicalize(10**21), b"1e+21")

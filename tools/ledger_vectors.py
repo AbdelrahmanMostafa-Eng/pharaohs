@@ -240,6 +240,34 @@ def vectors() -> list[tuple[str, str, str, dict[str, Any] | None, dict[str, Any]
         head,
     )
 
+    add(
+        "bom",
+        "The valid ledger with one leading byte order mark, which readers ignore.",
+        "\ufeff" + text(lines),
+        expect(True),
+        head,
+    )
+    arabic = rehash(dict(base[0], time="\u0662\u0660\u0662\u0666-01-01T00:00:00Z"))
+    add(
+        "non-ascii-digits",
+        "Line 1's time uses Arabic-Indic digits; only ASCII digits are allowed.",
+        text([line(arabic), *lines[1:]]),
+        expect(False, "schema", 1),
+    )
+    deep = '{"task": ' + "[" * 65 + "]" * 65 + "}"
+    add(
+        "too-deep",
+        "Line 1 nests 66 levels; more than 64 is a parse problem.",
+        text([deep, *lines[1:]]),
+        expect(False, "parse", 1),
+    )
+    add(
+        "huge-integer",
+        "Line 1's seq has 5,000 digits: outside the double range, so not an integer.",
+        text([lines[0].replace('"seq": 0,', '"seq": ' + "9" * 5000 + ",", 1), *lines[1:]]),
+        expect(False, "schema", 1),
+    )
+
     skipped = chain([LIFECYCLE[0], LIFECYCLE[1], LIFECYCLE[3]])
     add(
         "skipped-authorization",

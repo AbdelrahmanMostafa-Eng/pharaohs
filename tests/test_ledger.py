@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import itertools
 import json
+import os
 import shutil
 import subprocess
 import tempfile
@@ -251,6 +252,58 @@ class FreshnessTests(unittest.TestCase):
         )
 
 
+class ReviewRegressionTests(unittest.TestCase):
+    """Gate 2 code review: cases where the verifiers or the writer misbehaved."""
+
+    def test_deep_nesting_is_a_parse_problem_not_a_crash(self):
+        result = ledger.verify_text('{"task": ' + "[" * 100000 + "]" * 100000 + "}\n")
+        self.assertEqual((result.error.code, result.error.line), ("parse", 1))
+
+    def test_a_ledger_inside_the_repository_stays_current(self):
+        if not shutil.which("git"):
+            self.skipTest("git is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+            subprocess.run([*git, "init", "-q"], cwd=root, check=True)
+            (root / "a.txt").write_text("one\n", encoding="utf-8")
+            subprocess.run([*git, "add", "."], cwd=root, check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "one"], cwd=root, check=True)
+            path = root / "ledger.jsonl"
+            for step in ("plan", "note"):
+                entry, _ = ledger.append(path, {**fields(step), "tree": ledger.tree_state(root, path)})
+                self.assertFalse(entry["tree"]["dirty"], step)
+                self.assertEqual(ledger.freshness(entry, root, path), "CURRENT", step)
+            self.assertTrue(ledger.tree_state(root)["dirty"])  # without the exclusion the ledger counts
+
+    def test_a_held_lock_refuses_and_a_finished_append_releases_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.jsonl"
+            ledger.append(path, fields("plan"))
+            lock = Path(tmp) / "ledger.jsonl.lock"
+            self.assertFalse(lock.exists())
+            lock.write_text("", encoding="utf-8")
+            with self.assertRaisesRegex(ledger.LedgerError, "another append holds"):
+                ledger.append(path, fields("note"))
+            self.assertTrue(lock.exists())
+            self.assertEqual(len(ledger.verify(path).entries), 1)
+
+    def test_a_ledger_with_a_byte_order_mark_verifies_and_accepts_appends(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ledger.jsonl"
+            ledger.append(path, fields("plan"))
+            path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes())
+            ledger.append(path, fields("note"))
+            self.assertEqual(len(ledger.verify(path).entries), 2)
+
+    def test_anchor_strings_are_ascii_seq_colon_hash(self):
+        digest = "a" * 64
+        self.assertEqual(ledger.parse_anchor(f"7:{digest}"), {"seq": 7, "hash": digest})
+        for bad in (f"0:{digest}:junk", f"\u0661:{digest}", f"\u00b2:{digest}", f"-1:{digest}", digest):
+            with self.assertRaises(ValueError, msg=bad):
+                ledger.parse_anchor(bad)
+
+
 class CliTests(unittest.TestCase):
     def test_append_verify_seal_and_status(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -308,8 +361,13 @@ class CliTests(unittest.TestCase):
             self.assertIn("against the anchor", out)
             anchor = json.loads(anchor_file.read_text(encoding="utf-8"))
             self.assertEqual(run("ledger", "verify", path, "--anchor", f"{anchor['seq']}:{anchor['hash']}")[0], 0)
-            # A path with a drive-letter colon is still a file, not SEQ:HASH.
+            # A path with a colon (a drive letter on Windows, a plain name elsewhere) is a file, not SEQ:HASH.
             self.assertTrue(cli_read_anchor(str(anchor_file.resolve())))
+            if os.name != "nt":
+                colon_file = Path(tmp) / "7:anchor.json"
+                sealed = json.loads(anchor_file.read_text(encoding="utf-8"))
+                colon_file.write_text(json.dumps(sealed), encoding="utf-8")
+                self.assertEqual(cli_read_anchor(str(colon_file)), {"seq": sealed["seq"], "hash": sealed["hash"]})
             code, out, _ = run("ledger", "verify", path, "--json")
             self.assertEqual(json.loads(out)["count"], 2)
             self.assertEqual(run("ledger", "status", path, "--root", tmp)[0], 1)

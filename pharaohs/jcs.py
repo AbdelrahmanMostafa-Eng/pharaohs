@@ -51,7 +51,11 @@ def _string(text: str) -> str:
 def number(value: float | int) -> str:
     """ECMAScript ``Number.prototype.toString`` of the double ``value``."""
     if isinstance(value, int) and not isinstance(value, bool):
-        as_float = float(value)
+        try:
+            as_float = float(value)
+        except OverflowError:
+            # str() of a very long integer raises ValueError, so report its size in bits.
+            raise CanonicalizationError(f"integer of {value.bit_length()} bits is outside the double range") from None
         if as_float != value:
             raise CanonicalizationError(f"integer {value} is not exactly representable as a double")
         value = as_float
@@ -133,6 +137,14 @@ def _no_constant(name: str) -> Any:
     raise CanonicalizationError(f"{name} is not JSON")
 
 
+_INT_DIGITS = 4300  # CPython's default limit for int(str)
+
+
 def loads_strict(text: str) -> Any:
     """Parse I-JSON: duplicate keys and the NaN and Infinity literals are refused."""
-    return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant)
+    return json.loads(text, object_pairs_hook=_no_duplicates, parse_constant=_no_constant, parse_int=_parse_int)
+
+
+def _parse_int(text: str) -> int | float:
+    """Like JavaScript, an integer too long to convert becomes a double (here infinity) instead of an error."""
+    return int(text) if len(text) <= _INT_DIGITS else float(text)

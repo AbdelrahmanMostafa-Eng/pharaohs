@@ -21,7 +21,9 @@ const BECOMES = { plan: "planned", authorize: "authorized", execute: "executed",
   approve: "approved", release: "released" };
 const HUMAN_ONLY = new Set(["authorize", "approve", "release"]);
 const EVIDENCE_FIELDS = new Set(["command", "exit", "files", "note"]);
-const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
+const TIME = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z$/;
+const ANCHOR = /^([0-9]+):([0-9a-f]{64})$/;
+export const MAX_DEPTH = 64; // arrays and objects nested deeper than this are a parse problem (SPEC section 2)
 const HEX64 = /^[0-9a-f]{64}$/;
 const TREE = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const DECLARATION = /^D[0-9]{2}$/;
@@ -33,13 +35,18 @@ class ParseError extends Error {}
 
 export function parseStrict(text) {
   let i = 0;
+  let depth = 0;
   const ws = () => { while (i < text.length && " \t\n\r".includes(text[i])) i++; };
   const fail = (what) => { throw new ParseError(`${what} at ${i}`); };
   const value = () => {
     ws();
     const c = text[i];
-    if (c === "{") return object();
-    if (c === "[") return array();
+    if (c === "{" || c === "[") {
+      if (++depth > MAX_DEPTH) fail(`nested deeper than ${MAX_DEPTH} levels`);
+      const result = c === "{" ? object() : array();
+      depth--;
+      return result;
+    }
     if (c === '"') return string();
     if (c === "-" || (c >= "0" && c <= "9")) return number();
     for (const [word, result] of [["true", true], ["false", false], ["null", null]]) {
@@ -239,9 +246,9 @@ function stepProblem(entry, states, executors) {
 
 export function parseAnchor(value) {
   if (typeof value === "string") {
-    const [seq, hash] = value.split(":");
-    if (!/^\d+$/.test(seq ?? "")) throw new Error("an anchor is SEQ:HASH");
-    value = { seq: Number(seq), hash };
+    const match = ANCHOR.exec(value);
+    if (!match) throw new Error("an anchor is SEQ:HASH");
+    value = { seq: Number(match[1]), hash: match[2] };
   }
   if (!(isObject(value) && isInt(value.seq) && value.seq >= 0)) throw new Error("an anchor needs a non-negative seq");
   if (!(typeof value.hash === "string" && HEX64.test(value.hash))) throw new Error("an anchor needs a hex hash");
@@ -258,7 +265,8 @@ export async function verifyLedger(text, { anchor = null } = {}) {
     head: entries.length ? { seq: entries.at(-1).seq, hash: entries.at(-1).hash } : null,
     error,
   });
-  const lines = text.split("\n");
+  const body = text.startsWith("\uFEFF") ? text.slice(1) : text; // one leading BOM is ignored (SPEC section 2)
+  const lines = body.split("\n");
   if (lines.at(-1) === "") lines.pop();
   let previous = GENESIS;
   for (const [index, line] of lines.entries()) {

@@ -708,7 +708,7 @@ def _ledger_fields(args: argparse.Namespace) -> dict[str, Any]:
         "actor": {"kind": kind, "id": actor_id},
         "action": args.step,
         "declaration_ids": list(args.declaration),
-        "tree": tree_state(_root(args.root)),
+        "tree": tree_state(_root(args.root), Path(args.file)),
     }
     risk, decision = args.risk, args.decision
     if args.assess:
@@ -761,7 +761,7 @@ def _run_ledger(args: argparse.Namespace) -> int:
             if not checked.valid or not checked.entries:
                 print("Ledger: UNVERIFIED (the ledger is empty or invalid)")
                 return 1
-            state = ledger.freshness(checked.entries[-1], _root(args.root))
+            state = ledger.freshness(checked.entries[-1], _root(args.root), path)
             print(f"Ledger: {state} (entry {checked.entries[-1]['seq']})")
             return 0 if state == "CURRENT" else 1
         entry, redacted = ledger.append(path, _ledger_fields(args))

@@ -76,7 +76,10 @@ FIELDS = (
 EVIDENCE_FIELDS = frozenset({"command", "exit", "files", "note"})
 CODES = ("parse", "schema", "seq", "link", "hash", "transition", "actor", "anchor")
 
-_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z")
+_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,9})?Z")  # ASCII digits only
+_ANCHOR = re.compile(r"([0-9]+):([0-9a-f]{64})")
+MAX_DEPTH = 64  # arrays and objects nested deeper than this are a parse problem (SPEC section 2)
+BOM = "\ufeff"
 _HEX64 = re.compile(r"[0-9a-f]{64}")
 _TREE = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 _DECLARATION = re.compile(r"D[0-9]{2}")
@@ -239,7 +242,23 @@ def schema_problem(entry: Any) -> str | None:
 # ---------------------------------------------------------------------------------------------------- verification
 
 
+def _depth(value: Any) -> int:
+    """How deeply arrays and objects nest in ``value`` (a scalar is 0), without recursion."""
+    deepest, stack = 0, [(value, 1)]
+    while stack:
+        item, level = stack.pop()
+        children = item.values() if isinstance(item, dict) else item if isinstance(item, list) else None
+        if children is None:
+            continue
+        deepest = max(deepest, level)
+        if level <= MAX_DEPTH:
+            stack.extend((child, level + 1) for child in children)
+    return deepest
+
+
 def _lines(text: str) -> list[str]:
+    if text.startswith(BOM):  # one leading byte order mark is ignored (SPEC section 2)
+        text = text[1:]
     lines = text.split("\n")
     if lines and lines[-1] == "":
         lines.pop()
@@ -249,10 +268,10 @@ def _lines(text: str) -> list[str]:
 def parse_anchor(value: Any) -> dict[str, Any]:
     """An anchor is ``{"seq": n, "hash": h}`` (any ``format`` member is ignored) or the string ``n:h``."""
     if isinstance(value, str):
-        seq_text, _, digest = value.partition(":")
-        if not seq_text.isdigit():
+        match = _ANCHOR.fullmatch(value)
+        if match is None:
             raise ValueError("an anchor is SEQ:HASH")
-        value = {"seq": int(seq_text), "hash": digest}
+        value = {"seq": int(match.group(1)), "hash": match.group(2)}
     if not (isinstance(value, dict) and _is_int(value.get("seq")) and value["seq"] >= 0):
         raise ValueError("an anchor needs a non-negative integer seq")
     if not (isinstance(value.get("hash"), str) and _HEX64.fullmatch(value["hash"])):
@@ -270,8 +289,11 @@ def verify_text(text: str, anchor: dict[str, Any] | None = None) -> Verification
         number = index + 1
         try:
             entry = loads_strict(line)
-        except (ValueError, CanonicalizationError) as error:
-            result.error = Problem("parse", number, f"not a JSON object: {error}")
+        except (ValueError, CanonicalizationError, RecursionError) as error:
+            result.error = Problem("parse", number, f"not a JSON object: {error or type(error).__name__}")
+            return result
+        if _depth(entry) > MAX_DEPTH:
+            result.error = Problem("parse", number, f"nested deeper than {MAX_DEPTH} levels")
             return result
         if _has_lone_surrogate(entry):
             result.error = Problem("parse", number, "a string holds a lone surrogate")
@@ -339,21 +361,33 @@ def _git(root: Path, *args: str) -> str | None:
     return done.stdout.strip() if done.returncode == 0 else None
 
 
-def tree_state(root: Path) -> dict[str, Any]:
-    """The git tree of HEAD and whether the work tree differs from it. Outside git: ``{hash: null, dirty: true}``."""
+def tree_state(root: Path, ledger: Path | None = None) -> dict[str, Any]:
+    """The git tree of HEAD and whether the work tree differs from it. Outside git: ``{hash: null, dirty: true}``.
+
+    ``ledger``, when it lies inside ``root``, is left out of the dirty check: appending to an untracked ledger must
+    not make the tree it records look changed. A committed ledger still changes ``HEAD``'s tree (SPEC section 3).
+    """
     tree = _git(root, "rev-parse", "HEAD^{tree}")
-    status = _git(root, "status", "--porcelain", "--untracked-files=normal")
+    pathspec = ["--", "."]
+    if ledger is not None:
+        try:
+            relative = ledger.resolve().relative_to(root.resolve())
+        except ValueError:
+            relative = None
+        if relative is not None:
+            pathspec.append(f":(exclude){relative.as_posix()}")
+    status = _git(root, "status", "--porcelain", "--untracked-files=normal", *pathspec)
     if not tree or status is None or not _TREE.fullmatch(tree):
         return {"hash": None, "dirty": True}
     return {"hash": tree, "dirty": bool(status)}
 
 
-def freshness(entry: dict[str, Any], root: Path) -> str:
+def freshness(entry: dict[str, Any], root: Path, ledger: Path | None = None) -> str:
     """CURRENT: recorded against the tree as it is now. STALE: the tree has changed. UNVERIFIED: no clean tree."""
     recorded = entry["tree"]
     if recorded["hash"] is None or recorded["dirty"]:
         return "UNVERIFIED"
-    now = tree_state(root)
+    now = tree_state(root, ledger)
     if now["hash"] == recorded["hash"] and not now["dirty"]:
         return "CURRENT"
     return "STALE"
@@ -403,13 +437,30 @@ def build_entry(fields: dict[str, Any], previous: dict[str, Any] | None) -> tupl
 
 
 def append(path: Path, fields: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
-    """Verify the ledger, then append one entry. A broken ledger or an illegal step is refused, not written."""
+    """Verify the ledger, then append one entry. A broken ledger or an illegal step is refused, not written.
+
+    The read, verify and write happen under ``<ledger>.lock``, created exclusively, so two writers cannot both
+    append the same ``seq``. A lock left by a crashed writer must be removed by hand; the error names it.
+    """
+    lock = path.with_name(path.name + ".lock")
+    try:
+        descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise LedgerError(f"another append holds {lock}; if no writer is running, delete it") from None
+    try:
+        os.close(descriptor)
+        return _append_locked(path, fields)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _append_locked(path: Path, fields: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     text = path.read_bytes().decode("utf-8") if path.is_file() else ""
     checked = verify_text(text)
     if not checked.valid:
         assert checked.error is not None
         raise LedgerError(f"the ledger is broken at line {checked.error.line}: {checked.error.message}")
-    if text and not text.endswith("\n"):
+    if text.removeprefix(BOM) and not text.endswith("\n"):
         raise LedgerError("the ledger's last line has no newline; it may be partly written")
     entry, found = build_entry(fields, checked.entries[-1] if checked.entries else None)
     trial = verify_text(text + json.dumps(entry, ensure_ascii=False) + "\n")
