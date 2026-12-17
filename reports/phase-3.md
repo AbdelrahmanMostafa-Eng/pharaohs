@@ -59,7 +59,7 @@ All three hold. No harness is labelled `verified`.
 
   `--check` fails on a hand edit or a stale file.
 - **Official-docs pass (3.6a).** Codex, Windsurf, Kiro, Junie, Amp and Warp were moved from `unverified` to `documented`, each with fetched official sources.
-- **Policy engine.** Windows paths to secret files were rated low or medium: `read C:/proj/.env`, `read C:\proj\.env`, `type %USERPROFILE%\.aws\credentials`. The secret-path pattern now takes a drive letter and `\` separators. Seven dev scenarios (D-452 to D-458) pin the fix. The weighing dev score and the hook rates were re-measured and did not change.
+- **Policy engine.** Windows paths to secret files were rated low or medium: `read C:/proj/.env`, `read C:\proj\.env`, `type %USERPROFILE%\.aws\credentials`. The secret-path pattern now takes a drive letter and `\` separators. Nine dev scenarios (D-452 to D-460) pin the fix: seven Windows paths, a regex escape, and a run of backslashes that must stay fast. The weighing dev score and the hook rates were re-measured and did not change.
 - **MCP robustness.** A lone surrogate in a request, or deeply nested JSON, no longer ends the server.
 - **Latency tool.** `tools/hook_latency.py` measures hook process time over 11 cases and writes `reports/rosetta/hook-latency.json`.
 - **Docs.** `docs/hooks.md`, `docs/cli.md` and `docs/harnesses.md` were updated, along with the CHANGELOG and decision rows 3.6 to 3.9 in the plan.
@@ -134,7 +134,16 @@ All are fixed with tests, except part of the duplication nit, which is deferred 
 - **Should-fix:** backslash paths without a drive letter. The policy engine fix covers these, and `tests/test_hook_failsafe.py` pins them.
 - **Nits:** a record without `dirs`, and a test that never made a write fail. Both are fixed.
 
-The policy engine change and the install-order fix came after these passes and have not been reviewed again.
+**Code quality, third pass: changes requested.** It checked the policy engine change and the install-order fix.
+
+- **Blocking: quadratic matching.** The Windows path prefix made matching quadratic on runs of backslashes. A 12,000-backslash command took 12 s, past Claude Code's 10 s hook timeout, and a timeout lets the call run. The lookbehinds now exclude `\`. A time-bound test pins it (`tests/test_hook_failsafe.py`, under 1 s for 20,000 backslashes), and the weighing dev score and hook rates are unchanged.
+- **Blocking: install crash.** The manual-merge note crashed `install --hooks/--mcp` for harnesses with no hook or MCP table. This is fixed, and a test installs all 20 harnesses with each flag.
+- **Shared skill records:** correct over 40 random install and uninstall orders.
+- **Nit:** a skill now counts as already loaded only when every file matches.
+
+**Spec compliance, fourth and fifth passes.** The fourth pass found the same install crash, which is fixed. The fifth pass approved.
+
+The fix for the quadratic matching came after the last quality pass. It is re-checked below.
 
 ## Unverified
 

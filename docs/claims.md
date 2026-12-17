@@ -22,7 +22,7 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | C-008 | Skills marked `stable`, each with passing routing scenarios | 23 | `pharaohs quality . --gate` (`23/23 stable skills eligible`) | measured | `a44481c` | README |
 | C-009 | Skills declaring high or critical risk | 165 (158 high, 7 critical) | `risk_level` counts in `registry/skills.json` | measured | `a44481c` | README |
 | C-010 | Quality score of every scaffold; of the stable skills | 30 (all 2,905); 90–100 | `pharaohs quality . --summary` (buckets); `pharaohs quality . --json` (exact scores) | measured | `a44481c` | README |
-| C-011 | Policy evaluation on the development corpus (`dev`) | 484/484 pass, 100% exact level agreement, 0 high/critical under-classified | `make evaluate` | measured | `cde62b5` | README |
+| C-011 | Policy evaluation on the development corpus (`dev`) | 486/486 pass, 100% exact level agreement, 0 high/critical under-classified | `make evaluate` | measured | `eb47589` | README |
 | C-012 | Policy evaluation on held-out wave 1, measured once | 80.6% exact level agreement (58/72), 6 high/critical under-classified; fails the bar of 90% and 0 | `reports/policy/heldout-1-v2.json` (measured at `2862e76`; wave 1 is spent and is not re-run) | measured | `2862e76` | README |
 | C-013 | Routing on the development set (`dev`) | 54/57 pass; recall@3 95.6%; MRR 0.896; no-match precision 91.7% | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-014 | Near-duplicate skill pairs (all between two scaffolds); exact duplicates | 149,646; 74 | `pharaohs duplicates . --json` (`total`, counts by classification) | measured | `845e4de` | `CHANGELOG.md` |
