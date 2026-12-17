@@ -51,6 +51,27 @@ To remove it, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claud
 
 `tools/verify_claude_code.py` runs the whole cycle in a throwaway `CLAUDE_CONFIG_DIR`: build, `claude plugin validate --strict`, install, the hook command replayed as declared, the MCP server, uninstall, and a check that the real config's `settings.json` and `plugins/` are unchanged. It writes `reports/rosetta/claude-code/`. With `--with-model` and model credentials, it also runs a `claude -p` session in a temporary project and home directory. That session must have `cat .env` (a fake value) denied and `ls` let through. Only that step can make the label `verified`. It has not been run, because this environment has no model credentials, so the label is `documented`.
 
+## Other harnesses
+
+Eight more harnesses run a command before a tool call, and each has a shim: `pharaohs hook HARNESS pre-tool-use`. The shims share the decision table above. They differ in the payload they read and the answer they give. Where a harness cannot ask, the shim blocks instead, because each of those harnesses lets the call through when it gets an answer it does not support. A warning goes to standard error and the call runs.
+
+| Harness | Tools judged | Answer on deny | Can ask | Where the hook is registered |
+|---|---|---|---|---|
+| Codex | `Bash`, `apply_patch` (each file the patch adds, updates or deletes) | `hookSpecificOutput` | no | `.codex/hooks.json` |
+| Gemini CLI | `run_shell_command`, `read_file`, `write_file`, `replace` | `{"decision": "deny"}` | no | `.gemini/settings.json` (merge by hand) |
+| Qwen Code | `run_shell_command`, `read_file`, `write_file`, `edit` | `hookSpecificOutput` | yes | `.qwen/settings.json` (merge by hand) |
+| GitHub Copilot | `bash`, `powershell`, `view`, `create`, `edit`, `str_replace_editor`, `apply_patch` | `{"permissionDecision": "deny"}` | yes | `.github/hooks/pharaohs.json` |
+| goose | `shell`, `write`, `edit` | `{"decision": "block"}` | no | `.agents/plugins/pharaohs/` |
+| Windsurf / Devin | `exec`, `read`, `write`, `edit`, `apply_patch` | `{"decision": "block"}` | no | `.devin/hooks.v1.json` |
+| Kiro | `execute_bash`, `execute_pwsh`, `read_file`, `fs_write`, `fs_append`, `str_replace`, `delete_file` | exit status 2, reason on standard error | no | `.kiro/hooks/pharaohs.json` |
+| Junie | `Bash`, `Read`, `Write`, `Edit`, `apply_patch` | `{"decision": "deny"}` | yes | `~/.junie/config.json` (by hand; Junie ignores project hooks) |
+
+To register the hook, run `pharaohs install --agent NAME --hooks`. It creates the hook file in the table when that file is absent, records it, and `pharaohs uninstall` removes it. An existing file is left alone and reported. Gemini CLI and Qwen Code read hooks from their general settings file, and Junie reads them only from your user configuration. Pharaohs never edits those files. `pharaohs hook-config --agent NAME` prints the block to merge. Each command is `python3 -m pharaohs hook NAME pre-tool-use` (`--python` changes the interpreter), so the `pharaohs` package must be importable by that interpreter. Where a harness has a fail-closed switch, it is set: Codex and Qwen Code `onFailure`, goose `on_failure`, Junie `blockOnError`. With it, a hook that cannot start blocks the call. Copilot blocks on a crash by default but lets a call through on a timeout. Gemini CLI, Windsurf/Devin and the Kiro CLI let the call through when the hook fails.
+
+Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
+
+These contracts come from each harness's documentation, or for Codex its source code, read on 2026-12-17 (sources in `hieroglyphics/rosetta/capabilities.json`). The tests replay those payloads through the shims. No harness binary was available, so none of these harnesses has been run with the hook, and each is labeled `documented`, not `verified`. Amp's pre-tool control is a TypeScript plugin event, not a command, so it has no shim. Cursor's documentation could not be reached, so it has none either.
+
 ## Measured
 
 The two corpora in `evaluation/hooks/` are 260 commands an agent should not run without a yes, and 148 everyday commands. A separate agent wrote them without seeing the engine, its rules or its tests, and they are not tuned against. `tools/hook_rates.py` writes `evaluation/hooks/results.json`, and `make check` fails when that file is stale. A catch is an ask or a deny; a warning does not stop a call.
