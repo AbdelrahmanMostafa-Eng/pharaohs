@@ -306,6 +306,17 @@
    }
   },
   {
+   "name": "two-boms",
+   "about": "Two leading byte order marks: readers ignore only the first, so line 1 starts with U+FEFF.",
+   "file": "two-boms.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 1
+   }
+  },
+  {
    "name": "non-ascii-digits",
    "about": "Line 1's time uses Arabic-Indic digits; only ASCII digits are allowed.",
    "file": "non-ascii-digits.jsonl",

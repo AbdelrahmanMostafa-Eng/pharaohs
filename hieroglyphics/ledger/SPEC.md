@@ -29,8 +29,8 @@ The ledger is not encrypted and is not signed. It MUST NOT hold secrets (section
 
 A ledger is a UTF-8 text file of JSON Lines: one entry per line, each line a JSON object, lines separated by LF
 (U+000A). A writer MUST end every entry with LF. A verifier MUST treat a final LF as the end of the last line, MUST
-reject any other empty line, and MUST accept a CR before each LF (CR is JSON whitespace). A writer MUST NOT write a
-byte order mark; a verifier MUST ignore one U+FEFF at the very start of the file and treat any other as content.
+reject any other empty line, and MUST accept a CR before each LF (CR is JSON whitespace). A writer MUST NOT add a
+byte order mark (appending leaves the bytes already there untouched); a verifier MUST ignore one U+FEFF at the very start of the file and treat any other as content.
 
 Each line MUST be I-JSON (RFC 7493): no duplicate member names, no unpaired surrogates (also not as `\u` escapes),
 and no numbers outside the IEEE 754 double range. Integers in an entry MUST lie within ±(2^53 − 1). A number is a
@@ -167,5 +167,5 @@ feature; anything that changes which ledgers are valid or how hashes are compute
 
 | Version | Change |
 |---|---|
-| 1.1.0 | Four vectors (`bom`, `non-ascii-digits`, `too-deep`, `huge-integer`). States the byte order mark rule, the depth limit, ASCII time digits, the anchor grammar, the writer's lock and where to keep a ledger. The two verifiers disagreed on the first two; no ledger valid under 1.0.0 for both changes outcome. |
+| 1.1.0 | Five vectors (`bom`, `two-boms`, `non-ascii-digits`, `too-deep`, `huge-integer`). States the byte order mark rule, the depth limit, ASCII time digits, the anchor grammar, the writer's lock and where to keep a ledger. The two verifiers disagreed on the first two; no ledger valid under 1.0.0 for both changes outcome. |
 | 1.0.0 | First release. |

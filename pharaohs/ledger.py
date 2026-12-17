@@ -364,18 +364,22 @@ def _git(root: Path, *args: str) -> str | None:
 def tree_state(root: Path, ledger: Path | None = None) -> dict[str, Any]:
     """The git tree of HEAD and whether the work tree differs from it. Outside git: ``{hash: null, dirty: true}``.
 
-    ``ledger``, when it lies inside ``root``, is left out of the dirty check: appending to an untracked ledger must
-    not make the tree it records look changed. A committed ledger still changes ``HEAD``'s tree (SPEC section 3).
+    ``ledger`` and its lock file, when they lie inside the repository, are left out of the dirty check:
+    appending to an untracked ledger must not make the tree it records look changed. A committed ledger
+    still changes ``HEAD``'s tree (SPEC section 3).
     """
     tree = _git(root, "rev-parse", "HEAD^{tree}")
-    pathspec = ["--", "."]
-    if ledger is not None:
+    top = _git(root, "rev-parse", "--show-toplevel")
+    # The whole repository, wherever ``root`` sits in it: the recorded tree covers all of it.
+    pathspec = ["--", ":(top)"]
+    if ledger is not None and top:
         try:
-            relative = ledger.resolve().relative_to(root.resolve())
+            relative = ledger.resolve().relative_to(Path(top).resolve())
         except ValueError:
             relative = None
         if relative is not None:
-            pathspec.append(f":(exclude){relative.as_posix()}")
+            for name in (relative, relative.with_name(relative.name + ".lock")):
+                pathspec.append(f":(top,exclude,literal){name.as_posix()}")
     status = _git(root, "status", "--porcelain", "--untracked-files=normal", *pathspec)
     if not tree or status is None or not _TREE.fullmatch(tree):
         return {"hash": None, "dirty": True}
@@ -445,6 +449,8 @@ def append(path: Path, fields: dict[str, Any]) -> tuple[dict[str, Any], list[str
     lock = path.with_name(path.name + ".lock")
     try:
         descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileNotFoundError:
+        raise LedgerError(f"the ledger's directory does not exist: {path.parent}") from None
     except FileExistsError:
         raise LedgerError(f"another append holds {lock}; if no writer is running, delete it") from None
     try:

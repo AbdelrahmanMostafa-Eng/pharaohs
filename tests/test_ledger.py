@@ -276,6 +276,29 @@ class ReviewRegressionTests(unittest.TestCase):
                 self.assertEqual(ledger.freshness(entry, root, path), "CURRENT", step)
             self.assertTrue(ledger.tree_state(root)["dirty"])  # without the exclusion the ledger counts
 
+    def test_a_subdirectory_root_still_sees_changes_elsewhere_and_ignores_the_lock(self):
+        if not shutil.which("git"):
+            self.skipTest("git is not installed")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+            subprocess.run([*git, "init", "-q"], cwd=root, check=True)
+            (root / "a.txt").write_text("one\n", encoding="utf-8")
+            (root / "sub").mkdir()
+            (root / "sub" / "b.txt").write_text("two\n", encoding="utf-8")
+            subprocess.run([*git, "add", "."], cwd=root, check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "one"], cwd=root, check=True)
+            path = root / "ledger.jsonl"
+            entry, _ = ledger.append(path, {**fields("plan"), "tree": ledger.tree_state(root / "sub", path)})
+            (root / "ledger.jsonl.lock").write_text("", encoding="utf-8")  # a stale lock is not a change
+            self.assertEqual(ledger.freshness(entry, root / "sub", path), "CURRENT")
+            (root / "a.txt").write_text("changed\n", encoding="utf-8")
+            self.assertEqual(ledger.freshness(entry, root / "sub", path), "STALE")
+
+    def test_a_missing_directory_is_a_ledger_error(self):
+        with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ledger.LedgerError):
+            ledger.append(Path(tmp) / "absent" / "ledger.jsonl", fields("plan"))
+
     def test_a_held_lock_refuses_and_a_finished_append_releases_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "ledger.jsonl"

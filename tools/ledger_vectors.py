@@ -247,6 +247,12 @@ def vectors() -> list[tuple[str, str, str, dict[str, Any] | None, dict[str, Any]
         expect(True),
         head,
     )
+    add(
+        "two-boms",
+        "Two leading byte order marks: readers ignore only the first, so line 1 starts with U+FEFF.",
+        "\ufeff\ufeff" + text(lines),
+        expect(False, "parse", 1),
+    )
     arabic = rehash(dict(base[0], time="\u0662\u0660\u0662\u0666-01-01T00:00:00Z"))
     add(
         "non-ascii-digits",

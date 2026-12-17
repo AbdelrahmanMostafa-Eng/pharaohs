@@ -11,7 +11,7 @@ const manifest = JSON.parse(readFileSync(join(vectors, "manifest.json"), "utf8")
 const results = [];
 let failed = 0;
 for (const vector of manifest.vectors) {
-  const text = new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(join(vectors, vector.file)));
+  const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(join(vectors, vector.file)));
   const result = await verifyLedger(text, { anchor: vector.anchor });
   const got = { valid: result.valid, code: result.error?.code ?? null, line: result.error?.line ?? null };
   const ok = got.valid === vector.expect.valid && got.code === vector.expect.code && got.line === vector.expect.line;
