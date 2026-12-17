@@ -263,20 +263,28 @@ class Adapter:
         return str(own) if own else None
 
     def _loaded_elsewhere(self, project: Path, files: list[RenderedFile]) -> dict[str, str]:
-        """Skills whose identical ``SKILL.md`` the harness already reads from another of its skills directories.
+        """Skills the harness already reads, every file identical, from another of its skills directories.
 
         Maps the skill name to the directory that holds the copy.
         """
         target = self.skills_target()
         others = [d for d in SKILLS_READ.get(self.id, ()) if d != target]
-        found: dict[str, str] = {}
+        if not target or not others:
+            return {}
+        skills: dict[str, list[RenderedFile]] = {}
         for item in files:
-            if target and others and item.path.startswith(f"{target}/") and item.path.endswith("/SKILL.md"):
-                name = item.path[len(target) + 1 :].split("/")[0]
-                for directory in others:
-                    copy = project / PurePosixPath(directory) / name / "SKILL.md"
-                    if copy.is_file() and not copy.is_symlink() and _digest(copy) == item.sha256:
-                        found.setdefault(name, directory)
+            if item.path.startswith(f"{target}/"):
+                skills.setdefault(item.path[len(target) + 1 :].split("/")[0], []).append(item)
+        found: dict[str, str] = {}
+        for name, items in skills.items():
+            for directory in others:
+                copies = [project / PurePosixPath(directory) / item.path[len(target) + 1 :] for item in items]
+                if all(
+                    copy.is_file() and not copy.is_symlink() and _digest(copy) == item.sha256
+                    for copy, item in zip(copies, items, strict=True)
+                ):
+                    found[name] = directory
+                    break
         return found
 
     def _doubled(self, project: Path, files: list[RenderedFile]) -> list[str]:

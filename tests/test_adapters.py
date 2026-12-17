@@ -205,6 +205,20 @@ class InstallTests(unittest.TestCase):
         with self.assertRaisesRegex(adapters.AdapterError, "not installed"):
             self.adapter.uninstall(self.project)
 
+    def test_a_skill_counts_as_loaded_elsewhere_only_when_every_file_matches(self) -> None:
+        copilot = adapters.registry()["copilot"]
+        files = [
+            adapters.RenderedFile(".agents/skills/demo/SKILL.md", b"skill\n"),
+            adapters.RenderedFile(".agents/skills/demo/notes.md", b"notes\n"),
+        ]
+        other = self.project / ".claude" / "skills" / "demo"
+        other.mkdir(parents=True)
+        (other / "SKILL.md").write_bytes(b"skill\n")
+        (other / "notes.md").write_bytes(b"edited\n")
+        self.assertEqual(copilot._loaded_elsewhere(self.project, files), {})
+        (other / "notes.md").write_bytes(b"notes\n")
+        self.assertEqual(copilot._loaded_elsewhere(self.project, files), {"demo": ".claude/skills"})
+
     def test_uninstall_without_an_install_is_an_error(self) -> None:
         with self.assertRaisesRegex(adapters.AdapterError, "not installed"):
             self.adapter.uninstall(self.project)
