@@ -39,6 +39,13 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
     """Validate the useful subset of JSON Schema used by project contracts."""
     findings: list[str] = []
     expected_type = schema.get("type")
+    if isinstance(expected_type, list):
+        # A union such as ["string", "null"]: valid when any one member type is.
+        if all(validate_payload(payload, {"type": member}, path=path) for member in expected_type):
+            return [f"{path} must be one of the types {expected_type}"]
+        expected_type = next(t for t in expected_type if not validate_payload(payload, {"type": t}, path=path))
+    if expected_type == "null" and payload is not None:
+        findings.append(f"{path} must be null")
     if expected_type == "object":
         if not isinstance(payload, dict):
             return [f"{path} must be an object"]
@@ -53,6 +60,9 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
         for field, field_schema in schema.get("properties", {}).items():
             if field in payload and isinstance(field_schema, dict):
                 findings.extend(validate_payload(payload[field], field_schema, path=f"{path}.{field}"))
+        least = schema.get("minProperties")
+        if isinstance(least, int) and len(payload) < least:
+            findings.append(f"{path} must have at least {least} member(s)")
     elif expected_type == "array":
         if not isinstance(payload, list):
             findings.append(f"{path} must be an array")
@@ -63,6 +73,10 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
             maximum = schema.get("maxItems")
             if isinstance(maximum, int) and len(payload) > maximum:
                 findings.append(f"{path} must contain at most {maximum} item(s)")
+            if schema.get("uniqueItems") is True:
+                seen = [json.dumps(item, sort_keys=True) for item in payload]
+                if len(seen) != len(set(seen)):
+                    findings.append(f"{path} must not repeat an item")
             item_schema = schema.get("items")
             if isinstance(item_schema, dict):
                 for index, item in enumerate(payload):
@@ -83,6 +97,22 @@ def validate_payload(payload: Any, schema: dict[str, Any], *, path: str = "$") -
         and payload < minimum_value
     ):
         findings.append(f"{path} must be at least {minimum_value}")
+    maximum_value = schema.get("maximum")
+    if (
+        isinstance(maximum_value, (int, float))
+        and isinstance(payload, (int, float))
+        and not isinstance(payload, bool)
+        and payload > maximum_value
+    ):
+        findings.append(f"{path} must be at most {maximum_value}")
+    for part in schema.get("allOf", []):
+        if isinstance(part, dict):
+            findings.extend(validate_payload(payload, part, path=path))
+    condition = schema.get("if")
+    if isinstance(condition, dict):
+        branch = schema.get("then") if not validate_payload(payload, condition, path=path) else schema.get("else")
+        if isinstance(branch, dict):
+            findings.extend(validate_payload(payload, branch, path=path))
     pattern = schema.get("pattern")
     if isinstance(pattern, str) and isinstance(payload, str) and re.search(pattern, payload) is None:
         findings.append(f"{path} must match pattern {pattern!r}")
