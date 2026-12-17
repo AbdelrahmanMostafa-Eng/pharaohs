@@ -20,7 +20,7 @@ from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
 from .intelligence import coverage, duplicate_summary, find_overlaps, relationship_report
 from .packs import load_packs, validate_packs
-from .policy import assess
+from .policy import Assessment, assess
 from .quality import audit, distribution, distribution_markdown, gate
 from .schema import load_schema, validate_schema_document
 from .skilllib.frontmatter import read_skill_file
@@ -202,6 +202,9 @@ def build_parser() -> argparse.ArgumentParser:
     create_parser.add_argument("--name")
     create_parser.add_argument("--domain")
 
+    from .policy_cli import add_commands
+
+    add_commands(subparsers)
     return parser
 
 
@@ -222,11 +225,20 @@ def _load_records(root: Path) -> tuple[list[SkillRecord], list[ValidationIssue]]
     return discover(root)
 
 
+def _project_assessment(text: str, root: Path) -> Assessment:
+    base = assess(text)
+    if not (root / "pharaohs.toml").exists() and not (root / ".pharaohs" / "packs").exists():
+        return base
+    from .project_policy import apply_policy, load_policy
+
+    return apply_policy(text, base, load_policy(root / "pharaohs.toml"))
+
+
 def _run_assess(args: argparse.Namespace) -> int:
     text = args.text_option or args.text
     if not text:
         raise SystemExit("assess requires a task description")
-    result = assess(text).to_dict()
+    result = _project_assessment(text, Path.cwd()).to_dict()
     explain = getattr(args, "explain", False)
     if not explain and (args.json or not getattr(args, "human", False)):
         _json_print(result)
@@ -248,6 +260,10 @@ def _run_assess(args: argparse.Namespace) -> int:
         for signal in result["signals"]:
             state = "negated" if signal["negated"] else "mentioned" if signal["mentioned"] else "active"
             start, end = signal["span"]
+            if signal["category"].startswith("pack ") or signal["category"] == "pharaohs.toml":
+                print(
+                    f"    source: {signal['category']}; declarations: {', '.join(signal['declaration_ids']) or 'none'}"
+                )
             print(f"  - [{state}] {signal['id']} ({signal['level']}) chars {start}-{end}: {signal['text']!r}")
     return 0
 
@@ -331,11 +347,12 @@ NO_CONFIDENT_MATCH = (
 )
 
 
-def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
+def _route_risk(query: str, selected: Sequence[Any], root: Path | None = None) -> dict[str, Any]:
     """Couple routing to risk: the task's level, the strictest of task and skills, and any skill that understates it."""
     from .policy import controls_for_level
 
-    task_risk = assess(query).risk_level
+    result = _project_assessment(query, root or Path.cwd())
+    task_risk = result.risk_level
     effective = task_risk
     mismatch = []
     for match in selected:
@@ -356,7 +373,7 @@ def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
         "task_risk": task_risk,
         "effective_risk": effective,
         "risk_mismatch": mismatch,
-        "required_controls": list(controls_for_level(effective)),
+        "required_controls": list(dict.fromkeys((*controls_for_level(effective), *result.required_controls))),
     }
 
 
@@ -394,7 +411,7 @@ def _run_route(args: argparse.Namespace) -> int:
     }
     if not explanation.selected:
         payload["message"] = NO_CONFIDENT_MATCH
-    payload.update(_route_risk(args.query, explanation.selected))
+    payload.update(_route_risk(args.query, explanation.selected, root))
     payload["selected"] = [_match_payload(match, candidates) for match in explanation.selected]
     payload["rejected"] = [_match_payload(match, candidates) for match in explanation.rejected]
     if args.json or not getattr(args, "human", False):
@@ -827,16 +844,24 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> int:
-    if args.command == "assess":
-        return _run_assess(args)
+    if args.command in {"pack", "policy", "assess", "route"}:
+        from .policy_cli import run
+
+        try:
+            if args.command == "assess":
+                return _run_assess(args)
+            if args.command == "route":
+                return _run_route(args)
+            return run(args)
+        except (OSError, ValueError) as exc:
+            print(f"{args.command}: {exc}", file=sys.stderr)
+            return 1
     if args.command == "validate":
         return _run_validate(args)
     if args.command == "skills":
         return _run_skills(args)
     if args.command == "search":
         return _run_search(args)
-    if args.command == "route":
-        return _run_route(args)
     if args.command == "inspect":
         return _run_inspect(args)
     if args.command == "evaluate":

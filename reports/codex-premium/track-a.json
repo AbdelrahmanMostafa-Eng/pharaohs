@@ -1,0 +1,22 @@
+{
+  "doctor": "PASS python: 3.13.15\nPASS package-import: pharaohs import succeeded\nPASS repository-validation: 0 errors, 0 warnings\nPASS registry: fresh\nPASS schema:approval-event.schema.json: valid\nPASS schema:policy-command.schema.json: valid\nPASS schema:policy-tasks.schema.json: valid\nPASS schema:project-policy.schema.json: valid\nPASS schema:rule-pack.schema.json: valid\nPASS schema:skill-frontmatter.schema.json: valid\nPASS schema:skill-manifest.schema.json: valid\nPASS schema:task-assessment.schema.json: valid",
+  "doctor-exit": 0,
+  "evaluate": {
+    "passed": 477,
+    "total": 477,
+    "unchanged": true
+  },
+  "evaluate-exit": 0,
+  "format": "109 files already formatted",
+  "format-exit": 0,
+  "lint": "All checks passed!",
+  "lint-exit": 0,
+  "quality-gate": "Quality gate: 4/4 stable skills eligible",
+  "quality-gate-exit": 0,
+  "test": "apply refused; nothing changed:\n  skills/operations/deploy-service/SKILL.md: expected one 'risk:' block with level then confirmation\nscan: no such file or directory: C:\\Users\\abdel\\AppData\\Local\\Temp\\tmpfe28i390\\no-such-file\nscan: nothing was scanned\nscan: nothing was scanned\n----------------------------------------------------------------------\nRan 481 tests in 117.464s\n\nOK (skipped=4)\nC:\\Users\\abdel\\AppData\\Local\\Temp\\tmps9lqaw4h\\skills\\testing\\new-skill\\SKILL.md",
+  "test-exit": 0,
+  "types": "Success: no issues found in 37 source files",
+  "types-exit": 0,
+  "validate": "Validated C:\\Users\\abdel\\.codex\\worktrees\\premium-v1\\pharaohs: 0 errors, 0 warnings",
+  "validate-exit": 0
+}
