@@ -9,22 +9,17 @@ one Pharaohs hook registered for the same harness, which judges every tool call 
 from __future__ import annotations
 
 import json
+import os
+import shutil
 from collections.abc import Iterator, Mapping
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-from .adapters import RECORDS, Adapter, registry
+from .adapters import RECORDS, SKILLS_READ, Adapter, registry
 
-# Skills directories each harness reads, from the official documentation summarized in
-# docs/plans/pharaohs-v1-research.md section 3. A harness not listed reads only its capabilities skills_dir.
-SKILLS_READ: dict[str, tuple[str, ...]] = {
-    "gemini-cli": (".gemini/skills", ".agents/skills"),
-    "qwen-code": (".qwen/skills", ".agents/skills"),
-    "goose": (".agents/skills", ".goose/skills"),
-    "copilot": (".github/skills", ".agents/skills", ".claude/skills"),
-    "cline": (".cline/skills", ".claude/skills"),
-    "cursor": (".cursor/skills", ".agents/skills"),
-}
+# SKILLS_READ (in pharaohs.adapters) lists the skills directories each harness reads, from the official
+# documentation summarized in docs/plans/pharaohs-v1-research.md section 3. A harness not listed reads only its
+# capabilities skills_dir.
 
 # Project-level files where a harness reads hook registrations (glob patterns, relative to the project).
 HOOK_FILES: dict[str, tuple[str, ...]] = {
@@ -62,8 +57,30 @@ def _objects(value: Any) -> Iterator[Mapping[str, Any]]:
             yield from _objects(item)
 
 
-def survey(project: Path, adapters: Mapping[str, Adapter] | None = None) -> dict[str, Any]:
+def _claude_plugins(environ: Mapping[str, str]) -> list[str]:
+    """Pharaohs plugins recorded in Claude Code's user configuration; read only, and only that one file."""
+    base = environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")
+    path = Path(base) / "plugins" / "installed_plugins.json"
+    try:
+        plugins = json.loads(path.read_text(encoding="utf-8")).get("plugins", {})
+    except (OSError, UnicodeDecodeError, ValueError, AttributeError):
+        return []
+    return sorted(name for name in plugins if isinstance(name, str) and name.split("@")[0] == "pharaohs")
+
+
+def survey(
+    project: Path, adapters: Mapping[str, Adapter] | None = None, *, environ: Mapping[str, str] | None = None
+) -> dict[str, Any]:
     adapters = registry() if adapters is None else adapters
+    environ = os.environ if environ is None else environ
+    search = environ.get("PATH", "")
+    binaries = []
+    for agent, adapter in adapters.items():
+        name = adapter.harness.binary
+        found = shutil.which(name, path=search) if name and search else None
+        if found:
+            binaries.append({"agent": agent, "path": found})
+    plugins = [{"agent": "claude-code", "plugin": name} for name in _claude_plugins(environ)]
     detected = []
     for agent, adapter in adapters.items():
         markers = [m for m in adapter.harness.markers if m != "AGENTS.md" and (project / PurePosixPath(m)).exists()]
@@ -89,6 +106,10 @@ def survey(project: Path, adapters: Mapping[str, Adapter] | None = None) -> dict
         for skill, dirs in sorted(where.items()):
             if len(dirs) > 1:
                 duplicates.append({"agent": agent, "skill": skill, "directories": dirs})
+    if plugins and any(item["agent"] == "claude-code" for item in installs):
+        # The plugin carries the canon skills too, so a project install loads each of them a second time.
+        plugin = f"the {plugins[0]['plugin']} plugin"
+        duplicates.append({"agent": "claude-code", "skill": "the canon", "directories": [".claude/skills", plugin]})
     hooks = []
     for agent, patterns in HOOK_FILES.items():
         files: list[dict[str, Any]] = []
@@ -99,14 +120,26 @@ def survey(project: Path, adapters: Mapping[str, Adapter] | None = None) -> dict
                 if count:
                     files.append({"file": path.relative_to(project).as_posix(), "registrations": count})
                     total += count
+        if agent == "claude-code" and plugins:
+            files.append({"file": f"plugin {plugins[0]['plugin']}", "registrations": 1})
+            total += 1
         if total:
             hooks.append({"agent": agent, "files": files, "overlap": total > 1})
-    return {"detected": detected, "installs": installs, "duplicates": duplicates, "hooks": hooks}
+    return {
+        "detected": detected,
+        "binaries": binaries,
+        "plugins": plugins,
+        "installs": installs,
+        "duplicates": duplicates,
+        "hooks": hooks,
+    }
 
 
 def checks(report: Mapping[str, Any]) -> list[dict[str, Any]]:
     """The survey as doctor checks: duplicates and overlaps fail, the rest inform."""
     detected = ", ".join(item["agent"] for item in report["detected"]) or "none"
+    binaries = ", ".join(item["agent"] for item in report.get("binaries", [])) or "none"
+    plugins = ", ".join(item["plugin"] for item in report.get("plugins", [])) or "none"
     installs = ", ".join(f"{i['agent']} ({i['files']} files)" for i in report["installs"]) or "none"
     broken = [i["agent"] for i in report["installs"] if i.get("problem")]
     duplicate = "; ".join(
@@ -117,6 +150,8 @@ def checks(report: Mapping[str, Any]) -> list[dict[str, Any]]:
     hooks = ", ".join(h["agent"] for h in report["hooks"]) or "none"
     return [
         {"name": "harnesses-detected", "ok": True, "detail": detected},
+        {"name": "harness-binaries", "ok": True, "detail": binaries},
+        {"name": "claude-code-plugin", "ok": True, "detail": plugins},
         {
             "name": "installs",
             "ok": not broken,

@@ -45,6 +45,19 @@ CAPABILITY_FIELDS = (
 )
 
 
+# Skills directories a harness reads beyond its own, from its documentation. A harness that also reads the shared
+# directory gets its canon skills there, so several installs in one project do not load each skill twice.
+SHARED_SKILLS = ".agents/skills"
+SKILLS_READ: dict[str, tuple[str, ...]] = {
+    "gemini-cli": (".gemini/skills", ".agents/skills"),
+    "qwen-code": (".qwen/skills", ".agents/skills"),
+    "goose": (".agents/skills", ".goose/skills"),
+    "copilot": (".github/skills", ".agents/skills", ".claude/skills"),
+    "cline": (".cline/skills", ".claude/skills"),
+    "cursor": (".cursor/skills", ".agents/skills"),
+}
+
+
 class AdapterError(Exception):
     """An adapter refused to act; nothing was changed."""
 
@@ -209,6 +222,8 @@ class Adapter:
         skills_dir = self.harness.capabilities["skills_dir"]
         if not skills_dir:
             return []
+        if SHARED_SKILLS in SKILLS_READ.get(self.id, ()):
+            skills_dir = SHARED_SKILLS
         files: list[RenderedFile] = []
         for name, directory in canon_skills(root):
             for path in sorted(directory.rglob("*")):

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from pharaohs import doctor
 from pharaohs.adapters import registry
@@ -32,6 +34,10 @@ class SurveyTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
         self.project = Path(self.temp.name)
+        # Never read the real Claude Code configuration from a test.
+        patcher = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(self.project / "no-config")})
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self) -> None:
         self.temp.cleanup()
@@ -40,8 +46,9 @@ class SurveyTests(unittest.TestCase):
         return doctor.survey(self.project)
 
     def test_an_empty_project_is_clean(self) -> None:
-        report = doctor.survey(self.project)
-        self.assertEqual(report, {"detected": [], "installs": [], "duplicates": [], "hooks": []})
+        report = doctor.survey(self.project, environ={"PATH": "", "CLAUDE_CONFIG_DIR": str(self.project / "none")})
+        empty: dict[str, list[object]] = {"detected": [], "binaries": [], "plugins": [], "installs": []}
+        self.assertEqual(report, {**empty, "duplicates": [], "hooks": []})
         self.assertTrue(all(check["ok"] for check in doctor.checks(report)))
 
     def test_installs_are_listed(self) -> None:
@@ -88,6 +95,50 @@ class SurveyTests(unittest.TestCase):
         self.assertEqual(sorted(found), ["codex", "copilot", "goose", "kiro", "windsurf"])
         for agent, entry in found.items():
             self.assertFalse(entry["overlap"], agent)  # Copilot's bash and powershell keys are one hook
+
+    def test_pharaohs_installs_do_not_duplicate_skills_among_themselves(self) -> None:
+        adapters = registry()
+        for agent in ("codex", "gemini-cli", "qwen-code", "goose", "copilot", "cursor"):
+            adapters[agent].install(ROOT, self.project)
+        self.assertEqual(doctor.survey(self.project)["duplicates"], [])
+        for agent in ("gemini-cli", "goose", "copilot"):
+            adapters[agent].uninstall(self.project)
+        adapters["codex"].uninstall(self.project)
+
+    def plugin_config(self) -> dict[str, str]:
+        config = self.project / "claude-config"
+        write(
+            config / "plugins" / "installed_plugins.json",
+            json.dumps({"version": 2, "plugins": {"pharaohs@pharaohs-local": [{"scope": "user"}]}}),
+        )
+        return {"CLAUDE_CONFIG_DIR": str(config), "PATH": ""}
+
+    def test_the_claude_code_plugin_is_seen_read_only(self) -> None:
+        environ = self.plugin_config()
+        report = doctor.survey(self.project, environ=environ)
+        self.assertEqual(report["plugins"], [{"agent": "claude-code", "plugin": "pharaohs@pharaohs-local"}])
+        self.assertTrue(all(check["ok"] for check in doctor.checks(report)))
+
+    def test_plugin_and_project_hook_overlap(self) -> None:
+        environ = self.plugin_config()
+        write(self.project / ".claude/settings.json", settings(HOOK))
+        report = doctor.survey(self.project, environ=environ)
+        self.assertTrue(report["hooks"][0]["overlap"])
+
+    def test_plugin_and_project_install_load_the_canon_twice(self) -> None:
+        environ = self.plugin_config()
+        registry()["claude-code"].install(ROOT, self.project)
+        failed = [c["name"] for c in doctor.checks(doctor.survey(self.project, environ=environ)) if not c["ok"]]
+        self.assertEqual(failed, ["duplicate-skills"])
+
+    def test_binaries_on_path_are_listed(self) -> None:
+        bin_dir = self.project / "bin"
+        name = "codex.exe" if os.name == "nt" else "codex"
+        write(bin_dir / name, "")
+        (bin_dir / name).chmod(0o755)
+        environ = {"PATH": str(bin_dir), "CLAUDE_CONFIG_DIR": str(self.project / "none"), "PATHEXT": ".EXE"}
+        report = doctor.survey(self.project, environ=environ)
+        self.assertEqual([b["agent"] for b in report["binaries"]], ["codex"])
 
     def test_other_hooks_and_unreadable_files_are_ignored(self) -> None:
         write(self.project / ".claude/settings.json", settings({"type": "command", "command": "npm run lint"}))
