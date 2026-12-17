@@ -22,6 +22,11 @@ keywords:
   - stack trace
   - flaky test
   - regression
+  - broken
+  - crash
+  - root cause
+  - investigate
+  - error
 inputs:
   - failure-report
   - source-code

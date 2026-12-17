@@ -1,6 +1,6 @@
 # Control Plane Concept
 
-AegisForge is not a generic prompt collection. It is a control plane for agent work: it helps an agent understand what a request means, how risky it is, which capability is appropriate, what evidence is required, and whether the work may move to the next governance state.
+Pharaohs is not a generic prompt collection. It is a control plane for agent work: it helps an agent understand what a request means, how risky it is, which capability is appropriate, what evidence is required, and whether the work may move to the next governance state.
 
 ```text
 Request

@@ -1,8 +1,7 @@
 import unittest
 from pathlib import Path
 
-from aegisforge.catalog import discover_skills
-
+from pharaohs.catalog import discover_skills
 
 ROOT = Path(__file__).resolve().parents[1]
 

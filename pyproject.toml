@@ -1,42 +1,89 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "aegisforge"
-version = "0.3.0"
-description = "A risk-aware, searchable, testable operating system for software engineering agents"
+name = "pharaohs"
+version = "1.0.0rc1"
+description = "A risk check, a skill catalog and an evidence trail for coding agents"
 readme = "README.md"
 requires-python = ">=3.11"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Abdelrahman Mostafa"}]
 keywords = ["agents", "software-engineering", "skills", "security", "testing", "workflow", "routing"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Operating System :: OS Independent",
 ]
 dependencies = []
 
+[project.optional-dependencies]
+# Development tools only; the runtime has no dependencies.
+dev = ["ruff>=0.6", "mypy>=1.11", "coverage>=7.6"]
+
 [project.urls]
-Homepage = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified"
-Repository = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified"
-Issues = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified/issues"
-Documentation = "https://github.com/AbdelrahmanMostafa-Eng/aegisforge-unified/tree/main/docs"
+Homepage = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs"
+Repository = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs"
+Issues = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/issues"
+Documentation = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/tree/main/docs"
 
 [project.scripts]
-aegisforge = "aegisforge.cli:main"
-skill = "aegisforge.cli:main"
-skill-md = "aegisforge.cli:main"
+pharaohs = "pharaohs.cli:main"
+skill = "pharaohs.cli:main"
+skill-md = "pharaohs.cli:main"
+# Deprecated alias for one release: prints a notice, then runs pharaohs.
+aegisforge = "pharaohs._legacy:main"
 
 [tool.setuptools.packages.find]
-include = ["aegisforge*"]
+include = ["pharaohs*"]
 
 [tool.setuptools.package-data]
-"aegisforge" = ["py.typed", "resources/schemas/*.json"]
+"pharaohs" = ["py.typed", "resources/schemas/*.json"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = ["site", "evaluation", "skills", "registry", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RUF", "ISC", "EXE"]
+# Long word lists read better as a wrapped string split on whitespace than as a one-line literal.
+ignore = ["SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+# These generators emit Markdown prose that must stay byte-identical to the committed skills.
+"tools/generate_catalog.py" = ["E501"]
+"tools/normalize_migrated_skills.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["pharaohs"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["pharaohs"]
+
+[tool.coverage.run]
+branch = true
+source = ["pharaohs"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# The core (decision F-D16): the library without its command-line entry points, which have their own
+# floor (CLI >= 75 %) measured with --include=pharaohs/cli.py.
+omit = ["pharaohs/cli.py", "pharaohs/__main__.py", "pharaohs/_legacy.py"]
+fail_under = 90
+
+[tool.ruff.format]
+quote-style = "double"

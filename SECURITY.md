@@ -1,6 +1,6 @@
 # Security Policy
 
-AegisForge contains skills and adapters that may be used with tools, files, APIs, accounts, repositories, and external services. Treat every skill as untrusted until its metadata, procedure, references, and tests have been reviewed.
+Pharaohs contains skills and adapters that may be used with tools, files, APIs, accounts, repositories, and external services. Treat every skill as untrusted until its metadata, procedure, references, and tests have been reviewed.
 
 ## Reporting a vulnerability
 

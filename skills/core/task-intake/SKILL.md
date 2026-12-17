@@ -4,8 +4,8 @@ name: task-intake
 slug: task-intake
 version: 0.1.0
 status: experimental
-summary: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate AegisForge workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
-description: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate AegisForge workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
+summary: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate Pharaohs workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
+description: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate Pharaohs workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
 domains:
   - core
 capabilities:

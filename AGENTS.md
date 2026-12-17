@@ -1,6 +1,6 @@
-# AegisForge agent bootstrap
+# Pharaohs agent bootstrap
 
-You are operating with **AegisForge**, a risk-aware engineering workflow. Do not treat this file as permission to perform every action autonomously. First classify the request, identify the requested outcome, and choose the smallest workflow that can produce trustworthy evidence.
+You are operating with **Pharaohs**, a risk-aware engineering workflow. Do not treat this file as permission to perform every action autonomously. First classify the request, identify the requested outcome, and choose the smallest workflow that can produce trustworthy evidence.
 
 ## Non-negotiable principles
 
@@ -52,16 +52,16 @@ Stop and ask the user when the request is ambiguous in a way that changes the ou
 Use the integrated runtime from the repository root:
 
 ```bash
-PYTHONPATH=. python3 -m aegisforge assess --text "<task>"
-PYTHONPATH=. python3 -m aegisforge search "<intent>" --root .
-PYTHONPATH=. python3 -m aegisforge route "<task>" --root .
-PYTHONPATH=. python3 -m aegisforge validate .
+PYTHONPATH=. python3 -m pharaohs assess --text "<task>"
+PYTHONPATH=. python3 -m pharaohs search "<intent>" --root .
+PYTHONPATH=. python3 -m pharaohs route "<task>" --root .
+PYTHONPATH=. python3 -m pharaohs validate .
 ```
 
 Search is for discovery; route is for selecting the smallest likely skill set while preferring stable, lower-risk entries. Neither command grants permission to perform an external side effect. Generated catalog entries are experimental until their procedures, verification cases, and safety boundaries are reviewed.
 
 ## Governance and evidence
 
-Do not collapse planning, authorization, execution, verification, approval, and release into one completion claim. Use `aegisforge assess` to select controls, `aegisforge doctor` and `aegisforge validate` to check repository readiness, and an evidence ledger when a change needs reviewable proof. High and critical work requires explicit authorization and independent verification; critical release requires approval and release evidence.
+Do not collapse planning, authorization, execution, verification, approval, and release into one completion claim. Use `pharaohs assess` to select controls, `pharaohs doctor` and `pharaohs validate` to check repository readiness, and an evidence ledger when a change needs reviewable proof. High and critical work requires explicit authorization and independent verification; critical release requires approval and release evidence.
 
-Before changing policy behavior, run `aegisforge evaluate evaluation/scenarios.json`. Add a regression scenario when a policy defect or false positive/negative is discovered.
+Before changing policy behavior, run `pharaohs evaluate evaluation/scenarios.json`. Add a regression scenario when a policy defect or false positive/negative is discovered.

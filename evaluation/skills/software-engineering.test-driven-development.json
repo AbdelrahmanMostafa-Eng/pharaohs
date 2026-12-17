@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "software-engineering.test-driven-development",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "add the discount feature test-first",
+    "start with a failing unit test for the new validation rule, then make it pass",
+    "use test driven development to build the CSV exporter"
+  ],
+  "negative": [
+    "summarize the meeting notes",
+    "estimate the cloud costs for next month",
+    "write a cover letter for a job application"
+  ]
+}

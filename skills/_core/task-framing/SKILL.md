@@ -3,7 +3,7 @@ id: _core.task-framing
 name: Task Framing
 slug: task-framing
 version: 1.0.0
-status: stable
+status: experimental
 summary: Convert an ambiguous request into a precise, actionable task contract.
 description: Use at the beginning of a task when the desired outcome, constraints, inputs, audience, or success criteria are unclear or distributed across the conversation.
 domains:
@@ -20,6 +20,11 @@ keywords:
   - goal
   - constraints
   - acceptance criteria
+  - vague
+  - ambiguous
+  - unclear request
+  - problem statement
+  - definition of done
 inputs:
   - conversation
   - user-request
@@ -38,7 +43,7 @@ compatible_harnesses:
   - cursor
 quality:
   maturity: production
-  test_status: scenario-tested
+  test_status: pending
 ---
 # Task Framing
 
@@ -58,7 +63,12 @@ Use this skill before substantial work when the request has multiple interpretat
 
 ## Verification
 
-A task is framed when another capable person could understand what to produce, what not to produce, how to judge completion, and which actions require confirmation.
+A task is framed when another capable person could act on it without asking you. Check that it states:
+
+- the outcome, in one sentence, and the audience or user it serves;
+- what is out of scope;
+- at least one acceptance criterion that can be observed (a test that passes, a page that shows a value, a number that is reached);
+- the assumptions still open, and the actions that require confirmation.
 
 ## Boundaries
 

@@ -6,7 +6,7 @@ import json
 import unittest
 from pathlib import Path
 
-from aegisforge.schema import validate_payload
+from pharaohs.schema import validate_payload
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,9 +48,23 @@ class ValidatePayloadTests(unittest.TestCase):
 
     def test_unsupported_keywords_are_not_used_by_contracts(self):
         supported = {
-            "$schema", "$id", "title", "description", "type", "required", "properties",
-            "additionalProperties", "items", "minItems", "maxItems", "enum", "const",
-            "minLength", "maxLength", "minimum", "pattern",
+            "$schema",
+            "$id",
+            "title",
+            "description",
+            "type",
+            "required",
+            "properties",
+            "additionalProperties",
+            "items",
+            "minItems",
+            "maxItems",
+            "enum",
+            "const",
+            "minLength",
+            "maxLength",
+            "minimum",
+            "pattern",
         }
 
         def walk(node):

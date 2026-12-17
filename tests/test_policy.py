@@ -1,6 +1,6 @@
 import unittest
 
-from aegisforge.policy import assess
+from pharaohs.policy import assess
 
 
 class PolicyTests(unittest.TestCase):

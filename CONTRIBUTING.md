@@ -1,6 +1,6 @@
-# Contributing to AegisForge
+# Contributing to Pharaohs
 
-Thank you for helping improve AegisForge. Contributions should make software-engineering agents more reliable, safer, more useful, or easier to evaluate. Prefer focused changes with clear evidence over large collections of speculative instructions.
+Thank you for helping improve Pharaohs. Contributions should make software-engineering agents more reliable, safer, more useful, or easier to evaluate. Prefer focused changes with clear evidence over large collections of speculative instructions.
 
 ## Before contributing
 
@@ -21,10 +21,10 @@ The reference CLI uses Python 3.11 and the standard library by default. Keep pol
 A pull request should explain the user problem, scope, non-goals, risk level, implementation, evidence, limitations, and follow-up work. Run the following commands before submitting:
 
 ```bash
-python -m aegisforge validate .
-python -m aegisforge doctor . --json
-python -m aegisforge evaluate evaluation/scenarios.json --json
-python -m aegisforge index .
+python -m pharaohs validate .
+python -m pharaohs doctor . --json
+python -m pharaohs evaluate evaluation/scenarios.json --json
+python -m pharaohs index .
 git diff --exit-code -- registry/
 python -m unittest discover -s tests -v
 python -m pip wheel --no-deps . --wheel-dir dist

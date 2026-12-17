@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "research-and-intelligence.evidence-synthesis",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "combine the findings from these five studies into one conclusion",
+    "what does the evidence say about four-day work weeks, cite the sources",
+    "weigh the conflicting reports and tell me which conclusion the evidence supports"
+  ],
+  "negative": [
+    "fix the failing build on the main branch",
+    "write a birthday message for my coworker",
+    "set up the linter for this repository"
+  ]
+}

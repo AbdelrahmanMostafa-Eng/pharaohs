@@ -1,6 +1,6 @@
 # Roadmap
 
-AegisForge should grow by measured capability, not by accumulating prompts. Each stage must preserve the portable skill contract and add evaluation evidence before claiming improvement.
+Pharaohs should grow by measured capability, not by accumulating prompts. Each stage must preserve the portable skill contract and add evaluation evidence before claiming improvement.
 
 ## Foundation: current release
 
@@ -24,4 +24,4 @@ Add contribution tooling, skill linting, signed releases, compatibility badges, 
 
 ## Non-goals
 
-AegisForge will not claim to replace engineering judgment, guarantee security, autonomously approve high-impact changes, or optimize for repository size. It will remain explicit about uncertainty and human accountability.
+Pharaohs will not claim to replace engineering judgment, guarantee security, autonomously approve high-impact changes, or optimize for repository size. It will remain explicit about uncertainty and human accountability.

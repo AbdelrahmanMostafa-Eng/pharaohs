@@ -17,7 +17,7 @@ List the commands, tests, fixtures, or manual checks used to verify the change.
 ```text
 # Example:
 PYTHONPATH=. python3 -m unittest discover -s tests -v
-PYTHONPATH=. python3 -m aegisforge validate .
+PYTHONPATH=. python3 -m pharaohs validate .
 ```
 
 ## Documentation

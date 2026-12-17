@@ -1,18 +1,18 @@
 # Unified Runtime Architecture
 
-AegisForge is organized as a layered control plane rather than a single monolithic prompt collection. Each layer has a narrow responsibility and can be tested independently.
+Pharaohs is organized as a layered control plane rather than a single monolithic prompt collection. Each layer has a narrow responsibility and can be tested independently.
 
 ## Runtime layers
 
 | Layer | Responsibility | Primary location |
 |---|---|---|
-| Policy | Classify task risk and select a proportionate workflow. | `aegisforge/policy.py` |
-| Contract | Parse and validate structured skill metadata. | `aegisforge/skilllib/frontmatter.py` and `registry.py` |
-| Discovery | Find skill packages, detect duplicate IDs, and produce records. | `aegisforge/skilllib/registry.py` |
-| Retrieval | Search skill metadata and explain why a result matched. | `aegisforge/skilllib/router.py` |
-| Routing | Prefer the smallest useful set, stable status, and lower risk. | `aegisforge/skilllib/router.py` |
+| Policy | Classify task risk and select a proportionate workflow. | `pharaohs/policy.py` |
+| Contract | Parse and validate structured skill metadata. | `pharaohs/skilllib/frontmatter.py` and `registry.py` |
+| Discovery | Find skill packages, detect duplicate IDs, and produce records. | `pharaohs/skilllib/registry.py` |
+| Retrieval | Search skill metadata and explain why a result matched. | `pharaohs/skilllib/router.py` |
+| Routing | Prefer the smallest useful set, stable status, and lower risk. | `pharaohs/skilllib/router.py` |
 | Governance | Define approval, evidence, threat-model, and release expectations. | `AGENTS.md`, `templates/`, and `docs/governance/` |
-| Integration | Expose one CLI and generated indexes for humans and harnesses. | `aegisforge/cli.py`, `registry/`, and `adapters/` |
+| Integration | Expose one CLI and generated indexes for humans and harnesses. | `pharaohs/cli.py`, `registry/`, and `adapters/` |
 
 ## Request flow
 
