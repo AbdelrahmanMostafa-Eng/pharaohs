@@ -52,7 +52,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     env = {k: v for k, v in os.environ.items() if not k.startswith("PHARAOHS_HOOK")}
     env["PYTHONPATH"] = str(ROOT)
-    rows = []
+    rows: list[dict[str, str | float]] = []
+    worst = 0.0
     for harness, tool, command in CASES:
         payload = json.dumps({"tool_name": tool, "tool_input": {"command": command}}).encode("utf-8")
         times: list[float] = []
@@ -72,8 +73,8 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(
             {"harness": harness, "command": _label(command), "median_ms": round(median, 1), "p95_ms": round(p95, 1)}
         )
+        worst = max(worst, round(p95, 1))
         print(f"median {median:6.1f} ms  p95 {p95:6.1f} ms  {harness}: {_label(command)}")
-    worst = max(row["p95_ms"] for row in rows)
     result = {
         "format": "pharaohs.hook-latency/v1",
         "runs": args.runs,
