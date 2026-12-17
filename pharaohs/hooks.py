@@ -95,7 +95,7 @@ def decide(text: str, profile: str = DEFAULT_PROFILE, *, assessor: Callable[[str
     except Exception:  # any engine fault must fail closed, never through
         return _failure(profile, "the risk assessment failed")
     cited = f"; declarations {', '.join(declarations)}" if declarations else ""
-    hint = f" Run `pharaohs explain {declarations[0]}` for the rule." if declarations else ""
+    hint = " Each declaration is listed in AGENTS.md." if declarations else ""
     reason = f"Pharaohs ({profile}): {level} risk{cited}.{hint}"
     return Decision(action, level, declarations, reason)
 
