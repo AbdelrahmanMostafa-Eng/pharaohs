@@ -170,6 +170,7 @@ class _Document:
     fields: dict[str, Counter[str]]
     weighted: dict[str, float]
     length: float
+    best_fields: dict[str, str] | None = None
 
 
 class _Index:
@@ -213,7 +214,11 @@ class _Index:
             if not tf:
                 continue
             total += self.idf[term] * tf * (K1 + 1) / (tf + norm)
-            field = max(document.fields, key=lambda name: FIELD_WEIGHTS[name] * document.fields[name].get(term, 0))
+            field = (
+                document.best_fields[term]
+                if document.best_fields is not None
+                else max(document.fields, key=lambda name: FIELD_WEIGHTS[name] * document.fields[name].get(term, 0))
+            )
             reasons.append(f"{field}:{term}")
         return total, tuple(reasons)
 
@@ -250,6 +255,7 @@ def search(
     *,
     harness: str | None = None,
     include_scaffolds: bool = True,
+    index: _Index | None = None,
 ) -> list[Match]:
     """Rank skills by BM25 relevance and explain each match. Discovery only.
 
@@ -261,7 +267,7 @@ def search(
     terms = query_terms(query)
     if not terms:
         return []
-    index = _index(list(records))
+    index = index if index is not None else _index(list(records))
     ceiling = index.ceiling(terms)
     matches: list[Match] = []
     for document in index.documents:
@@ -302,9 +308,10 @@ def explain_route(
     harness: str | None = None,
     include_scaffolds: bool = False,
     threshold: float = CONFIDENCE_THRESHOLD,
+    index: _Index | None = None,
 ) -> RouteExplanation:
     """Select confident authored matches; fall back to scaffolds only when no authored skill qualifies."""
-    candidates = [_rank(match) for match in search(records, query, limit=10_000, harness=harness)]
+    candidates = [_rank(match) for match in search(records, query, limit=10_000, harness=harness, index=index)]
     candidates.sort(key=lambda item: (-item.score, item.record.id))
     confident = [match for match in candidates if match.confidence >= threshold]
     authored = [match for match in confident if tier(match.record) != "scaffold"]

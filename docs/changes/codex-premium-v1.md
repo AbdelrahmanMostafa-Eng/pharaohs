@@ -99,3 +99,21 @@ Init, selftest and completions are available offline. The cold-start tests exerc
 - `schemas/init.schema.json`
 - `schemas/selftest.schema.json`
 - `tests/test_premium_cli.py`
+
+## E. Routing performance and resilience
+
+On a fixed catalog and 15 fresh processes, routing p50 changed from 1099.437 to 741.455 ms and p95 from 1191.798 to 946.447 ms. All three measured commands met the 10 percent latency budget. Tests compare cold and cached rankings and recover from a corrupt cache. See docs/reference/router-cache.md.
+
+- `docs/changes/codex-premium-v1.md`
+- `docs/reference/router-cache.md`
+- `examples/policy/router-index.json`
+- `pharaohs/cli.py`
+- `pharaohs/resources/schemas/router-index.schema.json`
+- `pharaohs/skilllib/disk_index.py`
+- `pharaohs/skilllib/router.py`
+- `reports/codex-premium/bench-after.json`
+- `reports/codex-premium/bench-before.json`
+- `reports/codex-premium/track-e.json`
+- `schemas/router-index.schema.json`
+- `tests/test_router_disk_cache.py`
+- `tools/bench.py`

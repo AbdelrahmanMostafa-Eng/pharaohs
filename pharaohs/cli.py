@@ -130,6 +130,7 @@ def build_parser() -> argparse.ArgumentParser:
         command_parser = subparsers.add_parser(command, help=help_text)
         command_parser.add_argument("query")
         if command == "route":
+            command_parser.add_argument("--no-cache", action="store_true", help="bypass the local routing index")
             command_parser.add_argument(
                 "--explain", action="store_true", help="show a decision trace for ranked candidates"
             )
@@ -271,6 +272,8 @@ def _load_records(root: Path) -> tuple[list[SkillRecord], list[ValidationIssue]]
 
 
 def _project_assessment(text: str, root: Path) -> Assessment:
+    if len(text) > 131_072:
+        raise ValueError("task exceeds the 131072-character limit")
     base = assess(text)
     if not (root / "pharaohs.toml").exists() and not (root / ".pharaohs" / "packs").exists():
         return base
@@ -455,11 +458,18 @@ def _run_search(args: argparse.Namespace) -> int:
 
 def _run_route(args: argparse.Namespace) -> int:
     root = _root(args.root)
+    if len(args.query) > 131_072:
+        raise ValueError("task exceeds the 131072-character limit")
     records, _issues = _load_records(root)
+    index = None
+    if not getattr(args, "no_cache", False) and (root / ".pharaohs").is_dir():
+        from .skilllib.disk_index import cached_index
+
+        index = cached_index(root, records)
     explanation = explain_route(
-        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
+        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds, index=index
     )
-    candidates = search(records, args.query, limit=10_000, harness=args.harness)
+    candidates = search(records, args.query, limit=10_000, harness=args.harness, index=index)
     payload: dict[str, Any] = {
         "query": explanation.query,
         "harness": explanation.harness,
