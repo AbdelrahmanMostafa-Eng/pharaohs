@@ -1,0 +1,310 @@
+"""A read-only MCP server over stdio, in the standard library only.
+
+Dual-era, per the Model Context Protocol revision 2026-07-28: a request carrying ``_meta`` is served statelessly
+under 2026-07-28; an ``initialize`` request selects 2025-11-25 semantics for the rest of the process. Four tools,
+none of which writes anything: ``assess``, ``route``, ``explain_declaration`` and ``verify_ledger``.
+
+stdout carries only protocol messages, one JSON object per line; diagnostics go to stderr; the server exits on EOF.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from collections.abc import Callable
+from functools import lru_cache
+from pathlib import Path
+from typing import IO, Any
+
+from . import __version__, ledger
+from ._identity import NAME
+from .policy import assess
+from .policy.citations import INDEX_PATH
+from .schema import validate_payload
+
+MODERN = ("2026-07-28",)
+LEGACY = ("2025-11-25",)
+SUPPORTED = [*MODERN, *LEGACY]
+META_VERSION = "io.modelcontextprotocol/protocolVersion"
+META_CAPABILITIES = "io.modelcontextprotocol/clientCapabilities"
+TTL_MS = 3_600_000  # the tool list changes only with a new release
+INSTRUCTIONS = (
+    "Pharaohs rates the risk of a coding task and checks evidence. Call assess before acting on a task; follow its "
+    "workflow and controls. Call route to find the skill for a stage, explain_declaration for what a declaration "
+    "requires, and verify_ledger to check an evidence ledger. Every tool is read-only."
+)
+READ_ONLY = {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}
+
+PARSE_ERROR, INVALID_REQUEST, METHOD_NOT_FOUND, INVALID_PARAMS, INTERNAL_ERROR = -32700, -32600, -32601, -32602, -32603
+UNSUPPORTED_VERSION = -32022
+
+
+def _schema(properties: dict[str, Any], required: list[str]) -> dict[str, Any]:
+    return {"type": "object", "properties": properties, "required": required, "additionalProperties": False}
+
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "assess",
+        "title": "Assess a task's risk",
+        "description": (
+            "Rate a coding task: risk level, workflow mode, required controls, and the declarations at stake."
+        ),
+        "inputSchema": _schema({"text": {"type": "string", "minLength": 1, "maxLength": 20000}}, ["text"]),
+    },
+    {
+        "name": "route",
+        "title": "Route a task to skills",
+        "description": "Select the smallest set of confident skill matches for a task from the Pharaohs catalog.",
+        "inputSchema": _schema(
+            {
+                "task": {"type": "string", "minLength": 1, "maxLength": 2000},
+                "limit": {"type": "integer", "minimum": 1, "maximum": 20},
+            },
+            ["task"],
+        ),
+    },
+    {
+        "name": "explain_declaration",
+        "title": "Explain a declaration",
+        "description": (
+            "What a Pharaohs declaration (D01 to D42) requires, why, how severe a breach is, and which rules detect it."
+        ),
+        "inputSchema": _schema({"id": {"type": "string", "pattern": "^D[0-9]{2}$"}}, ["id"]),
+    },
+    {
+        "name": "verify_ledger",
+        "title": "Verify an evidence ledger",
+        "description": (
+            "Check a Pharaohs ledger file (inside the server's root) against the ledger spec, "
+            "optionally against an anchor SEQ:HASH."
+        ),
+        "inputSchema": _schema(
+            {
+                "path": {"type": "string", "minLength": 1, "maxLength": 1000},
+                "anchor": {"type": "string", "maxLength": 200},
+            },
+            ["path"],
+        ),
+    },
+]
+for _tool in TOOLS:
+    _tool["annotations"] = dict(READ_ONLY)
+
+
+class ToolError(Exception):
+    """A tool could not do what was asked; reported in the result with ``isError: true``."""
+
+
+@lru_cache(maxsize=1)
+def _declarations() -> dict[str, dict[str, Any]]:
+    payload = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
+    return {entry["id"]: entry for entry in payload["declarations"]}
+
+
+class Server:
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.legacy: str | None = None  # the negotiated 2025-11-25-era version, once initialize has been seen
+        self._records: list[Any] | None = None
+        self.tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
+            "assess": self._assess,
+            "route": self._route,
+            "explain_declaration": self._explain,
+            "verify_ledger": self._verify,
+        }
+
+    # tools -----------------------------------------------------------------------------------------------------
+
+    def _assess(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        return assess(arguments["text"]).to_dict()
+
+    def _route(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        from .cli import load_records, route_payload  # the CLI module is large; load it only when routing
+
+        if not (self.root / "skills").is_dir():
+            raise ToolError(f"no skills catalog in {self.root}; start the server with --root at a Pharaohs checkout")
+        if self._records is None:
+            self._records = load_records(self.root)[0]
+        return route_payload(self._records, arguments["task"], arguments.get("limit", 5))
+
+    def _explain(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        entry = _declarations().get(arguments["id"])
+        if entry is None:
+            raise ToolError(f"no declaration {arguments['id']}; they run from D01 to D{len(_declarations()):02d}")
+        return {
+            "id": entry["id"],
+            "category": entry["category"],
+            "statement": entry["statement"],
+            "severity": entry["severity"],
+            "enforcement": entry["enforcement"],
+            "rationale": entry["rationale"],
+            "rules": sorted({detect["rule"] for detect in entry["detects"]}),
+        }
+
+    def _verify(self, arguments: dict[str, Any]) -> dict[str, Any]:
+        root = self.root.resolve()
+        path = (root / arguments["path"]).resolve()
+        if path != root and root not in path.parents:
+            raise ToolError("the ledger path must be inside the server's root")
+        if not path.is_file():
+            raise ToolError(f"no ledger file at {arguments['path']}")
+        anchor = None
+        if arguments.get("anchor"):
+            try:
+                anchor = ledger.parse_anchor(arguments["anchor"])
+            except ledger.LedgerError as error:
+                raise ToolError(str(error)) from None
+        try:
+            result = ledger.verify(path, anchor)
+        except UnicodeDecodeError:
+            raise ToolError("the ledger is not UTF-8 text") from None
+        problem = result.error
+        return {
+            "valid": problem is None,
+            "entries": len(result.entries),
+            "error": None
+            if problem is None
+            else {"code": problem.code, "line": problem.line, "message": problem.message},
+        }
+
+    # protocol --------------------------------------------------------------------------------------------------
+
+    def _call(self, params: dict[str, Any], modern: bool) -> dict[str, Any]:
+        name = params.get("name")
+        if not isinstance(name, str) or name not in self.tools:
+            raise _Protocol(INVALID_PARAMS, f"Unknown tool: {name}")
+        arguments = params.get("arguments", {})
+        if not isinstance(arguments, dict):
+            raise _Protocol(INVALID_PARAMS, "arguments must be an object")
+        schema = next(tool["inputSchema"] for tool in TOOLS if tool["name"] == name)
+        problems = validate_payload(arguments, schema, path="arguments")
+        try:
+            if problems:
+                raise ToolError("; ".join(problems))
+            content: dict[str, Any] | None = self.tools[name](arguments)
+            text, failed = json.dumps(content, ensure_ascii=False), False
+        except ToolError as error:
+            content, text, failed = None, str(error), True
+        except Exception as error:  # a bug must not kill the server or reach stdout as a traceback
+            print(f"{NAME} mcp: {name} failed: {error!r}", file=sys.stderr)
+            content, text, failed = None, f"{name} failed: {type(error).__name__}", True
+        result: dict[str, Any] = {"content": [{"type": "text", "text": text}], "isError": failed}
+        if content is not None:
+            result["structuredContent"] = content
+        if modern:
+            result = {"resultType": "complete", **result}
+        return result
+
+    def _list(self, modern: bool) -> dict[str, Any]:
+        if not modern:
+            return {"tools": TOOLS}
+        return {"resultType": "complete", "tools": TOOLS, "ttlMs": TTL_MS, "cacheScope": "public"}
+
+    def _discover(self) -> dict[str, Any]:
+        return {
+            "resultType": "complete",
+            "supportedVersions": SUPPORTED,
+            "capabilities": {"tools": {}},
+            "_meta": {"io.modelcontextprotocol/serverInfo": {"name": NAME, "version": __version__}},
+            "instructions": INSTRUCTIONS,
+            "ttlMs": TTL_MS,
+            "cacheScope": "public",
+        }
+
+    def _initialize(self, params: dict[str, Any]) -> dict[str, Any]:
+        requested = params.get("protocolVersion")
+        self.legacy = requested if requested in LEGACY else LEGACY[0]
+        return {
+            "protocolVersion": self.legacy,
+            "capabilities": {"tools": {}},
+            "serverInfo": {"name": NAME, "version": __version__},
+            "instructions": INSTRUCTIONS,
+        }
+
+    def handle(self, message: Any) -> dict[str, Any] | None:
+        """One JSON-RPC message in; the response out, or ``None`` for a notification."""
+        if (
+            not isinstance(message, dict)
+            or message.get("jsonrpc") != "2.0"
+            or not isinstance(message.get("method"), str)
+        ):
+            ident = message.get("id") if isinstance(message, dict) else None
+            return _error(ident if isinstance(ident, (str, int)) else None, INVALID_REQUEST, "Invalid request")
+        if "id" not in message:
+            if message["method"] == "notifications/initialized" and self.legacy is None:
+                print(f"{NAME} mcp: notifications/initialized before initialize", file=sys.stderr)
+            return None  # notifications get no response (cancellation is moot: every call is synchronous)
+        ident = message["id"]
+        if isinstance(ident, bool) or not isinstance(ident, (str, int)):
+            return _error(None, INVALID_REQUEST, "The id must be a string or an integer")
+        params = message.get("params", {})
+        if not isinstance(params, dict):
+            return _error(ident, INVALID_PARAMS, "params must be an object")
+        try:
+            return {"jsonrpc": "2.0", "id": ident, "result": self._dispatch(message["method"], params)}
+        except _Protocol as error:
+            return _error(ident, error.code, error.message, error.data)
+
+    def _dispatch(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+        if method == "initialize":
+            return self._initialize(params)
+        meta = params.get("_meta")
+        if isinstance(meta, dict) and META_VERSION in meta:
+            version = meta[META_VERSION]
+            if version not in MODERN:
+                raise _Protocol(
+                    UNSUPPORTED_VERSION,
+                    "Unsupported protocol version",
+                    {"supported": SUPPORTED, "requested": version},
+                )
+            if not isinstance(meta.get(META_CAPABILITIES), dict):
+                raise _Protocol(INVALID_PARAMS, f"_meta must carry {META_CAPABILITIES}")
+            modern = True
+        elif self.legacy is not None:
+            modern = False
+        else:
+            raise _Protocol(INVALID_PARAMS, f"_meta must carry {META_VERSION} and {META_CAPABILITIES}")
+        if method == "server/discover" and modern:
+            return self._discover()
+        if method == "tools/list":
+            return self._list(modern)
+        if method == "tools/call":
+            return self._call(params, modern)
+        if method == "ping" and not modern:
+            return {}
+        raise _Protocol(METHOD_NOT_FOUND, f"Method not found: {method}")
+
+
+class _Protocol(Exception):
+    def __init__(self, code: int, message: str, data: Any = None) -> None:
+        super().__init__(message)
+        self.code, self.message, self.data = code, message, data
+
+
+def _error(ident: str | int | None, code: int, message: str, data: Any = None) -> dict[str, Any]:
+    error: dict[str, Any] = {"code": code, "message": message}
+    if data is not None:
+        error["data"] = data
+    return {"jsonrpc": "2.0", "id": ident, "error": error}
+
+
+def serve(root: Path, stdin: IO[bytes] | None = None, stdout: IO[str] | None = None) -> int:
+    """Read newline-delimited JSON-RPC from stdin until EOF; write one response line per request."""
+    reader = stdin if stdin is not None else sys.stdin.buffer
+    writer = stdout if stdout is not None else sys.stdout
+    server = Server(root)
+    for raw in reader:
+        line = raw.strip()
+        if not line:
+            continue
+        try:
+            message = json.loads(line.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            response: dict[str, Any] | None = _error(None, PARSE_ERROR, "Parse error")
+        else:
+            response = server.handle(message)
+        if response is not None:
+            writer.write(json.dumps(response, ensure_ascii=False, separators=(",", ":")) + "\n")
+            writer.flush()
+    return 0

@@ -18,6 +18,7 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 | `export --agent NAME --output DIR` | Copy the whole catalog to `DIR/skills/`, and write the agent's native files (the canon skills in its skills directory) under `DIR`. `manifest.json` lists both. NAME is any harness in `hieroglyphics/rosetta/capabilities.json`. |
 | `install --agent NAME [--project DIR] [--root REPO]` | Write the agent's native files into a project and record each one, with its SHA-256, in `.pharaohs/installs/NAME.json`. Refuses to change a file it did not write, or to follow a symbolic link out of the project. |
 | `uninstall --agent NAME [--project DIR]` | Remove the files the install wrote, and the directories it created if they are empty. A file edited since the install is kept and listed. |
+| `mcp [--root REPO]` | Serve four read-only MCP tools over stdio: `assess`, `route`, `explain_declaration` and `verify_ledger`. Dual-era: MCP 2026-07-28 (stateless, `_meta` on every request, `server/discover`) and 2025-11-25 (`initialize`). `route` needs `--root` at a Pharaohs checkout; `verify_ledger` reads only files inside `--root`. Standard library only. |
 | `doctor PATH --agent NAME` | Check one agent's install in the project at PATH: the record, and whether each file is present and unchanged. |
 | `create-skill domain.slug` | Scaffold a draft skill. |
 | `evaluate [path]` | Run deterministic policy scenarios. |

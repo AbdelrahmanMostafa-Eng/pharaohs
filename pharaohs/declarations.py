@@ -100,10 +100,23 @@ def check(root: Path) -> tuple[list[str], list[Proof]]:
 
 
 def _index_text(payload: dict[str, Any]) -> str:
+    """The packaged index: what the engine cites, and what ``explain_declaration`` reads without a checkout."""
+    titles = {c["id"]: c["title"] for c in payload["categories"]}
     index = {
         "format": "pharaohs.declarations-index/v1",
         "source": SOURCE.as_posix(),
-        "declarations": [{"id": d["id"], "detects": d["detects"]} for d in payload["declarations"]],
+        "declarations": [
+            {
+                "id": d["id"],
+                "category": titles.get(d["category"], d["category"]),  # an unknown one is reported by check
+                "statement": d["statement"],
+                "severity": d["severity"],
+                "enforcement": d["enforcement"],
+                "rationale": d["rationale"],
+                "detects": d["detects"],
+            }
+            for d in payload["declarations"]
+        ],
     }
     return json.dumps(index, indent=1, ensure_ascii=False) + "\n"
 

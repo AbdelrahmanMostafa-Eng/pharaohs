@@ -251,6 +251,8 @@ def build_parser() -> argparse.ArgumentParser:
     export_parser.add_argument("--agent", required=True, choices=_agent_ids())
     export_parser.add_argument("--root", default=".")
     export_parser.add_argument("--output", required=True)
+    mcp_parser = subparsers.add_parser("mcp", help="serve the read-only MCP tools over stdio")
+    mcp_parser.add_argument("--root", default=".", help="the Pharaohs checkout for route, and the root for ledgers")
     for verb, text in (
         ("install", "install the canon into a project for an agent harness (reversible)"),
         ("uninstall", "remove what install wrote; edited files are kept"),
@@ -284,6 +286,9 @@ def _load_records(root: Path) -> tuple[list[SkillRecord], list[ValidationIssue]]
         except (OSError, ValueError, KeyError, json.JSONDecodeError):
             pass
     return discover(root)
+
+
+load_records = _load_records  # public name for the MCP server
 
 
 def _run_assess(args: argparse.Namespace) -> int:
@@ -443,13 +448,12 @@ def _run_search(args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_route(args: argparse.Namespace) -> int:
-    root = _root(args.root)
-    records, _issues = _load_records(root)
-    explanation = explain_route(
-        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
-    )
-    candidates = search(records, args.query, limit=10_000, harness=args.harness)
+def route_payload(
+    records: list[SkillRecord], query: str, limit: int, *, harness: str | None = None, include_scaffolds: bool = False
+) -> dict[str, Any]:
+    """The route result for ``query``: shared by ``pharaohs route`` and the MCP ``route`` tool."""
+    explanation = explain_route(records, query, limit, harness=harness, include_scaffolds=include_scaffolds)
+    candidates = search(records, query, limit=10_000, harness=harness)
     payload: dict[str, Any] = {
         "query": explanation.query,
         "harness": explanation.harness,
@@ -458,9 +462,18 @@ def _run_route(args: argparse.Namespace) -> int:
     }
     if not explanation.selected:
         payload["message"] = NO_CONFIDENT_MATCH
-    payload.update(_route_risk(args.query, explanation.selected))
+    payload.update(_route_risk(query, explanation.selected))
     payload["selected"] = [_match_payload(match, candidates) for match in explanation.selected]
     payload["rejected"] = [_match_payload(match, candidates) for match in explanation.rejected]
+    return payload
+
+
+def _run_route(args: argparse.Namespace) -> int:
+    root = _root(args.root)
+    records, _issues = _load_records(root)
+    payload = route_payload(
+        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
+    )
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
@@ -1200,6 +1213,10 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_export(args)
     if args.command in {"install", "uninstall"}:
         return _run_install(args)
+    if args.command == "mcp":
+        from .mcp import serve
+
+        return serve(Path(args.root))
     if args.command == "create-skill":
         return _run_create_skill(args)
     return 2
