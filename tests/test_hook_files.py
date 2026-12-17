@@ -27,7 +27,7 @@ class ConfigTests(unittest.TestCase):
             ]
             self.assertTrue(commands, agent)
             for command in commands:
-                self.assertEqual(command, f"py -m pharaohs hook {agent} pre-tool-use")
+                self.assertEqual(command, f"py -m pharaohs.hooks {agent} pre-tool-use")
 
     def test_the_matcher_covers_every_tool_the_shim_judges(self) -> None:
         import re

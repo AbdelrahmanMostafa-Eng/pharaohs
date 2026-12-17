@@ -64,8 +64,8 @@ class LazyPattern:
         self._flags = flags
         self._compiled: re.Pattern[str] | None = None
         self._entry: tuple[bool, tuple[str, ...]] | None = None
-        self._seen: str | None = None
-        self._seen_result = True
+        # One tuple, so a concurrent reader never pairs one text with another text's result.
+        self._last: tuple[str | None, bool] = (None, True)
         self._asked = 0
 
     def could_match(self, string: str) -> bool:
@@ -75,8 +75,9 @@ class LazyPattern:
         ignorecase, literals = self._entry
         if not literals:
             return True
-        if string is self._seen:  # the engine searches one text from many positions; judge it once
-            return self._seen_result
+        seen, seen_result = self._last
+        if string is seen:  # the engine searches one text from many positions; judge it once
+            return seen_result
         self._asked += 1
         if self._asked > _ASKS_BEFORE_COMPILING and self._compiled is None:
             self.compiled  # noqa: B018 - compiles and binds the direct methods for every later call
@@ -85,7 +86,7 @@ class LazyPattern:
             result = True if folded is None else any(literal in folded for literal in literals)
         else:
             result = any(literal in string for literal in literals)
-        self._seen, self._seen_result = string, result
+        self._last = (string, result)
         return result
 
     @property

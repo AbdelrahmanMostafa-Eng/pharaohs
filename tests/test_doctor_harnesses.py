@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
@@ -166,9 +168,12 @@ class SurveyTests(unittest.TestCase):
 
     def test_cli(self) -> None:
         write(self.project / ".claude/settings.json", settings(HOOK, HOOK))
-        self.assertEqual(main(["doctor", str(self.project), "--harnesses", "--json"]), 1)
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(["doctor", str(self.project), "--harnesses", "--json"]), 1)
+        self.assertTrue(json.loads(out.getvalue())["survey"]["hooks"][0]["overlap"])
         (self.project / ".claude/settings.json").unlink()
-        self.assertEqual(main(["doctor", str(self.project), "--harnesses"]), 0)
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["doctor", str(self.project), "--harnesses"]), 0)
 
 
 if __name__ == "__main__":
