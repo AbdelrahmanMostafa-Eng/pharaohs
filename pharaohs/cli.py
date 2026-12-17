@@ -14,7 +14,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from . import __version__
+from . import __version__, adapters
 from ._identity import NAME
 from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
@@ -141,6 +141,14 @@ def build_parser() -> argparse.ArgumentParser:
     doctor_parser = subparsers.add_parser("doctor", help="diagnose installation, registry, schema, and test readiness")
     doctor_parser.add_argument("path", nargs="?", default=".", help="repository path")
     doctor_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    doctor_parser.add_argument(
+        "--agent", choices=_agent_ids(), help="check this harness's install in the project at PATH instead"
+    )
+    doctor_parser.add_argument(
+        "--harnesses",
+        action="store_true",
+        help="survey the project at PATH: harnesses, installs, duplicated skills, overlapping Pharaohs hooks",
+    )
 
     index_parser = subparsers.add_parser("index", help="write generated registry indexes")
     index_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -245,9 +253,43 @@ def build_parser() -> argparse.ArgumentParser:
             )
             p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
-    export_parser.add_argument("--agent", required=True, choices=("claude-code", "cursor", "codex", "generic"))
+    export_parser.add_argument("--agent", required=True, choices=_agent_ids())
     export_parser.add_argument("--root", default=".")
     export_parser.add_argument("--output", required=True)
+    mcp_parser = subparsers.add_parser("mcp", help="serve the read-only MCP tools over stdio")
+    mcp_parser.add_argument("--root", default=".", help="the Pharaohs checkout for route, and the root for ledgers")
+    plugin_parser = subparsers.add_parser("plugin", help="build a harness plugin as a local marketplace")
+    plugin_parser.add_argument("--agent", required=True, choices=["claude-code"])
+    plugin_parser.add_argument("--root", default=".", help="the Pharaohs checkout whose canon the plugin carries")
+    plugin_parser.add_argument("--output", required=True, help="a missing or empty directory")
+    hook_parser = subparsers.add_parser("hook", help="judge one tool call from a harness hook (JSON on stdin)")
+    hook_parser.add_argument("harness", help="the harness whose hook contract to speak, e.g. claude-code")
+    hook_parser.add_argument("event", help="the hook event, e.g. pre-tool-use")
+    for verb, text in (
+        ("install", "install the canon into a project for an agent harness (reversible)"),
+        ("uninstall", "remove what install wrote; edited files are kept"),
+    ):
+        verb_parser = subparsers.add_parser(verb, help=text)
+        verb_parser.add_argument("--agent", required=True, choices=_agent_ids())
+        verb_parser.add_argument("--project", default=".", help="the project to change (default: .)")
+        if verb == "install":
+            verb_parser.add_argument("--root", default=".", help="the Pharaohs repository holding the canon")
+            verb_parser.add_argument(
+                "--hooks", action="store_true", help="also create the harness's own hook file, where it has one"
+            )
+            verb_parser.add_argument(
+                "--mcp", action="store_true", help="also register the MCP server, where the harness has its own file"
+            )
+    hook_config_parser = subparsers.add_parser(
+        "hook-config", help="print a harness's pre-tool hook registration, for files Pharaohs does not write"
+    )
+    hook_config_parser.add_argument("--agent", required=True, choices=sorted(_hook_agents()))
+    hook_config_parser.add_argument("--python", default="python3", help="the interpreter the hook runs (python3)")
+    mcp_config_parser = subparsers.add_parser(
+        "mcp-config", help="print a harness's MCP server registration, for files Pharaohs does not write"
+    )
+    mcp_config_parser.add_argument("--agent", required=True, choices=sorted(_mcp_agents()))
+    mcp_config_parser.add_argument("--python", default="python3", help="the interpreter the server runs (python3)")
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
@@ -272,6 +314,9 @@ def _load_records(root: Path) -> tuple[list[SkillRecord], list[ValidationIssue]]
         except (OSError, ValueError, KeyError, json.JSONDecodeError):
             pass
     return discover(root)
+
+
+load_records = _load_records  # public name for the MCP server
 
 
 def _run_assess(args: argparse.Namespace) -> int:
@@ -431,13 +476,12 @@ def _run_search(args: argparse.Namespace) -> int:
     return 0
 
 
-def _run_route(args: argparse.Namespace) -> int:
-    root = _root(args.root)
-    records, _issues = _load_records(root)
-    explanation = explain_route(
-        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
-    )
-    candidates = search(records, args.query, limit=10_000, harness=args.harness)
+def route_payload(
+    records: list[SkillRecord], query: str, limit: int, *, harness: str | None = None, include_scaffolds: bool = False
+) -> dict[str, Any]:
+    """The route result for ``query``: shared by ``pharaohs route`` and the MCP ``route`` tool."""
+    explanation = explain_route(records, query, limit, harness=harness, include_scaffolds=include_scaffolds)
+    candidates = search(records, query, limit=10_000, harness=harness)
     payload: dict[str, Any] = {
         "query": explanation.query,
         "harness": explanation.harness,
@@ -446,9 +490,18 @@ def _run_route(args: argparse.Namespace) -> int:
     }
     if not explanation.selected:
         payload["message"] = NO_CONFIDENT_MATCH
-    payload.update(_route_risk(args.query, explanation.selected))
+    payload.update(_route_risk(query, explanation.selected))
     payload["selected"] = [_match_payload(match, candidates) for match in explanation.selected]
     payload["rejected"] = [_match_payload(match, candidates) for match in explanation.rejected]
+    return payload
+
+
+def _run_route(args: argparse.Namespace) -> int:
+    root = _root(args.root)
+    records, _issues = _load_records(root)
+    payload = route_payload(
+        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
+    )
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
@@ -572,7 +625,159 @@ def _run_evaluate(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _agent_ids() -> list[str]:
+    try:
+        return sorted(item["id"] for item in json.loads(adapters.DATA.read_text(encoding="utf-8"))["harnesses"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def _adapter(agent: str) -> adapters.Adapter:
+    try:
+        return adapters.registry()[agent]
+    except adapters.AdapterError as error:
+        raise SystemExit(f"adapters: {error}") from None
+
+
+def _run_agent_doctor(args: argparse.Namespace) -> int:
+    checks = _adapter(args.agent).doctor(Path(args.path))
+    payload = {"agent": args.agent, "ok": all(check["ok"] for check in checks), "checks": checks}
+    if args.json:
+        _json_print(payload)
+    else:
+        for check in checks:
+            print(f"{'PASS' if check['ok'] else 'FAIL'} {check['name']}: {_printable(str(check['detail']))}")
+    return 0 if payload["ok"] else 1
+
+
+def _run_harness_doctor(args: argparse.Namespace) -> int:
+    from . import doctor
+
+    report = doctor.survey(Path(args.path))
+    checks = doctor.checks(report)
+    payload = {"ok": all(check["ok"] for check in checks), "checks": checks, "survey": report}
+    if args.json:
+        _json_print(payload)
+    else:
+        for check in checks:
+            print(f"{'PASS' if check['ok'] else 'FAIL'} {check['name']}: {_printable(str(check['detail']))}")
+    return 0 if payload["ok"] else 1
+
+
+def _hook_agents() -> list[str]:
+    from .adapters import hook_files
+
+    return list(hook_files.CONFIGS)
+
+
+def _run_hook_config(args: argparse.Namespace) -> int:
+    from .adapters import hook_files
+
+    files = [
+        {"path": item.path, "scope": item.scope, "content": item.data}
+        for item in hook_files.configs(args.agent, args.python)
+    ]
+    print(json.dumps({"agent": args.agent, "files": files}, indent=2))
+    return 0
+
+
+def _mcp_agents() -> list[str]:
+    from .adapters import mcp_files
+
+    return list(mcp_files.CONFIGS)
+
+
+def _run_mcp_config(args: argparse.Namespace) -> int:
+    from .adapters import mcp_files
+
+    files = [
+        {"path": item.path, "scope": item.scope, "content": item.text}
+        for item in mcp_files.configs(args.agent, args.python)
+    ]
+    print(json.dumps({"agent": args.agent, "files": files}, indent=2))
+    return 0
+
+
+def _run_plugin(args: argparse.Namespace) -> int:
+    from .adapters import claude_code
+
+    output = Path(args.output)
+    try:
+        written = claude_code.build(_root(args.root), output)
+    except adapters.AdapterError as error:
+        print(f"plugin: {_printable(str(error))}", file=sys.stderr)
+        return 2
+    plugin, market = claude_code.PLUGIN, claude_code.MARKETPLACE
+    print(f"Wrote {len(written)} file(s): the {plugin} plugin and the {market} marketplace")
+    print(f"  claude plugin marketplace add {_printable(str(output))}")
+    print(f"  claude plugin install {claude_code.PLUGIN}@{claude_code.MARKETPLACE}")
+    return 0
+
+
+def _run_install(args: argparse.Namespace) -> int:
+    adapter = _adapter(args.agent)
+    project = Path(args.project)
+    if not project.is_dir():
+        print(f"install: {project} is not a directory", file=sys.stderr)
+        return 2
+    try:
+        if args.command == "install":
+            result = adapter.install(_root(args.root), project, hooks=args.hooks, mcp=args.mcp)
+            print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
+            for name in result.already:
+                print(f"  not written again: {_printable(name)}, which {args.agent} already loads from another folder")
+            for other in result.doubled:
+                print(
+                    f"  {other} also reads these skills and now loads them twice; run "
+                    f"`{NAME} uninstall --agent {other}` then `{NAME} install --agent {other}` to share them"
+                )
+            hook_paths = {item.path for item in adapter.render_hooks()}
+            mcp_paths = {item.path for item in adapter.render_mcp()}
+            for path in result.skipped:
+                verb = "hook-config" if path in hook_paths else "mcp-config" if path in mcp_paths else "export"
+                print(
+                    f"  left alone (not written by Pharaohs): {_printable(path)}; "
+                    f"`{NAME} {verb} --agent {args.agent}` writes it for you to merge by hand"
+                )
+            _print_manual_blocks(args)
+        else:
+            removed, kept = adapter.uninstall(project)
+            print(f"Removed {len(removed)} file(s) for {args.agent} from {project}")
+            for path in kept:
+                print(f"  kept (edited since install): {_printable(path)}")
+            if kept:
+                print("  the install record keeps listing these until you remove them and uninstall again")
+    except adapters.AdapterError as error:
+        print(f"{args.command}: {_printable(str(error))}", file=sys.stderr)
+        return 2
+    return 0
+
+
+def _print_manual_blocks(args: argparse.Namespace) -> None:
+    """Name each hook or MCP block that install does not write, because it belongs in a file Pharaohs never edits."""
+    from .adapters import hook_files, mcp_files
+
+    groups: list[tuple[str, list[tuple[str, str]]]] = []
+    if args.hooks and args.agent in hook_files.CONFIGS:
+        groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent)]))
+    if args.mcp and args.agent in mcp_files.CONFIGS:
+        groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
+    for verb, files in groups:
+        for path, scope in files:
+            if scope == "file":
+                continue
+            where = "your user configuration" if scope == "user" else "a settings file Pharaohs does not edit"
+            print(
+                f"  not written: {_printable(path)} is {where}; "
+                f"`{NAME} {verb} --agent {args.agent}` prints the block to merge by hand"
+            )
+
+
 def _run_doctor(args: argparse.Namespace) -> int:
+    if args.agent:
+        return _run_agent_doctor(args)
+    if args.harnesses:
+        return _run_harness_doctor(args)
     root = _root(args.path)
     checks: list[dict[str, Any]] = []
     checks.append({"name": "python", "ok": sys.version_info >= (3, 11), "detail": platform.python_version()})
@@ -962,11 +1167,17 @@ def _run_export(args: argparse.Namespace) -> int:
         target = skills_out / Path(record.path).relative_to("skills")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
-    (output / "manifest.json").write_text(
-        json.dumps({"agent": args.agent, "count": len(records), "skills": [r.id for r in records]}, indent=2) + "\n",
-        encoding="utf-8",
-        newline="\n",
-    )
+    native: list[str] = []
+    try:
+        if (root / adapters.CANON).is_file():
+            native = _adapter(args.agent).write(root, output)
+        else:
+            print(f"export: no canon in {root}; native files skipped", file=sys.stderr)
+    except adapters.AdapterError as error:
+        print(f"export: {_printable(str(error))}", file=sys.stderr)
+        return 2
+    manifest = {"agent": args.agent, "count": len(records), "skills": [r.id for r in records], "native": native}
+    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"Exported {len(records)} skills for {args.agent} to {output}")
     return 0
 
@@ -1127,6 +1338,22 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_intelligence(args)
     if args.command == "export":
         return _run_export(args)
+    if args.command in {"install", "uninstall"}:
+        return _run_install(args)
+    if args.command == "mcp":
+        from .mcp import serve
+
+        return serve(Path(args.root))
+    if args.command == "plugin":
+        return _run_plugin(args)
+    if args.command == "hook-config":
+        return _run_hook_config(args)
+    if args.command == "mcp-config":
+        return _run_mcp_config(args)
+    if args.command == "hook":
+        from .hooks import main as hook_main
+
+        return hook_main([args.harness, args.event])
     if args.command == "create-skill":
         return _run_create_skill(args)
     return 2

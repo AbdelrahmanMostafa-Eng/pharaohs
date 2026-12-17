@@ -91,10 +91,10 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests, all passing | 574 | C-002 |
-| Test coverage of the core; of the CLI | 97%; 91% | C-003, C-004 |
+| Tests, all passing | 764 (1 skipped on a root or Windows user) | C-002 |
+| Test coverage of the core; of the CLI | 96%; 89% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
-| Policy evaluation, dev corpus | 477/477, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
+| Policy evaluation, dev corpus | 486/486, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
 | Policy evaluation, held-out wave 1 (measured once, before later fixes) | **80.6%** exact level agreement, **6** high or critical tasks rated lower. This fails the project's own bar of 90% and 0. | C-012 |
 | Risk engine on the blind weighing test split (190 tasks written by a separate agent, measured once) | **25.5%** of high or critical tasks rated lower (26 of 102); **73.2%** exact level. This fails the bar of 0 and 90%. | C-023 |
 | Skill routing, dev set | 54/57; recall@3 95.6%; no-match precision 91.7% | C-013 |
@@ -137,7 +137,7 @@ docs/            Guides, plans, the claims ledger and the evaluation method
 tests/           The test suite
 tools/           Catalog, re-tiering and release utilities
 templates/       Plans, evidence ledgers, threat models and readiness reports
-adapters/        Notes for individual agents (not yet tested in those agents)
+adapters/        Notes for individual agents; the adapter code is pharaohs/adapters/
 ```
 
 ## Development

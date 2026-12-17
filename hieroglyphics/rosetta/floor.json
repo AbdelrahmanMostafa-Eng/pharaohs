@@ -1,0 +1,159 @@
+{
+ "format": "pharaohs.harness-floor/v1",
+ "source": "docs/plans/pharaohs-v1-research.md section 1: the union of the harnesses superpowers, ECC and gstack list as supported (Codex CLI and Codex App counted separately)",
+ "floor": [
+  {
+   "name": "Claude Code",
+   "harness": "claude-code"
+  },
+  {
+   "name": "Codex CLI",
+   "harness": "codex"
+  },
+  {
+   "name": "Codex App",
+   "harness": null,
+   "reason": "the Codex capability entry describes the CLI; the app's hooks and config are not established"
+  },
+  {
+   "name": "Cursor",
+   "harness": "cursor"
+  },
+  {
+   "name": "OpenCode",
+   "harness": "opencode"
+  },
+  {
+   "name": "Gemini CLI",
+   "harness": "gemini-cli"
+  },
+  {
+   "name": "Copilot CLI",
+   "harness": "copilot"
+  },
+  {
+   "name": "Copilot Chat",
+   "harness": "copilot"
+  },
+  {
+   "name": "Antigravity",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Factory Droid",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Devin CLI",
+   "harness": "windsurf"
+  },
+  {
+   "name": "Grok Build",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Grok Bot",
+   "harness": null,
+   "reason": "a chat tool without file or tool access; rules can only be pasted in"
+  },
+  {
+   "name": "Kimi Code",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Qwen Code",
+   "harness": "qwen-code"
+  },
+  {
+   "name": "Pi",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Hermes",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Muse",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "OpenClaw",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Kiro",
+   "harness": "kiro"
+  },
+  {
+   "name": "Zed",
+   "harness": "zed"
+  },
+  {
+   "name": "Qoder",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Mistral Vibe",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "CodeBuddy",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "JoyCode",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "AdaL CLI",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Trae",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Slate",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "GBrain",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "dots",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "QM",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Amp",
+   "harness": "amp"
+  },
+  {
+   "name": "Jules",
+   "harness": null,
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  }
+ ]
+}

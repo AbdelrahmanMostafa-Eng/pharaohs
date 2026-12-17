@@ -1,0 +1,650 @@
+{
+  "format": "pharaohs.harness-capabilities/v1",
+  "researched": "2026-12-17",
+  "fields": [
+    "skills_dir",
+    "rules_file",
+    "slash_commands",
+    "hook_pre_tool",
+    "hook_post_tool",
+    "hook_stop",
+    "mcp_client",
+    "subagents",
+    "plugin_install",
+    "headless_mode"
+  ],
+  "harnesses": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "tier": "A",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://code.claude.com/docs/en/hooks",
+        "https://code.claude.com/docs/en/plugins-reference",
+        "https://code.claude.com/docs/en/skills",
+        "https://code.claude.com/docs/en/mcp"
+      ],
+      "binary": "claude",
+      "config_env": "CLAUDE_CONFIG_DIR",
+      "markers": [
+        ".claude",
+        "CLAUDE.md"
+      ],
+      "capabilities": {
+        "skills_dir": ".claude/skills",
+        "rules_file": "CLAUDE.md",
+        "slash_commands": true,
+        "hook_pre_tool": true,
+        "hook_post_tool": true,
+        "hook_stop": true,
+        "mcp_client": true,
+        "subagents": true,
+        "plugin_install": true,
+        "headless_mode": "claude -p"
+      },
+      "unverified": [],
+      "notes": "Reads AGENTS.md only when no CLAUDE.md exists. Hooks do not run under --bare."
+    },
+    {
+      "id": "codex",
+      "name": "Codex CLI",
+      "tier": "A",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/openai/codex",
+        "https://developers.openai.com/codex",
+        "https://raw.githubusercontent.com/openai/codex/main/codex-rs/protocol/src/hooks.rs",
+        "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
+      ],
+      "binary": "codex",
+      "config_env": "CODEX_HOME",
+      "markers": [
+        ".codex",
+        "AGENTS.md"
+      ],
+      "capabilities": {
+        "skills_dir": ".agents/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "codex exec"
+      },
+      "unverified": [],
+      "notes": "Read in the source: PreToolUse sees Bash and apply_patch, and Codex's docs say it sees only simple shell calls, so enforcement is partial. An ask answer fails open, so the shim blocks instead. Project hooks run only in a trusted project."
+    },
+    {
+      "id": "gemini-cli",
+      "name": "Gemini CLI",
+      "tier": "A",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/google-gemini/gemini-cli"
+      ],
+      "binary": "gemini",
+      "config_env": "GEMINI_CLI_HOME",
+      "markers": [
+        ".gemini",
+        "GEMINI.md"
+      ],
+      "capabilities": {
+        "skills_dir": ".gemini/skills",
+        "rules_file": "GEMINI.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "gemini -p"
+      },
+      "unverified": [],
+      "notes": "Reads AGENTS.md only when context.fileName names it. The pre-tool event is BeforeTool."
+    },
+    {
+      "id": "qwen-code",
+      "name": "Qwen Code",
+      "tier": "A",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/QwenLM/qwen-code"
+      ],
+      "binary": "qwen",
+      "config_env": "QWEN_HOME",
+      "markers": [
+        ".qwen",
+        "QWEN.md"
+      ],
+      "capabilities": {
+        "skills_dir": ".qwen/skills",
+        "rules_file": "QWEN.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "qwen -p"
+      },
+      "unverified": [],
+      "notes": "Claude-style PreToolUse contract; project hooks need the folder to be trusted."
+    },
+    {
+      "id": "goose",
+      "name": "Goose",
+      "tier": "A",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/aaif-goose/goose"
+      ],
+      "binary": "goose",
+      "config_env": "GOOSE_PATH_ROOT",
+      "markers": [
+        ".goose",
+        ".goosehints"
+      ],
+      "capabilities": {
+        "skills_dir": ".goose/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "goose run -t"
+      },
+      "unverified": [],
+      "notes": "Hooks fail open unless on_failure is block."
+    },
+    {
+      "id": "copilot",
+      "name": "GitHub Copilot (CLI, VS Code agent mode, cloud agent)",
+      "tier": "A",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/github/docs",
+        "https://github.com/microsoft/vscode-docs"
+      ],
+      "binary": "copilot",
+      "config_env": "COPILOT_HOME",
+      "markers": [
+        ".github/copilot-instructions.md",
+        ".github/hooks"
+      ],
+      "capabilities": {
+        "skills_dir": ".github/skills",
+        "rules_file": ".github/copilot-instructions.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "copilot -p"
+      },
+      "unverified": [],
+      "notes": "A hook timeout lets the call through."
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/anomalyco/opencode"
+      ],
+      "binary": "opencode",
+      "config_env": null,
+      "markers": [
+        ".opencode"
+      ],
+      "capabilities": {
+        "skills_dir": ".opencode/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "opencode run"
+      },
+      "unverified": [],
+      "notes": "Pre-tool denial runs through an in-process TypeScript plugin. The V2 docs document no config-directory variable, so none is recorded; MCP servers go under mcp.servers in opencode.json."
+    },
+    {
+      "id": "kilo-code",
+      "name": "Kilo Code",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/Kilo-Org/kilocode"
+      ],
+      "binary": "kilo",
+      "config_env": "KILO_CONFIG",
+      "markers": [
+        ".kilo",
+        "kilo.jsonc"
+      ],
+      "capabilities": {
+        "skills_dir": ".kilo/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "kilo run --auto"
+      },
+      "unverified": [],
+      "notes": "Built on OpenCode; pre-tool denial through a TypeScript plugin."
+    },
+    {
+      "id": "cline",
+      "name": "Cline",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/cline/cline"
+      ],
+      "binary": "cline",
+      "config_env": null,
+      "markers": [
+        ".clinerules",
+        ".cline"
+      ],
+      "capabilities": {
+        "skills_dir": ".cline/skills",
+        "rules_file": ".clinerules/pharaohs.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "cline"
+      },
+      "unverified": [],
+      "notes": "The CLI runs in yolo mode by default. Isolated config through --config and --data-dir."
+    },
+    {
+      "id": "cursor",
+      "name": "Cursor",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "snippet",
+      "sources": [
+        "https://cursor.com/docs"
+      ],
+      "binary": "cursor-agent",
+      "config_env": null,
+      "markers": [
+        ".cursor"
+      ],
+      "capabilities": {
+        "skills_dir": ".cursor/skills",
+        "rules_file": ".cursor/rules/pharaohs.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "cursor-agent -p"
+      },
+      "unverified": [
+        "skills_dir",
+        "rules_file",
+        "hook_pre_tool",
+        "mcp_client",
+        "headless_mode"
+      ],
+      "notes": "A forum report says hooks did not run in the Linux CLI."
+    },
+    {
+      "id": "windsurf",
+      "name": "Windsurf / Devin",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://docs.windsurf.com",
+        "https://docs.devin.ai/desktop/devin-local/customizations.md",
+        "https://docs.devin.ai/cli/extensibility/mcp/configuration.md"
+      ],
+      "binary": "devin",
+      "config_env": null,
+      "markers": [
+        ".devin",
+        ".windsurf"
+      ],
+      "capabilities": {
+        "skills_dir": ".devin/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "devin -p"
+      },
+      "unverified": [],
+      "notes": "Windsurf's docs now redirect to Devin Desktop, which uses the Devin CLI format: hooks in .devin/hooks.v1.json, MCP in .devin/mcp_config.json. Hooks fail open and cannot ask, and do not run in Restricted Mode."
+    },
+    {
+      "id": "kiro",
+      "name": "Kiro",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://kiro.dev/docs/hooks.md",
+        "https://kiro.dev/docs/hooks/types.md",
+        "https://kiro.dev/docs/mcp/configuration.md"
+      ],
+      "binary": "kiro-cli",
+      "config_env": null,
+      "markers": [
+        ".kiro"
+      ],
+      "capabilities": {
+        "skills_dir": ".kiro/skills",
+        "rules_file": ".kiro/steering/pharaohs.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "kiro-cli chat --no-interactive"
+      },
+      "unverified": [],
+      "notes": "Hooks are JSON files in .kiro/hooks/. The CLI blocks a PreToolUse call on exit 2 and allows on any other failure; JSON answers need CLI 3.4 or later, so the shim uses the exit status. The shell tool's argument name is not documented."
+    },
+    {
+      "id": "junie",
+      "name": "JetBrains Junie",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
+        "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
+      ],
+      "binary": null,
+      "config_env": "JUNIE_HOME",
+      "markers": [
+        ".junie"
+      ],
+      "capabilities": {
+        "skills_dir": ".junie/skills",
+        "rules_file": ".junie/AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "junie <prompt>"
+      },
+      "unverified": [],
+      "notes": "Junie ignores project hooks: the hook block goes in ~/.junie/config.json by hand (hook-config prints it). MCP is read from .junie/mcp/mcp.json."
+    },
+    {
+      "id": "amp",
+      "name": "Amp",
+      "tier": "B",
+      "target_level": 3,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://ampcode.com/docs/markdown/customize/plugins",
+        "https://ampcode.com/docs/markdown/customize/mcp"
+      ],
+      "binary": "amp",
+      "config_env": null,
+      "markers": [
+        ".amp"
+      ],
+      "capabilities": {
+        "skills_dir": ".agents/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": true,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "amp -x"
+      },
+      "unverified": [],
+      "notes": "Pre-tool control is a TypeScript plugin event (tool.call) in .amp/plugins/, not a command hook, so Pharaohs ships no shim for it. Tools that run on Amp's servers are not hooked."
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "tier": "C",
+      "target_level": 2,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/zed-industries/zed"
+      ],
+      "binary": null,
+      "config_env": null,
+      "markers": [
+        ".zed",
+        ".rules"
+      ],
+      "capabilities": {
+        "skills_dir": ".agents/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": false,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": null
+      },
+      "unverified": [],
+      "notes": "Reads the first of .rules, AGENTS.md, CLAUDE.md. No hook system; agent.tool_permissions.always_deny takes regexes."
+    },
+    {
+      "id": "warp",
+      "name": "Warp",
+      "tier": "C",
+      "target_level": 2,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://docs.warp.dev/_llms-txt/agents.txt",
+        "https://docs.warp.dev/_llms-txt/warp-agent-cli.txt"
+      ],
+      "binary": null,
+      "config_env": null,
+      "markers": [
+        "WARP.md"
+      ],
+      "capabilities": {
+        "skills_dir": ".agents/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": null,
+        "hook_pre_tool": null,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": null
+      },
+      "unverified": [],
+      "notes": "Reads .agents/skills and AGENTS.md (WARP.md for backwards compatibility); project MCP servers in .warp/.mcp.json need approval. The fetched docs describe no hooks."
+    },
+    {
+      "id": "continue",
+      "name": "Continue",
+      "tier": "C",
+      "target_level": 2,
+      "status": "unmaintained",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/continuedev/continue"
+      ],
+      "binary": "cn",
+      "config_env": null,
+      "markers": [
+        ".continue"
+      ],
+      "capabilities": {
+        "skills_dir": null,
+        "rules_file": ".continue/rules/pharaohs.md",
+        "slash_commands": null,
+        "hook_pre_tool": false,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "cn -p"
+      },
+      "unverified": [],
+      "notes": "The repository is read-only. Permissions through cn --exclude."
+    },
+    {
+      "id": "aider",
+      "name": "Aider",
+      "tier": "D",
+      "target_level": 1,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/Aider-AI/aider"
+      ],
+      "binary": "aider",
+      "config_env": null,
+      "markers": [
+        ".aider.conf.yml",
+        "CONVENTIONS.md"
+      ],
+      "capabilities": {
+        "skills_dir": null,
+        "rules_file": "CONVENTIONS.md",
+        "slash_commands": null,
+        "hook_pre_tool": false,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": false,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": "aider -m"
+      },
+      "unverified": [],
+      "notes": "CONVENTIONS.md is loaded with --read."
+    },
+    {
+      "id": "roo-code",
+      "name": "Roo Code",
+      "tier": "D",
+      "target_level": 1,
+      "status": "discontinued",
+      "evidence": "read",
+      "sources": [
+        "https://github.com/RooCodeInc/Roo-Code-Docs"
+      ],
+      "binary": null,
+      "config_env": null,
+      "markers": [
+        ".roo"
+      ],
+      "capabilities": {
+        "skills_dir": ".roo/skills",
+        "rules_file": ".roo/rules/pharaohs.md",
+        "slash_commands": null,
+        "hook_pre_tool": false,
+        "hook_post_tool": null,
+        "hook_stop": null,
+        "mcp_client": true,
+        "subagents": null,
+        "plugin_install": null,
+        "headless_mode": null
+      },
+      "unverified": [],
+      "notes": "Shut down on 2026-05-15."
+    },
+    {
+      "id": "generic",
+      "name": "Any agent that reads AGENTS.md",
+      "tier": "generic",
+      "target_level": 1,
+      "status": "active",
+      "evidence": "read",
+      "sources": [
+        "https://agentskills.io/specification"
+      ],
+      "binary": null,
+      "config_env": null,
+      "markers": [
+        "AGENTS.md",
+        ".agents"
+      ],
+      "capabilities": {
+        "skills_dir": ".agents/skills",
+        "rules_file": "AGENTS.md",
+        "slash_commands": false,
+        "hook_pre_tool": false,
+        "hook_post_tool": false,
+        "hook_stop": false,
+        "mcp_client": false,
+        "subagents": false,
+        "plugin_install": false,
+        "headless_mode": null
+      },
+      "unverified": [],
+      "notes": "The cross-tool path: AGENTS.md and .agents/skills."
+    }
+  ]
+}

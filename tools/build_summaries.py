@@ -4,6 +4,8 @@ Writes:
   hieroglyphics/chambers.json   numbers and canon entries for the README and the website
   hieroglyphics/canon/CANON.md  the canon, grouped by sprint stage
   hieroglyphics/README.md       only the block between the `chambers:numbers` markers
+  AGENTS.md                     the universal rules file, plus this repository's own section
+  CLAUDE.md                     one line that imports AGENTS.md
 
 Usage: python tools/build_summaries.py [--root .] [--check]
 Every number comes from a source file or a check run here; nothing is typed by hand.
@@ -22,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from pharaohs import canon, declarations  # noqa: E402
+from pharaohs import canon, declarations, rules  # noqa: E402
 from pharaohs.quality import audit  # noqa: E402
 from pharaohs.skilllib.registry import discover, record_tier  # noqa: E402
 
@@ -175,6 +177,8 @@ def outputs(root: Path) -> dict[Path, str]:
         JSON_OUT: json.dumps(data, indent=2, ensure_ascii=False) + "\n",
         CANON_MD: render_canon(data),
         README: head + render_numbers(data) + tail,
+        Path("AGENTS.md"): rules.render(root, repository=True),
+        Path("CLAUDE.md"): rules.CLAUDE_MD,
     }
 
 

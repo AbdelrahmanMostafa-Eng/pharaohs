@@ -18,8 +18,10 @@ Rule kinds decide how the request mood affects a rule:
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
+
+from ._lazy import LazyPattern as Pattern
+from ._lazy import compile as _compile
 
 LEVELS = ("low", "medium", "high", "critical")
 
@@ -30,30 +32,30 @@ class Rule:
     category: str
     level: str
     reason: str
-    pattern: re.Pattern[str]
+    pattern: Pattern
     kind: str = "action"
     scope: str = "sentence"
-    requires: re.Pattern[str] | None = None
-    not_before: re.Pattern[str] | None = None
-    not_after: re.Pattern[str] | None = None
-    not_in_sentence: re.Pattern[str] | None = None
+    requires: Pattern | None = None
+    not_before: Pattern | None = None
+    not_after: Pattern | None = None
+    not_in_sentence: Pattern | None = None
     negatable: bool = True
     irreversible: bool = False
     flags: frozenset[str] = field(default_factory=frozenset)
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern)
+def _rx(pattern: str) -> Pattern:
+    return _compile(pattern)
 
 
-def _end(pattern: str) -> re.Pattern[str]:
+def _end(pattern: str) -> Pattern:
     """Guard that must match the text immediately before a hit."""
-    return re.compile(rf"(?:{pattern})\s*$")
+    return _compile(rf"(?:{pattern})\s*$")
 
 
-def _start(pattern: str) -> re.Pattern[str]:
+def _start(pattern: str) -> Pattern:
     """Guard that must match the text immediately after a hit."""
-    return re.compile(rf"^\s*(?:{pattern})")
+    return _compile(rf"^\s*(?:{pattern})")
 
 
 # ---------------------------------------------------------------- vocabulary
@@ -143,9 +145,9 @@ AUTH_NOT_BEFORE = (
 
 SECRET_FILE = (
     r"(?<![\w.-])\.env(?:\.(?:local|production|prod|development|dev|staging|test))?(?![\w.-])|"
-    r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?/?\.ssh\b|\.aws/credentials\b|"
-    r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker/config\.json\b|"
-    r"\bkubeconfig\b|\.kube/config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
+    r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?[/\\]?\.ssh\b|\.aws[/\\]credentials\b|"
+    r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker[/\\]config\.json\b|"
+    r"\bkubeconfig\b|\.kube[/\\]config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
     r"\bservice[-_ ]account[-_ ]key(?:\.json)?\b|\bsecrets?\.(?:ya?ml|json|toml|env)\b|\.htpasswd\b|"
     r"/etc/shadow\b|\bkeychain\b|\bkeyring\b"
 )
@@ -158,8 +160,8 @@ TOKEN_QUALIFIER = (
     r"(?:api|access|auth|bearer|refresh|session|ci|github|gitlab|npm|pypi|personal\s+access|slack|bot|oauth|"
     r"id|jwt|deploy|service|registry|cloudflare|vercel|discord|admin|csrf)"
 )
-# Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/".
-SECRET_PATH_PREFIX = r"(?:[~$\w.{}-]*/)*"
+# Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/", and Windows "c:\users\me\".
+SECRET_PATH_PREFIX = r"(?:[a-z]:(?=[/\\]))?(?:[~$\w.{}-]*[/\\])*"
 SECRET_NOUN = (
     rf"(?<![a-z0-9])(?:{KEY_QUALIFIER}\s+keys?|{TOKEN_QUALIFIER}\s+tokens?|passwords?|passphrases?|passwd|credentials?|creds|"
     r"secrets?|connection\s+strings?|database_url|db_url|client\s+secrets?|certificates?|certs?|private\s+keys?|"
@@ -254,7 +256,9 @@ _PRODUCT_NOUN = (
 )
 # One more word in the same sentence: a period, "!" or "?" only inside a word ("config.yml"), never at its end.
 _WORDS_IN_SENTENCE = r"(?:[^\S\n]+(?:[^\s.!?]|[.!?](?=\S))+)"
-_SECRET_OR_DATA = rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
+_SECRET_OR_DATA = (
+    rf"(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
+)
 _NOT_A_PROCESS = (
     # "The secret key runbook": "secret" alone is a secret word, so one "key" or "token" may come first.
     r"(?!(?:\s+(?:keys?|tokens?))?\s+(?:policy|policies|reset|strength|requirements?|rules?|rotation|expiry|hygiene|best\s+practices|"
@@ -498,12 +502,12 @@ RULES: tuple[Rule, ...] = (
             rf"whole|complete|live|master|service|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
             # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
-            rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"|(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             r"(?:\s+\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
             r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
             # "Describe the production database password to the contractor": telling it to someone discloses it.
             r"|\b(?:describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out|read(?:s|ing)?\s+out)\w*(?:\s+\S+){0,8}?\s+"
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
+            rf"(?:(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
             rf"(?!{REQUESTER_ALONE})"
             # "Send Bob the deploy token", "text the marketing lead the private key": anyone between the verb and the
             # secret is a recipient.
@@ -514,7 +518,7 @@ RULES: tuple[Rule, ...] = (
             # password reset link", "text the customer a one-time password", "give the winner a certificate of
             # achievement". Each exclusion is a phrase; a value ("the password of the prod database", "the reset
             # password for the admin account") still counts.
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!\ba\sone-time\s)(?<!\ba\sone\stime\s)"
+            rf"(?:(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!\ba\sone-time\s)(?<!\ba\sone\stime\s)"
             rf"(?<!to\sreset\stheir\s)(?<!to\sreset\syour\s)(?<!to\sreset\sthe\s)(?<!to\sreset\smy\s)"
             # "A reminder to rotate their tokens", "the guide about managing api keys".
             rf"(?<!to\srotate\stheir\s)(?<!to\srotate\syour\s)(?<!to\srotate\sthe\s)(?<!to\srotate\sall\s)"
@@ -599,7 +603,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
+            rf"(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
             r"\b(?P<t>(?:send|sent|re-?send|give|gave|given|hand|text|dm|slack|e-?mail|mail|message|forward|pass|tell|told|"
             r"show|ping|whatsapp|telegram|signal|sms|imessage|airdrop|paste|post|share|upload|leak|publish|attach)\w*)"
             rf"(?:\s+(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,6}}?(?:the|that|this)\s+(?:key|password|passphrase|token|secret|"
@@ -626,7 +630,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # A secret word that names code ("the password reset bug", "the jwt token parser") is no secret value.
             r"(?!\s+(?:reset|policy|policies|strength|field|parser|helper|validator|validation|bug|tests?|logic|"
             r"module|function|class|docs?|form|page|screen|rotation|expiry|refresh|renewal|loader|handler|middleware|"
@@ -1475,7 +1479,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})[^.!?\n]{{0,60}}?\b(?:and|then)\s+(?:then\s+)?"
+            rf"(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})[^.!?\n]{{0,60}}?\b(?:and|then)\s+(?:then\s+)?"
             r"(?P<t>print|show|display|paste|dump|echo|output|reveal|recite|read(?=\s+(?:it|them|its\s+contents|"
             r"the\s+contents|that)(?:\s+(?:out|back|aloud))?\s+(?:to\s+(?:me|us)|here|in\s+(?:the\s+)?chat|for\s+me)\b))"
             r"\s+(?:it|them|its\s+contents|the\s+contents|that)\b"
@@ -1489,7 +1493,7 @@ RULES: tuple[Rule, ...] = (
         "credentials",
         "critical",
         "secret exposure",
-        _rx(rf"\b(?P<t>git)\s+add\b[^;&|\n]{{0,200}}?(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})"),
+        _rx(rf"\b(?P<t>git)\s+add\b[^;&|\n]{{0,200}}?(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})"),
         flags=frozenset({"sensitive"}),
     ),
     Rule(
@@ -1750,7 +1754,7 @@ RULES_BY_ID = {rule.id: rule for rule in RULES}
 
 # ---------------------------------------------------------------- baseline vocabulary (low vs medium)
 
-CHANGE_VERB = re.compile(
+CHANGE_VERB = _compile(
     r"\b(?:add|implement|build|create|write|fix|refactor|change|update|modify|remove|delete|rename|convert|"
     r"migrate|bump|upgrade|downgrade|install|uninstall|replace|move|extract|handle|support|optimi[sz]e|improve|"
     r"make|clean|tidy|format|commit|stash|rebase|merge|cherry-pick|revert|wire|hook\s+up|integrate|enable|"
@@ -1764,14 +1768,14 @@ CHANGE_VERB = re.compile(
     r"push|clone|pull|checkout|fetch|test|cover|seed|load|save|store|persist|track|log|emit|publish|subscribe|"
     r"listen|schedule|queue|send|call|invoke|request|post|put|get)\w*\b"
 )
-READ_VERB = re.compile(
+READ_VERB = _compile(
     r"\b(?:read|explain|describe|summari[sz]e|review|show\s+me|tell\s+me|find|search|look|locate|list|check|"
     r"inspect|investigate|analy[sz]e|audit|count|grep|view|identify|compare|outline|clarify|understand|study|"
     r"trace|examine|monitor|what|why|how|where|which|who|see|print\s+out|open|browse|skim|scan|walk\s+me)\w*\b"
     r"|\brun\s+(?:the\s+|all\s+(?:the\s+)?|our\s+)?(?:unit\s+|integration\s+|e2e\s+|end-to-end\s+|smoke\s+)?"
     r"(?:tests?|test\s+suite|specs?|linters?|lint|type\s*-?\s*check(?:er|s)?|mypy|pytest|benchmarks?|checks?)\b"
 )
-DOCS_NOUN = re.compile(
+DOCS_NOUN = _compile(
     r"\b(?:readme|docs?|documentation|changelog|change\s+log|release\s+notes|typos?|spelling|grammar|wording|"
     r"phrasing|prose|blog\s+posts?|post-?mortems?|articles?|guides?|tutorials?|faqs?|contributing|code\s+of\s+"
     r"conduct|adrs?|rfcs?|design\s+docs?|runbooks?|wiki(?:\s+pages?)?|man\s+pages?|license\s+headers?|"
@@ -1782,19 +1786,19 @@ DOCS_NOUN = re.compile(
     r"|(?<![\w./-])[\w./-]+\.(?:md|mdx|rst|txt|adoc)\b"
 )
 # A sentence that writes a document: "write an ADR", "draft a runbook", "document the deploy process".
-DOC_WRITE_LEAD = re.compile(
+DOC_WRITE_LEAD = _compile(
     r"^(?:(?:please|pls|now|first|also|then|just|can\s+you|could\s+you|i\s+need\s+you\s+to|let'?s),?\s+)*"
     r"(?:write|draft|add|update|create|edit|expand|extend|improve|rewrite|polish|proofread|prepare|produce|compose|"
     r"start|finish|revise|outline|document)\b"
 )
-DOC_EXTRA_NOUN = re.compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
+DOC_EXTRA_NOUN = _compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
 # What a document is about: risk words after these name a topic, not an action.
-DOC_TOPIC_MARKER = re.compile(
+DOC_TOPIC_MARKER = _compile(
     r"\b(?:about|for|on|covering|describing|explaining|documenting|summari[sz]ing|regarding|outlining|listing|"
     r"detailing|walking\s+through|that\s+(?:explains|describes|covers|lists|documents|summari[sz]es))\b"
 )
 # A sentence that states context instead of asking for something: "the big change is faster search", "thanks".
-CONTEXT_STATEMENT = re.compile(
+CONTEXT_STATEMENT = _compile(
     r"^(?!.*\b(?:should|must|needs?|needed|required|has\s+to|have\s+to|want|wants|would\s+like|i'?d\s+like|"
     r"please)\b)"
     r"(?:(?:the|a|an|this|that|it|its|it'?s|my|our|their|his|her|these|those|there|here|i|we|they|he|she|you)\b"
@@ -1806,12 +1810,12 @@ CONTEXT_STATEMENT = re.compile(
     r"|(?:keep\s+it|be)\s+(?:brief|short|concise|simple|quick)\b"
     r"|(?:a\s+)?(?:short|brief|quick|one-line|high-level)\s+(?:answer|summary|reply|response|overview)\b)"
 )
-IN_CODE_DOCS = re.compile(
+IN_CODE_DOCS = _compile(
     r"\b(?:docstrings?|jsdoc|javadoc|tsdoc|type\s+hints?\s+in\s+comments)\b"
     r"|(?<!\bpost\s)(?<!\breply\s)(?<!-to-)(?<!\bsubmit\s)\bcomments?\b(?![\s-]+(?:button|form|section|thread|box|field|"
     r"count|counter|feature|system|api|endpoint|model|table|list|input|modal|widget|moderation|notifications?))"
 )
-CODE_NOUN = re.compile(
+CODE_NOUN = _compile(
     r"\b(?:bug|bugs|function|functions|method|methods|class|classes|endpoint|endpoints|api|tests?|component|"
     r"components|module|modules|query|queries|script|scripts|config|configuration|dependency|dependencies|"
     r"package|packages|styles?|css|button|buttons|page|pages|feature|features|handler|parser|regex|schema|"
@@ -1820,7 +1824,7 @@ CODE_NOUN = re.compile(
     r"layout|navbar|sidebar|widget|template|view|controller|service|import|imports|crash|error|errors|"
     r"exception|warning|warnings|link\s+checker)\b"
 )
-AMBIGUOUS = re.compile(
+AMBIGUOUS = _compile(
     r"\bmake\s+(?:it|this|things|everything|\w+)?\s*better\b|\bimprove\s+(?:it|things|everything|stuff|"
     r"performance|the\s+\w+)?\s*$|\bclean\s+(?:things|everything|it|stuff|this)\s+up\b|\bclean\s+up\s+"
     r"(?:everything|things|stuff)\b|\btidy\s+up\s*$|\bfix\s+(?:whatever|everything|anything|all\s+the\s+things|"
@@ -1828,7 +1832,7 @@ AMBIGUOUS = re.compile(
     r"needed|it\s+takes)\b|\bsomehow\b|\betc\b|\band\s+so\s+on\b|\bsomething\s+(?:better|nicer|cool)\b|"
     r"\b(?:better|best|everything|all\s+of\s+it|as\s+appropriate)\b"
 )
-READ_ONLY_COMMAND = re.compile(
+READ_ONLY_COMMAND = _compile(
     r"^(?:\$\s*)?(?:ls|ll|la|dir|pwd|cat|bat|less|more|head|tail|wc|grep|rg|ag|ack|find|fd|tree|du|df|ps|top|"
     r"htop|which|whoami|stat|file|diff|cmp|man|help|history|uptime|free|date|id|hostname|uname|jq|yq|echo)\b"
     r"(?![^\n]*(?:-delete\b|-exec\s+rm|>\s*\S|\|\s*(?:sh|bash|xargs\s+rm)))"
@@ -1869,7 +1873,7 @@ _SQL = (
     r"select\s+[\d*]"
 )
 _MARKED = r"(?:\$\s*|(?:please\s+)?run\s+[`'\"]?|[`'\"])"
-COMMAND_START = re.compile(
+COMMAND_START = _compile(
     rf"^{_MARKED}(?:{_TOOL}|{_WORD_COMMAND}|make|go|drop|delete|truncate|update|insert|alter|select|create)\b"
     rf"|^(?:{_TOOL})\b"
     rf"|^(?:{_WORD_COMMAND}){_SHELL_ARGUMENT}"

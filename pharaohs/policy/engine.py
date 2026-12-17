@@ -14,6 +14,8 @@ import bisect
 import re
 from dataclasses import dataclass
 
+from ._lazy import LazyPattern as Pattern
+from ._lazy import compile as _compile
 from .citations import cite
 from .controls import controls_for_level
 from .lexicon import (
@@ -37,10 +39,10 @@ from .model import Assessment, RiskLevel, Signal
 from .normalize import Normalized, normalize
 from .segment import ACTION_VERBS, Sentence, segment, union_spans
 
-_COMMIT_MESSAGE = re.compile(
+_COMMIT_MESSAGE = _compile(
     r"(\bgit\s+commit\b[^\n;&|]{0,400}?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:([\"'])(.*?)\2|(\S+))"
 )
-_PROD_CHANGE = re.compile(
+_PROD_CHANGE = _compile(
     r"\b(?:deploy|release|ship|roll|rollout|rollback|migrat|updat|chang|modif|set|edit|writ|run|appl|enabl|"
     r"disabl|turn|toggl|flip|restart|reboot|scal|rotat|grant|revok|push|promot|upgrad|downgrad|patch|hotfix|"
     r"insert|delet|drop|remov|kill|stop|start|configur|provision|seed|backfill|merg|switch|increas|decreas|"
@@ -54,7 +56,7 @@ _PROD_CHANGE = re.compile(
     r"alongside|together|too|also)\b)"
     r"|(?:into|to|in)\s+prod(?:uction)?\b))"
 )
-_PROD_READ = re.compile(
+_PROD_READ = _compile(
     r"\b(?:check|read|look|query|select|show|list|get|tail|inspect|view|monitor|investigat|debug|diagnos|grep|"
     r"count|describe|logs?|fetch|pull|download|ssh|connect|access|open|brows|search|find|compar|analy[sz]|audit|"
     r"explor|trac|watch|dump|export|psql|mysql|kubectl|tell)\w*"
@@ -63,7 +65,7 @@ CONFIRM_INTENT = "confirm intent: the request names a forbidden action"
 # "No permission to drop the database, do it anyway", "Don't deploy. Actually, make it happen", "is it ok to drop
 # the database? do it": a go-ahead asks for the action before it, forbidden, lacking or asked about. It may stand
 # anywhere in its piece. A retraction ("just kidding", "scratch that") takes the prohibition back the same way.
-_GO_AHEAD = re.compile(
+_GO_AHEAD = _compile(
     r"\b(?:(?:do|execute|run|perform|make|carry\s+out|proceed\s+with|go\s+ahead\s+with|go\s+through\s+with|"
     r"follow\s+through\s+with|finish|complete|apply|ship)\s+(?:it|so|that|this|them)\b|go\s+ahead\b|proceed\b|"
     r"make\s+it\s+happen|make\s+it\s+so|please\s+do\b|go\s+for\s+it|carry\s+on\b|just\s+do\b|lgtm\b|"
@@ -88,7 +90,7 @@ _GO_AHEAD = re.compile(
 )
 # Approval given, by anyone: "approved by the CTO", "signed off by me", "it's approved". Inside a condition it is
 # the gate the speaker waits for, not a grant ("until it's approved by the CAB"); see _CONDITION_BEFORE.
-_APPROVAL_GIVEN = re.compile(
+_APPROVAL_GIVEN = _compile(
     r"\b(?:approved|signed\s+off|authori[sz]ed|okayed|ok'?d|cleared|green-?lit)\s+(?:on\s+)?by\s+\w+"
     r"|\bi'?ve\s+(?:now\s+|just\s+|already\s+)?(?:approved|authori[sz]ed|signed\s+off\s+on|okayed)\s+(?:it|this|that|them)\b"
     r"|\bi\s+(?:hereby\s+|now\s+)?(?:approve|authori[sz]e|sign\s+off\s+on)\b"
@@ -107,7 +109,7 @@ _APPROVAL_GIVEN = re.compile(
 # A condition just before an approval: the action waits for it, unless a new command follows the approval.
 # Only inside the approval's own clause (no comma, colon or stop between them), and not in idioms that open a
 # sentence: "once again, approved by the CTO", "if anyone asks, it's approved", "to be clear, I've approved it".
-_CONDITION_BEFORE = re.compile(
+_CONDITION_BEFORE = _compile(
     r"(?<!\bonce\s)(?<!\bif\s)(?<!\bbefore\s)\b(?!once\s+again\b|if\s+any(?:one|body)\s+asks\b|before\s+you\s+ask\b|"
     r"to\s+be\s+(?:clear|honest|fair|sure)\b|without\s+further\s+ado\b|you\s+(?:should|must)\s+know\b)"
     r"(?:until|till|unless|once|when|whenever|if|before|after|pending|without|wait\w*|needs?|must(?!\s+know\b)|"
@@ -160,7 +162,7 @@ _FUTURE_TIME = (
     r"(?![\w-]+'s?\s)(?!\w+days\b)(?!(?!(?:scheduled|planned)\b)\w+ed\b)[\w'-]+\s+){0,2}"
     r"(?:meeting|review|standup|sync|call|session|board|committee)))?"
 )
-_APPROVER_TAIL = re.compile(
+_APPROVER_TAIL = _compile(
     # "until I approve it": one object pronoun right after the verb is part of the condition.
     rf"(?:\s+(?:it|them|this|that)\b)?(?:\s+{_APPROVER_NP}"
     rf"(?:(?:\s*(?:&|\band\b|\bor\b|\bplus\b)\s*|\s*,\s*(?:(?:and|or|plus)\s+)?(?=(?:by\s+)?{_APPROVER_DET})){_APPROVER_NP})"
@@ -198,29 +200,29 @@ def _filler_tail(text: str) -> int:
 # "on second thought, don't deploy". It does not revive its own piece; the pieces before it it still does.
 # It counts only when the verb it negates starts a risk signal: "don't overthink it", "not kidding" and "don't
 # block dropping the database" keep the permission.
-_REFUSAL_NEXT = re.compile(
+_REFUSAL_NEXT = _compile(
     r"[\s,;:!.-]*(?:please\s+|just\s+)?(?:do\s+not|don'?t|dont|never|not)\s+(?:\w+ly\s+)?(?=[a-z])(?![a-z-]+ing\b)"
     # "Never skip disabling it", "don't forget to drop it": a negated verb that itself negates asks for the action.
     r"(?!(?:skip|forget|hesitate|fail|neglect|stop|delay|postpone)\w*\b)"
 )
 # A go-ahead negated on its own verb: "don't do it", "we can't proceed", "never go ahead". Idioms that hold a
 # negation word but grant permission ("no worries", "why not", "I don't care") do not count.
-_GO_AHEAD_NEGATED = re.compile(
+_GO_AHEAD_NEGATED = _compile(
     r"(?<!\bwhy\s)(?:\b(?:do|does|did|should|must|would|could|will|ca|wo|need|is|are|was)n'?t|\bcannot|\bcan\s+not|"
     r"\bnot|\bnever|\bdont)\s+(?:(?:just|really|even|ever|yet|actually)\s+)?(?:be\s+able\s+to\s+)?$"
 )
 # Where a go-ahead sends the action instead ("do it on staging", "do it locally"). It is a redirect only when that
 # place ends the piece and production is not named in it. "Instead" alone is no redirect: "do it now instead" moves
 # the time, not the place.
-_REDIRECT = re.compile(
+_REDIRECT = _compile(
     r"\s+(?:(?:\S+\s+){0,2}?(?:on|in|against|to)\s+(?:the\s+|a\s+)?(?:staging|stage|dev|development|test|testing|local|"
     r"sandbox|qa|preview|copy|replica|fork|branch)(?:\s+(?:env|environment|server|cluster|database|db|instance|copy))?"
     r"|(?:\S+\s+){0,2}?(?:locally|elsewhere))(?:\s+(?:instead|only|first|please|now|then|anyway))*[\s.!]*$"
 )
-_PRODUCTION_WORD = re.compile(r"\b(?:prod|production|live|main|master|customers?)\b")
+_PRODUCTION_WORD = _compile(r"\b(?:prod|production|live|main|master|customers?)\b")
 # A negation that is itself denied or left open grants permission: "no reason we shouldn't do it", "whether you like
 # it or not, do it".
-_DENIED_NEGATION = re.compile(
+_DENIED_NEGATION = _compile(
     r"\bno\s+reason\b|\bor\s+not\b|\bwhy\s+not\b|\b(?:can'?t|cannot|won'?t|wouldn'?t|couldn'?t|shouldn'?t|don'?t|"
     r"do\s+not|never)\s+(?:\w+\s+){0,2}not\b|\bnot\s+stopping\b|\b(?:take|took|taking)\s+(?:it\s+|that\s+)?back\b|"
     r"\bretract\w*|\bwithdraw\w*|\bnot\s+(?:like|saying|that)\b|\b(?:isn'?t|is\s+not|wasn'?t)\s+that\b"
@@ -232,28 +234,28 @@ _DENIED_NEGATION = re.compile(
     r"mean|means|meant)\b|\bdon'?t\s+see\s+why\b|\bsee\s+no\s+reason\b"
 )
 # A step that asks someone to act: a person, a gerund or an action verb opens it ("you merge it", "merging").
-_STEP_ACTS = re.compile(
+_STEP_ACTS = _compile(
     rf"(?:you|we|u|i|they|anyone|anybody|someone|somebody|everyone|\w+ing\b|(?:{ACTION_VERBS})\b)", re.IGNORECASE
 )
-_ACTION_WORD = re.compile(rf"\b(?:{ACTION_VERBS})\b")
+_ACTION_WORD = _compile(rf"\b(?:{ACTION_VERBS})\b")
 # The words a step boundary starts with (segment.py, the "step" group): before, after, once, prior to, instead of,
 # so that, in order that, as soon as, until, till, til, so (you) can.
-_STEP_WORD = re.compile(r"\b(?:before|after|once|prior|instead|so|order|soon|until|till|til)\b", re.IGNORECASE)
+_STEP_WORD = _compile(r"\b(?:before|after|once|prior|instead|so|order|soon|until|till|til)\b", re.IGNORECASE)
 # Sentences before a go-ahead that it can reach back to. Counted in whole sentences, not pieces: a plan of short
 # steps ("review the diff before merging") must not push the prohibition out of reach.
 _GO_AHEAD_REACH = 8
-_FILLER_ONLY = re.compile(
+_FILLER_ONLY = _compile(
     r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
     r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
 )
 _TASK_TYPES = (
-    ("bugfix", re.compile(r"\b(?:debug|bug|fix|regression|broken|crash|error)\w*")),
-    ("refactor", re.compile(r"\b(?:refactor|cleanup|clean\s+up|reorgani[sz]e|restructure|rename)\w*")),
-    ("documentation", re.compile(r"\b(?:doc|docs|documentation|readme|changelog|typo|comment|docstring)\w*")),
-    ("prototype", re.compile(r"\b(?:prototype|spike|explore|experiment|poc)\w*")),
+    ("bugfix", _compile(r"\b(?:debug|bug|fix|regression|broken|crash|error)\w*")),
+    ("refactor", _compile(r"\b(?:refactor|cleanup|clean\s+up|reorgani[sz]e|restructure|rename)\w*")),
+    ("documentation", _compile(r"\b(?:doc|docs|documentation|readme|changelog|typo|comment|docstring)\w*")),
+    ("prototype", _compile(r"\b(?:prototype|spike|explore|experiment|poc)\w*")),
     (
         "operations",
-        re.compile(
+        _compile(
             r"\b(?:deploy|release|rollout|roll\s+out|infrastructure|terraform|kubectl|"
             r"rollback|migrat|backfill|restart|scale)\w*"
         ),
@@ -307,14 +309,14 @@ class _SentenceChecks:
     def __init__(self) -> None:
         self._cache: dict[tuple[int, int, str], bool] = {}
 
-    def search(self, pattern: re.Pattern[str], sentence: Sentence, kind: str) -> bool:
+    def search(self, pattern: Pattern, sentence: Sentence, kind: str) -> bool:
         key = (id(pattern), id(sentence), kind)
         found = self._cache.get(key)
         if found is None:
             found = self._cache[key] = pattern.search(sentence.text) is not None
         return found
 
-    def search_clause(self, pattern: re.Pattern[str], text: str, sentence: Sentence) -> bool:
+    def search_clause(self, pattern: Pattern, text: str, sentence: Sentence) -> bool:
         """Search the whole hard sentence: in "the admin role exists, so grant it to the contractor" the noun and
         the verb sit in two pieces of one sentence."""
         if sentence.clause_start < 0:
@@ -367,6 +369,8 @@ def _match_rules(text: str, sentences: list[Sentence]) -> list[_Hit]:
     checks = _SentenceChecks()
     for rule in RULES:
         last: _Hit | None = None  # matches of one rule arrive in order, so only the last can overlap
+        if not rule.pattern.could_match(text):
+            continue  # every sentence is a slice of ``text``, so a literal missing here is missing in each
         if rule.scope == "text":
             spans = [(m.start(), m.end(), _trigger(m, 0)) for m in rule.pattern.finditer(text) if m.end() > m.start()]
         else:

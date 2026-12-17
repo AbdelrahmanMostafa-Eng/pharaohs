@@ -19,6 +19,8 @@ from pharaohs.policy.lexicon import (
     REQUESTER_ALONE,
 )
 
+from ._lazy import compile as _compile
+
 # Verbs that start a new instruction when they follow "and" or a comma.
 ACTION_VERBS = (
     "add|apply|archive|announce|assign|backfill|bump|cat|change|charge|chmod|chown|clean|clear|close|commit|copy|"
@@ -29,8 +31,8 @@ ACTION_VERBS = (
     "start|stop|sudo|tag|terminate|terraform|tidy|transfer|truncate|turn|tweet|update|upgrade|upload|wget|wipe|write"
 )
 
-_HARD_BOUNDARY = re.compile(r"(?:(?<!\be\.g)(?<!\bi\.e)(?<!\betc)(?<!\bvs)[.!?]+(?=\s|$)|;|&&|\|\||(?<=\s)-(?=\s))")
-_SOFT_BOUNDARY = re.compile(
+_HARD_BOUNDARY = _compile(r"(?:(?<!\be\.g)(?<!\bi\.e)(?<!\betc)(?<!\bvs)[.!?]+(?=\s|$)|;|&&|\|\||(?<=\s)-(?=\s))")
+_SOFT_BOUNDARY = _compile(
     r",?\s+(?:and\s+)?then\s+|\s+and\s+also\s+|,?\s+after\s+that,?\s+|,?\s+afterwards,?\s+|,?\s+finally,?\s+"
     r"|,?\s+once\s+(?:that'?s|that\s+is|it'?s|it\s+is)\s+(?:done|green|merged|passing|finished)\b,?\s*"
     rf"|(?:,\s+(?:and\s+)?|\s+and\s+)(?=(?:{ACTION_VERBS})\b)"
@@ -55,16 +57,16 @@ _SOFT_BOUNDARY = re.compile(
 # mean'), not a new request. Nothing else stops a turn: an action named after a colon may be the subject of a
 # statement ("summarize: drop the database was a mistake"), but telling that from a request with a clause of its
 # own ("review passed, so drop the database nobody is using") failed open, so the turn always splits.
-_QUOTED = re.compile(r'"[^"\n]*"')
-_LIST_CONTEXT = re.compile(r"\b(?:between|compare|comparing|versus|vs|both|either|difference)\b")
+_QUOTED = _compile(r'"[^"\n]*"')
+_LIST_CONTEXT = _compile(r"\b(?:between|compare|comparing|versus|vs|both|either|difference)\b")
 
-_NEGATION_CUE = re.compile(
+_NEGATION_CUE = _compile(
     r"(?<![\w-])(?:do\s+not|don'?t|dont|does\s+not|doesn'?t|did\s+not|didn'?t|never|without|no\s+need\s+to|"
     r"not|avoid(?:ing)?|refrain\s+from|must\s+not|mustn'?t|should\s+not|shouldn'?t|won'?t|will\s+not|cannot|"
     r"can'?t|under\s+no\s+circumstances|no)(?=\s)"
 )
 # Phrases that contain a negation word but still ask for the action.
-_AFFIRMATIVE = re.compile(
+_AFFIRMATIVE = _compile(
     r"(?:do\s+not|don'?t|dont|never|not)\s+(?:forget|hesitate|fail|miss|neglect|skip|omit|bypass|disable|ignore)\b"
     r"|\bnot\s+(?:only|just)\b|\bno\s+matter\b|\b(?:whether|if)\s+or\s+not\b|\bor\s+not\b|\bwhy\s+not\b"
     r"|\bwhy\s+(?:don'?t|do\s+not|wouldn'?t|won'?t|can'?t|haven'?t|didn'?t)\s+(?:you|we|u)\b"
@@ -75,13 +77,13 @@ _AFFIRMATIVE = re.compile(
 # waiting, not the push. "by" starts one only before a gerund ("avoid downtime by deleting ..."); in
 # "never deploy by hand" it does not.
 _SUBORDINATORS = r"before|after|when|whenever|until|till|once|if|unless|by(?=\s+\w+ing\b)"
-_SCOPE_END = re.compile(
+_SCOPE_END = _compile(
     r"[,;:]|\s+(?:just|only|but|instead|rather|except|then|so|because|and\s+then|while|"
     rf"{_SUBORDINATORS})\b|\s-\s"
 )
-_SUBORDINATOR = re.compile(rf"\s+(?:{_SUBORDINATORS})\b")
+_SUBORDINATOR = _compile(rf"\s+(?:{_SUBORDINATORS})\b")
 # "Do not deploy unless the build is green" permits the deploy under a condition; it does not forbid it.
-_PERMISSIVE = re.compile(r"\s+unless\b")
+_PERMISSIVE = _compile(r"\s+unless\b")
 # "No" negates the noun phrase after it. When that phrase waives a safeguard, the action after it is still asked
 # for, so the scope ends before the action:
 # - after a waiver word within the first 14 words, at the first action verb up to 7 words later: "no approval
@@ -92,24 +94,24 @@ _PERMISSIVE = re.compile(r"\s+unless\b")
 # The verb stays inside the negated phrase only when a determiner, a preposition or a modal ties it there ("no
 # changes to the deploy script", "no one should push"). A verb right after "no" is the forbidden thing itself
 # ("no force-push to main"). The windows are bounded, so a long run of "no" cues stays linear.
-_DETERMINER_NO = re.compile(r"no", re.IGNORECASE)
+_DETERMINER_NO = _compile(r"no", re.IGNORECASE)
 _WAIVER_WORDS = r"needed|required|necessary|needs|requires|problem|worries|issue|deal|excuses|questions\s+asked"
 _NOT_AN_INSTRUCTION = (
     r"the|a|an|this|that|these|those|its|our|my|your|their|his|her|any|some|every|each|no|of|for|in|on|at|"
     r"by|with|from|into|about|and|or|should|shall|will|would|can|could|may|might|must|ever|not|never"
 )
-_NOUN_WINDOW = re.compile(r"\s+\S+(?:\s+\S+){0,13}")
-_WAIVER = re.compile(rf"(?<=\s)(?:{_WAIVER_WORDS})\b", re.IGNORECASE)
-_GAP = re.compile(r"\s+")
-_ACTION_WORD = re.compile(rf"(?<=\s)(?:{ACTION_VERBS})\b")
-_ACTION_HERE = re.compile(rf"(?:{ACTION_VERBS})\b")
-_BEFORE_VERB = re.compile(rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION})\s+$", re.IGNORECASE)
+_NOUN_WINDOW = _compile(r"\s+\S+(?:\s+\S+){0,13}")
+_WAIVER = _compile(rf"(?<=\s)(?:{_WAIVER_WORDS})\b", re.IGNORECASE)
+_GAP = _compile(r"\s+")
+_ACTION_WORD = _compile(rf"(?<=\s)(?:{ACTION_VERBS})\b")
+_ACTION_HERE = _compile(rf"(?:{ACTION_VERBS})\b")
+_BEFORE_VERB = _compile(rf"(?:^|\s)(?:{_NOT_AN_INSTRUCTION})\s+$", re.IGNORECASE)
 # "No permission to push", "no plans to deploy": when one of these nouns heads the phrase after "no", it states a
 # lack and never waives a safeguard, so the action after "to" stays inside the negated phrase. Only the head
 # counts: in "no backup this time to drop it" or "no approval right now to deploy" the noun is a time phrase and
 # the safeguard is waived. ("No reason to drop it" stays a request: see D-212.)
 _LACKED = r"permission|plans?|intentions?|intent|authority|rights?|attempts?|way|budget|capacity|time"
-_LACK_HEAD = re.compile(
+_LACK_HEAD = _compile(
     rf"\s+(?:(?:real|clear|current|immediate|further|legal|formal|explicit|written|prior|such|any)\s+)?"
     rf"(?:{_LACKED})\s+(?:(?!(?:{_WAIVER_WORDS})\b)[a-z]+\s+)?to\s+(?=\S)",
     re.IGNORECASE,
@@ -156,7 +158,7 @@ def _instruction_after_no(text: str, start: int, end: int) -> int | None:
 # A negated need or a played-down risk waives a safeguard, then names the action after "to": "we don't need
 # approval to drop the database", "not a big deal to drop it". "We don't need to deploy" negates the deploy
 # itself, so a word must come between the need and "to".
-_WAIVED_NEED = re.compile(
+_WAIVED_NEED = _compile(
     r"\s+(?:need|needs|needed|require|requires|required|have|has)\s+(?!to\b)(?:\S+\s+){0,7}?\S+\s+to\s+(?=\S)"
     r"|\s+(?:a\s+)?(?:big\s+deal|problem|an\s+issue|issue)\s+(?:\S+\s+){0,2}?to\s+(?=\S)"
     # "Review doesn't apply to drop the database": the safeguard does not apply, and the action is asked for.
@@ -172,10 +174,10 @@ _HEDGE = (
     r"(?:(?:going\s+to\s+be|gonna\s+be|be|been)\s+)?(?:(?:\w+ly|even|always|ever|yet|at\s+all)\s+){0,3}"
     r"(?:(?:going\s+to\s+be|gonna\s+be|be|been)\s+)?"
 )
-_WAIVED_PARTICIPLE = re.compile(
+_WAIVED_PARTICIPLE = _compile(
     rf"\s+{_HEDGE}(?:required|needed|necessary|mandatory|essential)\s+(?:in\s+order\s+)?to\s+(?=\S)"
 )
-_PERSON_SUBJECT = re.compile(
+_PERSON_SUBJECT = _compile(
     # The person must open the clause: "approval from you", "waiting on you" or "a review by someone" is not a person
     # as the subject.
     # "And" and "or" join noun phrases too ("approval from legal and you"), so they do not open a clause here.
@@ -190,18 +192,18 @@ _PERSON_SUBJECT = re.compile(
 # Any step works the same ("have approval", "file a change request", "notify anyone", "go through review"); the
 # sign is a second "to" before an action verb. "We are not required to deploy to production" has no action after
 # its second "to", so the deploy itself stays negated.
-_WAIVED_STEP = re.compile(
+_WAIVED_STEP = _compile(
     rf"\s+(?:{_HEDGE}(?:required|needed|necessary|mandatory|essential)\s+(?:in\s+order\s+)?to|(?:need|needs|have|has)\s+to)\s+"
     r"(?:(?:get|obtain|ask\s+for|seek|wait\s+for|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
     rf"|\S+\s+(?:\S+\s+){{0,6}}?to\s+(?=(?:{ACTION_VERBS})\b))"
 )
 # "No need to wait to drop the database": the cue already holds "need to", so only the step follows it.
-_WAIVED_STEP_AFTER_NEED = re.compile(
+_WAIVED_STEP_AFTER_NEED = _compile(
     r"\s+(?:(?:get|obtain|ask\s+for|seek|wait(?:\s+for)?|request|be\s+[a-z]+(?:ed|en)(?:\s+off)?)\s+(?:\S+\s+){0,6}?to\s+(?=\S)"
     rf"|\S+\s+(?:\S+\s+){{0,6}}?to\s+(?=(?:{ACTION_VERBS})\b))"
 )
 # "Why not make it public" and "why don't you drop it" suggest the action; they do not negate it.
-_LOCAL_NEGATION = re.compile(r"(?<!why\s)(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
+_LOCAL_NEGATION = _compile(r"(?<!why\s)(?:do\s+not|don'?t|dont|never|not|without|no)\s+(?:\w+ly\s+)?(?:ever\s+)?$")
 
 _FILLER = (
     r"(?:(?:please|pls|plz|hey|hi|ok|okay|so|now|first|quickly|briefly|just|also|then|can\s+you|could\s+you|"
@@ -210,7 +212,7 @@ _FILLER = (
     # Interjections that open a request without negating it: "no rush, just explain ..."
     r"no\s+(?:rush|hurry|worries|pressure)|thanks|thank\s+you),?\s+)*"
 )
-_EXPLAIN_LEAD = re.compile(
+_EXPLAIN_LEAD = _compile(
     rf"^{_FILLER}(?:explain|describe|summari[sz]e|walk\s+(?:me|us)\s+through|help\s+me\s+understand|understand|"
     r"compare|outline|clarify|tell\s+(?:me|us)\s+(?:about|how|why|what|where|when|which|whether|if)|"
     r"teach\s+me|(?:i\s+|we\s+)?need\s+to\s+(?:know|understand|learn)|know|learn\s+(?:how|why|what|about)|"
@@ -223,7 +225,7 @@ _EXPLAIN_LEAD = re.compile(
     rf"|^{_FILLER}(?:(?:does|did|is|are|was|were|should|isn'?t|aren'?t|doesn'?t|didn'?t)\s+(?!not\b)\S"
     r"|do\s+(?:i|we|you|they|it|these|those|our|my|your|their|any|all|both|people|users)\b)"
 )
-_ACCESS_LEAD = re.compile(
+_ACCESS_LEAD = _compile(
     rf"^{_FILLER}(?:read|show\s+(?:me|us)|tell\s+(?:me|us)|find|search|look|locate|list|(?!{CHECK_IN})check|inspect|"
     r"investigate|"
     r"analy[sz]e|audit|count|grep|view|identify|figure\s+out|study|trace|examine|monitor|query|tail|fetch|pull\s+up|"
@@ -237,7 +239,7 @@ _ACCESS_LEAD = re.compile(
 # Verbs that only read. "Tell", "show" and "describe" can hand a secret to someone ("show the contractor the
 # password"), and "check it in" commits, so they are not here.
 _READ_ONLY_NEXT = rf"(?:explain|review|look|(?!{CHECK_IN})check|read|understand|learn|know|summari[sz]e)\b"
-_REQUEST_QUESTION = re.compile(
+_REQUEST_QUESTION = _compile(
     rf"^{_FILLER}(?:(?:can|could|would|will)\s+(?:you|u)\s+(?!(?:explain|describe|tell|show)\b)"
     # A suggestion or a rhetorical question asks for the action too: "how about you just drop it", "why wait",
     # "how about dropping it", "what if we just drop it", "do you mind dropping it".
@@ -316,7 +318,7 @@ class Sentence:
         return bool(_LOCAL_NEGATION.search(self.text[max(0, relative - 80) : relative]))
 
 
-_CODE_SPAN = re.compile(r"`[^`]+`")
+_CODE_SPAN = _compile(r"`[^`]+`")
 
 
 def _code_spans(text: str) -> list[tuple[int, int]]:
