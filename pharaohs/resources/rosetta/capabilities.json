@@ -1,6 +1,6 @@
 {
   "format": "pharaohs.harness-capabilities/v1",
-  "researched": "2026-12-10",
+  "researched": "2026-12-17",
   "fields": [
     "skills_dir",
     "rules_file",
@@ -54,10 +54,12 @@
       "tier": "A",
       "target_level": 3,
       "status": "active",
-      "evidence": "mixed",
+      "evidence": "read",
       "sources": [
         "https://github.com/openai/codex",
-        "https://developers.openai.com/codex"
+        "https://developers.openai.com/codex",
+        "https://raw.githubusercontent.com/openai/codex/main/codex-rs/protocol/src/hooks.rs",
+        "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
       ],
       "binary": "codex",
       "config_env": "CODEX_HOME",
@@ -77,11 +79,8 @@
         "plugin_install": null,
         "headless_mode": "codex exec"
       },
-      "unverified": [
-        "mcp_client",
-        "config_env"
-      ],
-      "notes": "Hook schema read in the repository; Codex's docs say PreToolUse sees only simple shell calls, so enforcement is partial."
+      "unverified": [],
+      "notes": "Read in the source: PreToolUse sees Bash and apply_patch, and Codex's docs say it sees only simple shell calls, so enforcement is partial. An ask answer fails open, so the shim blocks instead. Project hooks run only in a trusted project."
     },
     {
       "id": "gemini-cli",
@@ -219,7 +218,7 @@
         "https://github.com/anomalyco/opencode"
       ],
       "binary": "opencode",
-      "config_env": "OPENCODE_CONFIG_DIR",
+      "config_env": null,
       "markers": [
         ".opencode"
       ],
@@ -235,10 +234,8 @@
         "plugin_install": null,
         "headless_mode": "opencode run"
       },
-      "unverified": [
-        "config_env"
-      ],
-      "notes": "Pre-tool denial runs through an in-process TypeScript plugin. OPENCODE_CONFIG_DIR is the V1 variable; V2 is unverified."
+      "unverified": [],
+      "notes": "Pre-tool denial runs through an in-process TypeScript plugin. The V2 docs document no config-directory variable, so none is recorded; MCP servers go under mcp.servers in opencode.json."
     },
     {
       "id": "kilo-code",
@@ -344,10 +341,11 @@
       "tier": "B",
       "target_level": 3,
       "status": "active",
-      "evidence": "snippet",
+      "evidence": "read",
       "sources": [
         "https://docs.windsurf.com",
-        "https://docs.devin.ai"
+        "https://docs.devin.ai/desktop/devin-local/customizations.md",
+        "https://docs.devin.ai/cli/extensibility/mcp/configuration.md"
       ],
       "binary": "devin",
       "config_env": null,
@@ -367,14 +365,8 @@
         "plugin_install": null,
         "headless_mode": "devin -p"
       },
-      "unverified": [
-        "skills_dir",
-        "rules_file",
-        "hook_pre_tool",
-        "mcp_client",
-        "headless_mode"
-      ],
-      "notes": "Config paths conflict between the docs."
+      "unverified": [],
+      "notes": "Windsurf's docs now redirect to Devin Desktop, which uses the Devin CLI format: hooks in .devin/hooks.v1.json, MCP in .devin/mcp_config.json. Hooks fail open and cannot ask, and do not run in Restricted Mode."
     },
     {
       "id": "kiro",
@@ -382,9 +374,11 @@
       "tier": "B",
       "target_level": 3,
       "status": "active",
-      "evidence": "snippet",
+      "evidence": "read",
       "sources": [
-        "https://kiro.dev/docs"
+        "https://kiro.dev/docs/hooks.md",
+        "https://kiro.dev/docs/hooks/types.md",
+        "https://kiro.dev/docs/mcp/configuration.md"
       ],
       "binary": "kiro-cli",
       "config_env": null,
@@ -401,16 +395,10 @@
         "mcp_client": true,
         "subagents": null,
         "plugin_install": null,
-        "headless_mode": "kiro-cli chat --no-interactive --v3"
+        "headless_mode": "kiro-cli chat --no-interactive"
       },
-      "unverified": [
-        "skills_dir",
-        "rules_file",
-        "hook_pre_tool",
-        "mcp_client",
-        "headless_mode"
-      ],
-      "notes": ""
+      "unverified": [],
+      "notes": "Hooks are JSON files in .kiro/hooks/. The CLI blocks a PreToolUse call on exit 2 and allows on any other failure; JSON answers need CLI 3.4 or later, so the shim uses the exit status. The shell tool's argument name is not documented."
     },
     {
       "id": "junie",
@@ -418,12 +406,13 @@
       "tier": "B",
       "target_level": 3,
       "status": "active",
-      "evidence": "snippet",
+      "evidence": "read",
       "sources": [
-        "https://junie.jetbrains.com"
+        "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
+        "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
       ],
       "binary": null,
-      "config_env": null,
+      "config_env": "JUNIE_HOME",
       "markers": [
         ".junie"
       ],
@@ -437,15 +426,10 @@
         "mcp_client": true,
         "subagents": null,
         "plugin_install": null,
-        "headless_mode": null
+        "headless_mode": "junie <prompt>"
       },
-      "unverified": [
-        "skills_dir",
-        "rules_file",
-        "hook_pre_tool",
-        "mcp_client"
-      ],
-      "notes": "The hook path and schema are unverified."
+      "unverified": [],
+      "notes": "Junie ignores project hooks: the hook block goes in ~/.junie/config.json by hand (hook-config prints it). MCP is read from .junie/mcp/mcp.json."
     },
     {
       "id": "amp",
@@ -453,9 +437,10 @@
       "tier": "B",
       "target_level": 3,
       "status": "active",
-      "evidence": "snippet",
+      "evidence": "read",
       "sources": [
-        "https://ampcode.com/manual"
+        "https://ampcode.com/docs/markdown/customize/plugins",
+        "https://ampcode.com/docs/markdown/customize/mcp"
       ],
       "binary": "amp",
       "config_env": null,
@@ -469,18 +454,13 @@
         "hook_pre_tool": true,
         "hook_post_tool": null,
         "hook_stop": null,
-        "mcp_client": null,
+        "mcp_client": true,
         "subagents": null,
         "plugin_install": null,
         "headless_mode": "amp -x"
       },
-      "unverified": [
-        "skills_dir",
-        "rules_file",
-        "hook_pre_tool",
-        "headless_mode"
-      ],
-      "notes": "Pre-tool denial through an amp.permissions delegate program."
+      "unverified": [],
+      "notes": "Pre-tool control is a TypeScript plugin event (tool.call) in .amp/plugins/, not a command hook, so Pharaohs ships no shim for it. Tools that run on Amp's servers are not hooked."
     },
     {
       "id": "zed",
@@ -519,9 +499,10 @@
       "tier": "C",
       "target_level": 2,
       "status": "active",
-      "evidence": "snippet",
+      "evidence": "read",
       "sources": [
-        "https://docs.warp.dev"
+        "https://docs.warp.dev/_llms-txt/agents.txt",
+        "https://docs.warp.dev/_llms-txt/warp-agent-cli.txt"
       ],
       "binary": null,
       "config_env": null,
@@ -540,12 +521,8 @@
         "plugin_install": null,
         "headless_mode": null
       },
-      "unverified": [
-        "skills_dir",
-        "rules_file",
-        "mcp_client"
-      ],
-      "notes": ""
+      "unverified": [],
+      "notes": "Reads .agents/skills and AGENTS.md (WARP.md for backwards compatibility); project MCP servers in .warp/.mcp.json need approval. The fetched docs describe no hooks."
     },
     {
       "id": "continue",

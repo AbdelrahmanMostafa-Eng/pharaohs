@@ -4,13 +4,13 @@
  "counts": {
   "harnesses": {
    "verified": 0,
-   "documented": 11,
-   "generic": 9
+   "documented": 16,
+   "generic": 4
   },
   "floor": {
    "verified": 0,
-   "documented": 8,
-   "generic": 25
+   "documented": 11,
+   "generic": 22
   }
  },
  "harnesses": [
@@ -44,7 +44,9 @@
    "evidence": {
     "sources": [
      "https://github.com/openai/codex",
-     "https://developers.openai.com/codex"
+     "https://developers.openai.com/codex",
+     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/protocol/src/hooks.rs",
+     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
     ]
    },
    "capabilities": {
@@ -248,12 +250,13 @@
   {
    "id": "windsurf",
    "name": "Windsurf / Devin",
-   "label": "generic",
-   "reason": "from search snippets only: skills_dir, rules_file",
+   "label": "documented",
+   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://docs.windsurf.com",
-     "https://docs.devin.ai"
+     "https://docs.devin.ai/desktop/devin-local/customizations.md",
+     "https://docs.devin.ai/cli/extensibility/mcp/configuration.md"
     ]
    },
    "capabilities": {
@@ -272,11 +275,13 @@
   {
    "id": "kiro",
    "name": "Kiro",
-   "label": "generic",
-   "reason": "from search snippets only: skills_dir, rules_file",
+   "label": "documented",
+   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
-     "https://kiro.dev/docs"
+     "https://kiro.dev/docs/hooks.md",
+     "https://kiro.dev/docs/hooks/types.md",
+     "https://kiro.dev/docs/mcp/configuration.md"
     ]
    },
    "capabilities": {
@@ -289,17 +294,18 @@
     "mcp_client": true,
     "subagents": null,
     "plugin_install": null,
-    "headless_mode": "kiro-cli chat --no-interactive --v3"
+    "headless_mode": "kiro-cli chat --no-interactive"
    }
   },
   {
    "id": "junie",
    "name": "JetBrains Junie",
-   "label": "generic",
-   "reason": "from search snippets only: skills_dir, rules_file",
+   "label": "documented",
+   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
-     "https://junie.jetbrains.com"
+     "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
+     "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
     ]
    },
    "capabilities": {
@@ -312,17 +318,18 @@
     "mcp_client": true,
     "subagents": null,
     "plugin_install": null,
-    "headless_mode": null
+    "headless_mode": "junie <prompt>"
    }
   },
   {
    "id": "amp",
    "name": "Amp",
-   "label": "generic",
-   "reason": "from search snippets only: skills_dir, rules_file",
+   "label": "documented",
+   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
-     "https://ampcode.com/manual"
+     "https://ampcode.com/docs/markdown/customize/plugins",
+     "https://ampcode.com/docs/markdown/customize/mcp"
     ]
    },
    "capabilities": {
@@ -332,7 +339,7 @@
     "hook_pre_tool": true,
     "hook_post_tool": null,
     "hook_stop": null,
-    "mcp_client": null,
+    "mcp_client": true,
     "subagents": null,
     "plugin_install": null,
     "headless_mode": "amp -x"
@@ -364,11 +371,12 @@
   {
    "id": "warp",
    "name": "Warp",
-   "label": "generic",
-   "reason": "from search snippets only: skills_dir, rules_file",
+   "label": "documented",
+   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
-     "https://docs.warp.dev"
+     "https://docs.warp.dev/_llms-txt/agents.txt",
+     "https://docs.warp.dev/_llms-txt/warp-agent-cli.txt"
     ]
    },
    "capabilities": {
@@ -530,7 +538,7 @@
   {
    "name": "Devin CLI",
    "harness": "windsurf",
-   "label": "generic"
+   "label": "documented"
   },
   {
    "name": "Grok Build",
@@ -582,7 +590,7 @@
   {
    "name": "Kiro",
    "harness": "kiro",
-   "label": "generic"
+   "label": "documented"
   },
   {
    "name": "Zed",
@@ -652,7 +660,7 @@
   {
    "name": "Amp",
    "harness": "amp",
-   "label": "generic"
+   "label": "documented"
   },
   {
    "name": "Jules",
