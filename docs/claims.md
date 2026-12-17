@@ -13,10 +13,10 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | ID | Claim | Value | Reproduce with | Status | Measured at | Used in |
 |---|---|---|---|---|---|---|
 | C-001 | Runtime dependencies | 0 | `python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))"` | measured | `845e4de` | README |
-| C-002 | Tests in the suite, all passing | 559 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 559 tests`, `OK (skipped=1)`) | measured | `e1543a8` | README |
-| C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 97% | `make test-coverage` (TOTAL row) | measured | `e1543a8` | README |
-| C-004 | Coverage of `pharaohs/cli.py` alone | 91% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `e1543a8` | README |
-| C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `e1543a8` | README |
+| C-002 | Tests in the suite, all passing | 574 (1 skipped on a root or Windows user) | `make test` (last lines: `Ran 574 tests`, `OK (skipped=1)`) | measured | `bef79b6` | README |
+| C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 97% | `make test-coverage` (TOTAL row) | measured | `bef79b6` | README |
+| C-004 | Coverage of `pharaohs/cli.py` alone | 91% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `bef79b6` | README |
+| C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `bef79b6` | README |
 | C-006 | Skills in the catalog | 2,942 | `source_count` in `registry/manifest.json` after `pharaohs index .` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-007 | Hand-written (authored) skills; generated scaffolds | 37; 2,905 | `tier` counts in `registry/skills.json` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-008 | Skills marked `stable`, each with passing routing scenarios | 23 | `pharaohs quality . --gate` (`23/23 stable skills eligible`) | measured | `a44481c` | README |

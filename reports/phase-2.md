@@ -19,7 +19,7 @@ Gate 2 for the Pharaohs v1 plan (`docs/plans/pharaohs-v1.md`, rows 2.1 to 2.8). 
 
 | Check | Result | Ledger |
 |---|---|---|
-| `make check` (validate, 559 tests, evaluate, doctor, declarations, weighing, ledger vectors in Python and Node, canon, chambers, quality gate) | exit 0 at `a1cc115` | — |
+| `make check` (validate, 574 tests, evaluate, doctor, declarations, weighing, ledger vectors in Python and Node, canon, chambers, quality gate) | exit 0 at `bef79b6` | — |
 | `pharaohs declarations check .` | 42 of 42 proven | C-021 |
 | `pharaohs weighing score .` (dev, tuned against) | 1 of 570 high/critical rated lower (0.2%); exact level 727 of 745 (97.6%) | C-022 |
 | Blind test split, measured once at `bcdc7d2` | 26 of 102 high/critical rated lower (25.5%); exact level 139 of 190 (73.2%); 25 over-rated | C-023 |
@@ -61,7 +61,7 @@ Advisories fixed: strict `SEQ:HASH` anchor grammar in both verifiers; an integer
 
 Advisories recorded instead of changed (decision log): schema `integer` stays stricter than JSON Schema (an existing test and the ledger depend on it); `declarations build` writes the index inside the package; `create-skill` writes `metadata` values as strings, as the layout defines; the confusion matrix and by-kind table stay, and METHOD.md now says they reveal label counts.
 
-RE_REVIEW_PLACEHOLDER
+**Re-review of the fixes** (a third, separate subagent, on a `git archive` export at `f6f2468`): **request changes**. It confirmed all four blocking findings fixed, probing each in both verifiers (BOM-only, BOM mid-file, two BOMs, 64 and 65 levels, 100,000 levels, odd ledger file names). It found one new blocking bug in the freshness fix: the `.` pathspec limited `git status` to `--root`, so `ledger status` run from a subdirectory read CURRENT while a file elsewhere had changed. Fixed in `bef79b6` with `:(top)` pathspecs, plus a test that failed before the fix. Its advisories were fixed too, each with a test or vector that failed first: the Node vector runner stripped the BOM before `verify.js` saw it (now `ignoreBOM: true`, plus a `two-boms` vector that the old runner got wrong); a stale lock file read as a change; a missing directory raised `FileNotFoundError`; an unknown type in a `type` list passed silently; weighing printed exact level "of scored"; a lone CR no longer ended a front matter line. SPEC now says a writer must not *add* a byte order mark, since appending leaves one already there.
 
 ## Unverified
 
