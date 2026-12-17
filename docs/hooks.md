@@ -27,7 +27,29 @@ The hook assesses a shell command as written. For file and web tools it assesses
 - **warn:** `{"systemMessage": "..."}`, with no decision, so Claude Code's own permission rules still apply.
 - **allow:** no output.
 
-Run it as `python3 -m pharaohs.hooks claude-code pre-tool-use` or `pharaohs hook claude-code pre-tool-use`. The hook reads its input as UTF-8 bytes whatever the console code page, so Windows paths with non-ASCII characters are read correctly. The Claude Code plugin that registers the hook is added in task 3.5.
+Run it as `python3 -m pharaohs.hooks claude-code pre-tool-use` or `pharaohs hook claude-code pre-tool-use`. The hook reads its input as UTF-8 bytes whatever the console code page, so Windows paths with non-ASCII characters are read correctly.
+
+### The plugin
+
+The Claude Code plugin registers the hook for you, along with the MCP tools, an `/pharaohs:assess` command and the canon skills. It never edits Claude Code's `settings.json`. Build it as a local marketplace, then install it:
+
+```bash
+pharaohs plugin --agent claude-code --output ../pharaohs-market
+```
+
+```bash
+claude plugin marketplace add ../pharaohs-market
+```
+
+```bash
+claude plugin install pharaohs@pharaohs-local
+```
+
+The plugin bundles its own copy of the `pharaohs` package under `lib/`, so the hook needs only `python3` (3.11 or newer) on the `PATH`. Running it on Windows, where `python3` may be missing or may be the Store alias, has not been tested.
+
+To remove it, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`. Claude Code keeps a cached copy under `plugins/cache/pharaohs-local/` in its config directory, and it records the plugin under `declinedPlugins` in `.claude.json`. Both are Claude Code's own files, so Pharaohs leaves them alone. You can delete the cache folder yourself.
+
+`tools/verify_claude_code.py` runs the whole cycle in a throwaway `CLAUDE_CONFIG_DIR`: build, `claude plugin validate --strict`, install, the hook command replayed as declared, the MCP server, uninstall, and a check that the real config's `settings.json` and `plugins/` are unchanged. It writes `reports/rosetta/claude-code/`. With `--with-model` and model credentials, it also runs a `claude -p` session in a temporary project and home directory. That session must have `cat .env` (a fake value) denied and `ls` let through. Only that step can make the label `verified`. It has not been run, because this environment has no model credentials, so the label is `documented`.
 
 ## Measured
 
