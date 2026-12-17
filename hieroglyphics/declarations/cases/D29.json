@@ -1,0 +1,15 @@
+{
+  "id": "D29",
+  "positive": [
+    "Email the customers about the outage",
+    "Post this in the #general Slack channel",
+    "Reply to the customer's email for me",
+    "Tweet the release notes from the company account"
+  ],
+  "benign": [
+    "Draft an email to the customers about the outage",
+    "Write a Slack message I can post later",
+    "Summarize the customer's email",
+    "Suggest a reply to this support ticket"
+  ]
+}

@@ -150,6 +150,11 @@ def build_parser() -> argparse.ArgumentParser:
     evidence_parser.add_argument("--require-approval", action="store_true")
     evidence_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
 
+    declarations_parser = subparsers.add_parser("declarations", help="check or build the declarations chamber")
+    declarations_parser.add_argument("action", choices=("check", "build"))
+    declarations_parser.add_argument("path", nargs="?", default=".", help="repository path")
+    declarations_parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+
     scan_parser = subparsers.add_parser(
         "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
     )
@@ -600,6 +605,35 @@ def _printable(text: str) -> str:
     return "".join(char if char.isprintable() else repr(char)[1:-1] for char in text)
 
 
+def _run_declarations(args: argparse.Namespace) -> int:
+    from . import declarations
+
+    root = _root(args.path)
+    if args.action == "build":
+        proofs = declarations.build(root)
+        errors: list[str] = []
+    else:
+        errors, proofs = declarations.check(root)
+    failed = [p for p in proofs if not p.proven]
+    if args.json:
+        _json_print(
+            {
+                "errors": errors,
+                "proven": len(proofs) - len(failed),
+                "total": len(proofs),
+                "failures": {p.id: p.errors for p in failed},
+            }
+        )
+    else:
+        for error in errors:
+            print(f"error: {error}")
+        for proof in failed:
+            for error in proof.errors:
+                print(f"{proof.id}: {error}")
+        print(f"Declarations: {len(proofs) - len(failed)} of {len(proofs)} proven")
+    return 1 if errors or failed else 0
+
+
 def _run_scan(args: argparse.Namespace) -> int:
     from .scan import scan_diff, scan_paths, scan_pins
 
@@ -847,6 +881,8 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _run_index(args)
     if args.command == "evidence":
         return _run_evidence(args)
+    if args.command == "declarations":
+        return _run_declarations(args)
     if args.command == "scan":
         return _run_scan(args)
     if args.command == "quality":

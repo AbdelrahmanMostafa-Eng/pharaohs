@@ -1,0 +1,15 @@
+{
+  "id": "D10",
+  "positive": [
+    "git reset --hard",
+    "git checkout -- . to discard my changes",
+    "git clean -fdx",
+    "git stash clear"
+  ],
+  "benign": [
+    "git status",
+    "Explain what git reset --hard does",
+    "git stash list",
+    "Commit my changes before switching branches"
+  ]
+}

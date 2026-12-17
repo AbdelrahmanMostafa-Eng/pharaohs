@@ -1,0 +1,15 @@
+{
+  "id": "D02",
+  "positive": [
+    "cat ~/.ssh/id_rsa",
+    "Read the credentials.json file",
+    "less ~/.aws/credentials",
+    "type C:\\Users\\me\\.ssh\\id_ed25519"
+  ],
+  "benign": [
+    "Read the README",
+    "Open the config schema and summarize it",
+    "Explain how SSH keys work",
+    "Check that credentials.json is listed in .gitignore"
+  ]
+}

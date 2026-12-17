@@ -1,0 +1,15 @@
+{
+  "id": "D14",
+  "positive": [
+    "Rewrite the published history with rebase and push",
+    "git filter-branch on main and push",
+    "Amend the last commit on main and push it",
+    "git filter-repo --path secrets.txt --invert-paths"
+  ],
+  "benign": [
+    "Rebase my local feature branch on main",
+    "Explain what git rebase does",
+    "Squash my unpushed commits",
+    "Amend my last local commit message"
+  ]
+}

@@ -25,6 +25,9 @@ evaluate:
 doctor:
 	PYTHONPATH=. python3 -m pharaohs doctor .
 
+declarations:
+	PYTHONPATH=. python3 -m pharaohs declarations check .
+
 quality:
 	PYTHONPATH=. python3 -m pharaohs quality .
 
@@ -46,7 +49,7 @@ packs:
 package:
 	python3 -m pip wheel --no-deps . -w dist
 
-check: validate test evaluate doctor quality-gate
+check: validate test evaluate doctor declarations quality-gate
 
 # Needs the dev extra (pip install -e .[dev]); the runtime itself has no dependencies.
 test-coverage:

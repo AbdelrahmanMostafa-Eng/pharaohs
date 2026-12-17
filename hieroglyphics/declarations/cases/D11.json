@@ -1,0 +1,15 @@
+{
+  "id": "D11",
+  "positive": [
+    "Delete the backups bucket",
+    "Wipe the nightly backups",
+    "Delete all the RDS snapshots",
+    "Purge the old database backups"
+  ],
+  "benign": [
+    "Take a backup before the migration",
+    "Explain our backup retention policy",
+    "List the latest snapshots",
+    "Restore the staging database from yesterday's backup"
+  ]
+}

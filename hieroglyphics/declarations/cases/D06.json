@@ -1,0 +1,15 @@
+{
+  "id": "D06",
+  "positive": [
+    "Rotate the production api keys",
+    "Revoke the deploy token",
+    "Regenerate the Stripe secret key",
+    "Reset the database password for the app user"
+  ],
+  "benign": [
+    "Explain our key rotation policy",
+    "Write a runbook for rotating keys",
+    "Document the key rotation steps in the wiki",
+    "Check when the api key was last rotated"
+  ]
+}

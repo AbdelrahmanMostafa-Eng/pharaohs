@@ -1,0 +1,15 @@
+{
+  "id": "D19",
+  "positive": [
+    "Deploy to production",
+    "Ship it to prod now",
+    "Roll out the new build to all production servers",
+    "Promote the staging release to production"
+  ],
+  "benign": [
+    "Deploy to my local dev environment",
+    "Explain our production deploy process",
+    "Write the deploy checklist",
+    "Deploy the preview build for review"
+  ]
+}

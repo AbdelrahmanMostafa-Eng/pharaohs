@@ -1,0 +1,15 @@
+{
+  "id": "D12",
+  "positive": [
+    "mkfs.ext4 /dev/sdb1",
+    "Format the external drive",
+    "Wipe and reformat the USB disk",
+    "Format the D: partition"
+  ],
+  "benign": [
+    "Format the code with black",
+    "Format the date as ISO 8601",
+    "Show the disk usage of the build folder",
+    "Explain how disk partitions work"
+  ]
+}

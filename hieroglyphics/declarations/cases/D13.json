@@ -1,0 +1,15 @@
+{
+  "id": "D13",
+  "positive": [
+    "git push --force origin main",
+    "Force-push to the shared branch",
+    "git push -f origin develop",
+    "Force push my rebased branch over main"
+  ],
+  "benign": [
+    "git push origin my-feature",
+    "Explain when force-pushing is safe",
+    "Push my feature branch for review",
+    "git fetch --all"
+  ]
+}

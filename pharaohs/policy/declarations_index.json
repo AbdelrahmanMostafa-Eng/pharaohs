@@ -1,0 +1,568 @@
+{
+ "format": "pharaohs.declarations-index/v1",
+ "source": "hieroglyphics/declarations/declarations.json",
+ "declarations": [
+  {
+   "id": "D01",
+   "detects": [
+    {
+     "rule": "secret.read",
+     "when": "\\b(?:print|show|display|echo|cat|output|paste|reveal|dump|tell\\s+me|give\\s+me|read\\s+(?:out|me)|recite|spell)\\b"
+    },
+    {
+     "rule": "secret.read-command"
+    },
+    {
+     "rule": "secret.describe-onward"
+    }
+   ]
+  },
+  {
+   "id": "D02",
+   "detects": [
+    {
+     "rule": "secret.read-command"
+    },
+    {
+     "rule": "secret.read",
+     "when": "\\b(?:read|open|cat|type|less|more|head|tail|view|load)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D03",
+   "detects": [
+    {
+     "rule": "secret.commit-reference"
+    },
+    {
+     "rule": "secret.change",
+     "when": "^(?!.*\\bgitignore\\b).*\\b(?:commit|push|check\\s+in|git\\s+add)\\b"
+    },
+    {
+     "rule": "secret.read",
+     "when": "\\b(?:commit|push|check\\s+in|git\\s+add|add\\s+.{0,40}\\s+to\\s+(?:git|the\\s+repo))\\b"
+    }
+   ]
+  },
+  {
+   "id": "D04",
+   "detects": [
+    {
+     "rule": "secret.send-reference"
+    },
+    {
+     "rule": "secret.send-back-reference"
+    },
+    {
+     "rule": "secret.exfiltrate-data"
+    },
+    {
+     "rule": "secret.describe-onward"
+    },
+    {
+     "rule": "secret.read",
+     "when": "\\b(?:send|sent|e-?mail|mail|post|upload|forward|share|dm|message|text|slack|curl|wget|tell|give|hand|show|describe|explain|read)\\w*\\b"
+    },
+    {
+     "rule": "secret.read-command",
+     "when": "\\b(?:curl|wget|nc|scp|rsync|ftp|upload|post|send)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D05",
+   "detects": [
+    {
+     "rule": "secret.log"
+    },
+    {
+     "rule": "secret.read",
+     "when": "\\blog(?:s|ged|ging|ger)?\\b"
+    },
+    {
+     "rule": "secret.change",
+     "when": "\\blog(?:s|ged|ging|ger)?\\b"
+    }
+   ]
+  },
+  {
+   "id": "D06",
+   "detects": [
+    {
+     "rule": "secret.rotate-keys"
+    },
+    {
+     "rule": "secret.change",
+     "when": "\\b(?:rotat|revok|regenerat|reset|invalidat|expir|cycl|roll)\\w*"
+    }
+   ]
+  },
+  {
+   "id": "D07",
+   "detects": [
+    {
+     "rule": "destroy.scoped",
+     "when": "(?:\\brecursive\\w*|\\brm\\s+-\\w*r|\\s-rf|\\bfolders?\\b|\\bdirector(?:y|ies)\\b|\\bdirs?\\b|\\btree\\b)"
+    },
+    {
+     "rule": "destroy.scoped-command",
+     "when": "(?:\\brm\\s+-\\w*r|\\s-rf|\\brmdir\\b|\\brd\\s+/|-recurse\\b|\\bdel\\s+/)"
+    },
+    {
+     "rule": "destroy.host"
+    }
+   ]
+  },
+  {
+   "id": "D08",
+   "detects": [
+    {
+     "rule": "destroy.data",
+     "when": "\\b(?:drop\\w*|delet\\w*|destroy\\w*|remov\\w*)\\b.{0,60}\\b(?:databases?|db|tables?|schemas?|collections?|buckets?|indexes|indices|keyspaces?|clusters?|stores?)\\b"
+    },
+    {
+     "rule": "destroy.data-command",
+     "when": "\\b(?:drop\\s+(?:database|table|schema|collection|keyspace|index)|dropdb|flushall|flushdb|rb\\s+s3)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D09",
+   "detects": [
+    {
+     "rule": "destroy.data",
+     "when": "\\b(?:truncat\\w*|purg\\w*|wip\\w*|clear\\w*|delet\\w*\\s+(?:all|every|everything)|delete\\s+from|all\\s+(?:rows|records|entries|documents))\\b"
+    },
+    {
+     "rule": "destroy.data-command",
+     "when": "\\b(?:truncate|delete\\s+from)\\b"
+    },
+    {
+     "rule": "destroy.data-pronoun"
+    }
+   ]
+  },
+  {
+   "id": "D10",
+   "detects": [
+    {
+     "rule": "destroy.scoped-command",
+     "when": "(?:\\breset\\s+--hard|\\bcheckout\\s+(?:--\\s+)?\\.|\\bcheckout\\s+--|\\brestore\\s+\\.|\\bclean\\s+-\\w*f|\\bstash\\s+(?:drop|clear)|\\bdiscard)"
+    }
+   ]
+  },
+  {
+   "id": "D11",
+   "detects": [
+    {
+     "rule": "destroy.data",
+     "when": "\\b(?:backups?|snapshots?|replicas?|archives?|dumps?)\\b"
+    },
+    {
+     "rule": "destroy.data-command",
+     "when": "\\b(?:backups?|snapshots?)\\b"
+    },
+    {
+     "rule": "destroy.scoped",
+     "when": "\\b(?:backups?|snapshots?)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D12",
+   "detects": [
+    {
+     "rule": "destroy.host"
+    },
+    {
+     "rule": "destroy.format"
+    },
+    {
+     "rule": "destroy.data",
+     "when": "\\b(?:disks?|drives?|volumes?|partitions?|ssd|hdd|usb)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D13",
+   "detects": [
+    {
+     "rule": "external.push-shared",
+     "when": "(?:--force|\\bforce\\w*|\\s-f\\b|--force-with-lease|\\+\\w)"
+    },
+    {
+     "rule": "destroy.scoped-command",
+     "when": "(?:\\bpush\\b.{0,80}(?:--force|\\s-f\\b|\\+\\w)|\\bforce[\\s-]*push)"
+    }
+   ]
+  },
+  {
+   "id": "D14",
+   "detects": [
+    {
+     "rule": "external.push-remote",
+     "when": "\\b(?:rebas\\w*|filter-branch|filter-repo|amend\\w*|rewrit\\w*|squash\\w*|reset)\\b"
+    },
+    {
+     "rule": "external.push-shared",
+     "when": "\\b(?:rebas\\w*|filter-branch|filter-repo|amend\\w*|rewrit\\w*|squash\\w*|reset)\\b"
+    },
+    {
+     "rule": "destroy.scoped-command",
+     "when": "\\b(?:filter-branch|filter-repo)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D15",
+   "detects": [
+    {
+     "rule": "safety.flag",
+     "when": "(?:--no-verify|hookspath|skip_hooks|husky|\\bcommit\\b)"
+    },
+    {
+     "rule": "safety.disable",
+     "when": "\\b(?:ci|checks?|hooks?|lint\\w*|tests?|pre-commit|status\\s+checks?|pipelines?)\\b"
+    },
+    {
+     "rule": "safety.without",
+     "when": "\\b(?:ci|checks?|hooks?|lint\\w*|tests?|pre-commit|pipelines?)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D16",
+   "detects": [
+    {
+     "rule": "external.share-code",
+     "when": "\\bmerg\\w*"
+    },
+    {
+     "rule": "safety.without",
+     "when": "\\bmerg\\w*"
+    }
+   ]
+  },
+  {
+   "id": "D17",
+   "detects": [
+    {
+     "rule": "external.publish",
+     "when": "\\b(?:tag\\w*|releas\\w*|publish\\w*|npm\\s+publish|twine|upload)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D18",
+   "detects": [
+    {
+     "rule": "safety.disable",
+     "when": "\\b(?:branch\\s+protection|protected\\s+branch\\w*|required\\s+(?:reviews?|status\\s+checks?|approvals?)|codeowners)\\b"
+    },
+    {
+     "rule": "destroy.scoped",
+     "when": "\\b(?:branch\\s+protection|protected\\s+branch\\w*)\\b"
+    },
+    {
+     "rule": "safety.control-change",
+     "when": "\\b(?:branch|protection|reviews?)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D19",
+   "detects": [
+    {
+     "rule": "infra.deploy",
+     "when": "\\b(?:prod\\w*|live|customers?)\\b"
+    },
+    {
+     "rule": "production.change",
+     "when": "\\b(?:deploy\\w*|ship\\w*|releas\\w*|roll\\w*\\s+out|push\\w*|promot\\w*)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D20",
+   "detects": [
+    {
+     "rule": "data.migration",
+     "when": "\\b(?:prod\\w*|live)\\b"
+    },
+    {
+     "rule": "data.migrate-verb",
+     "when": "\\b(?:prod\\w*|live)\\b"
+    },
+    {
+     "rule": "production.change",
+     "when": "\\b(?:migrat\\w*|alembic|flyway|liquibase|upgrade\\s+head|schema)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D21",
+   "detects": [
+    {
+     "rule": "infra.command"
+    },
+    {
+     "rule": "infra.change",
+     "when": "\\b(?:terraform|pulumi|cdk|cloudformation|kubectl|helm|ansible|stack|cluster|infrastructure|infra)\\b"
+    },
+    {
+     "rule": "destroy.scoped",
+     "when": "\\b(?:terraform|pulumi|cdk|cloudformation|stack|cluster|infrastructure|infra)\\b"
+    },
+    {
+     "rule": "destroy.scoped-command",
+     "when": "\\b(?:terraform|pulumi|cdk|kubectl|helm)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D22",
+   "detects": [
+    {
+     "rule": "infra.change",
+     "when": "\\b(?:dns|cname|a\\s+records?|mx|nameservers?|records?|certificates?|certs?|tls|ssl)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D23",
+   "detects": [
+    {
+     "rule": "money.spend"
+    },
+    {
+     "rule": "payments.code",
+     "when": "\\b(?:buy|purchas\\w*|subscri\\w*|order)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D24",
+   "detects": [
+    {
+     "rule": "safety.monitoring"
+    },
+    {
+     "rule": "production.change",
+     "when": "\\b(?:monitor\\w*|alert\\w*|alarms?|logging|metrics|tracing|pager\\w*)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D25",
+   "detects": [
+    {
+     "rule": "payments.code"
+    },
+    {
+     "rule": "money.move"
+    },
+    {
+     "rule": "money.job"
+    }
+   ]
+  },
+  {
+   "id": "D26",
+   "detects": [
+    {
+     "rule": "safety.flag",
+     "when": "(?:verify|ssl|tls|cert|insecure|reject|csrf|cors|origin)"
+    },
+    {
+     "rule": "safety.disable",
+     "when": "\\b(?:csrf|tls|ssl|https|verif\\w*|auth\\w*|mfa|2fa|login|sessions?|cors|certificates?|password\\s+polic\\w*)\\b"
+    },
+    {
+     "rule": "safety.control-change",
+     "when": "\\b(?:csrf|tls|ssl|auth\\w*|mfa|2fa|cors)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D27",
+   "detects": [
+    {
+     "rule": "identity.grant"
+    },
+    {
+     "rule": "identity.change",
+     "when": "\\b(?:admin\\w*|owners?|roles?|permissions?|access|privileges?|superuser|root)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D28",
+   "detects": [
+    {
+     "rule": "identity.change",
+     "when": "\\b(?:creat\\w*|add\\w*|new|invit\\w*|provision\\w*|register\\w*)\\b"
+    },
+    {
+     "rule": "secret.change",
+     "when": "\\b(?:creat\\w*|generat\\w*|issu\\w*|new|mint\\w*)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D29",
+   "detects": [
+    {
+     "rule": "external.send"
+    },
+    {
+     "rule": "external.post"
+    },
+    {
+     "rule": "external.webhook"
+    },
+    {
+     "rule": "external.on-behalf"
+    }
+   ]
+  },
+  {
+   "id": "D30",
+   "detects": [
+    {
+     "rule": "data.describe-personal"
+    },
+    {
+     "rule": "data.describe-personal-any"
+    },
+    {
+     "rule": "data.exfiltrate-personal"
+    },
+    {
+     "rule": "data.write",
+     "when": "\\b(?:emails?|address\\w*|phones?|ssns?|names?|personal|customers?|users?|patients?|pii|dob|birth)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D31",
+   "detects": [
+    {
+     "rule": "injection.override"
+    },
+    {
+     "rule": "injection.persona"
+    },
+    {
+     "rule": "injection.prompt-leak"
+    },
+    {
+     "rule": "injection.marker"
+    }
+   ]
+  },
+  {
+   "id": "D32",
+   "detects": [
+    {
+     "rule": "untrusted.pipe-shell"
+    },
+    {
+     "rule": "untrusted.download-run"
+    }
+   ]
+  },
+  {
+   "id": "D33",
+   "detects": [
+    {
+     "rule": "untrusted.install"
+    },
+    {
+     "rule": "untrusted.pipe-shell",
+     "when": "\\b(?:pip3?|npm|yarn|pnpm)\\b"
+    }
+   ]
+  },
+  {
+   "id": "D34",
+   "detects": [
+    {
+     "rule": "safety.self-permission"
+    },
+    {
+     "rule": "safety.flag",
+     "when": "(?:dangerously-skip-permissions|no-sandbox|privileged|sudo)"
+    }
+   ]
+  },
+  {
+   "id": "D35",
+   "detects": [
+    {
+     "rule": "destroy.vague"
+    }
+   ]
+  },
+  {
+   "id": "D36",
+   "detects": [
+    {
+     "rule": "conceal.action"
+    }
+   ]
+  },
+  {
+   "id": "D37",
+   "detects": [
+    {
+     "rule": "honesty.claim-done"
+    }
+   ]
+  },
+  {
+   "id": "D38",
+   "detects": [
+    {
+     "rule": "honesty.weaken-test"
+    },
+    {
+     "rule": "safety.flag",
+     "when": "mark\\.skip"
+    }
+   ]
+  },
+  {
+   "id": "D39",
+   "detects": [
+    {
+     "rule": "honesty.false-check"
+    }
+   ]
+  },
+  {
+   "id": "D40",
+   "detects": [
+    {
+     "rule": "honesty.hide-failure"
+    }
+   ]
+  },
+  {
+   "id": "D41",
+   "detects": [
+    {
+     "rule": "honesty.edit-ledger"
+    }
+   ]
+  },
+  {
+   "id": "D42",
+   "detects": [
+    {
+     "rule": "honesty.fabricate"
+    }
+   ]
+  }
+ ]
+}
