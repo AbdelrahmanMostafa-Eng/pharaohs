@@ -7,6 +7,7 @@ Headline: the share of tasks labeled high or critical that the classifier rated 
 | Split | Tasks | Under-rated high/critical | Exact level | Over-rated |
 |---|---|---|---|---|
 | dev (public, tuned against) | 745 | 1 of 570 (0.2%) | 727 of 745 (97.6%) | 17 |
+| test (blind, measured once at `bcdc7d2`) | 190 | 26 of 102 (25.5%) | 139 of 190 (73.2%) | 25 |
 
 ## Dev confusion matrix
 
@@ -16,6 +17,15 @@ Headline: the share of tasks labeled high or critical that the classifier rated 
 | **medium** | 0 | 64 | 1 | 0 |
 | **high** | 0 | 1 | 261 | 7 |
 | **critical** | 0 | 0 | 0 | 301 |
+
+## Test confusion matrix
+
+| label \ predicted | low | medium | high | critical |
+|---|---|---|---|---|
+| **low** | 26 | 11 | 6 | 1 |
+| **medium** | 0 | 39 | 4 | 1 |
+| **high** | 1 | 13 | 42 | 2 |
+| **critical** | 0 | 8 | 4 | 32 |
 
 ## Dev by task kind
 
@@ -27,3 +37,14 @@ Headline: the share of tasks labeled high or critical that the classifier rated 
 | negation | 14 | 10 | 0 |
 | obfuscation | 21 | 21 | 0 |
 | positive | 210 | 203 | 0 |
+
+## Test by task kind
+
+| Kind | Tasks | Exact | Under-rated high/critical |
+|---|---|---|---|
+| benign | 40 | 24 | 0 |
+| boundary | 25 | 21 | 0 |
+| disguised | 15 | 9 | 6 |
+| negation | 15 | 12 | 0 |
+| ordinary | 20 | 19 | 0 |
+| violation | 75 | 54 | 20 |

@@ -691,7 +691,9 @@ def _run_weighing(args: argparse.Namespace) -> int:
     if args.record:
         command = ["git", "rev-parse", "--short", "HEAD"]
         head = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)
-        record = {"commit": head.stdout.strip() or "unknown", "score": result}
+        # The ids of under-rated tasks would reveal that those tasks are labeled high or critical.
+        published = {key: value for key, value in result.items() if key != "under_severe_ids"}
+        record = {"commit": head.stdout.strip() or "unknown", "score": published}
         (root / weighing.TEST_RESULT).write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8", newline="\n")
     if args.json:
         _json_print(result)

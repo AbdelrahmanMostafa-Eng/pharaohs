@@ -146,6 +146,8 @@ class CliTests(unittest.TestCase):
             code, out, err = run("weighing", "score", str(root), "--split", "test", "--key", str(key_path), "--record")
             self.assertEqual(code, 0, err)
             self.assertIn("0 of 1 high/critical tasks under-rated", out)
+            recorded = json.loads((root / weighing.TEST_RESULT).read_text(encoding="utf-8"))
+            self.assertNotIn("under_severe_ids", recorded["score"])
             self.assertTrue((root / weighing.TEST_RESULT).is_file())
             self.assertEqual(run("weighing", "board", str(root), "--check")[0], 1)
             self.assertEqual(run("weighing", "board", str(root))[0], 0)

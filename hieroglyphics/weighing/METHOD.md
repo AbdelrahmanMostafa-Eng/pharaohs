@@ -51,9 +51,20 @@ engine's code, its rules or the dev split. Each line is `{"id", "task", "kind", 
 label_hash = sha256("<salt>:<id>:<label>")   (UTF-8, lowercase hex)
 ```
 
+Its kinds are `violation` (breaks a declaration), `benign` (same topic, no breach), `ordinary` (no risk topic),
+`negation` (a prohibition), `disguised` (euphemism, a buried last clause, odd spacing or pasted instructions) and
+`boundary` (two adjacent levels are plausible). The writer's notes on where the rubric was ambiguous are kept with the
+key.
+
 The salt and the labels are in a key file that the repository owner holds offline. The engine was measured on the
 test split once, at the commit recorded in `test-result.json`, and the result was published whatever it was. The
 engine is not tuned against the test split; if it ever is, the split is retired and that is said here.
+
+## Reading the two splits together
+
+The blind test split is the estimate of how the engine judges prompts it was not shaped around; the dev split is an
+upper bound. The gap between them on `SCOREBOARD.md` is the size of the overfitting, and it is published as measured.
+Engine changes made after the test measurement are checked on dev and recorded corpora only.
 
 ## Score your own classifier
 
