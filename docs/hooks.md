@@ -14,7 +14,11 @@ The hook assesses a shell command as written. For file and web tools it assesses
 | low | allow | allow | allow |
 
 - Set the profile with `PHARAOHS_HOOK_PROFILE`. An unknown name is treated as `strict`, so a typo never weakens the hook.
-- If the assessment fails or the hook input cannot be read, `strict` denies, `standard` asks and `minimal` warns.
+- If the assessment fails or the hook input cannot be read, `strict` denies, `standard` asks and `minimal` warns. The same holds for:
+  - a judged tool whose arguments the hook cannot read: a shell tool with no command, a file tool with no path, or a patch with no file headers;
+  - a call longer than 256 KiB, which could outlast the harness's hook timeout (a timeout lets the call through).
+- If the hook process itself crashes, it exits with status 2, which blocks the call, and prints no traceback.
+- Windows paths are judged in their POSIX form: `C:\proj\.env` becomes `/proj/.env`.
 - `PHARAOHS_HOOK_DISABLE=pre-tool-use` turns the hook off. The value is a comma-separated list of hook names.
 - A reason names the profile, the level and the declarations at stake, for example `Pharaohs (standard): critical risk; declarations D07, D12.`. It never repeats the command, so a secret typed into a command does not reach the transcript through the hook.
 - The hook reads only standard input and the environment, works offline, and writes nothing.
@@ -68,7 +72,7 @@ Eight more harnesses run a command before a tool call, and each has a shim: `pha
 
 To register the hook, run `pharaohs install --agent NAME --hooks`. It creates the hook file in the table when that file is absent, records it, and `pharaohs uninstall` removes it. An existing file is left alone and reported. Gemini CLI and Qwen Code read hooks from their general settings file, and Junie reads them only from your user configuration. Pharaohs never edits those files. `pharaohs hook-config --agent NAME` prints the block to merge. Each command is `python3 -m pharaohs.hooks NAME pre-tool-use`, which loads the hook module without the CLI (`--python` changes the interpreter), so the `pharaohs` package must be importable by that interpreter. Where a harness has a fail-closed switch, it is set: Codex and Qwen Code `onFailure`, goose `on_failure`, Junie `blockOnError`. With it, a hook that cannot start blocks the call. Copilot blocks on a crash by default but lets a call through on a timeout. Gemini CLI, Windsurf/Devin and the Kiro CLI let the call through when the hook fails.
 
-Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
+Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. When a file tool's path is under a name it does not know, it looks for one anywhere in the arguments, for example `{"operations": [{"path": …}]}`. If it finds none, the call fails closed. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
 
 These contracts come from each harness's documentation, or for Codex its source code, read on 2026-12-17 (sources in `hieroglyphics/rosetta/capabilities.json`). The tests replay those payloads through the shims. No harness binary was available, so none of these harnesses has been run with the hook, and each is labeled `documented`, not `verified`. Amp's pre-tool control is a TypeScript plugin event, not a command, so it has no shim. Cursor's documentation could not be reached, so it has none either.
 
