@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from pharaohs.skilllib.frontmatter import parse_front_matter
+from pharaohs.skilllib.frontmatter import parse_front_matter, render_spec
 from pharaohs.skilllib.registry import discover, registry_is_fresh, validate_skill, write_registry
 from pharaohs.skilllib.router import route, search
 
@@ -70,11 +70,15 @@ class SkillLibraryTests(unittest.TestCase):
             root = Path(directory)
             path = root / "skills" / "testing" / "example-skill" / "SKILL.md"
             path.parent.mkdir(parents=True)
-            path.write_text(VALID_SKILL, encoding="utf-8")
+            metadata, body = parse_front_matter(VALID_SKILL)
+            path.write_text(render_spec(metadata) + body, encoding="utf-8")
             records, issues = discover(root)
             self.assertEqual(len(records), 1)
             self.assertFalse([issue for issue in issues if issue.severity == "error"])
             self.assertEqual(validate_skill(path), [])
+            # The legacy layout still reads, with one warning to migrate.
+            path.write_text(VALID_SKILL, encoding="utf-8")
+            self.assertEqual([issue.code for issue in validate_skill(path)], ["legacy-frontmatter"])
 
     def test_search_exposes_match_reasons(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -23,7 +23,7 @@ from .packs import load_packs, validate_packs
 from .policy import assess
 from .quality import audit, distribution, distribution_markdown, gate
 from .schema import load_schema, validate_schema_document
-from .skilllib.frontmatter import read_skill_file
+from .skilllib.frontmatter import read_skill_file, render_spec
 from .skilllib.registry import (
     SkillRecord,
     ValidationIssue,
@@ -961,16 +961,29 @@ def _run_create_skill(args: argparse.Namespace) -> int:
         raise SystemExit(f"skill already exists: {path}")
     name = args.name or " ".join(word.capitalize() for word in slug.split("-"))
     path.parent.mkdir(parents=True)
+    front_matter = render_spec(
+        {
+            "id": args.id,
+            "name": name,
+            "slug": slug,
+            "version": "0.1.0",
+            "status": "draft",
+            "summary": f"Define the outcome and workflow for {name.lower()}.",
+            "description": f"Use when a request requires {name.lower()} and the declared inputs and safety boundaries "
+            "are available.",
+            "domains": [domain],
+            "capabilities": ["analysis"],
+            "skill_type": "procedure",
+            "keywords": [slug],
+            "inputs": ["task-description"],
+            "outputs": ["verified-result"],
+            "risk": {"level": "low", "confirmation": "never"},
+            "compatible_harnesses": ["generic", "claude-code", "cursor", "codex"],
+        }
+    )
     path.write_text(
         (
-            f"---\nid: {args.id}\nname: {name}\nslug: {slug}\nversion: 0.1.0\nstatus: draft\n"
-            f"summary: Define the outcome and workflow for {name.lower()}.\n"
-            f"description: Use when a request requires {name.lower()} and the declared inputs and safety boundaries "
-            "are available.\n"
-            f"domains:\n  - {domain}\ncapabilities:\n  - analysis\nskill_type: procedure\nkeywords:\n  - {slug}\n"
-            "inputs:\n  - task-description\noutputs:\n  - verified-result\nrisk:\n  level: low\n"
-            "  confirmation: never\ncompatible_harnesses:\n  - generic\n  - claude-code\n  - cursor\n  - codex\n"
-            f"---\n# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n"
+            front_matter + f"# {name}\n\n## When to Use\n\nUse when the request clearly requires {name.lower()}.\n\n"
             "## Procedure\n\n1. Clarify the intended outcome and constraints.\n"
             "2. Apply the smallest safe, observable workflow.\n"
             "3. Record assumptions and produce the requested result.\n\n## Verification\n\n"

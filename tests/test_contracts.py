@@ -11,6 +11,7 @@ from pathlib import Path
 
 from pharaohs.evidence import EvidenceLedger
 from pharaohs.schema import load_schema, validate_payload, validate_schema_document
+from pharaohs.skilllib.frontmatter import render_spec
 from pharaohs.skilllib.registry import discover, record_from_metadata, validate_skill
 from pharaohs.skilllib.routing_eval import load_routing_scenarios
 from pharaohs.validator import validate_repo
@@ -45,6 +46,11 @@ def _metadata(**changes: object) -> dict[str, object]:
 
 
 def _front(metadata: dict[str, object]) -> str:
+    """The skill's front matter in the Agent Skills layout."""
+    return render_spec(metadata)
+
+
+def _legacy_front(metadata: dict[str, object]) -> str:
     lines = ["---"]
     for key, value in metadata.items():
         if isinstance(value, list):
@@ -115,6 +121,9 @@ class SkillFileTests(unittest.TestCase):
         for code, text in cases.items():
             with self.subTest(code=code):
                 self.assertIn(code, self._issues(text))
+
+    def test_legacy_layout_only_warns(self) -> None:
+        self.assertEqual(self._issues(_legacy_front(_metadata()) + BODY), {"legacy-frontmatter"})
 
     def test_file_references(self) -> None:
         escaping = _front(_metadata(references=["file:../../secret.txt"])) + BODY

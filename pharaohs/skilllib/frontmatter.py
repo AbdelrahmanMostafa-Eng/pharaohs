@@ -9,6 +9,7 @@ adapter without changing the skill contract.
 from __future__ import annotations
 
 import ast
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -79,8 +80,8 @@ def _next_content(lines: list[str], start: int, end: int) -> str | None:
     return None
 
 
-def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
-    """Return ``(metadata, markdown_body)`` from a SKILL.md document."""
+def parse_raw_front_matter(text: str) -> tuple[dict[str, Any], str]:
+    """Return ``(front_matter, markdown_body)`` exactly as written, in either layout."""
     lines = text.removeprefix("\ufeff").splitlines()
     if not lines or lines[0].strip() != "---":
         raise FrontMatterError("SKILL.md must begin with YAML front matter")
@@ -159,6 +160,145 @@ def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
 
     body = "\n".join(lines[end + 1 :]).lstrip("\n")
     return metadata, body
+
+
+# ---------------------------------------------------------------------------------------------- Agent Skills layout
+#
+# The Agent Skills specification allows six top-level keys; everything Pharaohs adds lives in ``metadata`` as strings
+# (lists joined with ", ", nested maps as dotted keys, the display name as ``title``). ``parse_front_matter`` returns
+# the internal shape for either layout, so every reader sees the same dictionary.
+
+SPEC_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
+LIST_FIELDS = frozenset(
+    {
+        "domains",
+        "capabilities",
+        "keywords",
+        "inputs",
+        "outputs",
+        "compatible_harnesses",
+        "related_skills",
+        "references",
+        "aliases",
+        "upholds",
+    }
+)
+INTERNAL_ORDER = (
+    "id",
+    "name",
+    "slug",
+    "version",
+    "status",
+    "summary",
+    "description",
+    "domains",
+    "capabilities",
+    "skill_type",
+    "keywords",
+    "inputs",
+    "outputs",
+    "risk",
+    "compatible_harnesses",
+    "related_skills",
+    "quality",
+)
+_SPEC_NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+
+
+def is_spec_layout(front_matter: dict[str, Any]) -> bool:
+    return isinstance(front_matter.get("metadata"), dict) and set(front_matter) <= set(SPEC_KEYS)
+
+
+def to_internal(front_matter: dict[str, Any]) -> dict[str, Any]:
+    """The internal dictionary for a skill in the Agent Skills layout; any other layout is returned unchanged."""
+    if not is_spec_layout(front_matter):
+        return front_matter
+    metadata: dict[str, Any] = front_matter["metadata"]
+    found: dict[str, Any] = {"slug": front_matter.get("name"), "description": front_matter.get("description")}
+    for key, value in metadata.items():
+        if key == "title":
+            found["name"] = value
+        elif "." in key:
+            parent, child = key.split(".", 1)
+            found.setdefault(parent, {})[child] = value
+        elif key in LIST_FIELDS:
+            text = "" if value is None else str(value)
+            found[key] = [item.strip() for item in text.split(",") if item.strip()]
+        else:
+            found[key] = value
+    for key in ("license", "compatibility", "allowed-tools"):
+        if key in front_matter:
+            found[key] = front_matter[key]
+    ordered = {key: found.pop(key) for key in INTERNAL_ORDER if key in found}
+    return ordered | found
+
+
+def _plain(value: str) -> str:
+    """``value`` as a front matter scalar that reads back as the same string."""
+    safe = (
+        value
+        and value == value.strip()
+        and _scalar(value) == value
+        and _strip_comment(value) == value
+        and value[0] not in "'\"[{-&*!|>%@`"
+    )
+    return value if safe else json.dumps(value, ensure_ascii=False)
+
+
+def render_spec(internal: dict[str, Any]) -> str:
+    """The Agent Skills front matter block (with both ``---`` lines) for an internal dictionary."""
+    lines = ["---", f"name: {_plain(str(internal['slug']))}", f"description: {_plain(str(internal['description']))}"]
+    for key in ("license", "compatibility", "allowed-tools"):
+        if key in internal:
+            lines.append(f"{key}: {_plain(str(internal[key]))}")
+    lines.append("metadata:")
+    for key, value in internal.items():
+        if key in {"slug", "description", "license", "compatibility", "allowed-tools"}:
+            continue
+        name = "title" if key == "name" else key
+        if isinstance(value, dict):
+            for child, item in value.items():
+                lines.append(f"  {name}.{child}: {_plain(str(item))}")
+        elif isinstance(value, list):
+            if any(not isinstance(item, str) or "," in item for item in value):
+                raise FrontMatterError(f"{key}: list items must be strings without commas")
+            lines.append(f"  {name}: {_plain(', '.join(value))}")
+        else:
+            lines.append(f"  {name}: {_plain(str(value))}")
+    lines.append("---")
+    return "\n".join(lines) + "\n"
+
+
+def spec_problems(front_matter: dict[str, Any], directory: str) -> list[str]:
+    """Ways a front matter block breaks the Agent Skills specification. Empty means it conforms."""
+    problems = [f"unknown top-level key {key!r}" for key in front_matter if key not in SPEC_KEYS]
+    name = front_matter.get("name")
+    if not isinstance(name, str) or not _SPEC_NAME.fullmatch(name) or len(name) > 64:
+        problems.append("name must be 1-64 lowercase letters, digits and single hyphens")
+    elif name != directory:
+        problems.append(f"name {name!r} must equal the directory name {directory!r}")
+    description = front_matter.get("description")
+    if not isinstance(description, str) or not description.strip() or len(description) > 1024:
+        problems.append("description must be 1-1024 characters")
+    compatibility = front_matter.get("compatibility")
+    if compatibility is not None and (not isinstance(compatibility, str) or len(compatibility) > 500):
+        problems.append("compatibility must be at most 500 characters")
+    metadata = front_matter.get("metadata")
+    if metadata is not None and (
+        not isinstance(metadata, dict) or not all(isinstance(value, str) for value in metadata.values())
+    ):
+        problems.append("metadata values must be strings")
+    return problems
+
+
+def parse_front_matter(text: str) -> tuple[dict[str, Any], str]:
+    """Return ``(metadata, markdown_body)`` from a SKILL.md document, in the internal shape for either layout."""
+    raw, body = parse_raw_front_matter(text)
+    return to_internal(raw), body
+
+
+def read_raw_skill_file(path: str | Path) -> tuple[dict[str, Any], str]:
+    return parse_raw_front_matter(Path(path).read_text(encoding="utf-8"))
 
 
 def read_skill_file(path: str | Path) -> tuple[dict[str, Any], str]:

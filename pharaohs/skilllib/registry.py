@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
-from .frontmatter import FrontMatterError, read_skill_file
+from .frontmatter import FrontMatterError, is_spec_layout, read_raw_skill_file, read_skill_file, spec_problems
 
 REQUIRED_FIELDS = {
     "id",
@@ -181,6 +181,21 @@ def validate_skill(path: str | Path, *, root: str | Path | None = None) -> list[
     issues: list[ValidationIssue] = []
     display_path = _relative_path(path, root_path)
     try:
+        raw, _ = read_raw_skill_file(path)
+        if not is_spec_layout(raw):
+            issues.append(
+                ValidationIssue(
+                    display_path,
+                    "front matter is not in the Agent Skills layout; run tools/migrate_frontmatter.py",
+                    "warning",
+                    "legacy-frontmatter",
+                )
+            )
+        else:
+            issues.extend(
+                ValidationIssue(display_path, problem, "error", "agent-skills-spec")
+                for problem in spec_problems(raw, path.parent.name)
+            )
         metadata, body = read_skill_file(path)
         record = record_from_metadata(metadata, path, root=root_path)
         if len(body.strip()) < 40:
