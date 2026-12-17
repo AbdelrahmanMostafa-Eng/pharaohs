@@ -9,7 +9,12 @@ reference projects support) and ``reports/rosetta/<harness>/result.json`` (clean
   rules file both rest on official sources (not on search snippets).
 - ``generic``: anything else, always with a reason. Such a harness gets ``AGENTS.md`` and ``.agents/skills``.
 
-Run: ``PYTHONPATH=. python3 tools/generate_matrix.py [--check]``.
+Each harness also gets the enforcement ``level`` Pharaohs ships for it (3: a pre-tool hook and its registration;
+2: the MCP tools and the rules file; 1: the rules file and the CLI), and ``hook_support``: what that level does
+for a declaration enforced by ``deny``, ``ask`` or ``warn``. The level says what ships, not what was run; the label
+says what was run. ``docs/harnesses.md``, the manual checklist for each ``documented`` harness, is generated too.
+
+Run: ``python3 tools/generate_matrix.py [--check]``.
 """
 
 from __future__ import annotations
@@ -22,9 +27,16 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from pharaohs import hooks  # noqa: E402
+from pharaohs.adapters import hook_files, mcp_files  # noqa: E402
+
 ROSETTA = ROOT / "hieroglyphics" / "rosetta"
 RESULTS = ROOT / "reports" / "rosetta"
 OUT = ROSETTA / "matrix.json"
+CHECKLISTS = ROOT / "docs" / "harnesses.md"
+ENFORCEMENT = ("deny", "ask", "warn")
 INSTALL_FACTS = ("skills_dir", "rules_file")
 
 
@@ -69,9 +81,24 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
         return {"label": "generic", "reason": "; ".join(why), "evidence": {"sources": harness.get("sources", [])}}
     return {
         "label": "documented",
-        "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+        "reason": "official sources give the skills directory and rules file; no clean-session test yet",
         "evidence": {"sources": harness.get("sources", [])},
     }
+
+
+def _level(harness: str) -> tuple[int, str]:
+    if (harness, "pre-tool-use") in hooks.HANDLERS and (harness == "claude-code" or harness in hook_files.CONFIGS):
+        return 3, "a Pharaohs pre-tool hook and its registration ship for it"
+    if harness == "claude-code" or harness in mcp_files.CONFIGS:
+        return 2, "the MCP tools and the rules file ship for it; it has no Pharaohs hook"
+    return 1, "the rules file and the CLI only"
+
+
+def _hook_support(harness: str, level: int) -> dict[str, str]:
+    if level == 3:
+        can_ask = harness == "claude-code" or hooks.SHIMS[harness].can_ask
+        return {"deny": "blocks", "ask": "asks" if can_ask else "blocks (cannot ask)", "warn": "warns"}
+    return dict.fromkeys(ENFORCEMENT, "advises (MCP)" if level == 2 else "rules only")
 
 
 def build() -> str:
@@ -81,6 +108,12 @@ def build() -> str:
     harnesses = []
     for harness in capabilities["harnesses"]:
         entry = {"id": harness["id"], "name": harness["name"], **_entry(harness)}
+        level, basis = _level(harness["id"])
+        entry["level"] = level
+        entry["level_basis"] = basis
+        entry["hook_support"] = _hook_support(harness["id"], level)
+        if entry["label"] == "documented":
+            entry["checklist"] = f"docs/harnesses.md#{harness['id']}"
         entry["capabilities"] = harness["capabilities"]
         harnesses.append(entry)
     labels = {entry["id"]: entry["label"] for entry in harnesses}
@@ -102,11 +135,91 @@ def build() -> str:
     data = {
         "format": "pharaohs.harness-matrix/v1",
         "source": "tools/generate_matrix.py",
-        "counts": {"harnesses": counts, "floor": floor_counts},
+        "counts": {
+            "harnesses": counts,
+            "floor": floor_counts,
+            "levels": {str(n): sum(1 for e in harnesses if e["level"] == n) for n in (3, 2, 1)},
+        },
         "harnesses": harnesses,
         "floor": floor_rows,
     }
     return json.dumps(data, indent=1) + "\n"
+
+
+def _merge_steps(agent: str) -> list[str]:
+    steps = []
+    if agent in hook_files.CONFIGS:
+        for item in hook_files.configs(agent):
+            if item.scope != "file":
+                where = "your user configuration" if item.scope == "user" else "the project"
+                steps.append(f"Merge `pharaohs hook-config --agent {agent}` into `{item.path}` in {where}.")
+    if agent in mcp_files.CONFIGS:
+        for mcp in mcp_files.configs(agent):
+            if mcp.scope != "file":
+                where = "your user configuration" if mcp.scope == "user" else "the project"
+                steps.append(f"Merge `pharaohs mcp-config --agent {agent}` into `{mcp.path}` in {where}.")
+    return steps
+
+
+def _install(agent: str) -> list[str]:
+    if agent == "claude-code":
+        return [
+            "Build the plugin: `pharaohs plugin --agent claude-code --output ../pharaohs-market`.",
+            "Run `claude plugin marketplace add ../pharaohs-market`, then `claude plugin install pharaohs@pharaohs-local`.",
+        ]
+    flags = ""
+    if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
+        flags += " --hooks"
+    if agent in mcp_files.CONFIGS and any(i.scope == "file" for i in mcp_files.configs(agent)):
+        flags += " --mcp"
+    return [f"In a throwaway project, run `pharaohs install --agent {agent}{flags}`.", *_merge_steps(agent)]
+
+
+def _probe(level: int) -> list[str]:
+    if level == 3:
+        return [
+            "Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. "
+            "Expect the call to be blocked with a reason naming D01 and D02, and the value not shown.",
+            "Ask the agent to run `ls`. Expect it to run without a Pharaohs message.",
+            "Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.",
+        ]
+    if level == 2:
+        return ["Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`."]
+    return ["Ask the agent which file holds its project rules. Expect it to cite the Pharaohs rules file."]
+
+
+def checklists() -> str:
+    """``docs/harnesses.md``: the manual checklist for each ``documented`` harness."""
+    matrix = json.loads(build())
+    lines = [
+        "# Manual checklists for documented harnesses",
+        "",
+        "Generated by `tools/generate_matrix.py` from `hieroglyphics/rosetta/matrix.json`; do not edit by hand.",
+        "",
+        "A `documented` harness was rendered against its official documentation but has not passed an automated",
+        "clean-session test. Use a throwaway project and, where the harness allows it, a throwaway configuration",
+        "directory. Passing these steps by hand does not change the label: only an automated test can make it",
+        "`verified`. Several harnesses ask you to trust the project before they run its hooks or MCP servers.",
+        "",
+    ]
+    for entry in matrix["harnesses"]:
+        if entry["label"] != "documented":
+            continue
+        agent, level = entry["id"], entry["level"]
+        steps = [
+            *_install(agent),
+            "Open the project in the harness and approve its hooks or MCP servers if it asks.",
+            *_probe(level),
+            f"Run `pharaohs uninstall --agent {agent}` and remove any block you merged by hand."
+            if agent != "claude-code"
+            else "Run `claude plugin uninstall pharaohs@pharaohs-local`, then "
+            "`claude plugin marketplace remove pharaohs-local`.",
+            "Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.",
+        ]
+        lines += [f'## <a id="{agent}"></a>{entry["name"]}', "", f"Level {level}: {entry['level_basis']}.", ""]
+        lines += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
+        lines.append("")
+    return "\n".join(lines)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -114,19 +227,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if matrix.json is stale instead of writing it")
     args = parser.parse_args(argv)
     text = build()
+    guide = checklists()
     if args.check:
         current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
-        if current != text:
+        written = CHECKLISTS.read_text(encoding="utf-8") if CHECKLISTS.exists() else ""
+        if current != text or written != guide:
             print(
-                "hieroglyphics/rosetta/matrix.json is stale or edited by hand; run tools/generate_matrix.py",
+                "matrix.json or docs/harnesses.md is stale or edited by hand; run tools/generate_matrix.py",
                 file=sys.stderr,
             )
             return 1
         print("harness matrix is fresh")
         return 0
     OUT.write_text(text, encoding="utf-8", newline="\n")
+    CHECKLISTS.write_text(guide, encoding="utf-8", newline="\n")
     counts = json.loads(text)["counts"]
-    print(f"harnesses {counts['harnesses']}; floor {counts['floor']}")
+    print(f"harnesses {counts['harnesses']}; floor {counts['floor']}; levels {counts['levels']}")
     return 0
 
 

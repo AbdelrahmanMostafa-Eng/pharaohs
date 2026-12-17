@@ -93,5 +93,52 @@ class MatrixTests(unittest.TestCase):
                 self.assertTrue(path.is_file(), path)
 
 
+class LevelTests(unittest.TestCase):
+    """The enforcement level a harness reaches with what Pharaohs ships for it, and what that means per declaration."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.matrix = json.loads(load_tool().build())
+        cls.by_id = {entry["id"]: entry for entry in cls.matrix["harnesses"]}
+
+    def test_levels_follow_what_ships(self) -> None:
+        level = {key: entry["level"] for key, entry in self.by_id.items()}
+        for agent in (
+            "claude-code",
+            "codex",
+            "gemini-cli",
+            "qwen-code",
+            "copilot",
+            "goose",
+            "windsurf",
+            "kiro",
+            "junie",
+        ):
+            self.assertEqual(level[agent], 3, agent)
+        for agent in ("amp", "warp", "opencode", "zed", "continue", "roo-code", "kilo-code", "cline"):
+            self.assertEqual(level[agent], 2, agent)
+        for agent in ("aider", "cursor", "generic"):
+            self.assertEqual(level[agent], 1, agent)
+
+    def test_hook_support_by_enforcement(self) -> None:
+        self.assertEqual(self.by_id["qwen-code"]["hook_support"], {"deny": "blocks", "ask": "asks", "warn": "warns"})
+        self.assertEqual(self.by_id["kiro"]["hook_support"]["ask"], "blocks (cannot ask)")
+        self.assertEqual(self.by_id["amp"]["hook_support"], dict.fromkeys(("deny", "ask", "warn"), "advises (MCP)"))
+        self.assertEqual(self.by_id["aider"]["hook_support"]["deny"], "rules only")
+
+    def test_counts_by_level(self) -> None:
+        counts = self.matrix["counts"]["levels"]
+        self.assertEqual(sum(counts.values()), len(self.by_id))
+        self.assertEqual(counts["3"], 9)
+
+    def test_documented_harnesses_have_a_generated_checklist(self) -> None:
+        text = (ROOT / "docs" / "harnesses.md").read_text(encoding="utf-8")
+        self.assertEqual(text, load_tool().checklists())
+        for entry in self.matrix["harnesses"]:
+            if entry["label"] == "documented":
+                self.assertEqual(entry["checklist"], f"docs/harnesses.md#{entry['id']}")
+                self.assertIn(f'<a id="{entry["id"]}"></a>', text)
+
+
 if __name__ == "__main__":
     unittest.main()

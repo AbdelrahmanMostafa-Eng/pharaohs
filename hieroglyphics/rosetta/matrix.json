@@ -11,6 +11,11 @@
    "verified": 0,
    "documented": 11,
    "generic": 22
+  },
+  "levels": {
+   "3": 9,
+   "2": 8,
+   "1": 3
   }
  },
  "harnesses": [
@@ -23,6 +28,14 @@
     "result": "reports/rosetta/claude-code/result.json",
     "sha256": "3724b96d50d1f7b54c6e4f876069d385fd8592171735777fcc37c27abe7b5a47"
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#claude-code",
    "capabilities": {
     "skills_dir": ".claude/skills",
     "rules_file": "CLAUDE.md",
@@ -40,7 +53,7 @@
    "id": "codex",
    "name": "Codex CLI",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/openai/codex",
@@ -49,6 +62,14 @@
      "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#codex",
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
@@ -66,12 +87,20 @@
    "id": "gemini-cli",
    "name": "Gemini CLI",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/google-gemini/gemini-cli"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#gemini-cli",
    "capabilities": {
     "skills_dir": ".gemini/skills",
     "rules_file": "GEMINI.md",
@@ -89,12 +118,20 @@
    "id": "qwen-code",
    "name": "Qwen Code",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/QwenLM/qwen-code"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#qwen-code",
    "capabilities": {
     "skills_dir": ".qwen/skills",
     "rules_file": "QWEN.md",
@@ -112,12 +149,20 @@
    "id": "goose",
    "name": "Goose",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/aaif-goose/goose"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#goose",
    "capabilities": {
     "skills_dir": ".goose/skills",
     "rules_file": "AGENTS.md",
@@ -135,13 +180,21 @@
    "id": "copilot",
    "name": "GitHub Copilot (CLI, VS Code agent mode, cloud agent)",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/github/docs",
      "https://github.com/microsoft/vscode-docs"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#copilot",
    "capabilities": {
     "skills_dir": ".github/skills",
     "rules_file": ".github/copilot-instructions.md",
@@ -159,12 +212,20 @@
    "id": "opencode",
    "name": "OpenCode",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/anomalyco/opencode"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#opencode",
    "capabilities": {
     "skills_dir": ".opencode/skills",
     "rules_file": "AGENTS.md",
@@ -182,12 +243,20 @@
    "id": "kilo-code",
    "name": "Kilo Code",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/Kilo-Org/kilocode"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#kilo-code",
    "capabilities": {
     "skills_dir": ".kilo/skills",
     "rules_file": "AGENTS.md",
@@ -205,12 +274,20 @@
    "id": "cline",
    "name": "Cline",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/cline/cline"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#cline",
    "capabilities": {
     "skills_dir": ".cline/skills",
     "rules_file": ".clinerules/pharaohs.md",
@@ -234,6 +311,13 @@
      "https://cursor.com/docs"
     ]
    },
+   "level": 1,
+   "level_basis": "the rules file and the CLI only",
+   "hook_support": {
+    "deny": "rules only",
+    "ask": "rules only",
+    "warn": "rules only"
+   },
    "capabilities": {
     "skills_dir": ".cursor/skills",
     "rules_file": ".cursor/rules/pharaohs.md",
@@ -251,7 +335,7 @@
    "id": "windsurf",
    "name": "Windsurf / Devin",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://docs.windsurf.com",
@@ -259,6 +343,14 @@
      "https://docs.devin.ai/cli/extensibility/mcp/configuration.md"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#windsurf",
    "capabilities": {
     "skills_dir": ".devin/skills",
     "rules_file": "AGENTS.md",
@@ -276,7 +368,7 @@
    "id": "kiro",
    "name": "Kiro",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://kiro.dev/docs/hooks.md",
@@ -284,6 +376,14 @@
      "https://kiro.dev/docs/mcp/configuration.md"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#kiro",
    "capabilities": {
     "skills_dir": ".kiro/skills",
     "rules_file": ".kiro/steering/pharaohs.md",
@@ -301,13 +401,21 @@
    "id": "junie",
    "name": "JetBrains Junie",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
      "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
     ]
    },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#junie",
    "capabilities": {
     "skills_dir": ".junie/skills",
     "rules_file": ".junie/AGENTS.md",
@@ -325,13 +433,21 @@
    "id": "amp",
    "name": "Amp",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://ampcode.com/docs/markdown/customize/plugins",
      "https://ampcode.com/docs/markdown/customize/mcp"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#amp",
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
@@ -349,12 +465,20 @@
    "id": "zed",
    "name": "Zed",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/zed-industries/zed"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#zed",
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
@@ -372,13 +496,21 @@
    "id": "warp",
    "name": "Warp",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://docs.warp.dev/_llms-txt/agents.txt",
      "https://docs.warp.dev/_llms-txt/warp-agent-cli.txt"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#warp",
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
@@ -401,6 +533,13 @@
     "sources": [
      "https://github.com/continuedev/continue"
     ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
    },
    "capabilities": {
     "skills_dir": null,
@@ -425,6 +564,13 @@
      "https://github.com/Aider-AI/aider"
     ]
    },
+   "level": 1,
+   "level_basis": "the rules file and the CLI only",
+   "hook_support": {
+    "deny": "rules only",
+    "ask": "rules only",
+    "warn": "rules only"
+   },
    "capabilities": {
     "skills_dir": null,
     "rules_file": "CONVENTIONS.md",
@@ -442,12 +588,20 @@
    "id": "roo-code",
    "name": "Roo Code",
    "label": "documented",
-   "reason": "official documentation gives the skills directory and rules file; no clean-session test yet",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
    "evidence": {
     "sources": [
      "https://github.com/RooCodeInc/Roo-Code-Docs"
     ]
    },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#roo-code",
    "capabilities": {
     "skills_dir": ".roo/skills",
     "rules_file": ".roo/rules/pharaohs.md",
@@ -467,6 +621,13 @@
    "label": "generic",
    "reason": "the portable fallback: AGENTS.md and .agents/skills",
    "evidence": {},
+   "level": 1,
+   "level_basis": "the rules file and the CLI only",
+   "hook_support": {
+    "deny": "rules only",
+    "ask": "rules only",
+    "warn": "rules only"
+   },
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
