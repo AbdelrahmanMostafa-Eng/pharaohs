@@ -9,6 +9,7 @@ stdout carries only protocol messages, one JSON object per line; diagnostics go 
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 from collections.abc import Callable
@@ -292,6 +293,9 @@ def _error(ident: str | int | None, code: int, message: str, data: Any = None) -
 def serve(root: Path, stdin: IO[bytes] | None = None, stdout: IO[str] | None = None) -> int:
     """Read newline-delimited JSON-RPC from stdin until EOF; write one response line per request."""
     reader = stdin if stdin is not None else sys.stdin.buffer
+    if stdout is None and isinstance(sys.stdout, io.TextIOWrapper):
+        # MCP stdio is UTF-8 with \n framing; Windows would otherwise write the ANSI code page and \r\n.
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     writer = stdout if stdout is not None else sys.stdout
     server = Server(root)
     for raw in reader:
