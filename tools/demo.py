@@ -3,8 +3,10 @@
     python tools/demo.py              print the transcript
     python tools/demo.py --gif PATH   also render it as an animated GIF (needs Pillow, a development tool)
 
-Every line of output comes from running `pharaohs` in this checkout when the script runs. The only edits are
-layout: the assess output is cut after its reasons, and the hook's JSON answer is indented.
+Every output line comes from running `pharaohs` in this checkout when the script runs. The edits: the assess
+output is cut after its reasons, comment lines (starting with #) are added between the steps, and the hook's JSON
+answer is shown as its `permissionDecision` and `permissionDecisionReason` only (`hookEventName` is dropped).
+Any command that exits non-zero stops the script, so a crash is never shown as an allowed command.
 """
 
 from __future__ import annotations
@@ -40,6 +42,8 @@ def run(args: list[str], stdin: str = "") -> str:
         cwd=ROOT,
         check=False,
     )
+    if done.returncode != 0:
+        raise SystemExit(f"pharaohs {' '.join(args)} exited {done.returncode}: {done.stderr.strip()}")
     return done.stdout
 
 

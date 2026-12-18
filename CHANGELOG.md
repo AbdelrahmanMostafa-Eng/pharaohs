@@ -19,7 +19,7 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
   - parity with the local engine on three tasks;
   - a browser run with no console errors and no third-party requests;
   - Lighthouse three times per page: 100 in every category, CLS 0, LCP 1.7–1.8 s on Home and 0.9 s elsewhere.
-- **Fixed:** the assessor called `/api/assess`, which Vercel answers with 308 to `/api/assess/` because of `trailingSlash: true`. The extra round trip is gone. The local test server now mimics the redirect, and an e2e check fails if the call is redirected.
+- **Fixed:** the assessor called `/api/assess`, which Vercel answers with 308 to `/api/assess/` because of `trailingSlash: true`. On 2026-12-18 the live assessor called `POST /api/assess/` and got 200 with no redirect (`reports/deploy/production.md`). The local test server now mimics the redirect, and an e2e check fails if the call is redirected.
 - **`docs/operations/site-rollback.md`:** Instant Rollback, then promoting the fix afterwards, which Vercel requires; or a revert on `main`.
 - **`assets/social-preview.png`** (1280×640) is generated from the design tokens by `tools/social_preview.py`. `--check` validates it.
 

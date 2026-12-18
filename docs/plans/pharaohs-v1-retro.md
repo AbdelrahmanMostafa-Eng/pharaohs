@@ -22,7 +22,7 @@ Covers the mission from the Phase 0 baseline (2026-12-06, commit `ce75232`) to t
 - **Sources could not be opened.** Every Egyptological page answered 403, 429 or an empty response from the build environment. The site states none of their content as fact, and the credits mark each source unverified.
 - **Local performance was noisy.** Two of ten local Lighthouse runs on Home missed the 2.0 s LCP budget, and the cause was never pinned down. The live site met the budget in all three runs. The local miss is recorded, not explained.
 - **Parallel runs raced.** One e2e failure came from two test runs sharing a log while a rebuild wiped `dist/`. It cost a debugging round, and the rule now is one build or test run at a time.
-- **Harness verification needs credentials the session does not have.** Claude Code's sandboxed test runs every step except `claude -p`, so no harness reached `verified`.
+- **Harness verification needs credentials the session does not have.** Claude Code's sandboxed test passed build, validate, install, hook and MCP. Its uninstall step failed on residue Claude Code leaves behind, and `claude -p` needs model credentials, so no harness reached `verified`.
 
 ## What remains unverified
 

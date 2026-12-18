@@ -12,7 +12,7 @@ Pharaohs grows by measured capability. A stage is done when its number moves and
 - **Declarations:** 42, each proven by its cases.
 - **Ledger:** hash-chained, with Python and browser verifiers that agree on 37 vectors.
 - **Canon:** 23 skills.
-- **Harnesses:** adapters, hooks and MCP registration for 20 harnesses. 16 are `documented`, 4 are `generic` and none is `verified`.
+- **Harnesses:** adapters for 20 harnesses. Pharaohs hooks ship for 9 (level 3 in the matrix); aider and the generic adapter have no MCP client. 16 are `documented`, 4 are `generic` and none is `verified`.
 - **Site:** live at <https://pharaohs-agents.vercel.app>.
 
 ## Next: close the blind-split gap
@@ -31,9 +31,9 @@ Pharaohs grows by measured capability. A stage is done when its number moves and
 
 **Measure:** the number of `verified` labels in `hieroglyphics/rosetta/matrix.json`.
 
-**Target:** at least one. Claude Code is first, because `tools/verify_claude_code.py` already runs every step except `claude -p`, which needs model credentials.
+**Target:** at least one. Claude Code is first, because `tools/verify_claude_code.py` already runs most steps. Two are open: the `claude -p` step needs model credentials, and the uninstall step fails because Claude Code leaves its plugin cache and a `.claude.json` entry behind. `verified` needs every step to pass.
 
-**Work:** run the full clean-sandbox test with the owner's login and commit the result file, so the matrix generator can label the harness `verified`. Then repeat for one harness without Claude Code's plugin system, such as Codex or Gemini CLI.
+**Work:** make uninstall clean, or document the residue as Claude Code's and change the step's pass condition with a test. Then run the full clean-sandbox test with the owner's login and commit the result file, so the matrix generator can label the harness `verified`. Then repeat for one harness without Claude Code's plugin system, such as Codex or Gemini CLI.
 
 ## Then: hook coverage
 

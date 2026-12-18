@@ -34,8 +34,10 @@ The browser called `/api/assess`, which Vercel answers with 308 to `/api/assess/
 
 Locally the redirect does not complete. The CSP's `upgrade-insecure-requests` turns the follow-up into `https://127.0.0.1`, which the HTTP-only test server cannot answer. A regression is still caught, because the check looks for the 308 itself.
 
+**Re-run after the fix deployed** (2026-12-18, against <https://pharaohs-agents.vercel.app>, `main` at `7a33ac3`): a Playwright run typed `git push --force origin main` into the Home assessor and submitted it. The only function call was `POST /api/assess/`, answered 200 with no redirect; the result read `high`; there were no console errors and no third-party requests. The output was read from the terminal and not saved.
+
 ## Not checked
 
 - Windows browsers.
 - Behaviour behind the login on protected preview URLs.
-- The deploy of the fix itself. It ships with the merge of the PR that carries this report; re-run the function and browser checks afterwards.
+- The full function check (answers and refusals) was not re-run after the fix; only the browser call above was.
