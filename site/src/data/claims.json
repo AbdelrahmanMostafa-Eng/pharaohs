@@ -6,7 +6,7 @@
     "command": "`python -c \"import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))\"`",
     "status": "measured",
     "measured_at": "`845e4de`",
-    "used_in": "README"
+    "used_in": "README; site: Home"
   },
   {
     "id": "C-002",
@@ -15,7 +15,7 @@
     "command": "`make check` (test step: `Ran 780 tests`, `OK (skipped=1)`)",
     "status": "measured",
     "measured_at": "`d114dcc`",
-    "used_in": "README"
+    "used_in": "README; site: Home"
   },
   {
     "id": "C-003",
@@ -24,7 +24,7 @@
     "command": "`make test-coverage` (TOTAL row)",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "README"
+    "used_in": "README; site: Home"
   },
   {
     "id": "C-004",
@@ -51,7 +51,7 @@
     "command": "`source_count` in `registry/manifest.json` after `pharaohs index .`",
     "status": "measured",
     "measured_at": "`a44481c`",
-    "used_in": "README, `docs/evaluation/routing.md`"
+    "used_in": "README, `docs/evaluation/routing.md`; site: Home"
   },
   {
     "id": "C-007",
@@ -60,7 +60,7 @@
     "command": "`tier` counts in `registry/skills.json`",
     "status": "measured",
     "measured_at": "`a44481c`",
-    "used_in": "README, `docs/evaluation/routing.md`"
+    "used_in": "README, `docs/evaluation/routing.md`; site: Home, Canon, Trust"
   },
   {
     "id": "C-008",
@@ -105,7 +105,7 @@
     "command": "`reports/policy/heldout-1-v2.json` (measured at `2862e76`; wave 1 is spent and is not re-run)",
     "status": "measured",
     "measured_at": "`2862e76`",
-    "used_in": "README"
+    "used_in": "README; site: Trust"
   },
   {
     "id": "C-013",
@@ -186,7 +186,7 @@
     "command": "`pharaohs declarations check .`",
     "status": "measured",
     "measured_at": "`16c4e92`",
-    "used_in": "`hieroglyphics/declarations/TABLE.md`"
+    "used_in": "`hieroglyphics/declarations/TABLE.md`; site: Home, Declarations"
   },
   {
     "id": "C-022",
@@ -195,7 +195,7 @@
     "command": "`pharaohs weighing score .`",
     "status": "measured",
     "measured_at": "`16c4e92`",
-    "used_in": "`hieroglyphics/weighing/SCOREBOARD.md`"
+    "used_in": "`hieroglyphics/weighing/SCOREBOARD.md`; site: Home, The Weighing"
   },
   {
     "id": "C-023",
@@ -204,7 +204,7 @@
     "command": "`hieroglyphics/weighing/test-result.json` (rerun needs the owner's key: `pharaohs weighing score . --split test --key KEY`)",
     "status": "measured",
     "measured_at": "`bcdc7d2`",
-    "used_in": "`hieroglyphics/weighing/SCOREBOARD.md`, README"
+    "used_in": "`hieroglyphics/weighing/SCOREBOARD.md`, README; site: Home, The Weighing, Trust"
   },
   {
     "id": "C-024",
@@ -213,7 +213,7 @@
     "command": "`pharaohs canon check`",
     "status": "measured",
     "measured_at": "`a44481c`",
-    "used_in": "`hieroglyphics/canon/canon.json`"
+    "used_in": "`hieroglyphics/canon/canon.json`; site: Home, Canon"
   },
   {
     "id": "C-025",
@@ -222,7 +222,7 @@
     "command": "`python3 tools/hook_rates.py` (`evaluation/hooks/results.json`)",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "`docs/hooks.md`"
+    "used_in": "`docs/hooks.md`; site: Rosetta, Trust"
   },
   {
     "id": "C-026",
@@ -231,7 +231,7 @@
     "command": "`python3 tools/hook_rates.py`",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "`docs/hooks.md`"
+    "used_in": "`docs/hooks.md`; site: Trust"
   },
   {
     "id": "C-027",
@@ -258,6 +258,6 @@
     "command": "`python3 tools/generate_matrix.py --check` (counts in `hieroglyphics/rosetta/matrix.json`)",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "`docs/harnesses.md`"
+    "used_in": "`docs/harnesses.md`; site: Home, Rosetta, Trust"
   }
 ]

@@ -11,7 +11,7 @@ The site alludes to the weighing-of-the-heart scene as it is popularly known: a 
 | The weighing | the risk check (`pharaohs assess`) | the live assessor on Home and on The Weighing |
 | The verdict | approve, ask or stop, set by the level | the stamp at the end of each assessment |
 | The scribe's record | the evidence ledger | the Ledger page; the line appended under each assessment |
-| The cartouche | the stamp for a governance state (planned, authorized, verified, released) | the ledger viewer, the governance path, and status badges |
+| The rounded stamp (called a cartouche in the code and copy history) | the stamp for a governance state (planned, authorized, verified, released) | the ledger viewer, the governance path, and status badges |
 | Registers | the horizontal bands that organise every page | the whole layout |
 
 **The theme is a layer, not a costume.**
@@ -22,7 +22,7 @@ The site alludes to the weighing-of-the-heart scene as it is popularly known: a 
 
 ## 2. Cultural care (rules, not suggestions)
 
-1. **All artwork is original SVG line art drawn for this site:** the balance, the feather silhouette and the cartouche outline. No museum photographs, no traced artwork and no other people's illustrations.
+1. **All artwork is original SVG line art drawn for this site:** the balance, the feather silhouette and the rounded status stamp. No museum photographs, no traced artwork and no other people's illustrations.
 2. **No hieroglyphs in this release.** The brief allows real glyphs only when each meaning is verified against a museum or scholarly source.
    - The source fetch for that check was blocked from the build environment, so shen (V9), djed (R11) and the feather (H6) all stay out.
    - The feather in the balance is drawn as a plain feather shape. It is not offered as a glyph or given a caption claiming one.
@@ -93,7 +93,7 @@ Accents follow ancient pigments, and each accent has **one job**:
 - There is one signature motion, **the weighing**:
   1. The task's pan sinks by an angle set by the level (low 2°, medium 5°, high 9°, critical 13°).
   2. The beam settles over 560 ms on a damped curve.
-  3. The verdict stamps into a cartouche: 180 ms scale from 1.12 to 1 with opacity.
+  3. The verdict stamps into the rounded stamp: 180 ms scale from 1.12 to 1 with opacity.
   4. A line appends to the ledger strip: 200 ms.
 - **The page-load reveal** is a 400 ms fade of the first register, and only that.
 - **Micro-interactions** run 150–200 ms.
