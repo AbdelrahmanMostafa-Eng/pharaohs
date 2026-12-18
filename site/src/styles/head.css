@@ -5,10 +5,10 @@
 @layer components {
   .site-head { position: sticky; top: 0.85rem; z-index: 30; padding-top: 0.85rem; margin-top: -0.85rem; }
   .head-bar { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.75rem; min-height: 3.9rem; padding: 0.42rem 0.45rem 0.42rem 0.5rem;
-    background: color-mix(in srgb, var(--panel) 84%, transparent); border: var(--soft); border-radius: var(--pill); box-shadow: var(--lift);
+    background: var(--panel); background: color-mix(in srgb, var(--panel) 84%, transparent); border: var(--soft); border-radius: var(--pill); box-shadow: var(--lift);
     backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
     transition: width 700ms var(--ease-out), box-shadow var(--med), background-color var(--med), min-height 500ms var(--ease-out); }
-  .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), 66rem); min-height: 3.5rem; box-shadow: var(--lift-2); background: color-mix(in srgb, var(--panel) 92%, transparent); }
+  .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), 66rem); min-height: 3.5rem; box-shadow: var(--lift-2); background: var(--panel); background: color-mix(in srgb, var(--panel) 92%, transparent); }
   /* First visit only (theme.js sets the class): the bar drops in and its contents settle. It moves without fading,
      so the header's text is painted with the first frame (a fade would hold back Largest Contentful Paint). */
   @media (prefers-reduced-motion: no-preference) {
@@ -31,7 +31,7 @@
     .wordmark:hover .mark-tile { transform: none; }
     .wordmark:hover .mark-tile::after { transform: translateX(-120%); transition: none; }
   }
-  .wm-v { font-family: var(--mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); padding: 0.12rem 0.45rem; border: var(--soft); border-radius: var(--pill); overflow: hidden; max-width: 8rem;
+  .wm-v { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); padding: 0.12rem 0.45rem; border: var(--soft); border-radius: var(--pill); overflow: hidden; max-width: 8rem;
     transition: max-width 600ms var(--ease-out), opacity var(--med), padding 600ms var(--ease-out), border-color var(--med); }
   .site-head.scrolled .wm-v { max-width: 0; opacity: 0; padding-inline: 0; border-color: transparent; }
 
@@ -55,14 +55,13 @@
   .nav.pill-on .nav-i.lit { color: var(--ground); }
   .nav.pill-on .nav-pill.shown { opacity: 1; }
 
-  /* The text roll: on hover the label slides up and a copy rises from below (the copy is hidden from assistive
-     technology by the empty alternative text after the slash). */
+  /* The text roll: on hover the label slides up and a copy rises from below (the copy is aria-hidden markup). */
   .roll { position: relative; display: inline-flex; overflow: hidden; line-height: 1.3; vertical-align: top; }
   .roll > span { display: block; }
-  .roll::after { content: attr(data-t) / ""; position: absolute; left: 0; top: 100%; }
+  .roll > span + span { position: absolute; left: 0; top: 100%; }
   @media (prefers-reduced-motion: no-preference) {
-    .roll > span, .roll::after { transition: transform 520ms var(--ease-out); }
-    .nav-i:hover .roll > span, .nav-i:hover .roll::after, .head-cta:hover .roll > span, .head-cta:hover .roll::after { transform: translateY(-100%); }
+    .roll > span { transition: transform 520ms var(--ease-out); }
+    .nav-i:hover .roll > span, .head-cta:hover .roll > span { transform: translateY(-100%); }
   }
 
   /* The chambers menu: a panel under the bar with each chamber's sign, and the live check as a dark card. */
@@ -167,9 +166,9 @@
     .nav { display: none; }
     .head-end { margin-left: auto; }
     .m-menu { display: block; }
-    :root:has(.m-menu[open]) { overflow: hidden; }
+    :root:has(.m-menu[open]), :root.m-open { overflow: hidden; }
     /* A blur or a transform on the bar would trap the fixed sheet inside it. */
-    .head-bar:has(.m-menu[open]) { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: transparent; }
+    .head-bar:has(.m-menu[open]), :root.m-open .head-bar { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: transparent; }
     .head-cta { display: none; }
     .search-btn { width: 2.6rem; padding: 0; justify-content: center; }
     .search-btn .search-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -179,7 +178,7 @@
   @media (max-width: 26rem) { .wm-v { display: none; } }
 
   /* The quick-search dialog: a panel over a blurred page, with each result on a small seal (finish.css tokens). */
-  .qs { width: min(42rem, 100% - 2rem); max-width: none; max-height: min(38rem, 100dvh - 5rem); margin: min(12vh, 7rem) auto auto; padding: 0; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); overflow: hidden;
+  .qs { width: min(42rem, 100% - 2rem); max-width: none; max-height: min(38rem, 100vh - 5rem); max-height: min(38rem, 100dvh - 5rem); margin: min(12vh, 7rem) auto auto; padding: 0; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); overflow: hidden;
     box-shadow: inset 0 1px 0 var(--seal-hi), 0 40px 100px -30px rgb(0 0 0 / 0.55); }
   .qs[open] { display: flex; flex-direction: column; }
   .qs::backdrop { background: rgb(11 11 11 / 0.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
@@ -218,7 +217,7 @@
   .qs-foot span { display: inline-flex; align-items: center; gap: 0.3rem; }
   :root:has(.qs[open]) { overflow: hidden; }
   @media (max-width: 40rem) {
-    .qs { margin-top: 1rem; max-height: calc(100dvh - 2rem); }
+    .qs { margin-top: 1rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
     .qs-foot, .qs .qs-close-k { display: none; }
     .qs-close-t { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; padding: 0.4rem 0.85rem; border: var(--soft); border-radius: var(--pill); font-size: 0.85rem; color: var(--ink); }
   }

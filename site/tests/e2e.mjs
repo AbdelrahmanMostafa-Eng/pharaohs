@@ -2,7 +2,7 @@
 //   axe (WCAG 2.2 AA) on every page in both themes, keyboard use of the assessor, verifier, catalog search and the
 //   header quick search (Enter straight after typing, aria-selected, a close button on phones, same-page results),
 //   every ledger vector through the in-browser verifier, JavaScript off, a failing function, links and anchors,
-//   security headers from vercel.json, and no console errors.
+//   security headers from vercel.json, nothing cut off on a 320px screen, and no console errors.
 // It serves dist/ and the real Python function with tests/serve.py.
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
@@ -268,6 +268,36 @@ for (const scheme of ["light", "dark"]) {
   const top = await page.$eval("#d03", (el) => el.getBoundingClientRect().top);
   const vh = await page.evaluate(() => innerHeight);
   check("quick search stays on a same-page result with reduced motion", top >= -5 && top < vh, `#d03 top=${Math.round(top)} viewport=${vh}`);
+  await ctx.close();
+}
+
+// 6d. Nothing is cut off on a 320px screen: every visible block of text (and every table and code block) ends inside
+// the screen or inside a box that scrolls sideways. A section clips what overflows it, so a wide element there would
+// otherwise lose the end of its lines without any scroll bar (the docs pages did, before their grid could shrink).
+{
+  const FIT = ALL.filter((p) => p !== "/no-such-page/");
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  const cut = [];
+  for (const f of FIT) {
+    await page.goto(base + f, { waitUntil: "load" });
+    const bad = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth, out = [];
+      for (const el of document.querySelectorAll("main p, main h1, main h2, main h3, main li, main pre, main table, main nav, main dl, main blockquote, footer p, footer li")) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || getComputedStyle(el).visibility === "hidden" || el.closest(".marquee")) continue;
+        let a = el.parentElement, scrolls = false;
+        for (; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) { scrolls = true; break; }
+        // Text that does not wrap can spill out of its own box (and a clipping slab may hide the spill), so a box whose
+        // content is wider than the box fails too, unless the box itself scrolls or clips on purpose.
+        const own = /auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowX), right = own ? r.right : Math.max(r.right, r.left + el.scrollWidth);
+        if (!scrolls && (right > vw + 1 || r.left < -1 || (!own && el.clientWidth && el.scrollWidth > el.clientWidth + 1))) out.push(`${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).split(" ")[0] : ""} ends at ${Math.round(right)}`);
+      }
+      return out.slice(0, 2);
+    });
+    if (bad.length) cut.push(`${f}: ${bad.join(", ")}`);
+  }
+  check(`content fits a 320px screen on ${FIT.length} pages`, cut.length === 0, cut.slice(0, 8).join("; "));
   await ctx.close();
 }
 

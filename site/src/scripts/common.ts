@@ -47,6 +47,8 @@ function menus(): void {
       if (!d.contains(e.relatedTarget as Node | null)) close(d);
     });
     for (const a of d.querySelectorAll("a")) a.addEventListener("click", () => close(d));
+    // The phone menu also marks the root, which does what the CSS :has() rules do for browsers without :has().
+    if (d.classList.contains("m-menu")) d.addEventListener("toggle", () => document.documentElement.classList.toggle("m-open", d.open));
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") for (const d of all) if (d.open) close(d, true);

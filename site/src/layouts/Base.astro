@@ -60,7 +60,7 @@ const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const s
         <nav class="nav" aria-label="Main" data-nav>
           <span class="nav-pill" aria-hidden="true"></span>
           <details class="mega" data-menu>
-            <summary class:list={["nav-i", { on: inChambers }]}><span class="roll" data-t="Chambers"><span>Chambers</span></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+            <summary class:list={["nav-i", { on: inChambers }]}><span class="roll"><span>Chambers</span><span aria-hidden="true">Chambers</span></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
             <div class="mega-panel">
               <ul class="mega-list" role="list">
                 {CHAMBER_NAV.map((c) => (
@@ -81,12 +81,12 @@ const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const s
               </a>
             </div>
           </details>
-          {HEAD_LINKS.map((l) => <a class="nav-i" href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="roll" data-t={l.label}><span>{l.label}</span></span></a>)}
+          {HEAD_LINKS.map((l) => <a class="nav-i" href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="roll"><span>{l.label}</span><span aria-hidden="true">{l.label}</span></span></a>)}
         </nav>
         <div class="head-end">
           <a class="search-btn" href="/canon/#search" data-qs-open aria-keyshortcuts="/ Control+K Meta+K"><svg class="search-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg><span class="search-t">Search</span><kbd class="search-k" aria-hidden="true">/</kbd></a>
           <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
-          <a class="head-cta" href={REPO} data-magnetic><span class="cta-t"><span class="roll" data-t="Source"><span>Source</span></span></span><span class="chip"><Arrow /></span></a>
+          <a class="head-cta" href={REPO} data-magnetic><span class="cta-t"><span class="roll"><span>Source</span><span aria-hidden="true">Source</span></span></span><span class="chip"><Arrow /></span></a>
           <details class="m-menu" data-menu>
             <summary class="m-btn"><span class="m-lines" aria-hidden="true"></span><span class="m-t">Menu</span></summary>
             <div class="m-sheet">

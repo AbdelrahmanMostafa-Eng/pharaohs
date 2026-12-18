@@ -131,6 +131,8 @@
      grotesk (after Ox). */
   h1 { font-family: var(--display); font-weight: 500; font-size: var(--step-4); line-height: 1; letter-spacing: -0.035em; text-wrap: balance; }
   h1 em { font-style: italic; font-weight: 400; }
+  /* A skill id such as engineering.implementation-planning has no spaces, so let it break rather than spill. */
+  h1, h2, h3, h4 { overflow-wrap: break-word; }
   h2, h3 { font-family: var(--text); font-weight: 650; line-height: 1.05; letter-spacing: -0.04em; text-wrap: balance; }
   h2 { font-size: var(--step-3); }
   h3 { font-size: var(--step-2); letter-spacing: -0.03em; }
@@ -262,7 +264,10 @@
   }
 
   /* Claim reference: a superscript link to the claims ledger row */
-  .claim { white-space: nowrap; font-family: var(--mono); font-size: 0.6em; vertical-align: super; line-height: 0; margin-left: 0.15em; text-decoration: none; color: var(--ink-2); letter-spacing: 0; font-weight: 400; }
+  .claim { white-space: nowrap; font-family: var(--mono); font-size: max(0.6em, 0.62rem); vertical-align: super; line-height: 0; margin-left: 0.15em; text-decoration: none; color: var(--ink-2); letter-spacing: 0; font-weight: 400; }
+  /* The claim id is small type; a larger invisible target makes it easy to tap. */
+  .claim { position: relative; }
+  .claim::after { content: ""; position: absolute; inset: -0.55rem -0.3rem; }
   .claim:hover { color: var(--blue); text-decoration: underline; }
 
   .plate { margin-block: 1.5rem; }
@@ -286,7 +291,7 @@
   .figure.warn::before { content: ""; position: absolute; top: 1.45rem; right: 1.45rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 30%, transparent); }
   .figure.warn .l { padding-right: 1.5rem; }
   .figure.warn :focus-visible { outline-color: var(--ground); }
-  .figure.warn .l, .figure.warn .claim { color: color-mix(in srgb, var(--ground) 78%, var(--ink)); }
+  .figure.warn .l, .figure.warn .claim { color: var(--ground); color: color-mix(in srgb, var(--ground) 78%, var(--ink)); }
 
   /* Badges: risk levels and maturity, as pills */
   .lvl, .badge { font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; padding: 0.12rem 0.55rem; border: 1px solid currentColor; border-radius: var(--pill); white-space: nowrap; display: inline-block; line-height: 1.45; }
@@ -339,7 +344,7 @@
   .prose blockquote { border-left: 2px solid var(--ink); padding-left: 1rem; color: var(--ink-2); }
   .prose img { max-width: 100%; }
 
-  .scroll-x { overflow-x: auto; }
+  .scroll-x, .t-scroll { overflow-x: auto; max-width: 100%; }
   .note { font-size: var(--step--1); color: var(--ink-2); }
   .rubric { color: var(--red); }
 
@@ -399,6 +404,8 @@
 
 /* ------------------------------------------------------------- utilities */
 @layer utilities {
+  /* On touch screens a text field under 16px makes iOS Safari zoom the page when it takes focus. */
+  @media (pointer: coarse) { input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(1rem, 16px); } }
   .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .mono { font-family: var(--mono); }
   .muted { color: var(--ink-2); }
