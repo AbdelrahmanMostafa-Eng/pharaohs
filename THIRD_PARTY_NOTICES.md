@@ -25,15 +25,17 @@ The website is a separate Node project. It is not part of the Python package and
 
 ### Fonts, SIL Open Font License 1.1
 
-The site serves WOFF2 subsets made with fontTools from the Fontsource npm packages below. The OG image renderer uses TTF copies of the same subsets at build time.
-The license file of each package ships next to the fonts as `site/public/fonts/OFL-*.txt`, with copies in `site/src/og/`.
-None of the three license headers declares a Reserved Font Name, so the subsets keep the family names.
+The site serves WOFF2 subsets that `site/scripts/make_fonts.py` builds with fontTools from the official google/fonts sources (`ofl/newsreader`, `ofl/geist`, `ofl/geistmono`, fetched 2026-12-18). The same script writes the static TTF instances the OG image renderer uses at build time.
+The license file of each family ships next to the fonts as `site/public/fonts/OFL-*.txt`, with copies in `site/src/og/`.
+None of the three license files declares a Reserved Font Name, so the subsets keep the family names.
 
-| Font | Source package | Copyright, as in the package's license |
+| Font | Source | Copyright, as in the family's license |
 |---|---|---|
-| Cormorant (500, 600) | `@fontsource/cormorant` 5.3.1 | Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant) |
-| Source Sans 3 (variable, roman and italic) | `@fontsource-variable/source-sans-3` 5.3.1 | "Google Inc." (the package's own wording); the typeface is by Paul D. Hunt for Adobe |
-| IBM Plex Mono (400, 500) | `@fontsource/ibm-plex-mono` 5.3.1 | Copyright 2017 IBM Corp. |
+| Newsreader (variable weight 400–600, optical size 48; roman and italic) | google/fonts `ofl/newsreader` | Copyright 2020 The Newsreader Project Authors (github.com/productiontype/Newsreader) |
+| Geist (variable weight 400–700) | google/fonts `ofl/geist` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
+| Geist Mono (variable weight 400–600) | google/fonts `ofl/geistmono` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
+
+The site's version 2 layout patterns were studied from three commercial website templates supplied by the owner (Tessera, Ox and Icessia, built on Framer). They were used as design reference only: no code, image, font, logo or text from them is in this repository. `site/DESIGN.md` section 0 lists what was taken as a pattern.
 
 ### Build tools (not shipped to readers)
 

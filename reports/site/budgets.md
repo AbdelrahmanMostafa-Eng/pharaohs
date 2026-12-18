@@ -1,5 +1,18 @@
 # Site budgets
 
+## Version 2 design (2026-12-18)
+
+After the template-led redesign (`site/DESIGN.md` section 0), Lighthouse 13.9.0 was run twice on each page with the same settings as below:
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS |
+|---|---|---|---|---|---|---|
+| Home `/` | 100 | 100 | 100 | 100 | 1.1–1.2 s | 0 |
+| The Weighing `/weighing/` | 100 | 100 | 100 | 100 | 1.3–1.4 s | 0 |
+| Rosetta `/rosetta/` | 100 | 100 | 100 | 100 | 1.1–1.2 s | 0 |
+
+The JSON files beside this one are from the last of those runs. Fonts are now four WOFF2 files, 120,748 B in all (`du -cb site/dist/fonts/*.woff2`), two of them preloaded. The copy-button script grew by 2 bytes gzipped because it now finds its command through the code card. The sections below record the version 1 measurements.
+
+
 Measured on 2026-12-18 against `site/dist` served by `site/tests/serve.py`, which applies the `vercel.json` headers and runs the real `api/assess.py` handler.
 This is a local server with no CDN. Phase 5 measures the deployed preview again.
 
@@ -27,9 +40,9 @@ These runs led to six fixes:
 
 | Page | JS | Files |
 |---|---|---|
-| Home | 3,756 B | `theme.js` 573, assessor 2,898, copy buttons 285 |
+| Home | 3,758 B | `theme.js` 573, assessor 2,898, copy buttons 287 |
 | The Weighing | 3,756 B | the same three |
-| Rosetta | 858 B | `theme.js` 573, copy buttons 285 |
+| Rosetta | 860 B | `theme.js` 573, copy buttons 287 |
 
 Budget: Home JS under about 60 KB gzipped. The pages load no framework runtime.
 An earlier draft of this file gave 3,608 B for Home, measured with Python's `gzip.compress(level=9)`. The `gzip` CLI writes a larger header, and the table now uses the CLI, so it reproduces exactly.

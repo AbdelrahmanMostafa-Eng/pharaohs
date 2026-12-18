@@ -1,8 +1,12 @@
 ---
+// A code card: a header bar with the label and a copy button, then the commands.
 interface Props { lines: string[]; label?: string }
 const { lines, label } = Astro.props;
 ---
 <div class="cmd">
+  <div class="cmd-head">
+    <span class="cmd-label" aria-hidden="true">{label ?? "Shell"}</span>
+    <button type="button" class="copy" data-copy hidden>Copy</button>
+  </div>
   <pre aria-label={label} tabindex="0"><code>{lines.join("\n")}</code></pre>
-  <button type="button" class="copy" data-copy hidden>Copy</button>
 </div>
