@@ -13,10 +13,10 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | ID | Claim | Value | Reproduce with | Status | Measured at | Used in |
 |---|---|---|---|---|---|---|
 | C-001 | Runtime dependencies | 0 | `python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))"` | measured | `845e4de` | README |
-| C-002 | Tests in the suite, all passing | 764 (1 skipped on a root or Windows user) | `make check` (test step: `Ran 764 tests`, `OK (skipped=1)`) | measured | `0267266` | README |
+| C-002 | Tests in the suite, all passing | 780 (1 skipped on a root or Windows user) | `make check` (test step: `Ran 780 tests`, `OK (skipped=1)`) | measured | `d114dcc` | README |
 | C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | 96% | `make test-coverage` (TOTAL row) | measured | `0267266` | README |
 | C-004 | Coverage of `pharaohs/cli.py` alone | 89% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `0267266` | README |
-| C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `0267266` | README |
+| C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `d114dcc` | README |
 | C-006 | Skills in the catalog | 2,942 | `source_count` in `registry/manifest.json` after `pharaohs index .` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-007 | Hand-written (authored) skills; generated scaffolds | 37; 2,905 | `tier` counts in `registry/skills.json` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-008 | Skills marked `stable`, each with passing routing scenarios | 23 | `pharaohs quality . --gate` (`23/23 stable skills eligible`) | measured | `a44481c` | README |
@@ -26,8 +26,8 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | C-012 | Policy evaluation on held-out wave 1, measured once | 80.6% exact level agreement (58/72), 6 high/critical under-classified; fails the bar of 90% and 0 | `reports/policy/heldout-1-v2.json` (measured at `2862e76`; wave 1 is spent and is not re-run) | measured | `2862e76` | README |
 | C-013 | Routing on the development set (`dev`) | 54/57 pass; recall@3 95.6%; MRR 0.896; no-match precision 91.7% | `pharaohs evaluate --routing evaluation/routing/dev.json --root .` | measured | `a44481c` | README, `docs/evaluation/routing.md` |
 | C-014 | Near-duplicate skill pairs (all between two scaffolds); exact duplicates | 149,646; 74 | `pharaohs duplicates . --json` (`total`, counts by classification) | measured | `845e4de` | `CHANGELOG.md` |
-| C-015 | Secret-scan findings in the tracked files (16 rules, 3,117 files) | 0 | `pharaohs scan .` | measured | `5124c59` | README |
-| C-016 | Unpinned GitHub Actions or requirements (development tools also hash-locked) | 0 | `pharaohs scan --pins .` | measured | `5124c59` | README |
+| C-015 | Secret-scan findings in the tracked files (16 rules, 3,422 files) | 0 | `pharaohs scan .` | measured | `d114dcc` | README |
+| C-016 | Unpinned GitHub Actions or requirements (development tools also hash-locked) | 0 | `pharaohs scan --pins .` | measured | `d114dcc` | README |
 | C-017 | CI passes on Linux and Windows with Python 3.11, 3.12 and 3.13 | 6 of 6 jobs green | `.github/workflows/ci.yml`; GitHub Actions run 49987006741 | measured | `a035ca9` | README |
 | C-018 | Routing on the dev set before BM25 | 30/57; recall@3 60.0%; MRR 0.470; no-match precision 25.0% | `reports/baseline/pharaohs-start/routing-original.txt` | measured | `494ba14` | `docs/evaluation/routing.md` |
 | C-019 | Routing threshold curve on the dev set (`dev`) | the table in `docs/evaluation/routing.md` | `python3 tools/routing_curve.py` | measured | `a44481c` | `docs/evaluation/routing.md` |

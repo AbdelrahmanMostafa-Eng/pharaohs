@@ -11,10 +11,10 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite, all passing",
-    "value": "764 (1 skipped on a root or Windows user)",
-    "command": "`make check` (test step: `Ran 764 tests`, `OK (skipped=1)`)",
+    "value": "780 (1 skipped on a root or Windows user)",
+    "command": "`make check` (test step: `Ran 780 tests`, `OK (skipped=1)`)",
     "status": "measured",
-    "measured_at": "`0267266`",
+    "measured_at": "`d114dcc`",
     "used_in": "README"
   },
   {
@@ -41,7 +41,7 @@
     "value": "0",
     "command": "`python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools`",
     "status": "measured",
-    "measured_at": "`0267266`",
+    "measured_at": "`d114dcc`",
     "used_in": "README"
   },
   {
@@ -127,11 +127,11 @@
   },
   {
     "id": "C-015",
-    "claim": "Secret-scan findings in the tracked files (16 rules, 3,117 files)",
+    "claim": "Secret-scan findings in the tracked files (16 rules, 3,422 files)",
     "value": "0",
     "command": "`pharaohs scan .`",
     "status": "measured",
-    "measured_at": "`5124c59`",
+    "measured_at": "`d114dcc`",
     "used_in": "README"
   },
   {
@@ -140,7 +140,7 @@
     "value": "0",
     "command": "`pharaohs scan --pins .`",
     "status": "measured",
-    "measured_at": "`5124c59`",
+    "measured_at": "`d114dcc`",
     "used_in": "README"
   },
   {
