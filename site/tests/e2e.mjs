@@ -30,7 +30,7 @@ for (let i = 0; i < 50; i++) {
 
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const htmlFiles = walk(dist).filter((f) => f.endsWith(".html"));
-const route = (f) => "/" + f.slice(dist.length + 1).replace(/index\.html$/, "").replace(/\.html$/, "");
+const route = (f) => "/" + f.slice(dist.length + 1).replaceAll("\\", "/").replace(/index\.html$/, "").replace(/\.html$/, "");
 const PAGES = ["/", "/declarations/", "/weighing/", "/ledger/", "/canon/", "/rosetta/", "/docs/", "/trust/",
   "/docs/method/", "/docs/credits/", "/docs/claims/", "/docs/hooks/", "/canon/core.risk-assessment/", "/no-such-page/"];
 

@@ -2,15 +2,16 @@
 // attributes, no banned copy words, no third-party URLs in src/href attributes that load resources.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const dist = new URL("../dist/", import.meta.url).pathname;
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(dist).filter((f) => f.endsWith(".html"));
 const BANNED = ["supercharge[sd]?", "unleash(?:es|ed)?", "seamless(?:ly)?", "next-generation", "revolutioni[sz]e[sd]?", "elevates?", "game-changer", "game changer", "cutting-edge", "cutting edge", "robust(?:ly|ness)?", "leverag(?:e|es|ed|ing)", "delv(?:e|es|ed|ing)", "ancient secrets", "unlock the power"];
 const problems = [];
 for (const f of files) {
   const html = readFileSync(f, "utf8");
-  const rel = f.slice(dist.length);
+  const rel = f.slice(dist.length).replaceAll("\\", "/"); // forward slashes on Windows too
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attrs = m[1];
     if (/type="application\/(ld\+)?json"/.test(attrs)) continue;
