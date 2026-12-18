@@ -13,7 +13,7 @@ const cases = data.declarations.reduce((n, x) => n + total(x.cases), 0);
 const enf = (e: string) => data.declarations.filter((x) => x.enforcement === e).length;
 ---
 <Base title="Declarations" description={`The ${d.count} declarations an agent must be able to make before it calls a task done, with severity, enforcement, test cases and which agents enforce each one with a blocking hook.`} og="declarations">
-  <PageTitle kicker={`${d.count} statements · ${d.by_severity.critical} critical · ${d.by_severity.high} high`} title="What the agent must be able to say">
+  <PageTitle glyph="feather" kicker={`${d.count} statements · ${d.by_severity.critical} critical · ${d.by_severity.high} high`} title="What the agent must be able to say">
     <p>Each declaration is a sentence the agent must be able to say truthfully before it calls work done. The engine maps risky tasks to the declarations they put at stake, and hooks enforce them where the agent allows hooks.
     All {d.count} are proven by their own cases: {cases} tasks, positive and benign, that must rate as expected<ClaimRef id="C-021" />.</p>
   </PageTitle>

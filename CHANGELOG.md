@@ -4,6 +4,19 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
 
+### Site version 3
+
+- **Closer to the owner's templates:** a light grey ground with white panels, big Geist headings with a serif accent, pill buttons with a turning arrow chip, card grids, a command pill above the headline and a dark closing band. `site/DESIGN.md` §0 records what changed and which version 2 rules the owner's requests override.
+- **Hieroglyphs beside the things they stand for:** thirteen signs from Noto Sans Egyptian Hieroglyphs (OFL), drawn from outlines that `site/scripts/make_glyphs.py` extracts. Each page carries each outline once and points to it, so a sign can repeat without adding weight. The mark and favicon are O1 over O29. The credits page lists each sign with its Gardiner number and says the meanings are sign-list readings not checked against a primary source.
+- **A gold finish:** signs on seals with a gold rim, a gilded carve-in, gold engravings behind page titles and the Home check, lit button edges, gold edges on cards and a fine paper grain. Gold never carries text, so the contrast check is unchanged.
+- **A new header:** a floating pill that tightens on scroll, a Chambers menu with each chamber's sign, a gliding ink pill, rolling labels, a full-screen phone menu, and a theme switch that reveals the new theme in a circle. The menus work without JavaScript.
+- **Site search:** `/` or Ctrl/Cmd+K opens a search over pages, documents, declarations, canon skills, agents and the full skills catalog, from static indexes built with the site.
+- **Motion:** reveal on scroll, rising headlines, count-up figures, a custom cursor, magnetic buttons and page cross-fades, all off under reduced motion.
+- **Social cards** redrawn in the new style.
+- **Speed kept:** the Home lede no longer fades in, so it paints with the headline, and the command pill keeps its height when the Copy button appears (CLS 0). With gzip, as Vercel serves it, every page measured scores 100 for performance (`reports/site/lighthouse-v3.txt`).
+- **Fixed:** duplicate ids on `/trust/` and `/docs/harnesses/`; a "/" that could start a wrapped line under the Home buttons.
+- **Tests:** e2e checks the quick search in both themes and without JavaScript, runs axe after entrance animations end with every scroll-revealed block shown, and checks reduced motion against the new signs.
+
 ### Phase 6: hand-off
 
 - **README:** links the website, opens with a recording of the risk check stopping `rm -rf ~` (`assets/demo.gif`), and lists the hook and harness-matrix numbers with their claims (C-025, C-026, C-029). The limits section now says no harness is `verified` yet and names the hook's main misses.

@@ -15,7 +15,7 @@ if (!entry) throw new Error(`no SKILL.md for ${skill.id}`);
 const { Content } = await render(entry);
 ---
 <Base title={skill.title} description={skill.summary} og="canon">
-  <PageTitle kicker={`Canon · ${skill.stage} · ${skill.id}`} title={skill.title}>
+  <PageTitle glyph="djed" kicker={`Canon · ${skill.stage} · ${skill.id}`} title={skill.title}>
     <p>{skill.summary}</p>
   </PageTitle>
   <Register n="01" title="Skill" id="skill" band>

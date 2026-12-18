@@ -1,0 +1,13 @@
+---
+// A hieroglyph on a round tile, with its Gardiner number and what it depicts as a caption ("H6 · feather").
+import Glyph, { type GlyphName } from "./Glyph.astro";
+import glyphs from "../data/glyphs.json";
+
+interface Props { name: GlyphName; caption?: boolean; size?: "s" | "m" | "l"; class?: string }
+const { name, caption = true, size = "m", class: cls } = Astro.props;
+const g = glyphs[name];
+---
+<span class:list={["sign", `sign-${size}`, cls]}>
+  <span class="sign-tile"><Glyph name={name} inscribe /></span>
+  {caption && <span class="sign-cap"><span class="visually-hidden">Hieroglyph </span>{g.gardiner} · {g.depicts}</span>}
+</span>

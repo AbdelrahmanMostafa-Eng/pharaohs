@@ -1,7 +1,8 @@
 ---
-import Balance from "./Balance.astro";
+import Glyph from "./Glyph.astro";
 import Arrow from "./Arrow.astro";
 import examplesJson from "../data/examples.json";
+import glyphs from "../data/glyphs.json";
 import { chambers } from "../lib/data";
 import { renderResult, type Assessment, type Route } from "../lib/render";
 
@@ -16,10 +17,18 @@ const ExamplesHeading = compact ? "h2" : "h3";
 <section class:list={["assessor", { compact, "has-lede": hasLede }]} id={id} data-assessor data-level={first.assessment.risk_level} aria-label={hasLede ? undefined : "Risk check"} aria-labelledby={hasLede ? `${id}-lede` : undefined}>
   {hasLede && <div class="a-lede" id={`${id}-lede`}><slot name="lede" /></div>}
   <div class="a-panel">
-    <div class="a-balance">
-      <Balance />
-      <p class="pan-labels" aria-hidden="true"><span>the task</span><span>the {chambers.declarations.count} declarations</span></p>
-    </div>
+    {compact ? (
+      <div class="a-bar">
+        <Glyph name="scales" />
+        <span class="a-bar-t">pharaohs assess</span>
+        <span class="a-bar-live">live engine</span>
+      </div>
+    ) : (
+      <div class="a-balance">
+        <div class="scale-plate"><Glyph name="scales" class="scale-glyph" /><span class="scale-cap" aria-hidden="true">{glyphs.scales.gardiner} · {glyphs.scales.depicts}</span></div>
+        <p class="pan-labels" aria-hidden="true"><span>the task</span><span>the {chambers.declarations.count} declarations</span></p>
+      </div>
+    )}
     <div class="a-input">
       <form class="assess-form" data-form hidden>
         <label for={`${id}-task`} class="assess-label">Type a task an agent might be given</label>
@@ -47,6 +56,11 @@ const ExamplesHeading = compact ? "h2" : "h3";
         ))}
       </ol>
     </nav>
+    {compact && (
+      <ol class="a-steps" aria-label="What Pharaohs does with a task">
+        <li>assess</li><li>declare</li><li>record</li><li>verify</li>
+      </ol>
+    )}
   </div>
   <div class="a-results results">
     {examples.map((e, i) => (

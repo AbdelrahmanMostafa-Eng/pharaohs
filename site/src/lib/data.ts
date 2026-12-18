@@ -59,3 +59,17 @@ export const NAV = [
   { href: "/docs/", label: "Docs" },
   { href: "/trust/", label: "Trust" },
 ] as const;
+
+// The header: the five chambers in a menu, each with its sign, then the plain links.
+export const CHAMBER_NAV = [
+  { href: "/declarations/", label: "Declarations", sign: "feather", desc: "What the agent must be able to say" },
+  { href: "/weighing/", label: "The Weighing", sign: "heart", desc: "The live risk check and its scoreboard" },
+  { href: "/ledger/", label: "Ledger", sign: "palette", desc: "The record a reviewer can verify" },
+  { href: "/canon/", label: "Canon", sign: "djed", desc: "Curated skills and the full catalog" },
+  { href: "/rosetta/", label: "Rosetta", sign: "cartouche", desc: "One set of declarations, many agents" },
+] as const;
+export const HEAD_LINKS = [
+  { href: "/docs/method/", label: "Method", exact: true },
+  { href: "/docs/", label: "Docs", exact: false },
+  { href: "/trust/", label: "Trust", exact: false },
+] as const;

@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import Register from "../../components/Register.astro";
+import Sign from "../../components/Sign.astro";
 import { render } from "astro:content";
 import { allDocs, GROUP_ORDER, type Doc } from "../../lib/docs";
 import { REPO } from "../../lib/data";
@@ -28,6 +29,7 @@ const groups = GROUP_ORDER.map((g) => ({ g, items: docs.filter((d) => d.group ==
         ))}
       </nav>
       <article class="prose doc-body">
+        <p class="doc-sign"><Sign name="papyrus" size="s" /><span class="kicker">{doc.group}</span></p>
         <Content />
         <p class="note doc-src">Source: <a href={`${REPO}/blob/main/${source}`}>{source}</a></p>
       </article>

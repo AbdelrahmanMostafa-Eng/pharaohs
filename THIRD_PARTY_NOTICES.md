@@ -34,8 +34,11 @@ None of the three license files declares a Reserved Font Name, so the subsets ke
 | Newsreader (variable weight 400–600, optical size 48; roman and italic) | google/fonts `ofl/newsreader` | Copyright 2020 The Newsreader Project Authors (github.com/productiontype/Newsreader) |
 | Geist (variable weight 400–700; roman and italic) | google/fonts `ofl/geist` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
 | Geist Mono (variable weight 400–600) | google/fonts `ofl/geistmono` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
+| Noto Sans Egyptian Hieroglyphs (outlines of 13 signs only; the font is not served) | google/fonts `ofl/notosansegyptianhieroglyphs` at the same commit | Copyright 2022 The Noto Project Authors (github.com/notofonts/egyptian-hieroglyphs) |
 
-The site's version 2 layout patterns were studied from three commercial website templates supplied by the owner (Tessera, Ox and Icessia, built on Framer). They were used as design reference only: no code, image, font, logo or text from them is in this repository. `site/DESIGN.md` section 0 lists what was taken as a pattern.
+`site/scripts/make_glyphs.py` extracts the outlines of 13 signs with fontTools into `site/src/data/glyphs.json`, from which the site draws them as inline SVG, and writes `site/public/favicon.svg` from two of them. Its license ships as `site/public/fonts/OFL-NotoSansEgyptianHieroglyphs.txt` and declares no Reserved Font Name.
+
+The site's layout patterns (versions 2 and 3) were studied from three commercial website templates supplied by the owner (Tessera, Ox and Icessia, built on Framer). They were used as design reference only: no code, image, font, logo or text from them is in this repository. `site/DESIGN.md` sections 0 and 0a list what was taken as a pattern.
 
 ### Build tools (not shipped to readers)
 

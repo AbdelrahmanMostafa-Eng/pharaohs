@@ -5,8 +5,11 @@ import Assessor from "../components/Assessor.astro";
 import ClaimRef from "../components/ClaimRef.astro";
 import Command from "../components/Command.astro";
 import Arrow from "../components/Arrow.astro";
-import { STAGES, chambers, fromClaim, meta, fmt } from "../lib/data";
+import Sign from "../components/Sign.astro";
+import Glyph, { type GlyphName } from "../components/Glyph.astro";
+import { STAGES, REPO, chambers, fromClaim, meta, fmt } from "../lib/data";
 import matrix from "../data/matrix.json";
+import "../styles/home.css";
 
 const d = chambers.declarations;
 const w = chambers.weighing;
@@ -17,30 +20,117 @@ const skills = fromClaim("C-006", /^([\d,]+)/);
 const scaffolds = fromClaim("C-007", /; ([\d,]+)$/);
 const blindRate = fromClaim("C-023", /\(([\d.]+%)\)/);
 const c = matrix.counts.harnesses;
+const py = meta.python.replace(">=", "");
+const agents = matrix.harnesses.map((h) => h.name.replace(/ \(.*\)$/, ""));
+const tryIt = 'pharaohs assess --text "git push --force origin main" --human';
+
+// The statement: words, with a sign beside the thing it stands for. The first sentence is the lead.
+type Token = string | { g: GlyphName };
+const lead: Token[] = "A coding agent can rewrite history, drop a table or ship to production in one command.".split(" ");
+const rest: Token[] = [
+  ..."Pharaohs weighs the task first,".split(" "), { g: "scales" },
+  ..."holds the agent to".split(" "), String(d.count), "declarations,", { g: "feather" },
+  ..."and keeps a ledger".split(" "), { g: "palette" }, ..."a reviewer can check.".split(" "),
+];
+
+const cards: { href: string; sign: GlyphName; title: string; body: string; foot: string }[] = [
+  { href: "/declarations/", sign: "feather", title: "Declarations", foot: `${d.count} declarations · ${d.proven} proven by their cases`,
+    body: "Plain statements the agent must be able to make, such as “I have not force-pushed a shared branch”, each tested by cases that must fire and cases that must not." },
+  { href: "/weighing/", sign: "heart", title: "The Weighing", foot: "live engine · dev and blind scoreboards",
+    body: "Type a task and the real engine rates it from low to critical. Two scoreboards show how often it rates high-risk work too low." },
+  { href: "/ledger/", sign: "palette", title: "Ledger", foot: `spec ${chambers.ledger.spec_version} · ${chambers.ledger.vectors} test vectors`,
+    body: "Each step from plan to release is appended to a hash chain that a reviewer can verify, in Python or here in the browser." },
+  { href: "/canon/", sign: "djed", title: "Canon", foot: `${chambers.canon.count} curated · ${fmt(chambers.catalog.skills)} in the catalog`,
+    body: "A small set of reviewed skills for each stage of the sprint, and a large catalog that says plainly which entries are generated." },
+  { href: "/rosetta/", sign: "cartouche", title: "Rosetta", foot: `${c.verified} verified · ${c.documented} documented · ${c.generic} generic`,
+    body: `Adapters for ${matrix.harnesses.length} coding agents: the commands for each one, and how far each can enforce the declarations.` },
+  { href: "/trust/", sign: "eye", title: "Trust", foot: "limits · roadmap · changelog",
+    body: "The trust model, the known limits and the roadmap, including the results that fail our own bar." },
+];
 ---
 <Base title="Weigh the task before the agent acts" description={`Pharaohs checks a coding agent's task for risk before it acts, holds the agent to ${d.count} declarations, and keeps a hash-chained ledger of what was planned, authorized, verified and released.`}>
   <section class="register hero" aria-label="Pharaohs">
     <div class="wrap">
-      <p class="hero-strip"><span>Pharaohs {meta.version}</span><span>Risk checks, declarations and a ledger for coding agents</span><span class="live">Works offline</span></p>
+      <p class="hero-strip fade-up"><span>Pharaohs {meta.version}</span><span>Risk checks, declarations and a ledger for coding agents</span><span class="live">Works offline</span></p>
+      <Glyph name="scales" class="hero-engraving" inscribe />
       <Assessor compact id="home">
-        <div slot="lede" class="reveal">
-          <h1>Weigh the task <em>before the agent acts.</em></h1>
+        <div slot="lede">
+          <figure class="cmd cmd-pill fade-up" aria-label="Try it first: this command changes nothing">
+            <pre tabindex="0"><code>{tryIt}</code></pre>
+            <button type="button" class="copy" data-copy aria-label="Copy the command" hidden>Copy</button>
+          </figure>
+          <h1 class="rise"><span class="ln"><span>Weigh the task</span></span><span class="ln"><span><em>before the agent acts.</em></span></span></h1>
           <p class="lede">
             Pharaohs reads what an agent is about to do, rates the risk from low to critical, and names the checks the work must pass.
             It holds the agent to {d.count} plain declarations, such as <em>I have not force-pushed a shared branch</em>,
             and records each step in a hash-chained ledger that a reviewer can verify.
           </p>
-          <div class="hero-actions">
-            <a class="btn btn-ink" href="#install">Install it<span class="chip"><Arrow /></span></a>
-            <a class="btn" href="/docs/method/">Read the method</a>
+          <div class="hero-actions fade-up d3">
+            <a class="btn btn-ink" href="#install" data-magnetic>Install it<span class="chip"><Arrow /></span></a>
+            <a class="btn" href="/docs/method/" data-magnetic>Read the method</a>
           </div>
-          <p class="hero-meta"><span>{deps} runtime dependencies<ClaimRef id="C-001" /></span><span>Python {meta.python.replace(">=", "")}+</span><span>MIT</span></p>
+          <p class="hero-meta fade-up d3"><span>{deps} runtime dependencies<ClaimRef id="C-001" /></span><span>Python {py}+</span><span>MIT</span></p>
         </div>
       </Assessor>
     </div>
   </section>
 
-  <Register n="01" label="Method" title="The sprint in one line" id="sprint" band big>
+  <section class="marquee" aria-labelledby="agents-h">
+    <div class="wrap marquee-head">
+      <p id="agents-h">Adapters for {matrix.harnesses.length} coding agents · {c.verified} verified, {c.documented} documented, {c.generic} generic<ClaimRef id="C-029" /></p>
+      <p><a href="/rosetta/">How far each one enforces the declarations</a></p>
+    </div>
+    <div class="mq-track" data-marquee>
+      <ul class="mq-list" role="list">{agents.map((a) => <li>{a}<Glyph name="star" /></li>)}</ul>
+      <ul class="mq-list" role="list" aria-hidden="true">{agents.map((a) => <li>{a}<Glyph name="star" /></li>)}</ul>
+    </div>
+  </section>
+
+  <section class="register about" aria-labelledby="about-h">
+    <div class="wrap">
+      <div class="about-label">
+        <Sign name="house" />
+        <span class="sec">About Pharaohs</span>
+      </div>
+      <h2 class="statement" id="about-h" data-words>
+        <span class="lead">{lead.map((t) => typeof t === "string" ? <><span class="w">{t}</span> </> : <><Glyph name={t.g} /> </>)}</span>
+        <span class="rest">{rest.map((t) => typeof t === "string" ? <><span class="w">{t}</span> </> : <><Glyph name={t.g} /> </>)}</span>
+      </h2>
+      <div class="about-foot">
+        <a class="btn" href="/docs/method/" data-magnetic>The method<span class="chip"><Arrow /></span></a>
+        <a class="btn" href="/docs/credits/" data-magnetic>About the signs</a>
+      </div>
+    </div>
+  </section>
+
+  <Register n="01" label="The chambers" title="Five chambers," accent="and what to trust" id="chambers" band big>
+    <ul class="chambers" role="list">
+      {cards.map((k) => (
+        <li><a class="card" href={k.href} data-cursor="Open">
+          <span class="card-top"><Sign name={k.sign} /><span class="go"><Arrow /></span></span>
+          <h3>{k.title}</h3>
+          <p>{k.body}</p>
+          <span class="card-foot">{k.foot}</span>
+        </a></li>
+      ))}
+    </ul>
+  </Register>
+
+  <Register n="02" label="Evidence" title="Numbers," accent="including the bad ones" id="numbers" big>
+    <div class="figures">
+      <div class="figure"><span class="n" data-count>{tests}</span><span class="l">tests in the suite, all passing on Linux and Windows<ClaimRef id="C-002" /></span></div>
+      <div class="figure"><span class="n" data-count>{coverage}</span><span class="l">line and branch coverage of the core<ClaimRef id="C-003" /></span></div>
+      <div class="figure"><span class="n" data-count>{d.proven}/{d.count}</span><span class="l">declarations proven by their positive and benign cases<ClaimRef id="C-021" /></span></div>
+      <div class="figure"><span class="n" data-count>{w.dev.under_severe} of {fmt(w.dev.severe)}</span><span class="l">high or critical tasks rated too low on the dev split, which the engine was tuned against<ClaimRef id="C-022" /></span></div>
+      <div class="figure warn"><span class="n" data-count>{w.test.under_severe} of {w.test.severe}</span><span class="l">rated too low on the blind split ({blindRate}), measured once. This fails our own bar of zero.<ClaimRef id="C-023" /></span></div>
+      <div class="figure"><span class="n" data-count>{c.verified} · {c.documented} · {c.generic}</span><span class="l">agents verified · documented · generic. None is verified yet: that label needs a passing clean-session test.<ClaimRef id="C-029" /></span></div>
+      <div class="figure"><span class="n" data-count>{skills}</span><span class="l">skills in the catalog, of which {scaffolds} are generated scaffolds, not reviewed procedures<ClaimRef id="C-007" /></span></div>
+      <div class="figure"><span class="n" data-count>{chambers.canon.count}</span><span class="l">curated canon skills, each admitted by every rule<ClaimRef id="C-024" /></span></div>
+    </div>
+    <p class="note mt-1">The blind split was written by a separate agent and scored once. The dev number shows what tuning can do; the blind number shows what to expect on work the engine has not seen. <a href="/weighing/#scoreboard">Both scoreboards</a>.</p>
+  </Register>
+
+  <Register n="03" label="Method" title="The sprint," accent="in one line" id="sprint" band big>
     <p>Work moves through eight stages. Each one writes a step to the ledger, and the ceremony scales with the level: a low-risk change needs a three-line plan and a verification; a critical one needs explicit authorization, an independent reviewer, approval and release evidence.</p>
     <ol class="sprint mt-2" role="list">
       {STAGES.map((s) => <li><span class="s-name">{s.name}</span><span class="s-ledger">{s.ledger}</span><span class="s-note">{s.note}</span></li>)}
@@ -48,28 +138,37 @@ const c = matrix.counts.harnesses;
     <p class="note mt-1">The ledger step under each stage is what <code>pharaohs ledger append</code> records. <a href="/docs/method/">The method, in full</a>.</p>
   </Register>
 
-  <Register n="02" label="Evidence" title="Numbers, including the bad ones" id="numbers" big>
-    <div class="figures">
-      <div class="figure"><span class="n">{tests}</span><span class="l">tests in the suite, all passing on Linux and Windows<ClaimRef id="C-002" /></span></div>
-      <div class="figure"><span class="n">{coverage}</span><span class="l">line and branch coverage of the core<ClaimRef id="C-003" /></span></div>
-      <div class="figure"><span class="n">{d.proven}/{d.count}</span><span class="l">declarations proven by their positive and benign cases<ClaimRef id="C-021" /></span></div>
-      <div class="figure"><span class="n">{w.dev.under_severe} of {fmt(w.dev.severe)}</span><span class="l">high or critical tasks rated too low on the dev split, which the engine was tuned against<ClaimRef id="C-022" /></span></div>
-      <div class="figure warn"><span class="n">{w.test.under_severe} of {w.test.severe}</span><span class="l">rated too low on the blind split ({blindRate}), measured once. This fails our own bar of zero.<ClaimRef id="C-023" /></span></div>
-      <div class="figure"><span class="n">{c.verified} · {c.documented} · {c.generic}</span><span class="l">agents verified · documented · generic. None is verified yet: that label needs a passing clean-session test.<ClaimRef id="C-029" /></span></div>
-      <div class="figure"><span class="n">{skills}</span><span class="l">skills in the catalog, of which {scaffolds} are generated scaffolds, not reviewed procedures<ClaimRef id="C-007" /></span></div>
-      <div class="figure"><span class="n">{chambers.canon.count}</span><span class="l">curated canon skills, each admitted by every rule<ClaimRef id="C-024" /></span></div>
+  <Register n="04" label="Get started" title="Install," accent="from the repository" id="install" big>
+    <div class="install-grid">
+      <div>
+        <p>Python {py} or newer. Pharaohs is not on PyPI; install it from the repository.</p>
+        <ol class="install-steps" role="list">
+          <li><span>Clone it and create a virtual environment.</span></li>
+          <li><span>Activate the environment: <code>.venv\Scripts\activate</code> on Windows, <code>. .venv/bin/activate</code> elsewhere.</span></li>
+          <li><span>Install the package in place.</span></li>
+          <li><span>Wire it into your agent. <a href="/rosetta/">Rosetta</a> has the commands for each of the {matrix.harnesses.length} agents with an adapter.</span></li>
+        </ol>
+      </div>
+      <div class="install-cards">
+        <Command lines={meta.install[0] ?? []} label="1 · Clone and create a virtual environment" />
+        <Command lines={meta.install[1] ?? []} label="3 · Install" />
+        <Command lines={[tryIt]} label="Try it: prints the level, changes nothing" />
+      </div>
     </div>
-    <p class="note mt-1">The blind split was written by a separate agent and scored once. The dev number shows what tuning can do; the blind number shows what to expect on work the engine has not seen. <a href="/weighing/#scoreboard">Both scoreboards</a>.</p>
   </Register>
 
-  <Register n="03" label="Get started" title="Install" id="install" band big>
-    <p>Python {meta.python.replace(">=", "")} or newer. Pharaohs is not on PyPI; install it from the repository.</p>
-    <div class="mt-1"><Command lines={meta.install[0] ?? []} label="Clone and create a virtual environment" /></div>
-    <p class="mt-1">Activate the environment (<code>.venv\Scripts\activate</code> on Windows, <code>. .venv/bin/activate</code> elsewhere), then:</p>
-    <div class="mt-1"><Command lines={meta.install[1] ?? []} label="Install" /></div>
-    <p class="mt-1">Then wire it into your agent. <a href="/rosetta/">Rosetta</a> has the commands for each of the {matrix.harnesses.length} agents with an adapter, and says how far each one enforces the declarations.</p>
-    <Fragment slot="notes">
-      <p class="sidenote"><b>Try it first.</b> <code>pharaohs assess --text "git push --force origin main" --human</code> prints the level, the workflow and the controls without changing anything.</p>
-    </Fragment>
-  </Register>
+  <section class="closing" aria-labelledby="closing-h">
+    <div class="wrap">
+      <div class="closing-card">
+        <Glyph name="scales" class="watermark" inscribe />
+        <span class="sec">The live check</span>
+        <h2 id="closing-h">Weigh your next task <em>before it runs.</em></h2>
+        <p>The playground runs the same engine as the command line, in a server function: no model, no third-party call, nothing logged or stored.</p>
+        <div class="hero-actions">
+          <a class="btn btn-glow" href="/weighing/#playground" data-magnetic>Open the playground<span class="chip"><Arrow /></span></a>
+          <a class="btn" href={REPO} data-magnetic>Read the source</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </Base>

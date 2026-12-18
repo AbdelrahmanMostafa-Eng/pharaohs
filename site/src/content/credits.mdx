@@ -7,10 +7,30 @@ description: "Fonts, software, reference projects and the Egyptological sources 
 
 ## The design is Egyptian-inspired
 
-The balance, the feather shape and the rounded status stamp on this site are original line art drawn for it. They are not copies of museum objects, photographs or anyone else's artwork.
+The site is Egyptian-inspired. It is not a claim of authenticity, and it is not a copy of any museum object, photograph or artwork.
 
-- **No hieroglyphs.** The site uses no real hieroglyphs, because each sign's meaning would first have to be checked against a primary source.
-- **The colour names are names for the palette.** DESIGN.md calls the accents Egyptian blue, malachite and red ochre. They are labels for this site's colours. They make no claim about the pigments of any object.
+- **The hieroglyphs are real signs, drawn from a font.** From version 3 the site shows thirteen hieroglyphs beside the things they stand for. The owner asked for them. That reverses the version 2 rule of no hieroglyphs until each meaning was checked against a primary source, so read the meanings below with that in mind. The outlines come from **Noto Sans Egyptian Hieroglyphs** (SIL Open Font License 1.1), and are rendered as inline SVG. The font file itself is not served.
+- **The meanings are standard sign-list readings, not checked here.** The Gardiner numbers and "what it depicts" follow the usual sign-list descriptions that the Unicode names also use. We have not checked them against a primary source from where this site was built, so the site uses each sign as an emblem beside a section, never as writing.
+- **The mark is two signs: the house plan (O1) over the wooden column (O29).** Standard references give *pr-ꜥꜣ*, "great house", as the phrase the word *pharaoh* comes from, and these two signs as the ones that write it. That is from standard references, not checked against a primary source here.
+- **The colour names are names for the palette.** DESIGN.md calls the accents Egyptian blue, malachite and red ochre, and the decoration gold. They are labels for this site's colours. They make no claim about the pigments of any object.
+
+| Sign | Gardiner | Code point | Depicts (sign-list description) | Where the site uses it |
+|---|---|---|---|---|
+| 𓉐 | O1 | U+13250 | house plan | the mark; About; Pages in search |
+| 𓉻 | O29 | U+1327B | wooden column | the mark |
+| 𓍝 | U38 | U+1335D | scales | the live check, the Home engraving, the closing band |
+| 𓄣 | F34 | U+13123 | heart | The Weighing |
+| 𓆄 | H6 | U+13184 | feather | Declarations |
+| 𓏞 | Y3 | U+133DE | scribe's palette | Ledger |
+| 𓊽 | R11 | U+132BD | djed pillar | Canon and skills |
+| 𓍷 | V10 | U+13377 | cartouche | Rosetta and agents |
+| 𓏛 | Y1 | U+133DB | papyrus roll | Docs |
+| 𓂀 | D10 | U+13080 | wedjat eye | Trust |
+| 𓋹 | S34 | U+132F9 | ankh | the footer frieze |
+| 𓇼 | N14 | U+131FC | star | between agent names on Home |
+| 𓊛 | P1 | U+1329B | boat | the not-found page |
+
+The characters in the first column display only if your system has a font for them; the site itself draws every sign from the outlines above.
 
 ## Egyptological sources
 
@@ -29,14 +49,15 @@ These sources were meant to check the motifs. Because none could be opened, the 
 
 ## Fonts
 
-All three are under the SIL Open Font License 1.1 and are served from this site as subsets.
+All four are under the SIL Open Font License 1.1. The first three are served from this site as subsets; the fourth supplies the hieroglyph outlines only.
 
 - **Newsreader** by Production Type, for headings.
 - **Geist** and **Geist Mono** by the Geist Project Authors (Vercel and Basement Studio), for text and data.
+- **Noto Sans Egyptian Hieroglyphs** by the Noto Project Authors, for the thirteen signs ([license](/fonts/OFL-NotoSansEgyptianHieroglyphs.txt)).
 
 ## Design references
 
-The layout of this version was studied from three commercial website templates (Tessera, Ox and Icessia) that the owner supplied. They were used for direction only: the ruled frame, the floating header, the code cards and the process diagram are redrawn here, and nothing from the templates is copied.
+The layout was studied from three commercial website templates (Tessera, Ox and Icessia) that the owner supplied. They were used for direction only: the floating header, the pill buttons, the card grids, the code cards and the dark closing band are redrawn here in this site's own code, with its own content, and nothing from the templates is copied.
 
 ## Software
 

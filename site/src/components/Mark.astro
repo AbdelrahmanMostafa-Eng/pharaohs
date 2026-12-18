@@ -1,4 +1,16 @@
 ---
-// The wordmark's balance: original line art, decorative.
+// The mark: the two signs that write pr-ꜥꜣ, "great house", the phrase the word pharaoh comes from: the house plan
+// (O1) over the wooden column (O29). Outlines from Noto Sans Egyptian Hieroglyphs (OFL), drawn with a stroke so the
+// line art holds up at the size of a header button. The outlines are <use>s of GlyphSprite.astro. Decorative.
+import glyphs from "../data/glyphs.json";
+
+const house = glyphs.house;
+const column = glyphs.column;
+const gap = 110;
+const width = Math.max(house.width, column.width);
+const height = house.height + gap + column.height;
 ---
-<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false" class="mark"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="5" x2="16" y2="27"/><line x1="10" y1="28" x2="22" y2="28"/><line x1="5" y1="9" x2="27" y2="9"/><path d="M5 9 2 18M5 9l3 9M27 9l-3 9M27 9l3 9"/><path d="M1.5 18a3.5 2 0 0 0 7 0M23.5 18a3.5 2 0 0 0 7 0"/></g></svg>
+<svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false" class="mark" stroke="currentColor" stroke-width="40" stroke-linejoin="round">
+  <use href="#gl-house" transform={`translate(${(width - house.width) / 2} 0)`} />
+  <use href="#gl-column" transform={`translate(${(width - column.width) / 2} ${house.height + gap})`} />
+</svg>
