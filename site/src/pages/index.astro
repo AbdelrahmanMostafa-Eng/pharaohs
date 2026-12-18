@@ -93,8 +93,8 @@ const cards: { href: string; sign: GlyphName; title: string; body: string; foot:
         <span class="sec">About Pharaohs</span>
       </div>
       <h2 class="statement" id="about-h" data-words>
-        <span class="lead">{lead.map((t) => typeof t === "string" ? <><span class="w">{t}</span> </> : <><Glyph name={t.g} /> </>)}</span>
-        <span class="rest">{rest.map((t) => typeof t === "string" ? <><span class="w">{t}</span> </> : <><Glyph name={t.g} /> </>)}</span>
+        <span class="lead">{lead.map((t) => typeof t === "string" ? <><span class="w">{t}</span> </> : <><Glyph name={t.g} inscribe /> </>)}</span>
+        <span class="rest">{rest.map((t) => typeof t === "string" ? <><span class="w">{t}</span> </> : <><Glyph name={t.g} inscribe /> </>)}</span>
       </h2>
       <div class="about-foot">
         <a class="btn" href="/docs/method/" data-magnetic>The method<span class="chip"><Arrow /></span></a>

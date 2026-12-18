@@ -194,14 +194,31 @@ function reveal(): void {
     const i = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
     watch(el, (i % 4) * 80);
   }
+  // Signs that come into view together are carved one after another, in reading order: the footer's chamber list and
+  // then its frieze run left to right, and a strip of seals on a phone carves each seal as it is swiped in.
   const signs = new IntersectionObserver((entries) => {
+    let k = 0;
     for (const e of entries) {
       if (!e.isIntersecting) continue;
+      (e.target as SVGElement).style.setProperty("--ink-d", `${Math.min(k++, 18) * 85}ms`);
       e.target.classList.add("in");
       signs.unobserve(e.target);
     }
   }, { threshold: 0.3 });
-  for (const g of document.querySelectorAll(".glyph.inscribe")) signs.observe(g);
+  for (const g of document.querySelectorAll(".glyph.inscribe")) if (!g.closest("details[data-menu]")) signs.observe(g);
+  // The menus carve their signs again each time they open.
+  for (const d of document.querySelectorAll<HTMLDetailsElement>("details[data-menu]")) {
+    d.addEventListener("toggle", () => {
+      if (!d.open) return;
+      // They start once their items have risen into place.
+      d.querySelectorAll<SVGElement>(".glyph.inscribe").forEach((g, i) => {
+        g.style.setProperty("--ink-d", `${140 + i * 60}ms`);
+        g.classList.remove("in");
+        void g.getBoundingClientRect(); // restart the animation
+        g.classList.add("in");
+      });
+    });
+  }
 }
 
 /** The reading line, the header that tightens once the page moves, and the marquee that speeds up with the scroll. */

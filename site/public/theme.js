@@ -27,7 +27,8 @@
     function cur() { return d.dataset.theme || (mq.matches ? "dark" : "light"); }
     function label() {
       var next = cur() === "dark" ? "light" : "dark";
-      b.textContent = next === "dark" ? "Dark" : "Light";
+      var l = b.querySelector("[data-theme-label]");
+      if (l) l.textContent = next === "dark" ? "Dark theme" : "Light theme";
       b.setAttribute("aria-label", "Switch to the " + next + " theme");
     }
     b.hidden = false;

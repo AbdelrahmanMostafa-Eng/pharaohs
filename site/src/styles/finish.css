@@ -121,6 +121,29 @@
   /* The marquee's stars and the footer frieze pick up the gold. (Rules that restyle something from home.css start
      with :root: page styles load after this file, so an equal selector there would win.) */
   :root .mq-list .glyph { color: var(--gold); }
+  /* Buttons give under the finger: a short press that springs back. One transition list for all of them, since a
+     rule cannot add to another's list: it carries every property any of them animates. */
+  :is(.btn, .head-cta, .cmd .copy, .site-foot .foot-top, .qs-close, .m-btn, .search-btn, .theme-toggle, .a-retry) {
+    transition: background-color var(--fast), color var(--med), border-color var(--fast), box-shadow var(--med), translate 600ms var(--ease-spring), scale 260ms var(--ease-spring);
+  }
+  :is(.btn, .head-cta, .cmd .copy, .site-foot .foot-top, .qs-close, .m-btn, .search-btn, .theme-toggle, .a-retry):active:not([disabled]) { scale: 0.96; transition-duration: var(--fast), var(--med), var(--fast), var(--med), 600ms, 90ms; }
+  /* Copied: the pill turns to ink with a drawn tick. */
+  .cmd .copy[data-state="done"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+  .cmd .copy[data-state="done"]::before { content: ""; display: inline-block; width: 0.32rem; height: 0.6rem; margin: 0 0.45rem 0.12rem 0.05rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; vertical-align: middle; }
+  /* Waiting for the engine: the arrow in the chip gives way to a turning ring. */
+  .btn[aria-busy="true"] { opacity: 1; cursor: progress; }
+  .btn[aria-busy="true"] .chip > * { opacity: 0; }
+  .btn[aria-busy="true"] .chip::after { content: ""; grid-area: 1 / 1; width: 0.95rem; height: 0.95rem; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: busy 700ms linear infinite; }
+  .btn[aria-busy="true"] .chip > * { grid-area: 1 / 1; }
+  /* Reduced motion: no spring and no press, and the ring turns slowly, since it is the only sign of work going on. */
+  @media (prefers-reduced-motion: reduce) {
+    :is(.btn, .head-cta, .cmd .copy, .site-foot .foot-top, .qs-close, .m-btn, .search-btn, .theme-toggle, .a-retry) { transition-duration: 0ms; }
+    :is(.btn, .head-cta, .cmd .copy, .site-foot .foot-top, .qs-close, .m-btn, .search-btn, .theme-toggle, .a-retry):active:not([disabled]) { scale: none; }
+    .btn[aria-busy="true"] .chip::after { animation-duration: 2400ms; }
+  }
+  /* Once the header tightens on scroll, a gold glint runs along the foot of the glass. */
+  .head-bar::after { content: ""; position: absolute; inset: auto 14% -1px; height: 1px; background: linear-gradient(90deg, transparent, var(--gilt-mid) 30%, var(--gilt-hi) 50%, var(--gilt-mid) 70%, transparent); opacity: 0; transition: opacity var(--slow); pointer-events: none; }
+  .site-head.scrolled .head-bar::after { opacity: 0.85; }
   /* The footer: a gold edge along the top of the slab, the grain, gold signs in the frieze between two gold rules,
      gold lozenges before the column headings, and the name cast in gold, fading into the stone. */
   .site-foot { color-scheme: dark; background-image: var(--grain); box-shadow: 0 -30px 80px -40px rgb(0 0 0 / 0.35); }
@@ -162,4 +185,5 @@
 @keyframes engrave { 0% { stroke-dashoffset: 1; } 97% { stroke-dashoffset: 0; stroke-dasharray: 1 1; } 100% { stroke-dashoffset: 0; stroke-dasharray: none; } }
 @keyframes rim-once { 0% { opacity: 0; rotate: -90deg; } 25% { opacity: 1; } 100% { opacity: 0; rotate: 270deg; } }
 @keyframes rim-spin { to { rotate: 360deg; } }
+@keyframes busy { to { rotate: 360deg; } }
 @keyframes drift { to { transform: translateY(4rem) rotate(-4deg); } }
