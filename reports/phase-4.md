@@ -81,7 +81,9 @@ Both reviewers ran as separate subagents, each on a `git archive` export of the 
 - **Nits, fixed:** `tools.check_claims` now imports both as a script and as a module; HEAD answers carry headers only.
 - **Noted for Phase 5:** the new 411 could refuse real requests if Vercel's Python runtime forwards bodies chunked.
 
-**Code quality, third pass:** pending at the time of writing.
+**Code quality, third pass: approved.** The reviewer re-ran the Shiki build, which now fails on 16 pages. They also injected 17 more patterns into a copy of `dist/`, and every one failed. Among them: `<img/onerror=…>`, a missing space before a handler, uppercase tags, `xlink:href` and `<use href>`, `<object data>`, `<link rel="preload stylesheet">` and an inline module script. `title="on=x"` and escaped code text passed. One nit followed: the inline-script check matched `type="application/json"` anywhere in the tag. It is fixed; the check now reads the parsed `type` attribute, and the reviewer's bypass fails the build.
+
+Both reviewers have approved.
 
 ## Unverified
 
@@ -103,6 +105,5 @@ Both reviewers ran as separate subagents, each on a `git archive` export of the 
 
 ## Next
 
-1. Record the code-quality re-review verdict.
-2. Open the Phase 4 PR, wait for CI on Linux and Windows (including the coverage claims step), and merge.
-3. Phase 5: deploy a preview, check headers and the function with `curl -I`, ask the owner "Promote to production?", and produce `assets/social-preview.png`.
+1. Open the Phase 4 PR, wait for CI on Linux and Windows (including the coverage claims step), and merge.
+2. Phase 5: deploy a preview, check headers and the function with `curl -I`, ask the owner "Promote to production?", and produce `assets/social-preview.png`.

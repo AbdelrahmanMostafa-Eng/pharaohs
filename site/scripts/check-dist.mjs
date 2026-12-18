@@ -8,20 +8,22 @@ const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 const files = walk(dist).filter((f) => f.endsWith(".html"));
 const BANNED = ["supercharge[sd]?", "unleash(?:es|ed)?", "seamless(?:ly)?", "next-generation", "revolutioni[sz]e[sd]?", "elevates?", "game-changer", "game changer", "cutting-edge", "cutting edge", "robust(?:ly|ness)?", "leverag(?:e|es|ed|ing)", "delv(?:e|es|ed|ing)", "ancient secrets", "unlock the power"];
 const problems = [];
+const ATTR = /\s+([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const attrsOf = (raw) => [...raw.matchAll(ATTR)].map((a) => [a[1].toLowerCase(), a[2] ?? a[3] ?? a[4] ?? ""]);
 for (const f of files) {
   const html = readFileSync(f, "utf8");
   const rel = f.slice(dist.length).replaceAll("\\", "/"); // forward slashes on Windows too
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attrs = m[1];
-    if (/type="application\/(ld\+)?json"/.test(attrs)) continue;
-    if (!/\bsrc=/.test(attrs) || m[2].trim()) problems.push(`${rel}: inline script`);
+    const a = Object.fromEntries(attrsOf(attrs));
+    if (/^application\/(ld\+)?json$/i.test(a.type ?? "")) continue;
+    if (!("src" in a) || m[2].trim()) problems.push(`${rel}: inline script`);
   }
   // Every start tag, read with its attributes quote-aware, so a ">" inside a quoted value does not end the tag.
   // Nothing is stripped first: text inside code blocks is escaped (&lt;), so it can never parse as a tag, while
   // attributes on <pre> and <code> themselves (a highlighter's style="...") are checked like any other.
-  const ATTR = /\s+([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
   const tags = [...html.matchAll(/<([a-z][a-z0-9:-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/gi)].map(
-    (m) => ({ name: m[1].toLowerCase(), attrs: [...m[2].matchAll(ATTR)].map((a) => [a[1].toLowerCase(), a[2] ?? a[3] ?? a[4] ?? ""]) }),
+    (m) => ({ name: m[1].toLowerCase(), attrs: attrsOf(m[2]) }),
   );
   // A tag start that does not parse as a tag would escape every check below, so it fails on its own.
   const starts = (html.match(/<[a-z]/gi) ?? []).length;
