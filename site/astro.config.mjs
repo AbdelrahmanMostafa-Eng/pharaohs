@@ -4,6 +4,7 @@ import mdx from "@astrojs/mdx";
 import { unified } from "@astrojs/markdown-remark";
 import { remarkRepoLinks } from "./src/lib/remark-repo-links.mjs";
 import rehypePreFocus from "./src/lib/rehype-pre-focus.mjs";
+import rehypeAnchors from "./src/lib/rehype-anchors.mjs";
 
 // The production URL comes from Vercel at build time; locally the preview server's address is used.
 // A build on Vercel without it would publish localhost in canonical tags, the sitemap and robots.txt, so it stops.
@@ -23,7 +24,7 @@ export default defineConfig({
   // No inline scripts: the CSP forbids them. Every processed script ships as a file.
   vite: { build: { assetsInlineLimit: 0 } },
   markdown: {
-    processor: unified({ remarkPlugins: [remarkRepoLinks], rehypePlugins: [rehypePreFocus] }),
+    processor: unified({ remarkPlugins: [remarkRepoLinks], rehypePlugins: [rehypeAnchors, rehypePreFocus] }),
     // Plain code blocks: syntax highlighting writes inline style attributes, which the CSP forbids.
     syntaxHighlight: false,
   },
