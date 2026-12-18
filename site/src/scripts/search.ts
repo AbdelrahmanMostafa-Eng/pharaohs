@@ -1,4 +1,6 @@
 // Catalog search: loads the trimmed index (no registry) on first focus and filters it as you type.
+import { fetchJSON } from "../lib/net";
+
 type Row = [string, string, string, string, string, string];
 const form = document.querySelector<HTMLFormElement>("[data-search]");
 if (form) {
@@ -9,8 +11,7 @@ if (form) {
   // One fetch, shared by every caller; a failed fetch is forgotten so the next keystroke tries again.
   let rows: Promise<Row[]> | null = null;
   const load = () => {
-    rows ??= fetch("/catalog.json")
-      .then((r) => r.json() as Promise<{ skills: Row[] }>)
+    rows ??= fetchJSON<{ skills: Row[] }>("/catalog.json")
       .then((d) => d.skills)
       .catch((e: unknown) => { rows = null; throw e; });
     return rows;
@@ -25,7 +26,7 @@ if (form) {
     const term = q.value.trim().toLowerCase();
     if (term.length < 2) { results.replaceChildren(); count.textContent = ""; return; }
     let all: Row[];
-    try { all = await load(); } catch { if (seq === latest) count.textContent = "The catalog did not load. Try again."; return; }
+    try { all = await load(); } catch { if (seq === latest) count.textContent = "The catalog did not load. Check the connection and type again."; return; }
     if (seq !== latest) return; // a newer keystroke owns the results
     results.replaceChildren();
     const words = term.split(/\s+/);

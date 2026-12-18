@@ -89,6 +89,8 @@
      assessor.ts wires it, and its placeholder is not a late paint. */
   :root.js .assess-form[hidden] { display: block; }
   .assess-fallback { margin-top: 0.75rem; color: var(--red); }
+  .a-retry { display: inline-flex; align-items: center; min-height: 2rem; margin-top: 0.4rem; padding: 0 0.9rem; font: 500 0.82rem/1 var(--text); color: var(--ink); background: var(--ground); border: var(--soft); border-radius: var(--pill); cursor: pointer; }
+  .a-retry:hover { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 
   .examples-h { font-family: var(--text); font-size: var(--step-0); font-weight: 650; letter-spacing: 0; margin-bottom: 0.75rem; }
   .examples-h .note { display: block; font-weight: 400; margin-top: 0.15rem; }

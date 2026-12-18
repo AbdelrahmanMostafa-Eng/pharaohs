@@ -2,7 +2,7 @@
 // documents, declarations, canon skills, agents) and, once a query is two letters long, the full skills catalog
 // (/catalog.json). Both are static files built with the site, so nothing leaves it. Without JavaScript the Search
 // link goes to the catalog search on the Canon page.
-export {};
+import { fetchJSON } from "../lib/net";
 
 type Item = [kind: string, title: string, url: string, detail: string, words: string];
 type Row = [id: string, name: string, domain: string, tier: string, status: string, risk: string];
@@ -30,13 +30,11 @@ function quickSearch(dlg: HTMLDialogElement): void {
   let index: Promise<Item[]> | null = null;
   let catalog: Promise<Item[]> | null = null;
   const loadIndex = () =>
-    (index ??= fetch("/search.json")
-      .then((r) => r.json() as Promise<{ items: Item[] }>)
+    (index ??= fetchJSON<{ items: Item[] }>("/search.json")
       .then((d) => d.items)
       .catch((e: unknown) => { index = null; throw e; }));
   const loadCatalog = () =>
-    (catalog ??= fetch("/catalog.json")
-      .then((r) => r.json() as Promise<{ skills: Row[] }>)
+    (catalog ??= fetchJSON<{ skills: Row[] }>("/catalog.json")
       .then((d) =>
         d.skills
           .filter((r) => r[4] !== "stable") // stable skills are the canon, already in the index
@@ -171,13 +169,17 @@ function quickSearch(dlg: HTMLDialogElement): void {
     const term = fold(value.trim());
     const words = term.split(/\s+/).filter(Boolean);
     let items: Item[];
+    let partial = false;
     try {
       if (!index) status.textContent = "Loading the index…";
       items = await loadIndex();
-      if (term.length >= 2) items = items.concat(await loadCatalog());
     } catch {
-      if (seq === latest) status.textContent = "The search index did not load. Try again.";
+      if (seq === latest) status.textContent = "The search index did not load. Check the connection and type again.";
       return;
+    }
+    // Without the catalog the site's own index still answers; the status says what is missing.
+    if (term.length >= 2) {
+      try { items = items.concat(await loadCatalog()); } catch { partial = true; }
     }
     if (seq !== latest) return; // a newer keystroke owns the results
     shownFor = value;
@@ -199,9 +201,10 @@ function quickSearch(dlg: HTMLDialogElement): void {
       return [kind, all.slice(0, KINDS[kind]!.max), all.length];
     });
     show(groups, words);
-    status.textContent = hits.length
+    status.textContent = (hits.length
       ? `${hits.length.toLocaleString("en-US")} result${hits.length === 1 ? "" : "s"}.`
-      : `No results for “${input.value.trim()}”. Try a skill, a declaration number such as D03, or an agent's name.`;
+      : `No results for “${input.value.trim()}”. Try a skill, a declaration number such as D03, or an agent's name.`)
+      + (partial ? " The full catalog did not load, so catalog skills are missing; type again to retry." : "");
   };
 
   const open = (from: HTMLElement | null) => {

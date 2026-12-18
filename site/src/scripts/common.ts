@@ -1,15 +1,46 @@
-// Copy buttons for command blocks. Without JavaScript the commands stay selectable text.
+// Copy buttons for command blocks. Without JavaScript the commands stay selectable text. Where the clipboard is
+// refused (an insecure page, a browser setting), the command is selected so a key press copies it.
+const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+// The buttons keep their aria-label, so the outcome is also read out from one polite status region.
+let region: HTMLElement | null = null;
+const say = (message: string) => {
+  if (!region) {
+    region = document.createElement("div");
+    region.className = "visually-hidden";
+    region.setAttribute("role", "status");
+    document.body.append(region);
+  }
+  region.textContent = message;
+};
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
   button.hidden = false;
+  let timer = 0;
   button.addEventListener("click", async () => {
-    const code = button.closest(".cmd")?.querySelector("code")?.textContent ?? "";
+    const node = button.closest(".cmd")?.querySelector("code");
+    const code = node?.textContent ?? "";
+    window.clearTimeout(timer);
     try {
+      if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(code);
       button.textContent = "Copied";
+      button.dataset.state = "done";
+      say("Copied to the clipboard.");
     } catch {
-      button.textContent = "Select and copy";
+      const selection = getSelection();
+      if (node && selection) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      button.textContent = mac ? "Press ⌘C" : "Press Ctrl+C";
+      delete button.dataset.state;
+      say(`The clipboard is not available here. The command is selected: press ${mac ? "Command C" : "Control C"} to copy it.`);
     }
-    setTimeout(() => (button.textContent = "Copy"), 1600);
+    timer = window.setTimeout(() => {
+      button.textContent = "Copy";
+      delete button.dataset.state;
+    }, 1800);
   });
 }
 

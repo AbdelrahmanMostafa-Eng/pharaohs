@@ -116,6 +116,99 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await page.close();
 }
 
+// 3b. The assessor holds up. A function that is starting up gets one more try; a fault offers Try again; an answer
+// with missing fields is not drawn; an example chosen while waiting is not replaced by the late answer; Ctrl+Enter
+// weighs from the box.
+{
+  const page = await browser.newPage();
+  let mode = "pass";
+  let calls = 0;
+  let held = null;
+  await page.route("**/api/assess/", async (r) => {
+    calls++;
+    if (mode === "cold" && calls === 1) return r.fulfill({ status: 503, contentType: "application/json", body: '{"error":"starting"}' });
+    if (mode === "fault") return r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"x"}' });
+    if (mode === "half") return r.fulfill({ status: 200, contentType: "application/json", body: '{"risk_level":"high"}' });
+    if (mode === "hold") { held = r; return; }
+    return r.continue();
+  });
+  await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
+  const liveShown = () => page.waitForFunction(() => document.querySelector("#weigh [data-live]")?.classList.contains("shown"), null, { timeout: 5000 }).then(() => true, () => false);
+  const reset = () => page.evaluate(() => { const l = document.querySelector("#weigh [data-live]"); l.classList.remove("shown"); l.hidden = true; });
+
+  mode = "cold"; calls = 0;
+  await page.fill("#weigh-task", "drop the users table");
+  await page.click("#weigh button[type=submit]");
+  check("assessor retries once when the function is starting up", (await liveShown()) && calls === 2, `calls=${calls}`);
+
+  await reset();
+  mode = "fault";
+  await page.click("#weigh button[type=submit]");
+  await page.waitForSelector("#weigh .a-retry", { timeout: 5000 }).catch(() => {});
+  const fault = await page.textContent("#weigh [data-fallback]");
+  mode = "pass";
+  await page.click("#weigh .a-retry").catch(() => {});
+  const retried = await liveShown();
+  const noteGone = await page.$eval("#weigh [data-fallback]", (el) => el.hidden);
+  check("a fault says why and Try again weighs again", /server had a fault, HTTP 500/.test(fault ?? "") && retried && noteGone, fault ?? "");
+
+  await reset();
+  mode = "half";
+  await page.click("#weigh button[type=submit]");
+  await page.waitForSelector("#weigh [data-fallback]:not([hidden])", { timeout: 5000 }).catch(() => {});
+  const half = await page.textContent("#weigh [data-fallback]");
+  const drawn = await page.$eval("#weigh [data-live]", (el) => el.classList.contains("shown"));
+  check("an answer with missing fields is not drawn", /could not be read/.test(half ?? "") && !drawn, half ?? "");
+
+  mode = "hold"; held = null;
+  await page.click("#weigh button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#weigh button[type=submit]")?.getAttribute("aria-busy") === "true", null, { timeout: 2000 }).catch(() => {});
+  await page.click('#weigh a[data-example="2"]');
+  await held?.continue().catch(() => {});
+  await page.waitForTimeout(400);
+  const late = await page.evaluate(() => ({
+    example: getComputedStyle(document.querySelector("#weigh-ex-2")).display,
+    live: document.querySelector("#weigh [data-live]").classList.contains("shown"),
+    busy: document.querySelector("#weigh button[type=submit]").disabled,
+    note: document.querySelector("#weigh [data-fallback]").hidden,
+  }));
+  check("an example chosen while waiting is not replaced by the late answer", late.example === "block" && !late.live && !late.busy && late.note, JSON.stringify(late));
+
+  mode = "pass";
+  await reset();
+  await page.fill("#weigh-task", "rotate the production signing key");
+  await page.focus("#weigh-task");
+  await page.keyboard.press("Control+Enter");
+  check("Ctrl+Enter weighs from the box", await liveShown(), "");
+  await page.close();
+}
+
+// 3c. Search without the catalog still finds pages, and says what is missing; a refused clipboard selects the command.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.route("**/catalog.json", (r) => r.abort());
+  await page.goto(base + "/", { waitUntil: "load" });
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  await page.fill("[data-qs-input]", "ledger");
+  await page.waitForFunction(() => /catalog did not load/.test(document.querySelector("[data-qs-status]")?.textContent ?? ""), null, { timeout: 5000 }).catch(() => {});
+  const qs = await page.evaluate(() => ({ status: document.querySelector("[data-qs-status]")?.textContent ?? "", options: document.querySelectorAll(".qs-o").length }));
+  check("quick search without the catalog still lists results and says the catalog is missing", qs.options > 0 && /catalog did not load/.test(qs.status), JSON.stringify(qs));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) }, configurable: true }); });
+  const copy = await page.$("[data-copy]");
+  await copy?.scrollIntoViewIfNeeded();
+  await copy?.click();
+  const fell = await page.evaluate(() => ({
+    label: document.querySelector("[data-copy]")?.textContent ?? "",
+    selected: getSelection()?.toString() ?? "",
+    code: document.querySelector("[data-copy]")?.closest(".cmd")?.querySelector("code")?.textContent ?? "",
+  }));
+  check("a refused clipboard selects the command and says which keys copy it", /Press (Ctrl\+C|⌘C)/.test(fell.label) && fell.selected === fell.code && fell.code.length > 0, JSON.stringify(fell));
+  await ctx.close();
+}
+
 // 4. JavaScript off: precomputed examples via :target, no form.
 {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
