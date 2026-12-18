@@ -144,6 +144,8 @@
   a:hover { text-decoration-thickness: 2px; }
   :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
   code, kbd, samp, pre { font-family: var(--mono); font-size: 0.86em; font-variant-numeric: tabular-nums; }
+  /* Inside small labels (table headings, captions) 0.86em would fall under 11px. */
+  :is(th, figcaption, .note, small) code { font-size: max(0.86em, 0.7rem); }
   :not(pre) > code { background: var(--band); border: 1px solid color-mix(in srgb, var(--rule) 45%, transparent); padding: 0.04em 0.32em; border-radius: 6px; overflow-wrap: anywhere; }
   pre { background: var(--band); padding: 1rem 1.15rem; overflow-x: auto; line-height: 1.6; border: var(--soft); border-radius: var(--r-sm); }
   hr { border: 0; border-top: var(--hair); margin: 2rem 0; }
@@ -208,7 +210,7 @@
   .site-foot > .wrap { container-type: inline-size; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.5rem var(--gutter); padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 3vw, 2.5rem) 0; }
   .foot-brand { grid-column: 1 / span 5; display: grid; align-content: start; gap: 1rem; }
   .foot-name { display: flex; align-items: center; gap: 0.75rem; margin: 0; color: var(--ink); font-family: var(--text); font-weight: 650; font-size: 1.5rem; letter-spacing: -0.035em; }
-  .foot-v { padding: 0.12rem 0.5rem; border: var(--soft); border-radius: var(--pill); font-family: var(--mono); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); }
+  .foot-v { padding: 0.12rem 0.5rem; border: var(--soft); border-radius: var(--pill); font-family: var(--mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); }
   .foot-line { margin: 0; color: var(--ink); font-size: var(--step-0); max-width: 30ch; }
   .site-foot .about { margin: 0; max-width: 52ch; }
   .foot-nav { grid-column: 7 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem var(--gutter); }
@@ -281,7 +283,7 @@
   }
 
   /* Claim reference: a superscript link to the claims ledger row */
-  .claim { white-space: nowrap; font-family: var(--mono); font-size: max(0.6em, 0.62rem); vertical-align: super; line-height: 0; margin-left: 0.15em; text-decoration: none; color: var(--ink-2); letter-spacing: 0; font-weight: 400; }
+  .claim { white-space: nowrap; font-family: var(--mono); font-size: max(0.6em, 0.7rem); vertical-align: super; line-height: 0; margin-left: 0.15em; text-decoration: none; color: var(--ink-2); letter-spacing: 0; font-weight: 400; }
   /* The claim id is small type; a larger invisible target makes it easy to tap. */
   .claim { position: relative; }
   .claim::after { content: ""; position: absolute; inset: -0.55rem -0.3rem; }
