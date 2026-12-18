@@ -423,13 +423,26 @@
     .fade-up.d3 { animation-delay: 520ms; }
     .reveal { animation: fade-up 700ms var(--ease-out) both; }
   }
-  @keyframes inscribe { 0% { stroke-dashoffset: 1; fill-opacity: 0; } 62% { stroke-dashoffset: 0; fill-opacity: 0; } 100% { stroke-dashoffset: 0; fill-opacity: 1; } }
+  /* The dash ends as `none`, after the line is complete, so every contour closes with a proper join instead of the
+     notch a dash leaves where it starts and ends. */
+  @keyframes inscribe { 0% { stroke-dashoffset: 1; fill-opacity: 0; } 62% { stroke-dashoffset: 0; stroke-dasharray: 1 1; fill-opacity: 0; } 100% { stroke-dashoffset: 0; stroke-dasharray: none; fill-opacity: 1; } }
   @keyframes rise { from { transform: translateY(108%); } }
   @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } }
 }
 
 /* ------------------------------------------------------------- utilities */
 @layer utilities {
+  /* Paper: no header, footer, search, cursor or reading line; black on white; and every block that waits to be
+     revealed or carved is shown, so a page printed before it was scrolled has no blank sections. */
+  @media print {
+    .site-head, .site-foot, .skip, .qs, .progress, .cursor-dot, .cursor-ring, .marquee, .pt-watermark, .hero-engraving { display: none !important; }
+    html, body { background: #fff !important; color: #000 !important; }
+    .rv { opacity: 1 !important; transform: none !important; }
+    .glyph use { animation: none !important; stroke-dasharray: none !important; fill-opacity: 1 !important; }
+    pre, table, figure, .card { break-inside: avoid; }
+  }
+  /* A tap shows the element's own pressed or focus style, not the browser's grey flash. */
+  a, button, summary, label { -webkit-tap-highlight-color: transparent; }
   /* On touch screens a text field under 16px makes iOS Safari zoom the page when it takes focus. */
   @media (pointer: coarse) { input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: max(1rem, 16px); } }
   .visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -445,7 +458,9 @@
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: 220ms ease both vt-out; }
   ::view-transition-new(root) { animation: 520ms var(--ease-out) both vt-in; }
-  .site-head { view-transition-name: site-head; }
+  /* The name goes on the bar, not on the header around it: an ancestor with a view-transition-name is a backdrop root,
+     which would leave the bar's blur nothing to blur. */
+  .head-bar { view-transition-name: site-head; }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }

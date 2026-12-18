@@ -415,6 +415,34 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// 7b. The glass and the paper. The minifier once kept only -webkit-backdrop-filter, which Chromium ignores, and a
+// view-transition-name on the header made it a backdrop root, so the header had no blur at all; and a page printed
+// before it was scrolled had blank sections where blocks waited to be revealed.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  const glass = await page.evaluate(() => {
+    const bar = document.querySelector(".head-bar");
+    const roots = [];
+    for (let a = bar.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.viewTransitionName !== "none" || s.filter !== "none" || Number(s.opacity) < 1) roots.push(a.tagName.toLowerCase() + "." + a.className);
+    }
+    return { blur: getComputedStyle(bar).backdropFilter, roots };
+  });
+  check("the header bar blurs what passes beneath it", /blur/.test(glass.blur) && glass.roots.length === 0, JSON.stringify(glass));
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector("dialog.qs[open]");
+  const qs = await page.evaluate(() => [getComputedStyle(document.querySelector("dialog.qs")).backdropFilter, getComputedStyle(document.querySelector("dialog.qs"), "::backdrop").backdropFilter]);
+  check("the search dialog and its backdrop blur the page", qs.every((v) => /blur/.test(v)), JSON.stringify(qs));
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ media: "print" });
+  const hidden = await page.evaluate(() => [...document.querySelectorAll(".rv, main .glyph use")].filter((e) => getComputedStyle(e).opacity === "0" || getComputedStyle(e).fillOpacity === "0").length);
+  check("a printed page shows every block that waits to be revealed or carved", hidden === 0, `${hidden} hidden`);
+  await ctx.close();
+}
+
 await browser.close();
 
 // 8. Links and anchors across dist/.

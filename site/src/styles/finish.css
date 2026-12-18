@@ -156,10 +156,10 @@
 }
 @keyframes inscribe-gilt {
   0% { stroke-dashoffset: 1; fill-opacity: 0; stroke: var(--gilt-mid); }
-  62% { stroke-dashoffset: 0; fill-opacity: 0; stroke: var(--gilt-mid); }
-  100% { stroke-dashoffset: 0; fill-opacity: 1; stroke: currentColor; }
+  62% { stroke-dashoffset: 0; stroke-dasharray: 1 1; fill-opacity: 0; stroke: var(--gilt-mid); }
+  100% { stroke-dashoffset: 0; stroke-dasharray: none; fill-opacity: 1; stroke: currentColor; }
 }
-@keyframes engrave { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes engrave { 0% { stroke-dashoffset: 1; } 97% { stroke-dashoffset: 0; stroke-dasharray: 1 1; } 100% { stroke-dashoffset: 0; stroke-dasharray: none; } }
 @keyframes rim-once { 0% { opacity: 0; rotate: -90deg; } 25% { opacity: 1; } 100% { opacity: 0; rotate: 270deg; } }
 @keyframes rim-spin { to { rotate: 360deg; } }
 @keyframes drift { to { transform: translateY(4rem) rotate(-4deg); } }

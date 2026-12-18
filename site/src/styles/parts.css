@@ -42,7 +42,6 @@
       "lede lede lede lede lede lede panel panel panel panel panel panel"
       "res res res res res res res res res res res res"; align-items: center; }
   .assessor.has-lede .a-panel { grid-area: panel; position: relative; display: grid; background: var(--panel); border: var(--soft); border-radius: var(--r-lg); box-shadow: var(--lift-2); }
-  .assessor.has-lede .a-panel::before { content: ""; position: absolute; inset: -12% -8% -14%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, var(--glow), transparent 72%); pointer-events: none; }
   .assessor.has-lede .a-panel > * { grid-area: auto; min-width: 0; }
   .a-bar { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.8rem 0.7rem 0.9rem; border-bottom: var(--soft); }
   .a-bar .glyph { height: 1.15rem; color: var(--ink); }
