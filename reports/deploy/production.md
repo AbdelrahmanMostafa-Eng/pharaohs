@@ -24,7 +24,7 @@ The Vercel connector in this session sees the team but none of its projects or d
 | Function `/api/assess/` | Same origin: 200. Another origin: 403. GET: 405. More than 2,000 characters: 413. Empty text: 400. Responses carry `no-store` and the CSP |
 | Function vs local engine | "drop the production users table" gives critical, "fix a typo in the README" gives low, and "rotate the stripe api key and deploy to production" gives critical. All three match `pharaohs assess` |
 | Browser (Playwright, Chromium) | Home assessor: typed task, clicked Weigh it, critical shown. No console errors and no third-party requests on Home and four more pages |
-| Lighthouse 13.9.0, mobile, 3 runs per page | Home: LCP 1.7–1.8 s. The Weighing: LCP 0.9 s. Rosetta: LCP 0.9 s. Performance, accessibility, best practices and SEO were 100 in all nine runs, and CLS was 0. Only the last run of each page is saved, in `lighthouse/`; the other six were read from the terminal and not saved. Two Rosetta runs hit a Lighthouse trace error (`NO_NAVSTART`) and were re-run. The last run of each page is in `lighthouse/` |
+| Lighthouse 13.9.0, mobile, 3 runs per page | Home: LCP 1.7–1.8 s. The Weighing: LCP 0.9 s. Rosetta: LCP 0.9 s. Performance, accessibility, best practices and SEO were 100 in all nine runs, and CLS was 0. Only the last run of each page is saved, in `lighthouse/`; the other six were read from the terminal and not saved. Two Rosetta runs hit a Lighthouse trace error (`NO_NAVSTART`) and were re-run. |
 
 The live Home LCP (1.7–1.8 s) is under the 2.0 s budget in all three runs. Locally, two of ten Home runs missed it (`reports/site/budgets.md`).
 
