@@ -47,7 +47,7 @@ const floor = matrix.floor as { name: string; harness: string; label: string; re
             <span class="mono note">level {h.level}</span>
             {h.hook_support && <span class="mono note">deny → {h.hook_support.deny}</span>}
           </div>
-          <p class="note ag-why">{h.level_basis}. {h.label !== "generic" && <>Why not verified: {h.reason}.</>}</p>
+          <p class="note ag-why">{h.level_basis.charAt(0).toUpperCase() + h.level_basis.slice(1)}. {h.label !== "generic" && <>Why not verified: {h.reason}.</>}</p>
           <details class="ag-cmds">
             <summary>Install and remove</summary>
             <div class="ag-grid">

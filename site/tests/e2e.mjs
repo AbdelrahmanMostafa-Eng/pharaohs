@@ -1,0 +1,215 @@
+// End-to-end gate for the built site (run after `npm run build`):
+//   axe (WCAG 2.2 AA) on every page in both themes, keyboard use of the assessor, verifier and search,
+//   every ledger vector through the in-browser verifier, JavaScript off, a failing function, links and anchors,
+//   security headers from vercel.json, and no console errors.
+// It serves dist/ and the real Python function with tests/serve.py.
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+import { spawn } from "node:child_process";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const site = join(here, "..");
+const dist = join(site, "dist");
+const repo = join(site, "..");
+const port = 4400 + Math.floor(Math.random() * 400);
+const base = `http://127.0.0.1:${port}`;
+const failures = [];
+const passes = [];
+const check = (name, ok, detail = "") => (ok ? passes : failures).push(detail ? `${name}: ${detail}` : name);
+
+const server = spawn(process.env.PYTHON ?? "python3", [join(here, "serve.py"), String(port)], { stdio: "ignore" });
+const stop = () => server.kill();
+process.on("exit", stop);
+for (let i = 0; i < 50; i++) {
+  try { if ((await fetch(base + "/")).ok) break; } catch { /* not up yet */ }
+  await new Promise((r) => setTimeout(r, 100));
+}
+
+const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+const htmlFiles = walk(dist).filter((f) => f.endsWith(".html"));
+const route = (f) => "/" + f.slice(dist.length + 1).replace(/index\.html$/, "").replace(/\.html$/, "");
+const PAGES = ["/", "/declarations/", "/weighing/", "/ledger/", "/canon/", "/rosetta/", "/docs/", "/trust/",
+  "/docs/method/", "/docs/credits/", "/docs/claims/", "/docs/hooks/", "/canon/core.risk-assessment/", "/no-such-page/"];
+
+const browser = await chromium.launch();
+
+// 1. axe and console errors, both themes.
+for (const scheme of ["light", "dark"]) {
+  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
+  for (const p of PAGES) {
+    await page.goto(base + p, { waitUntil: "networkidle" });
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    const v = r.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`);
+    check(`axe ${scheme} ${p}`, v.length === 0, v.join("; "));
+  }
+  check(`console ${scheme}`, errors.length === 0, errors.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
+// 2. The assessor from the keyboard, live.
+{
+  const page = await browser.newPage();
+  await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
+  await page.focus("#weigh-task");
+  await page.keyboard.type("git push --force origin main");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector("[data-live]")?.classList.contains("shown"), null, { timeout: 5000 }).catch(() => {});
+  const level = await page.getAttribute("#weigh", "data-level");
+  const said = await page.textContent("#weigh [data-announce]");
+  check("assessor keyboard submit", level === "high" && /Assessed: high/.test(said ?? ""), `level=${level} said=${said}`);
+  // An example link from the keyboard.
+  await page.focus('#weigh a[data-example="3"]');
+  await page.keyboard.press("Enter");
+  const shown = await page.$eval("#weigh-ex-3", (el) => getComputedStyle(el).display);
+  check("example from keyboard", shown === "block", shown);
+  // Over-long input is stopped by maxlength; the function refuses beyond 2,000 characters on its own.
+  const r = await page.evaluate(async () => (await fetch("/api/assess", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "a".repeat(2001) }) })).status);
+  check("function refuses 2,001 characters", r === 413, String(r));
+  await page.close();
+}
+
+// 3. A failing function degrades to the examples with a visible note.
+{
+  const page = await browser.newPage();
+  await page.route("**/api/assess", (r) => r.abort());
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.fill("#home-task", "drop the users table");
+  await page.click("#home button[type=submit]");
+  await page.waitForSelector("#home [data-fallback]:not([hidden])", { timeout: 4000 }).catch(() => {});
+  const note = await page.textContent("#home [data-fallback]");
+  const example = await page.$eval("#home-ex-0", (el) => getComputedStyle(el).display);
+  check("function failure shows a note and keeps the examples", /did not answer/.test(note ?? "") && example === "block", note ?? "");
+  await page.close();
+}
+
+// 4. JavaScript off: precomputed examples via :target, no form.
+{
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  const first = await page.$eval("#home-ex-0", (el) => getComputedStyle(el).display);
+  const formHidden = await page.$eval("#home [data-form]", (el) => el.hidden);
+  await page.click('#home a[href="#home-ex-4"]');
+  const fourth = await page.$eval("#home-ex-4", (el) => getComputedStyle(el).display);
+  const firstAfter = await page.$eval("#home-ex-0", (el) => getComputedStyle(el).display);
+  const tilt = await page.$eval("#home", (el) => getComputedStyle(el).getPropertyValue("--tilt").trim());
+  check("no-JS default example", first === "block" && formHidden, `first=${first} formHidden=${formHidden}`);
+  check("no-JS example by :target", fourth === "block" && firstAfter === "none" && tilt === "9deg", `fourth=${fourth} first=${firstAfter} tilt=${tilt}`);
+  await ctx.close();
+}
+
+// 5. Every ledger vector through the browser verifier, against the manifest.
+{
+  const page = await browser.newPage();
+  await page.goto(base + "/ledger/", { waitUntil: "networkidle" });
+  const vdir = join(repo, "hieroglyphics", "ledger", "vectors");
+  const manifest = JSON.parse(readFileSync(join(vdir, "manifest.json"), "utf8"));
+  let agree = 0;
+  const off = [];
+  for (const v of manifest.vectors) {
+    const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(join(vdir, v.file)));
+    const anchor = v.anchor ? `${v.anchor.seq}:${v.anchor.hash}` : "";
+    await page.evaluate(([t, a]) => {
+      document.querySelector("[data-text]").value = t;
+      document.querySelector("[data-anchor]").value = a;
+    }, [text, anchor]);
+    // Textareas normalise CRLF to LF; the verifier must still accept the CRLF vector.
+    await page.click("[data-verifier] button[type=submit]");
+    await page.waitForFunction(() => document.querySelector("[data-out]")?.textContent, null, { timeout: 3000 });
+    const code = await page.getAttribute("[data-out]", "data-code");
+    const got = code === "ok" ? null : code;
+    if ((got === null) === v.expect.valid && got === v.expect.code) agree++;
+    else off.push(`${v.name}: got ${got}, want ${v.expect.code}`);
+    await page.evaluate(() => { const o = document.querySelector("[data-out]"); o.textContent = ""; o.dataset.code = ""; });
+  }
+  check(`browser verifier on ${manifest.vectors.length} vectors`, off.length === 0, `${agree} agree; ${off.join("; ")}`);
+  // Keyboard: choose a tampered sample and verify.
+  await page.focus("[data-sample]");
+  await page.selectOption("[data-sample]", "reordered");
+  await page.focus("[data-verifier] button[type=submit]");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector("[data-out]")?.textContent);
+  const cls = await page.getAttribute("[data-out]", "class");
+  check("verifier from keyboard detects tampering", /bad/.test(cls ?? ""), cls ?? "");
+  await page.close();
+}
+
+// 6. Catalog search from the keyboard.
+{
+  const page = await browser.newPage();
+  await page.goto(base + "/canon/", { waitUntil: "networkidle" });
+  await page.focus("#q");
+  await page.keyboard.type("migration");
+  await page.waitForFunction(() => document.querySelectorAll("[data-results] li").length > 0, null, { timeout: 4000 }).catch(() => {});
+  const n = await page.$$eval("[data-results] li", (l) => l.length);
+  const count = await page.textContent("[data-count]");
+  check("search finds results", n > 0, `${n}: ${count}`);
+  await page.close();
+}
+
+// 7. Reduced motion shows the final state with no transition.
+{
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  const d = await page.$eval(".b-beam", (el) => getComputedStyle(el).transitionDuration);
+  check("reduced motion", d === "0s", d);
+  await ctx.close();
+}
+
+await browser.close();
+
+// 8. Links and anchors across dist/.
+{
+  const ids = new Map();
+  const idsOf = (file) => {
+    if (!ids.has(file)) ids.set(file, new Set([...readFileSync(file, "utf8").matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])));
+    return ids.get(file);
+  };
+  const target = (path) => {
+    const clean = decodeURIComponent(path);
+    for (const c of [join(dist, clean, "index.html"), join(dist, clean)]) if (existsSync(c) && statSync(c).isFile()) return c;
+    return null;
+  };
+  const broken = [];
+  let internal = 0;
+  let external = 0;
+  for (const f of htmlFiles) {
+    const html = readFileSync(f, "utf8");
+    for (const m of html.matchAll(/\shref="([^"]+)"/g)) {
+      const href = m[1].replace(/&amp;/g, "&");
+      if (/^(https?:|mailto:)/.test(href)) { external++; continue; }
+      internal++;
+      const [path, hash] = href.split("#");
+      const file = path ? target(path.startsWith("/") ? path : join(route(f), path)) : f;
+      if (!file) { broken.push(`${route(f)} -> ${href}`); continue; }
+      if (hash && file.endsWith(".html") && !idsOf(file).has(hash)) broken.push(`${route(f)} -> ${href} (no anchor)`);
+    }
+  }
+  check(`links: ${internal} internal across ${htmlFiles.length} pages (${external} external, not fetched)`, broken.length === 0, broken.slice(0, 15).join("; "));
+}
+
+// 9. Headers the local server copies from vercel.json (re-checked on the preview deployment in Phase 5).
+{
+  const r = await fetch(base + "/");
+  const csp = r.headers.get("content-security-policy") ?? "";
+  check("CSP has no unsafe-inline and forbids framing", /script-src 'self'/.test(csp) && !/unsafe-inline/.test(csp) && /frame-ancestors 'none'/.test(csp), csp);
+  for (const h of ["strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy"]) check(`header ${h}`, !!r.headers.get(h));
+}
+
+stop();
+console.log(passes.map((p) => `ok   ${p}`).join("\n"));
+if (failures.length) {
+  console.error(failures.map((f) => `FAIL ${f}`).join("\n"));
+  console.error(`e2e: ${failures.length} failed, ${passes.length} passed`);
+  process.exit(1);
+}
+console.log(`e2e: ${passes.length} checks passed`);

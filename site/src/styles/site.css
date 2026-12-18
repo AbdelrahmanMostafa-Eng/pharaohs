@@ -175,7 +175,7 @@
   @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
 
   /* Claim reference: a superscript link to the claims ledger row */
-  .claim { font-family: var(--mono); font-size: 0.62em; vertical-align: super; line-height: 0; margin-left: 0.15em; text-decoration: none; color: var(--ink-2); }
+  .claim { white-space: nowrap; font-family: var(--mono); font-size: 0.62em; vertical-align: super; line-height: 0; margin-left: 0.15em; text-decoration: none; color: var(--ink-2); }
   .claim:hover { color: var(--blue); text-decoration: underline; }
 
   /* Plates: captioned figures */
