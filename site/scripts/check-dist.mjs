@@ -16,15 +16,25 @@ for (const f of files) {
     if (/type="application\/(ld\+)?json"/.test(attrs)) continue;
     if (!/\bsrc=/.test(attrs) || m[2].trim()) problems.push(`${rel}: inline script`);
   }
-  // Tags only, outside quoted code: an attribute is "name=" after whitespace inside a tag, with any quoting or none.
-  const tags = html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/gi, "").match(/<[a-z][^>]*>/gi) ?? [];
+  // Every start tag, read with its attributes quote-aware, so a ">" inside a quoted value does not end the tag.
+  // Nothing is stripped first: text inside code blocks is escaped (&lt;), so it can never parse as a tag, while
+  // attributes on <pre> and <code> themselves (a highlighter's style="...") are checked like any other.
+  const ATTR = /\s+([^\s"'>\/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+  const tags = [...html.matchAll(/<([a-z][a-z0-9:-]*)((?:\s+[^\s"'>\/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*\/?>/gi)].map(
+    (m) => ({ name: m[1].toLowerCase(), attrs: [...m[2].matchAll(ATTR)].map((a) => [a[1].toLowerCase(), a[2] ?? a[3] ?? a[4] ?? ""]) }),
+  );
+  // A tag start that does not parse as a tag would escape every check below, so it fails on its own.
+  const starts = (html.match(/<[a-z]/gi) ?? []).length;
+  if (starts !== tags.length) problems.push(`${rel}: ${starts - tags.length} tag(s) that do not parse`);
   if (/<style\b/i.test(html)) problems.push(`${rel}: <style> element`);
-  if (tags.some((t) => /\son[a-z]+\s*=/i.test(t))) problems.push(`${rel}: inline event handler`);
-  if (tags.some((t) => /\sstyle\s*=/i.test(t))) problems.push(`${rel}: inline style attribute`);
+  if (tags.some((t) => t.attrs.some(([k]) => /^on[a-z]+$/.test(k)))) problems.push(`${rel}: inline event handler`);
+  if (tags.some((t) => t.attrs.some(([k]) => k === "style"))) problems.push(`${rel}: inline style attribute`);
+  const LOADS = new Set(["script", "link", "img", "iframe", "source", "video", "audio", "embed", "object", "image", "use"]);
   for (const t of tags) {
-    if (!/^<(?:script|link|img|iframe|source|video|audio|embed|object|image|use)\b/i.test(t) || /rel=["']?canonical/i.test(t)) continue;
-    for (const m of t.matchAll(/\s(?:src|href|xlink:href|srcset|data|poster)\s*=\s*["']?([^"'>]*)/gi)) {
-      for (const url of m[1].split(",").map((u) => u.trim().split(/\s+/)[0])) {
+    if (!LOADS.has(t.name) || t.attrs.some(([k, v]) => k === "rel" && v === "canonical")) continue;
+    for (const [k, v] of t.attrs) {
+      if (!["src", "href", "xlink:href", "srcset", "data", "poster"].includes(k)) continue;
+      for (const url of v.split(",").map((u) => u.trim().split(/\s+/)[0])) {
         const host = /^(?:https?:)?\/\/([^/]+)/i.exec(url)?.[1];
         if (host && !/^localhost(:\d+)?$/.test(host)) problems.push(`${rel}: third-party resource ${host}`);
       }

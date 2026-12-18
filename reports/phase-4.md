@@ -40,7 +40,7 @@ All four hold on a local server. The deployment checks (headers with `curl -I` o
 | `ruff check`, `ruff format --check`, `mypy --strict` on the new tools | 0 findings | C-005 |
 | `npm run typecheck` | 0 errors | — |
 | `npm run build` | exit 0. check-data: 29 claims, 13 quoted by pages, all checked. check-dist: 61 pages ok | — |
-| Build-gate tamper tests | each fails the build: a changed chambers count; C-021, C-002, C-025, C-001 and C-012 changed in `docs/claims.md`; an unchecked claim ID quoted on a page; and seven forbidden HTML patterns injected into a copy of `dist/` | — |
+| Build-gate tamper tests | each fails the build: a changed chambers count; C-021, C-002, C-025, C-001, C-006 and C-012 changed in `docs/claims.md`; an unchecked claim ID quoted on a page; ten forbidden HTML patterns injected into a copy of `dist/`; and a real build with Shiki highlighting turned on (16 pages with `style` attributes) | — |
 | `node site/tests/e2e.mjs` | 24 of 24 checks pass: axe on all 61 pages and the 404 at 1280 px and on the 8 main pages at 360 px, in both themes; no console errors; the assessor by keyboard, with a failing function, and without JavaScript; all 37 ledger vectors in the browser verifier; search; reduced motion; 2,815 internal links; headers | — |
 | Lighthouse 13.9.0, mobile, local server | 100 in all four categories on Home, The Weighing and Rosetta in 15 recorded runs; LCP 1.1–1.4 s; CLS 0 (`reports/site/lighthouse-runs.txt`, `reports/site/budgets.md`) | — |
 | Home JS, gzipped | 3,756 B (`theme.js` 573, assessor 2,898, copy buttons 285) | — |
@@ -75,11 +75,17 @@ Both reviewers ran as separate subagents, each on a `git archive` export of the 
 - the end-to-end console filter ignored every message containing "404"; it now ignores only the not-found navigations themselves, and the link check covers `src`;
 - a wrong comment about CRLF; duplicated walk and claims parsing.
 
-**Code quality, re-review:** pending at the time of writing; the result is recorded below when it arrives.
+**Code quality, re-review: changes requested, one blocking finding.** Eight of the nine fixes were confirmed against a fresh build.
+
+- **Blocking: check-dist skipped `<pre>` and `<code>`.** It removed those elements before collecting tags, so their own attributes went unchecked. The reviewer proved it with a real regression: with `syntaxHighlight: "shiki"`, Shiki wrote `<pre style="…">` into 16 pages and the check passed. Fixed: every start tag is now parsed with quote-aware attributes and nothing is stripped first, because text inside code blocks is escaped and cannot parse as a tag. A tag start that does not parse fails on its own. The same Shiki build now fails on the same 16 pages. Ten injected patterns fail, including `<img alt="a>b" onerror=…>`; escaped code text and `on=` inside a quoted value pass.
+- **Nits, fixed:** `tools.check_claims` now imports both as a script and as a module; HEAD answers carry headers only.
+- **Noted for Phase 5:** the new 411 could refuse real requests if Vercel's Python runtime forwards bodies chunked.
+
+**Code quality, third pass:** pending at the time of writing.
 
 ## Unverified
 
-- **The deployment.** Nothing is deployed yet. The security headers, the 308 behaviour of `trailingSlash` on `/api/assess`, and the Python function on Vercel's runtime are Phase 5 checks on the preview. Lighthouse ran on a local server, not on Vercel.
+- **The deployment.** Nothing is deployed yet. The security headers, the 308 behaviour of `trailingSlash` on `/api/assess`, the Python function on Vercel's runtime, and whether that runtime passes a Content-Length (the function answers 411 without one) are Phase 5 checks on the preview. Lighthouse ran on a local server, not on Vercel.
 - **C-003 in CI.** The coverage claims check passes locally but has not yet been seen passing in CI. It needs a git checkout, because some tests read git history.
 - **The build-time C-002 check counts collected tests, not passing ones.** That they pass is checked by `make check` and by `tools/check_claims.py --coverage`.
 - **The Egyptological sources.** The museum and eScholarship pages named in the credits were not opened in this session, so `THIRD_PARTY_NOTICES.md` marks them unverified and the site states no Egyptological fact.

@@ -20,9 +20,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from site_data import claims  # tools/ is on sys.path when this file is run as a script
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))  # importable as a script and as tools.check_claims alike
+
+from site_data import claims  # noqa: E402
 
 
 def ledger() -> dict[str, str]:
