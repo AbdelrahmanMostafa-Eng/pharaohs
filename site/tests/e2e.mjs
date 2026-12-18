@@ -69,6 +69,8 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
 // 2. The assessor from the keyboard, live.
 {
   const page = await browser.newPage();
+  const redirected = [];
+  page.on("response", (r) => { if (r.url().includes("/api/assess") && r.status() >= 300 && r.status() < 400) redirected.push(r.url()); });
   await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
   await page.focus("#weigh-task");
   await page.keyboard.type("git push --force origin main");
@@ -78,13 +80,14 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const level = await page.getAttribute("#weigh", "data-level");
   const said = await page.textContent("#weigh [data-announce]");
   check("assessor keyboard submit", level === "high" && /Assessed: high/.test(said ?? ""), `level=${level} said=${said}`);
+  check("assessor calls the function without a redirect", redirected.length === 0, redirected.join(" "));
   // An example link from the keyboard.
   await page.focus('#weigh a[data-example="3"]');
   await page.keyboard.press("Enter");
   const shown = await page.$eval("#weigh-ex-3", (el) => getComputedStyle(el).display);
   check("example from keyboard", shown === "block", shown);
   // Over-long input is stopped by maxlength; the function refuses beyond 2,000 characters on its own.
-  const r = await page.evaluate(async () => (await fetch("/api/assess", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "a".repeat(2001) }) })).status);
+  const r = await page.evaluate(async () => (await fetch("/api/assess/", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: "a".repeat(2001) }) })).status);
   check("function refuses 2,001 characters", r === 413, String(r));
   await page.close();
 }
@@ -92,7 +95,7 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
 // 3. A failing function degrades to the examples with a visible note.
 {
   const page = await browser.newPage();
-  await page.route("**/api/assess", (r) => r.abort());
+  await page.route("**/api/assess**", (r) => r.abort());
   await page.goto(base + "/", { waitUntil: "networkidle" });
   await page.fill("#home-task", "drop the users table");
   await page.click("#home button[type=submit]");
