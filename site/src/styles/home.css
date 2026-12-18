@@ -12,7 +12,8 @@
   @media (max-width: 52rem) { .hero-strip { grid-template-columns: 1fr auto; } .hero-strip span:nth-child(2) { display: none; } }
 
   /* The command pill above the headline (after Tessera): the safest first command, with a copy button. */
-  .cmd.cmd-pill { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; padding: 0.3rem 0.3rem 0.3rem 0.95rem; margin-bottom: 1.75rem; background: var(--panel); border: var(--soft); border-radius: var(--pill); box-shadow: var(--lift); overflow: visible; }
+  /* Its height is fixed so the copy button, which appears only with JavaScript, moves nothing (no layout shift). */
+  .cmd.cmd-pill { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-height: 2.65rem; padding: 0.3rem 0.3rem 0.3rem 0.95rem; margin-bottom: 1.75rem; background: var(--panel); border: var(--soft); border-radius: var(--pill); box-shadow: var(--lift); overflow: visible; }
   .cmd.cmd-pill pre { padding: 0; border: 0; background: none; overflow: hidden; font-size: 0.8rem; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
   .cmd.cmd-pill pre::before { content: "$ "; color: var(--ink-2); }
   .cmd.cmd-pill .copy { flex: none; }

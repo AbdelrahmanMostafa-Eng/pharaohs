@@ -107,6 +107,11 @@ function navPill(): void {
   bar.addEventListener("transitionend", (e) => {
     if (e.target === bar && e.propertyName === "width") place(lit, true);
   });
+  // Measured again once the first-visit intro has moved everything into place and the fonts have loaded.
+  bar.addEventListener("animationend", (e) => {
+    if (e.target === nav || e.target === bar) place(lit ?? home, true);
+  });
+  void document.fonts?.ready.then(() => place(lit ?? home, true));
   addEventListener("resize", () => place(lit ?? home, true));
 }
 

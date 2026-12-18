@@ -9,12 +9,14 @@
     backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
     transition: width 700ms var(--ease-out), box-shadow var(--med), background-color var(--med), min-height 500ms var(--ease-out); }
   .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), 66rem); min-height: 3.5rem; box-shadow: var(--lift-2); background: color-mix(in srgb, var(--panel) 92%, transparent); }
-  /* First visit only (common.ts): the bar drops in. */
+  /* First visit only (theme.js sets the class): the bar drops in and its contents settle. It moves without fading,
+     so the header's text is painted with the first frame (a fade would hold back Largest Contentful Paint). */
   @media (prefers-reduced-motion: no-preference) {
     :root.head-intro .head-bar { animation: head-in 900ms var(--ease-out) backwards; }
-    :root.head-intro .head-bar > * { animation: fade-up 800ms var(--ease-out) backwards; animation-delay: 160ms; }
+    :root.head-intro .head-bar > * { animation: head-kid 800ms var(--ease-out) backwards; animation-delay: 120ms; }
   }
-  @keyframes head-in { from { opacity: 0; transform: translateY(-18px) scale(0.97); } }
+  @keyframes head-in { from { transform: translateY(-18px) scale(0.97); box-shadow: none; } }
+  @keyframes head-kid { from { transform: translateY(8px); } }
 
   /* The mark and the name; the version tag folds away once the bar tightens. */
   .wordmark { display: flex; align-items: center; gap: 0.6rem; padding-right: 0.3rem; color: var(--ink); text-decoration: none; font-family: var(--text); font-weight: 650; font-size: 1.15rem; letter-spacing: -0.035em; white-space: nowrap; }
