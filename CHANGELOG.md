@@ -4,6 +4,44 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
 
+### Phase 6: hand-off
+
+- **README:** links the website, opens with a recording of the risk check stopping `rm -rf ~` (`assets/demo.gif`), and lists the hook and harness-matrix numbers with their claims (C-025, C-026, C-029). The limits section now says no harness is `verified` yet and names the hook's main misses.
+- **`tools/demo.py`** runs the demo commands in your checkout and prints their output. With `--gif PATH` it renders the recording. Pillow is needed only for the GIF and stays out of the package's dependencies.
+- **Roadmap** rewritten around measurable next steps. **Retrospective:** `docs/plans/pharaohs-v1-retro.md`. **Final report:** `reports/final.md`, which sets baseline numbers against final ones and walks the mission's definition of done.
+
+### Phase 5: deploy
+
+- **The site runs at <https://pharaohs-agents.vercel.app>.** It is a Vercel project with Root Directory `site`, and every merge to `main` deploys it. The project is a single Astro site with one same-origin Python function, so it needs no Vercel services and no bindings.
+- **Checked live** (`reports/deploy/production.md`):
+  - security headers, routes, caching and the sitemap;
+  - the function's answers and refusals (200, 403, 405, 413, 400);
+  - parity with the local engine on three tasks;
+  - a browser run with no console errors and no third-party requests;
+  - Lighthouse three times per page: 100 in every category, CLS 0, LCP 1.7–1.8 s on Home and 0.9 s elsewhere.
+- **Fixed:** the assessor called `/api/assess`, which Vercel answers with 308 to `/api/assess/` because of `trailingSlash: true`. The extra round trip is gone. The local test server now mimics the redirect, and an e2e check fails if the call is redirected.
+- **`docs/operations/site-rollback.md`:** Instant Rollback, then promoting the fix afterwards, which Vercel requires; or a revert on `main`.
+- **`assets/social-preview.png`** (1280×640) is generated from the design tokens by `tools/social_preview.py`. `--check` validates it.
+
+### Site version 2
+
+- **A new design** that takes UI/UX patterns, not code or assets, from three reference templates. `site/DESIGN.md` §0 records where each pattern came from and where the brief overruled a template. The patterns:
+  - a ruled page frame;
+  - a pill header with an ink call to action;
+  - oversized section heads;
+  - figure cards;
+  - code cards with a header bar;
+  - the sprint as a numbered process diagram;
+  - a warm near-black dark theme.
+- **Fonts:** Newsreader for display, Geist for text (roman and true italic) and Geist Mono for code, all OFL from google/fonts at a pinned commit. Five WOFF2 files, 140,528 B in all. `site/scripts/make_fonts.py` subsets and instances them, and computes the fallback metrics.
+- **Fixed after independent spec and quality reviews:**
+  - figure numbers overflowed their cards;
+  - the theme button was visible without JavaScript;
+  - the sticky header covered content between 52 and 76rem;
+  - code cards were unnamed for screen readers;
+  - body italics were synthesised;
+  - there were two red primary buttons.
+
 ### Phase 4: the website
 
 - **`site/`:** an Astro 7 static site with eight pages and a 404: Home, Declarations, The Weighing, Ledger, Canon (with a page for each canon skill), Rosetta, Docs (the repository's `docs/` rendered, with Method and Credits) and Trust. It also ships `llms.txt`, a sitemap, robots, and OG cards rendered at build time. `site/DESIGN.md` records the design. The CSS is hand-authored in cascade layers, the fonts are self-hosted OFL subsets, and there is no analytics and no third-party request.
