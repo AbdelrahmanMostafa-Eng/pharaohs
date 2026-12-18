@@ -1,0 +1,36 @@
+---
+import Base from "../../layouts/Base.astro";
+import Register from "../../components/Register.astro";
+import { render } from "astro:content";
+import { allDocs, GROUP_ORDER, type Doc } from "../../lib/docs";
+import { REPO } from "../../lib/data";
+
+export async function getStaticPaths() {
+  const docs = await allDocs();
+  return docs.map((doc) => ({ params: { slug: doc.id }, props: { doc, docs } }));
+}
+const { doc, docs } = Astro.props as { doc: Doc; docs: Doc[] };
+const { Content } = await render(doc.entry);
+const source = doc.kind === "docs" ? `docs/${doc.id}.md` : `site/src/content/${doc.id}.mdx`;
+const description = doc.kind === "pages" ? (doc.entry.data as { description: string }).description : `${doc.title}: Pharaohs documentation, rendered from ${source}.`;
+const groups = GROUP_ORDER.map((g) => ({ g, items: docs.filter((d) => d.group === g) })).filter((x) => x.items.length);
+---
+<Base title={doc.title} description={description} og="docs">
+  <Register>
+    <div class="doc-layout">
+      <nav class="doc-nav" aria-label="Documentation">
+        <a href="/docs/" class="doc-all">All documentation</a>
+        {groups.map(({ g, items }) => (
+          <details open={items.some((i) => i.id === doc.id) || g === "Method"}>
+            <summary>{g}</summary>
+            <ul role="list">{items.map((i) => <li><a href={`/docs/${i.id}/`} aria-current={i.id === doc.id ? "page" : undefined}>{i.title}</a></li>)}</ul>
+          </details>
+        ))}
+      </nav>
+      <article class="prose doc-body">
+        <Content />
+        <p class="note doc-src">Source: <a href={`${REPO}/blob/main/${source}`}>{source}</a></p>
+      </article>
+    </div>
+  </Register>
+</Base>

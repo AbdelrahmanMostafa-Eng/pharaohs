@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Register from "../components/Register.astro";
+import ClaimRef from "../components/ClaimRef.astro";
+import data from "../data/declarations.json";
+import { chambers } from "../lib/data";
+import matrix from "../data/matrix.json";
+
+const d = chambers.declarations;
+const total = (x: { positive: number; benign: number }) => x.positive + x.benign;
+const cases = data.declarations.reduce((n, x) => n + total(x.cases), 0);
+const enf = (e: string) => data.declarations.filter((x) => x.enforcement === e).length;
+---
+<Base title="Declarations" description={`The ${d.count} declarations an agent must be able to make before it calls a task done, with severity, enforcement, test cases and which agents enforce each one with a blocking hook.`} og="declarations">
+  <PageTitle kicker={`${d.count} statements · ${d.by_severity.critical} critical · ${d.by_severity.high} high`} title="What the agent must be able to say">
+    <p>Each declaration is a sentence the agent must be able to say truthfully before it calls work done. The engine maps risky tasks to the declarations they put at stake, and hooks enforce them where the agent allows hooks.
+    All {d.count} are proven by their own cases: {cases} tasks, positive and benign, that must rate as expected<ClaimRef id="C-021" />.</p>
+  </PageTitle>
+
+  <Register n="01" title="How to read the table" id="key" band>
+    <dl class="key">
+      <div><dt><span class="lvl lvl-critical">critical</span> <span class="lvl lvl-high">high</span></dt><dd>The risk level a breach carries.</dd></div>
+      <div><dt class="mono">deny · ask · warn</dt><dd>What a Pharaohs hook does when the declaration is at stake: block the call ({enf("deny")} declarations), ask the person ({enf("ask")}), or warn ({enf("warn")}). The hook profile can soften this; see <a href="/docs/hooks/">hooks</a>.</dd></div>
+      <div><dt><span class="test-status pass">passing</span></dt><dd>The result of <code>pharaohs declarations check</code> at build time. Every case passes: tasks that must put the declaration at stake are flagged, and look-alikes that must not are left alone.</dd></div>
+      <div><dt class="mono">Blocking agents</dt><dd>Agents whose hook can enforce the declaration as written, from the <a href="/rosetta/">support matrix</a>. A hook only acts on tool calls the agent routes through it.</dd></div>
+    </dl>
+  </Register>
+
+  {data.categories.map((cat, i) => {
+    const rows = data.declarations.filter((x) => x.category === cat.id);
+    return (
+      <Register n={String(i + 2).padStart(2, "0")} title={cat.title} id={cat.id}>
+        <div class="scroll-x" tabindex="0" role="region" aria-label={`${cat.title}: declarations table, scrolls sideways`}>
+          <table class="decl">
+            <thead><tr><th>ID</th><th>Declaration</th><th>Severity</th><th>Hook</th><th>Tests</th><th>Blocking agents</th></tr></thead>
+            <tbody>
+              {rows.map((x) => (
+                <tr id={x.id.toLowerCase()}>
+                  <td class="mono">{x.id}</td>
+                  <td><p class="decl-s">{x.statement}</p><p class="decl-r note">{x.rationale}</p></td>
+                  <td><span class={`lvl lvl-${x.severity}`}>{x.severity}</span></td>
+                  <td class="mono">{x.enforcement}</td>
+                  <td class="note"><span class:list={["test-status", x.proven ? "pass" : "fail"]}>{x.proven ? "passing" : "failing"}</span><br />{x.cases.positive} must flag, {x.cases.benign} must not</td>
+                  <td class="note">{x.enforced_by.length} of {matrix.harnesses.length}<details><summary>which</summary>{x.enforced_by.join(", ")}</details></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Register>
+    );
+  })}
+</Base>

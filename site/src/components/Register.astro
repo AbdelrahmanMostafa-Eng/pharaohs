@@ -1,0 +1,18 @@
+---
+interface Props { n?: string; title?: string; id?: string; band?: boolean; notes?: boolean; full?: boolean }
+const { n, title, id, band = false, full = false } = Astro.props;
+const hasNotes = Astro.slots.has("notes");
+---
+<section class:list={["register", { band }]} id={id} aria-labelledby={title && id ? `${id}-h` : undefined}>
+  <div class="wrap">
+    {title && (
+      <header class="register-head">
+        {n && <span class="sec">§ {n}</span>}
+        <h2 id={id ? `${id}-h` : undefined}>{title}</h2>
+        <slot name="head" />
+      </header>
+    )}
+    <div class:list={[full || !title ? "register-full" : "register-body", { "with-notes": hasNotes && !full }]}><slot /></div>
+    {hasNotes && <aside class="register-notes"><slot name="notes" /></aside>}
+  </div>
+</section>

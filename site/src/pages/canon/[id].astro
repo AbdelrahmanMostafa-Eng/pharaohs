@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageTitle from "../../components/PageTitle.astro";
+import Register from "../../components/Register.astro";
+import { getEntry, render } from "astro:content";
+import { chambers, REPO } from "../../lib/data";
+
+export function getStaticPaths() {
+  return chambers.canon.skills.map((s) => ({ params: { id: s.id }, props: { skill: s } }));
+}
+const { skill } = Astro.props;
+const key = skill.path.replace(/^skills\//, "").replace(/\/SKILL\.md$/, "");
+const entry = await getEntry("skills", key);
+if (!entry) throw new Error(`no SKILL.md for ${skill.id}`);
+const { Content } = await render(entry);
+---
+<Base title={skill.title} description={skill.summary} og="canon">
+  <PageTitle kicker={`Canon · ${skill.stage} · ${skill.id}`} title={skill.title}>
+    <p>{skill.summary}</p>
+  </PageTitle>
+  <Register n="01" title="Skill" id="skill" band>
+    <div class="prose"><Content /></div>
+    <Fragment slot="notes">
+      <dl class="sidenote facts">
+        <dt>Stage</dt><dd>{skill.stage}</dd>
+        <dt>Risk</dt><dd>{skill.risk}</dd>
+        <dt>Confirmation</dt><dd>{skill.confirmation}</dd>
+        <dt>Quality score</dt><dd class="mono">{skill.quality}</dd>
+        <dt>Upholds</dt><dd>{skill.upholds.map((d, i) => <>{i > 0 && " "}<a class="target-link" href={`/declarations/#${d.toLowerCase()}`}>{d}</a></>)}</dd>
+        <dt>Source</dt><dd><a href={`${REPO}/blob/main/${skill.path}`}>{skill.path}</a></dd>
+      </dl>
+      <p class="sidenote"><a href="/canon/">All canon skills</a></p>
+    </Fragment>
+  </Register>
+</Base>

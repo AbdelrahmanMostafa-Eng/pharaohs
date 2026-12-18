@@ -4,6 +4,16 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
 
+### Phase 4: the website
+
+- **`site/`:** an Astro 7 static site with eight pages and a 404: Home, Declarations, The Weighing, Ledger, Canon (with a page for each canon skill), Rosetta, Docs (the repository's `docs/` rendered, with Method and Credits) and Trust. It also ships `llms.txt`, a sitemap, robots, and OG cards rendered at build time. `site/DESIGN.md` records the design. The CSS is hand-authored in cascade layers, the fonts are self-hosted OFL subsets, and there is no analytics and no third-party request.
+- **Every figure comes from `docs/claims.md`.** `tools/site_data.py` generates the site's data from the repository and recomputes the figures the pages quote. `site/scripts/check-data.mjs` fails the build when a number disagrees with the claims ledger, or when a page quotes a claim that no check covers. `tools/check_claims.py --coverage` reruns the suite under coverage in CI for C-002 and C-003.
+- **Live assessor:** `site/api/assess.py` is a Python function that runs a vendored, byte-identical copy of `pharaohs/policy`. It accepts POST only, from the same origin, up to 2,000 characters, and logs and stores nothing. `tests/test_site_parity.py` checks it against `assess()` on every dev task, against the CLI on a sample, and on each refusal. Without JavaScript the precomputed examples still work. If the function fails, the page says so.
+- **Ledger verifier in the browser:** it uses `hieroglyphics/ledger/verify.js` and agrees with the manifest on all 37 test vectors.
+- **Gates:** `site/tests/e2e.mjs` runs axe (WCAG 2.2 AA) on all 61 pages and the 404 at 1280 px, and on the eight main pages at 360 px, in both themes. It also checks keyboard use, no-JS, a failing function, every ledger vector, every internal link and anchor, and the security headers. The Declarations page shows each declaration's test status from `pharaohs declarations check`.
+- **Lighthouse:** mobile scores are 100 in every category on Home, The Weighing and Rosetta in 15 recorded runs, with CLS 0 and LCP 1.1–1.4 s on a local server. Home loads 3.8 KB of gzipped JS. See `reports/site/budgets.md` and `reports/site/slop-audit.md`.
+- **CI:** the new `.github/workflows/site.yml` runs on Linux and Windows.
+
 ### Phase 3: Rosetta
 
 - **Adapters (`pharaohs/adapters/`):** one interface for every agent harness: `detect`, `render`, `install`, `uninstall`, `doctor` and `capabilities`. `hieroglyphics/rosetta/capabilities.json` describes 20 harnesses with the ten capability fields, each harness's sources, and which facts rest only on search snippets; `schemas/harness-capabilities.schema.json` validates it. A capability not established from an official source is `null`. New commands: `pharaohs install --agent NAME`, `pharaohs uninstall --agent NAME` and `pharaohs doctor PATH --agent NAME`. An install writes the canon skills into the harness's skills directory and records each file with its SHA-256; uninstall removes exactly those files if unchanged, and leaves no residue. It never changes a file it did not write and never follows a symbolic link out of the project. `pharaohs export` keeps the full-catalog copy and now also writes the native files.

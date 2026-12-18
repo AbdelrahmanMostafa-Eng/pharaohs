@@ -19,6 +19,52 @@ under its own license.
 - **Copyright:** IETF Trust and the persons identified as the document authors. The table's values are transcribed
   as data; RFC 8785 is an Informational RFC published under the IETF Trust's Legal Provisions.
 
+## Website (`site/`)
+
+The website is a separate Node project. It is not part of the Python package and adds no runtime dependency to it.
+
+### Fonts, SIL Open Font License 1.1
+
+The site serves WOFF2 subsets made with fontTools from the Fontsource npm packages below. The OG image renderer uses TTF copies of the same subsets at build time.
+The license file of each package ships next to the fonts as `site/public/fonts/OFL-*.txt`, with copies in `site/src/og/`.
+None of the three license headers declares a Reserved Font Name, so the subsets keep the family names.
+
+| Font | Source package | Copyright, as in the package's license |
+|---|---|---|
+| Cormorant (500, 600) | `@fontsource/cormorant` 5.3.1 | Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant) |
+| Source Sans 3 (variable, roman and italic) | `@fontsource-variable/source-sans-3` 5.3.1 | "Google Inc." (the package's own wording); the typeface is by Paul D. Hunt for Adobe |
+| IBM Plex Mono (400, 500) | `@fontsource/ibm-plex-mono` 5.3.1 | Copyright 2017 IBM Corp. |
+
+### Build tools (not shipped to readers)
+
+`site/package-lock.json` pins every package. These are the direct ones:
+
+| Package | Version | License |
+|---|---|---|
+| astro | 7.4.14 | MIT |
+| @astrojs/mdx | 8.1.6 | MIT |
+| @astrojs/markdown-remark | 7.3.10 | MIT |
+| @astrojs/check | 0.9.12 | MIT |
+| @resvg/resvg-js | 2.6.2 | MPL-2.0 (renders the OG PNGs at build time; unmodified) |
+| typescript | 6.0.3 | Apache-2.0 |
+| playwright | 1.63.0 | Apache-2.0 (tests only) |
+| @axe-core/playwright | 4.14.1 | MPL-2.0 (tests only) |
+| @types/node | 22.20.8 | MIT |
+
+`npm audit` reports five moderate advisories, all in one chain: astro, then svgo 4.1.0, then css-select, then css-what 7.0.0 (CSS selector injection and deep nesting).
+That code runs only at build time, on SVG files written in this repository. The only fix npm offers is a downgrade to astro 5, so the advisories are accepted and recorded here. CI fails on any high or critical advisory.
+
+### Engine and verifier copies
+
+`site/api/_engine/` is a byte-for-byte copy of `pharaohs/policy/`, with a SHA-256 manifest. `site/src/vendor/verify.js` is a copy of `hieroglyphics/ledger/verify.js`.
+Both are this project's own code, under its license. `tests/test_site_parity.py` fails if either copy differs from its source.
+
+### Egyptological sources
+
+The Method and Credits pages (`site/src/content/method.mdx`, `credits.mdx`) list the museum and university sources the design was meant to check its motifs against.
+None could be opened from the build environment: UCL and the British Museum returned 403, the Met and the Brooklyn Museum returned 429, and eScholarship returned empty responses.
+So every source is labelled **unverified** on the Credits page. No glyph, image or text was taken from any of them, and the site draws no hieroglyphs.
+
 ## Ideas credited, no material copied
 
 The canon skills (`hieroglyphics/canon/canon.json`) and the sprint (`docs/architecture/sprint.md`) were written in this

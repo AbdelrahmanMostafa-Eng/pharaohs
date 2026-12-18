@@ -1,0 +1,11 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import { NAV } from "../lib/data";
+---
+<Base title="Not found" description="This page does not exist." og="home">
+  <PageTitle kicker="404" title="Nothing recorded at this address">
+    <p>The ledger has no entry for this path. It may have moved when the documentation was reorganised.</p>
+    <ul class="ruled mt-2" role="list">{NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+  </PageTitle>
+</Base>

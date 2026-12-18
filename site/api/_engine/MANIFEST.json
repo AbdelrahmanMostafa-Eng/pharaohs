@@ -1,0 +1,17 @@
+{
+  "source": "pharaohs/policy",
+  "files": {
+    "__init__.py": "5fad98dd96741d8315d1330edf00cf60e06007ea8794cff20b4bf1fc8d9c2d50",
+    "_lazy.py": "65ced1e9dab4e75bf30ccb24340f2f60160fd469f02a0544680b95f5cbb6f9eb",
+    "_literals.py": "09689aa2ab89c98fd7c7795219f446685d11efdb8ac78a87fefe8abaa31c06dc",
+    "citations.py": "c00f53ef173c1d3527c3ebe85c6ba66d589a3a70f1a37ff363699a0bd81dc145",
+    "controls.py": "2fc04401d556ca2e9a0590634fb84b47dec67aecb29a461fb3e34fea6159ef96",
+    "declarations_index.json": "158b0dbd63638fb8c3ee84145b19f2b12d108adab99e53723473736bbccd3dc1",
+    "engine.py": "0fe83cd7637462b124e232ca532fc19004dccea2044bf069d993d83a34e7a976",
+    "lexicon.py": "6059cb493a638d8c04aeabe00def5e3300e817a0965ac828612ac703a4b54c87",
+    "model.py": "d546994fbfd64ba6057482589150f35d179edae5a34c15d6e3b8d36d14f2e4be",
+    "normalize.py": "2fa5cff3ee11ed542bf3206815d30d2fa9ea0759e3595ca4cbb0268bad567e22",
+    "prefilter.json": "8a26c3125b7db5fc18a0bf3b66acedca620f3d98ebaa26e33616a9b358592c09",
+    "segment.py": "f6419c1914dcca68ee0a90daf9b9041b9ae48e3407aea500a2c19185a3e913fb"
+  }
+}
