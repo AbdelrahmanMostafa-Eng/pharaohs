@@ -63,7 +63,7 @@
   :root.motion .statement .w { color: var(--ink-2); transition: color 260ms ease-out; }
   :root.motion .statement .w.on { color: var(--ink); }
   .statement .glyph { display: inline-block; height: 0.78em; vertical-align: -0.06em; margin-inline: 0.06em; color: var(--ink); }
-  .statement .glyph path { stroke-width: 26; }
+  .statement .glyph use { stroke-width: 26; }
   .about-foot { grid-column: 4 / span 9; display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
   @media (max-width: 64rem) { .about-label, .statement, .about-foot { grid-column: 1 / -1; } }
 
@@ -105,7 +105,7 @@
     background: #0b0b0b; color: #f4f4f4; border: 1px solid #262626; }
   .closing-card::before { content: ""; position: absolute; inset: auto -20% -60% -20%; height: 120%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.14), transparent 70%); }
   .closing-card .watermark { position: absolute; z-index: -1; right: -6%; bottom: -14%; height: 80%; color: #f4f4f4; opacity: 0.05; }
-  .closing-card .watermark path { stroke-width: 4; }
+  .closing-card .watermark use { stroke-width: 4; }
   .closing-card .sec { color: #a1a1a1; margin: 0; }
   .closing-card .sec::before { background: #f4f4f4; box-shadow: 0 0 0 3px rgb(244 244 244 / 0.15); }
   .closing-card h2 { font-size: clamp(2.4rem, 1.2rem + 4.6vw, 5.6rem); letter-spacing: -0.055em; line-height: 0.98; max-width: 14ch; }

@@ -100,17 +100,17 @@
   /* ------------------------------------------------------ large signs */
   /* The page-title sign is drawn as a gold engraving: its outline only, in a fine double line. */
   .pt-watermark { color: var(--gilt-mid); opacity: 0.55; fill: none; }
-  .pt-watermark path { stroke-width: 4; }
+  .pt-watermark use { stroke-width: 4; }
   :root .closing-card .watermark { color: #d9bd78; opacity: 0.16; fill: none; }
-  :root .closing-card .watermark path { stroke-width: 3; }
+  :root .closing-card .watermark use { stroke-width: 3; }
   .closing-card::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(40% 60% at 85% 100%, rgb(217 189 120 / 0.14), transparent 70%); }
   .mega-feature .mf-glyph { color: #d9bd78; opacity: 0.22; fill: none; }
-  .mega-feature .mf-glyph path { stroke-width: 6; }
+  .mega-feature .mf-glyph use { stroke-width: 6; }
   .mega-feature:hover .mf-glyph { opacity: 0.4; }
 
   /* Behind the Home check, the scales (U38) as a large gold engraving that the card sits in front of. */
   .hero-engraving { position: absolute; z-index: -1; right: clamp(-4rem, -2vw, 0rem); top: clamp(6rem, 9vw, 8.5rem); height: min(46rem, 62vw); color: var(--gilt-mid); opacity: 0.4; fill: none; pointer-events: none; }
-  .hero-engraving path { stroke-width: 3; }
+  .hero-engraving use { stroke-width: 3; }
   @media (max-width: 60rem) { .hero-engraving { top: auto; bottom: 2rem; right: -6rem; height: 26rem; opacity: 0.22; } }
 
   /* The facts under the Home buttons: each led by a small gold lozenge, so a wrapped line never starts with a
@@ -133,8 +133,8 @@
 @media (prefers-reduced-motion: no-preference) {
   @layer components {
     /* Carving: the sign's line runs in gold, then it fills with ink and the gold leaves. */
-    :root.motion .glyph.inscribe.in path { animation-name: inscribe-gilt; }
-    :root.motion .page-title .pt-watermark.inscribe.in path, :root.motion .hero .hero-engraving.inscribe.in path { animation-name: engrave; animation-duration: 2600ms; }
+    :root.motion .glyph.inscribe.in use { animation-name: inscribe-gilt; }
+    :root.motion .page-title .pt-watermark.inscribe.in use, :root.motion .hero .hero-engraving.inscribe.in use { animation-name: engrave; animation-duration: 2600ms; }
     /* Once a seal's sign is carved, its gold rim runs round once. */
     :root.motion .sign-tile:has(.glyph.inscribe.in)::after { animation: rim-once 1.8s 0.9s var(--ease-out) both; }
     :is(.card, .mega-list a, .about-label, .pt-sign, .doc-sign):hover :is(.sign-tile, .mg-tile)::after { animation: rim-spin 2.6s linear infinite; }

@@ -6,6 +6,7 @@ import "../styles/head.css";
 import "../styles/finish.css";
 import Mark from "../components/Mark.astro";
 import Arrow from "../components/Arrow.astro";
+import GlyphSprite from "../components/GlyphSprite.astro";
 import Glyph, { type GlyphName } from "../components/Glyph.astro";
 import glyphs from "../data/glyphs.json";
 import { CHAMBER_NAV, HEAD_LINKS, REPO, meta } from "../lib/data";
@@ -48,6 +49,7 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
     <script is:inline src="/theme.js"></script>
   </head>
   <body>
+    <GlyphSprite />
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true" data-progress></div>
     <header class="site-head" data-head>

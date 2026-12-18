@@ -71,14 +71,14 @@
   .mega-list a:hover, .mega-list a[aria-current="page"] { background: var(--band); }
   .mg-tile { grid-row: 1 / 4; display: grid; place-items: center; width: 3rem; aspect-ratio: 1; border-radius: 50%; border: var(--soft); background: var(--panel); transition: background-color var(--med) var(--ease-out), color var(--med) var(--ease-out), transform 500ms var(--ease-spring); }
   .mg-tile .glyph { height: 1.6rem; max-width: 2rem; }
-  .mg-tile .glyph path { stroke-width: 38; }
+  .mg-tile .glyph use { stroke-width: 38; }
   .mega-list a:hover .mg-tile { background: var(--ink); color: var(--panel); transform: rotate(-8deg) scale(1.06); }
   .mg-t { font-weight: 600; font-size: 0.95rem; letter-spacing: -0.02em; }
   .mg-d { font-size: 0.8rem; color: var(--ink-2); line-height: 1.35; }
   .mg-c { font-size: 0.64rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin-top: 0.2rem; }
   .mega-feature { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.3rem; min-height: 15rem; padding: 1.2rem; border-radius: var(--r); background: #0b0b0b; color: #f4f4f4; text-decoration: none; }
   .mega-feature .mf-glyph { position: absolute; z-index: -1; right: -1.5rem; top: -1rem; height: 11rem; color: #f4f4f4; opacity: 0.12; transition: transform 900ms var(--ease-out), opacity var(--med); }
-  .mega-feature .mf-glyph path { stroke-width: 8; }
+  .mega-feature .mf-glyph use { stroke-width: 8; }
   .mega-feature:hover .mf-glyph { transform: rotate(-8deg) scale(1.06); opacity: 0.2; }
   .mf-k { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: #a1a1a1; display: flex; align-items: center; gap: 0.45rem; }
   .mf-k::before { content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: #7bd0a6; }
@@ -129,7 +129,7 @@
   .m-list a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
   .m-list .m-n { display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-2); width: 1.6rem; }
   .m-list .glyph { height: 0.85em; margin-left: auto; color: var(--ink-2); }
-  .m-list .glyph path { stroke-width: 30; }
+  .m-list .glyph use { stroke-width: 30; }
   .m-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; max-width: none; }
   .m-ver { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
   @media (prefers-reduced-motion: no-preference) {
