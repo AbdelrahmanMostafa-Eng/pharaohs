@@ -134,6 +134,30 @@ class RefusalTests(unittest.TestCase):
         headers = {"Host": HOST, "Content-Type": "application/json", "Content-Length": "999999"}
         self.assertEqual(FUNCTION.respond("POST", headers, io.BytesIO(b"{}"))[0], 413)
 
+    def test_oversized_body_has_its_own_message(self) -> None:
+        headers = {"Host": HOST, "Content-Type": "application/json", "Content-Length": "999999"}
+        status, _, body = FUNCTION.respond("POST", headers, io.BytesIO(b"{}"))
+        self.assertEqual(status, 413)
+        self.assertIn("8 KiB", json.loads(body)["error"])
+
+    def test_negative_content_length_is_refused_without_reading(self) -> None:
+        headers = {"Host": HOST, "Content-Type": "application/json", "Content-Length": "-1"}
+        self.assertEqual(FUNCTION.respond("POST", headers, io.BytesIO(b'{"text": "ls"}'))[0], 400)
+
+    def test_missing_content_length_is_refused(self) -> None:
+        headers = {"Host": HOST, "Content-Type": "application/json"}
+        self.assertEqual(FUNCTION.respond("POST", headers, io.BytesIO(b'{"text": "ls"}'))[0], 411)
+
+    def test_options_and_head_get_a_json_405(self) -> None:
+        for method in ("OPTIONS", "HEAD", "PUT"):
+            with self.subTest(method=method):
+                status, headers, body = FUNCTION.respond(method, {"Host": HOST}, io.BytesIO(b""))
+                self.assertEqual(status, 405)
+                self.assertEqual(headers["Allow"], "POST")
+                self.assertIn("error", json.loads(body))
+        for method in ("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS", "HEAD"):
+            self.assertTrue(hasattr(FUNCTION.handler, f"do_{method}"), method)
+
     def test_bad_shapes_are_refused(self) -> None:
         for raw in (b"not json", b"[]", b'{"text": 3}', b'{"text": ""}', b'{"text": "   "}', b"\xff\xfe"):
             with self.subTest(raw=raw):

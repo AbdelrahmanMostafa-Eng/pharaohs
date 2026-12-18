@@ -6,22 +6,28 @@ if (form) {
   const q = form.querySelector<HTMLInputElement>("[data-q]")!;
   const count = form.querySelector<HTMLElement>("[data-count]")!;
   const results = form.querySelector<HTMLOListElement>("[data-results]")!;
-  let rows: Row[] | null = null;
-  const load = async () => {
-    if (rows) return rows;
-    const r = await fetch("/catalog.json");
-    rows = ((await r.json()) as { skills: Row[] }).skills;
+  // One fetch, shared by every caller; a failed fetch is forgotten so the next keystroke tries again.
+  let rows: Promise<Row[]> | null = null;
+  const load = () => {
+    rows ??= fetch("/catalog.json")
+      .then((r) => r.json() as Promise<{ skills: Row[] }>)
+      .then((d) => d.skills)
+      .catch((e: unknown) => { rows = null; throw e; });
     return rows;
   };
+  let latest = 0;
   const path = (id: string) => {
     const [domain, ...rest] = id.split(".");
     return `https://github.com/AbdelrahmanMostafa-Eng/pharaohs/blob/main/skills/${domain}/${rest.join(".")}/SKILL.md`;
   };
   const run = async () => {
+    const seq = ++latest;
     const term = q.value.trim().toLowerCase();
+    if (term.length < 2) { results.replaceChildren(); count.textContent = ""; return; }
+    let all: Row[];
+    try { all = await load(); } catch { if (seq === latest) count.textContent = "The catalog did not load. Try again."; return; }
+    if (seq !== latest) return; // a newer keystroke owns the results
     results.replaceChildren();
-    if (term.length < 2) { count.textContent = ""; return; }
-    const all = await load();
     const words = term.split(/\s+/);
     const hits = all.filter((r) => words.every((w) => r[0].includes(w) || r[1].toLowerCase().includes(w)));
     hits.sort((a, b) => (a[4] === "stable" ? 0 : a[3] === "authored" ? 1 : 2) - (b[4] === "stable" ? 0 : b[3] === "authored" ? 1 : 2));

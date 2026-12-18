@@ -1,8 +1,8 @@
 // Fails the build when the site's generated data and the claims ledger (docs/claims.md) disagree.
 // The data in src/data/ is written by tools/site_data.py from the repository; claims.md records command output.
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { walk } from "./walk.mjs";
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../src/data/${p}`, import.meta.url), "utf8"));
 const ledger = readFileSync(new URL("../../docs/claims.md", import.meta.url), "utf8");
@@ -21,11 +21,14 @@ const n = (x) => x.toLocaleString("en-US");
 
 const problems = [];
 const checked = new Set();
+// A fragment matches only as a whole number: "2,942" is not found in "12,942", nor "42 of 42" in "142 of 42".
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const contains = (value, fragment) => new RegExp(`(?<!\\d|\\d[.,])${escape(fragment)}(?!\\d|[.,]\\d)`).test(value);
 const expect = (id, fragment, why) => {
   checked.add(id);
   const value = rows[id];
   if (value === undefined) problems.push(`${id}: missing from docs/claims.md`);
-  else if (!value.includes(fragment)) problems.push(`${id}: claims.md says "${value}" but ${why} gives "${fragment}"`);
+  else if (!contains(value, fragment)) problems.push(`${id}: claims.md says "${value}" but ${why} gives "${fragment}"`);
 };
 
 for (const [id, value] of Object.entries(rows)) {
@@ -74,7 +77,6 @@ for (const id of Object.keys(CHECKED_IN_CI)) checked.add(id);
 
 // Every claim a page quotes must be checked by one of the above.
 const src = fileURLToPath(new URL("../src/", import.meta.url));
-const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const used = new Set();
 for (const f of walk(src).filter((f) => /\.(astro|ts|mdx)$/.test(f))) {
   for (const m of readFileSync(f, "utf8").matchAll(/["'`](C-\d{3})["'`]/g)) used.add(m[1]);

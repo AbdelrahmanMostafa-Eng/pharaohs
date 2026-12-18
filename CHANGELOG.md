@@ -11,7 +11,7 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 - **Live assessor:** `site/api/assess.py` is a Python function that runs a vendored, byte-identical copy of `pharaohs/policy`. It accepts POST only, from the same origin, up to 2,000 characters, and logs and stores nothing. `tests/test_site_parity.py` checks it against `assess()` on every dev task, against the CLI on a sample, and on each refusal. Without JavaScript the precomputed examples still work. If the function fails, the page says so.
 - **Ledger verifier in the browser:** it uses `hieroglyphics/ledger/verify.js` and agrees with the manifest on all 37 test vectors.
 - **Gates:** `site/tests/e2e.mjs` runs axe (WCAG 2.2 AA) on all 61 pages and the 404 at 1280 px, and on the eight main pages at 360 px, in both themes. It also checks keyboard use, no-JS, a failing function, every ledger vector, every internal link and anchor, and the security headers. The Declarations page shows each declaration's test status from `pharaohs declarations check`.
-- **Lighthouse:** mobile scores are 100 in every category on Home, The Weighing and Rosetta in 15 recorded runs, with CLS 0 and LCP 1.1–1.4 s on a local server. Home loads 3.7 KB of gzipped JS. See `reports/site/budgets.md` and `reports/site/slop-audit.md`.
+- **Lighthouse:** mobile scores are 100 in every category on Home, The Weighing and Rosetta in 15 recorded runs, with CLS 0 and LCP 1.1–1.4 s on a local server. Home loads 3.8 KB of gzipped JS. See `reports/site/budgets.md` and `reports/site/slop-audit.md`.
 - **CI:** the new `.github/workflows/site.yml` runs on Linux and Windows.
 
 ### Phase 3: Rosetta

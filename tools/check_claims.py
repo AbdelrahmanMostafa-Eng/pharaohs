@@ -20,16 +20,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+from site_data import claims  # tools/ is on sys.path when this file is run as a script
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def ledger() -> dict[str, str]:
-    rows = {}
-    for line in (ROOT / "docs" / "claims.md").read_text(encoding="utf-8").splitlines():
-        if line.startswith("| C-"):
-            cells = [c.strip() for c in re.split(r"(?<!\\)\|", line)[1:-1]]
-            rows[cells[0]] = cells[2]
-    return rows
+    """Claim id to value, parsed by the same reader the site data uses."""
+    return {row["id"]: row["value"] for row in claims()}
 
 
 def _run(*args: str) -> subprocess.CompletedProcess[str]:

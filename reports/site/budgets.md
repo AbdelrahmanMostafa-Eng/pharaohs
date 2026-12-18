@@ -27,8 +27,8 @@ These runs led to six fixes:
 
 | Page | JS | Files |
 |---|---|---|
-| Home | 3,729 B | `theme.js` 573, assessor 2,871, copy buttons 285 |
-| The Weighing | 3,729 B | the same three |
+| Home | 3,756 B | `theme.js` 573, assessor 2,898, copy buttons 285 |
+| The Weighing | 3,756 B | the same three |
 | Rosetta | 858 B | `theme.js` 573, copy buttons 285 |
 
 Budget: Home JS under about 60 KB gzipped. The pages load no framework runtime.

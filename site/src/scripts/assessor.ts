@@ -86,7 +86,9 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
   });
 
   // A hash from a shared link selects that example.
-  const target = location.hash && root.querySelector<HTMLElement>(location.hash.replace(/[^#\w-]/g, ""));
+  let id = "";
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* a malformed hash selects nothing */ }
+  const target = id ? document.getElementById(id) : null;
   if (target && examples.includes(target)) show(target, target.dataset.level ?? "low");
   else show(examples[0]!, examples[0]!.dataset.level ?? "low");
 }

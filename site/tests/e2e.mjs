@@ -6,9 +6,10 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";
-import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { walk } from "../scripts/walk.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const site = join(here, "..");
@@ -28,7 +29,6 @@ for (let i = 0; i < 50; i++) {
   await new Promise((r) => setTimeout(r, 100));
 }
 
-const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const htmlFiles = walk(dist).filter((f) => f.endsWith(".html"));
 const route = (f) => "/" + f.slice(dist.length + 1).replaceAll("\\", "/").replace(/index\.html$/, "").replace(/\.html$/, "");
 // Every built page, plus a URL that does not exist (served the 404 page).
@@ -45,8 +45,17 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
     const errors = [];
     const violations = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
+    // The only errors expected are the 404 statuses of the two not-found navigations themselves: the 404 page
+    // (served with status 404, as on Vercel) and /no-such-page/.
+    const NOT_FOUND = new Set(["/404", "/no-such-page/"]);
+    let current = "";
+    page.on("console", (m) => {
+      if (m.type() !== "error") return;
+      if (NOT_FOUND.has(current) && /status of 404/.test(m.text()) && m.location().url === base + current) return;
+      errors.push(`${current}: ${m.text()}`);
+    });
     for (const p of pages) {
+      current = p;
       await page.goto(base + p, { waitUntil: "networkidle" });
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       for (const x of r.violations) violations.push(`${p} ${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`);
@@ -125,7 +134,7 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
       document.querySelector("[data-text]").value = t;
       document.querySelector("[data-anchor]").value = a;
     }, [text, anchor]);
-    // Textareas normalise CRLF to LF; the verifier must still accept the CRLF vector.
+    // A textarea turns CRLF into LF, so CRLF bytes are covered by the Python and Node vector tests, not here.
     await page.click("[data-verifier] button[type=submit]");
     await page.waitForFunction(() => document.querySelector("[data-out]")?.textContent, null, { timeout: 3000 });
     const code = await page.getAttribute("[data-out]", "data-code");
@@ -188,9 +197,9 @@ await browser.close();
   let external = 0;
   for (const f of htmlFiles) {
     const html = readFileSync(f, "utf8");
-    for (const m of html.matchAll(/\shref="([^"]+)"/g)) {
+    for (const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
       const href = m[1].replace(/&amp;/g, "&");
-      if (/^(https?:|mailto:)/.test(href)) { external++; continue; }
+      if (/^(https?:|mailto:|data:)/.test(href)) { external++; continue; }
       internal++;
       const [path, hash] = href.split("#");
       const file = path ? target(path.startsWith("/") ? path : join(route(f), path)) : f;

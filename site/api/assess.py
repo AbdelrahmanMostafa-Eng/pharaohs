@@ -3,8 +3,12 @@
 The engine in ``_engine/`` is a byte-for-byte copy of ``pharaohs/policy/`` (``tools/site_data.py`` writes it and
 ``tests/test_site_parity.py`` checks it). This file adds only the HTTP edge:
 
-* POST only, ``application/json``, same origin only (Origin and Sec-Fetch-Site are checked when present).
-* At most 2,000 characters of task text and 8 KiB of body.
+* POST only, ``application/json``, with a Content-Length of at most 8 KiB and at most 2,000 characters of task text.
+* A cross-site request guard, not access control: a browser request from another site is refused (Origin and
+  Sec-Fetch-Site are checked when present), while a request with neither header, such as ``curl``, is answered.
+  The engine is public and the repository ships it, so there is nothing to protect beyond a browser being made
+  to call this endpoint for another page.
+* No rate limit here; the platform's limits apply.
 * Nothing is logged, stored or sent anywhere. The function makes no outbound calls.
 """
 
@@ -44,8 +48,7 @@ def _headers(**extra: str) -> dict[str, str]:
     }
 
 
-def _same_origin(headers: dict[str, str]) -> bool:
-    lowered = {k.lower(): v for k, v in headers.items()}
+def _same_origin(lowered: dict[str, str]) -> bool:
     site = lowered.get("sec-fetch-site")
     if site is not None and site not in ("same-origin", "none"):
         return False
@@ -61,17 +64,21 @@ def respond(method: str, headers: dict[str, str], body: _Readable) -> tuple[int,
     if method != "POST":
         status, base, payload = _error(405, "POST a JSON object with a text field.")
         return status, {**base, "Allow": "POST"}, payload
-    if not _same_origin(headers):
-        return _error(403, "This endpoint answers the site it is served from only.")
     lowered = {k.lower(): v for k, v in headers.items()}
+    if not _same_origin(lowered):
+        return _error(403, "Requests from another site are refused.")
     if lowered.get("content-type", "").split(";")[0].strip().lower() != "application/json":
         return _error(415, "Send application/json.")
+    if "content-length" not in lowered:
+        return _error(411, "Send a Content-Length.")
     try:
-        length = int(lowered.get("content-length", "0"))
+        length = int(lowered["content-length"])
     except ValueError:
         return _error(400, "Content-Length is not a number.")
+    if length < 0:
+        return _error(400, "Content-Length is negative.")
     if length > MAX_BODY:
-        return _error(413, "The task is longer than 2,000 characters.")
+        return _error(413, "The body is larger than 8 KiB.")
     try:
         data: Any = json.loads(body.read(length).decode("utf-8"))
     except (UnicodeDecodeError, ValueError, RecursionError):
@@ -98,7 +105,7 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = _send
+    do_GET = do_POST = do_PUT = do_DELETE = do_PATCH = do_OPTIONS = do_HEAD = _send
 
     def log_message(self, format: str, *args: Any) -> None:
         """Log nothing: task text never reaches a log."""

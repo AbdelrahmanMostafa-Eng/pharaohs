@@ -1,11 +1,10 @@
-// Post-build gates on dist/: no inline scripts or event handlers (the CSP forbids them), no inline style
-// attributes, no banned copy words, no third-party URLs in src/href attributes that load resources.
-import { readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+// Post-build gates on dist/: no inline scripts or event handlers (the CSP forbids them), no <style> elements or
+// style attributes (SVG included), no banned copy words, no third-party URLs in attributes that load resources.
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { walk } from "./walk.mjs";
 
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
-const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(dist).filter((f) => f.endsWith(".html"));
 const BANNED = ["supercharge[sd]?", "unleash(?:es|ed)?", "seamless(?:ly)?", "next-generation", "revolutioni[sz]e[sd]?", "elevates?", "game-changer", "game changer", "cutting-edge", "cutting edge", "robust(?:ly|ness)?", "leverag(?:e|es|ed|ing)", "delv(?:e|es|ed|ing)", "ancient secrets", "unlock the power"];
 const problems = [];
@@ -17,10 +16,19 @@ for (const f of files) {
     if (/type="application\/(ld\+)?json"/.test(attrs)) continue;
     if (!/\bsrc=/.test(attrs) || m[2].trim()) problems.push(`${rel}: inline script`);
   }
-  if (/\son[a-z]+="/i.test(html.replace(/<pre[\s\S]*?<\/pre>|<code[\s\S]*?<\/code>/g, ""))) problems.push(`${rel}: inline event handler`);
-  if (/\sstyle="/i.test(html.replace(/<svg[\s\S]*?<\/svg>/g, ""))) problems.push(`${rel}: inline style attribute`);
-  for (const m of html.matchAll(/<(?:script|link|img|iframe|source)\b[^>]*\b(?:src|href)="(https?:)?\/\/(?!localhost)([^"/]+)/gi)) {
-    if (!/rel="canonical"/.test(m[0])) problems.push(`${rel}: third-party resource ${m[2]}`);
+  // Tags only, outside quoted code: an attribute is "name=" after whitespace inside a tag, with any quoting or none.
+  const tags = html.replace(/<(pre|code)\b[\s\S]*?<\/\1>/gi, "").match(/<[a-z][^>]*>/gi) ?? [];
+  if (/<style\b/i.test(html)) problems.push(`${rel}: <style> element`);
+  if (tags.some((t) => /\son[a-z]+\s*=/i.test(t))) problems.push(`${rel}: inline event handler`);
+  if (tags.some((t) => /\sstyle\s*=/i.test(t))) problems.push(`${rel}: inline style attribute`);
+  for (const t of tags) {
+    if (!/^<(?:script|link|img|iframe|source|video|audio|embed|object|image|use)\b/i.test(t) || /rel=["']?canonical/i.test(t)) continue;
+    for (const m of t.matchAll(/\s(?:src|href|xlink:href|srcset|data|poster)\s*=\s*["']?([^"'>]*)/gi)) {
+      for (const url of m[1].split(",").map((u) => u.trim().split(/\s+/)[0])) {
+        const host = /^(?:https?:)?\/\/([^/]+)/i.exec(url)?.[1];
+        if (host && !/^localhost(:\d+)?$/.test(host)) problems.push(`${rel}: third-party resource ${host}`);
+      }
+    }
   }
   // Banned words are checked in visible text and attributes, but not inside code, where repository text is quoted.
   const text = html.replace(/<(pre|code|script|style)[\s\S]*?<\/\1>/gi, " ").replace(/<[^>]+>/g, " ").toLowerCase();
