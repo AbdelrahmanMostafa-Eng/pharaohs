@@ -2,6 +2,8 @@
 
 A risk check, a skill catalog and an evidence trail for coding agents, as one Python package with no runtime dependencies.
 
+Website: <https://pharaohs-agents.vercel.app>. You can try the risk check in the browser there.
+
 Before an agent acts, `pharaohs assess` reads the task and says how careful the work must be. `pharaohs route` picks the smallest set of skills for it and flags any skill that understates the risk. The governance model and evidence ledger record who authorized, ran, verified, approved and released the change, so a completion claim comes with evidence.
 
 ```text
