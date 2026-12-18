@@ -25,6 +25,12 @@
   .mark-tile::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%); transform: translateX(-120%); }
   .wordmark:hover .mark-tile { transform: rotate(-10deg) scale(1.06); }
   .wordmark:hover .mark-tile::after { transform: translateX(120%); transition: transform 800ms var(--ease-out); }
+  /* Header durations are set per element, so reduced motion turns them off here, and the mark stays still on hover. */
+  @media (prefers-reduced-motion: reduce) {
+    .head-bar, .mark-tile, .mark-tile .mark, .wm-v, .nav-i, .chev, .mg-tile, .mega-feature .mf-glyph, .theme-toggle, .theme-toggle::before, .m-lines::before, .m-lines::after { transition-duration: 0ms; }
+    .wordmark:hover .mark-tile { transform: none; }
+    .wordmark:hover .mark-tile::after { transform: translateX(-120%); transition: none; }
+  }
   .wm-v { font-family: var(--mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); padding: 0.12rem 0.45rem; border: var(--soft); border-radius: var(--pill); overflow: hidden; max-width: 8rem;
     transition: max-width 600ms var(--ease-out), opacity var(--med), padding 600ms var(--ease-out), border-color var(--med); }
   .site-head.scrolled .wm-v { max-width: 0; opacity: 0; padding-inline: 0; border-color: transparent; }
@@ -180,6 +186,10 @@
   .qs-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .qs-form { display: flex; align-items: center; gap: 0.8rem; padding: 0.95rem 1rem 0.95rem 1.3rem; border-bottom: var(--soft); transition: box-shadow var(--fast); }
   .qs-form:focus-within { box-shadow: inset 0 -2px 0 var(--ink); }
+  /* Closes the dialog: the Esc key cap on wide screens, a Close pill on phones (no Escape key there). */
+  .qs-close { display: inline-flex; align-items: center; flex: none; padding: 0; border: 0; border-radius: 0.45rem; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+  .qs-close:hover .qs-close-k { border-color: var(--ink); color: var(--ink); }
+  .qs-close-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .qs-ic { width: 1.15rem; height: 1.15rem; color: var(--ink-2); flex: none; }
   .qs-input { flex: 1; min-width: 0; padding: 0.35rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.12rem; letter-spacing: -0.01em; outline: none; }
   .qs-input::placeholder { color: var(--ink-2); opacity: 1; }
@@ -207,7 +217,11 @@
   .qs-foot { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; margin: 0; padding: 0.7rem 1.3rem; max-width: none; border-top: var(--soft); font-size: 0.72rem; color: var(--ink-2); background: color-mix(in srgb, var(--band) 45%, var(--panel)); }
   .qs-foot span { display: inline-flex; align-items: center; gap: 0.3rem; }
   :root:has(.qs[open]) { overflow: hidden; }
-  @media (max-width: 40rem) { .qs { margin-top: 1rem; max-height: calc(100dvh - 2rem); } .qs-foot { display: none; } }
+  @media (max-width: 40rem) {
+    .qs { margin-top: 1rem; max-height: calc(100dvh - 2rem); }
+    .qs-foot, .qs .qs-close-k { display: none; }
+    .qs-close-t { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; padding: 0.4rem 0.85rem; border: var(--soft); border-radius: var(--pill); font-size: 0.85rem; color: var(--ink); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .qs[open] { animation: qs-in 300ms var(--ease-out); }
     .qs[open]::backdrop { animation: qs-fade 300ms ease-out; }

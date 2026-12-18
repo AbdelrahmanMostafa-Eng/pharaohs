@@ -1,6 +1,6 @@
 // End-to-end gate for the built site (run after `npm run build`):
 //   axe (WCAG 2.2 AA) on every page in both themes, keyboard use of the assessor, verifier, catalog search and the
-//   header quick search,
+//   header quick search (Enter straight after typing, aria-selected, a close button on phones, same-page results),
 //   every ledger vector through the in-browser verifier, JavaScript off, a failing function, links and anchors,
 //   security headers from vercel.json, and no console errors.
 // It serves dist/ and the real Python function with tests/serve.py.
@@ -223,6 +223,54 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// 6c. Details of the quick search: Enter right after typing opens a result for what was typed, not for the previous
+// query; the active option carries aria-selected; on a phone the dialog has a close button; and with reduced motion,
+// choosing a result on the same page leaves the page at that result (focus does not jump back to the opener).
+{
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(base + "/ledger/", { waitUntil: "networkidle" });
+  await page.keyboard.press("/");
+  await page.waitForSelector(".qs-o.on", { timeout: 4000 });
+  const selected = await page.$$eval(".qs-o", (os) => os.filter((o) => o.getAttribute("aria-selected") === "true").map((o) => o.classList.contains("on")));
+  await page.keyboard.type("D03");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/#d03$/, { timeout: 4000 }).catch(() => {});
+  check("quick search Enter right after typing", page.url().endsWith("/declarations/#d03"), page.url().replace(base, ""));
+  check("quick search marks the active option selected", selected.length === 1 && selected[0], JSON.stringify(selected));
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.click("[data-qs-open]");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  const btn = await page.$("[data-qs-close]");
+  const visible = btn ? await btn.isVisible() : false;
+  if (btn) await btn.click();
+  await page.waitForFunction(() => !document.querySelector(".qs")?.open, null, { timeout: 2000 }).catch(() => {});
+  const closed = await page.evaluate(() => !document.querySelector(".qs")?.open);
+  check("quick search closes from a button on a phone", visible && closed, `visible=${visible} closed=${closed}`);
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(base + "/declarations/", { waitUntil: "networkidle" });
+  await page.focus("footer a[href='/llms.txt']");
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  await page.keyboard.type("D03");
+  await page.waitForFunction(() => document.querySelector(".qs-o.on")?.getAttribute("href") === "/declarations/#d03", null, { timeout: 4000 }).catch(() => {});
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  const top = await page.$eval("#d03", (el) => el.getBoundingClientRect().top);
+  const vh = await page.evaluate(() => innerHeight);
+  check("quick search stays on a same-page result with reduced motion", top >= -5 && top < vh, `#d03 top=${Math.round(top)} viewport=${vh}`);
+  await ctx.close();
+}
+
 // 7. Reduced motion shows the final state with no transition.
 {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
@@ -237,6 +285,10 @@ for (const scheme of ["light", "dark"]) {
   await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
   const d = await page.$eval(".scale-glyph", (el) => getComputedStyle(el).transitionDuration);
   check("reduced motion", !home.motion && home.hidden === 0 && home.running === 0 && home.rise === "none" && d === "0s", JSON.stringify({ ...home, scales: d }));
+  await page.hover(".wordmark");
+  await page.waitForTimeout(150);
+  const wm = await page.$eval(".mark-tile", (el) => ({ transform: getComputedStyle(el).transform, turn: getComputedStyle(el).transitionDuration, sweep: getComputedStyle(el, "::after").transitionDuration }));
+  check("reduced motion: the header mark does not turn or shine on hover", wm.transform === "none" && wm.turn === "0s" && wm.sweep === "0s", JSON.stringify(wm));
   await ctx.close();
 }
 

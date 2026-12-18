@@ -45,11 +45,9 @@ export function card(title: string, kicker: string, sign: GlyphName = "scales", 
   const top = height - 108 - (lines.length - 1) * size * 1.02 - 24;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <defs>
-    <radialGradient id="glow" cx="0.82" cy="1" r="0.75"><stop offset="0" stop-color="#d9bd78" stop-opacity="0.22"/><stop offset="1" stop-color="#d9bd78" stop-opacity="0"/></radialGradient>
     <linearGradient id="gilt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a22" stop-opacity="0"/><stop offset="0.3" stop-color="#c9a75c"/><stop offset="0.5" stop-color="#f2dfa8"/><stop offset="0.7" stop-color="#c9a75c"/><stop offset="1" stop-color="#8a6a22" stop-opacity="0"/></linearGradient>
   </defs>
   <rect width="100%" height="100%" fill="#0b0b0b"/>
-  <rect width="100%" height="100%" fill="url(#glow)"/>
   <g transform="translate(${gx.toFixed(1)} ${gy.toFixed(1)}) scale(${gk.toFixed(4)})" fill="none" stroke="#c9a75c" stroke-opacity="0.55" stroke-width="${(2.2 / gk).toFixed(1)}" stroke-linejoin="round"><path d="${g.d}"/></g>
   <rect x="${x}" y="88" width="10" height="10" transform="rotate(45 ${x + 5} 93)" fill="#c9a75c"/>
   <text x="${x + 26}" y="101" font-family="Geist Mono" font-size="22" letter-spacing="2" fill="#a1a1a1">${esc(kicker.toUpperCase())}</text>

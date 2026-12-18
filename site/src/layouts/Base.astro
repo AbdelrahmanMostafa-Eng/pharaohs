@@ -21,7 +21,6 @@ const signs = Object.keys(glyphs) as GlyphName[];
 const inChambers = CHAMBER_NAV.some((c) => path.startsWith(c.href));
 const linkCurrent = (l: { href: string; exact: boolean }) => (l.exact ? path === l.href : path.startsWith(l.href) && !HEAD_LINKS.some((o) => o.exact && path === o.href));
 const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const satisfies readonly GlyphName[];
-const current = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 ---
 <!doctype html>
 <html lang="en">
@@ -128,14 +127,14 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
         <p class="foot-mark" aria-hidden="true"><Mark />Pharaohs</p>
       </div>
     </footer>
-    <dialog class="qs" data-qs aria-label="Search the site">
+    <dialog class="qs" data-qs data-repo={REPO} aria-label="Search the site">
       <svg class="qs-sprite" aria-hidden="true" focusable="false">
         {QS_SIGNS.map((n) => <symbol id={`qs-${n}`} viewBox={`0 0 ${glyphs[n].width} ${glyphs[n].height}`}><use href={`#gl-${n}`} /></symbol>)}
       </svg>
       <form class="qs-form" role="search" method="dialog">
         <svg class="qs-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
         <input class="qs-input" type="search" data-qs-input placeholder="Search skills, declarations, docs and agents" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search the site" aria-autocomplete="list" aria-expanded="false" aria-controls="qs-list" />
-        <kbd class="qs-esc" aria-hidden="true">Esc</kbd>
+        <button class="qs-close" type="button" data-qs-close><kbd class="qs-close-k">Esc</kbd><span class="qs-close-t">Close</span></button>
       </form>
       <p class="qs-status" data-qs-status aria-live="polite"></p>
       <div class="qs-list" id="qs-list" role="listbox" aria-label="Results" data-qs-list hidden></div>
