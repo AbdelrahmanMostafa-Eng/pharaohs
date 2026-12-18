@@ -95,7 +95,7 @@
 
 /* ------------------------------------------------------------------- base */
 @layer base {
-  html { background: var(--ground); color: var(--ink); scroll-padding-top: 6rem; }
+  html { background: var(--ground); color: var(--ink); scroll-padding-top: 6rem; font-synthesis: none; }
   body {
     font-family: var(--text);
     font-size: var(--step-0);
@@ -149,9 +149,12 @@
   @media (max-width: 76rem) {
     .site-head .wrap { border-radius: var(--r-lg); padding: 0.55rem 0.55rem 0.55rem 1.15rem; }
     .nav { order: 3; width: 100%; margin-left: 0; overflow-x: auto; scrollbar-width: none; padding: 0.35rem 0 0.1rem; border-top: var(--hair); }
+    /* The nav scrolls, which clips an outside outline: draw the focus ring inside the pill. */
+    .nav a:focus-visible { outline-offset: -2px; }
     .theme-toggle { margin-left: auto; }
   }
-  @media (max-width: 52rem) { .site-head { position: static; } }
+  /* Below 76 rem the header takes two rows, too tall to stay pinned over the content and the docs sidebar. */
+  @media (max-width: 76rem) { .site-head { position: static; } }
   /* On phones the call to action keeps its name for screen readers and shows only the arrow chip. */
   @media (max-width: 40rem) {
     .head-cta { padding: 0.3rem; }
@@ -244,18 +247,21 @@
   .plate figcaption { font-size: var(--step--1); color: var(--ink-2); margin-top: 0.75rem; max-width: 60ch; }
   .plate figcaption b { font-family: var(--mono); font-weight: 500; color: var(--ink); margin-right: 0.35em; }
 
-  .sidenote { font-size: var(--step--1); color: var(--ink-2); border: var(--hair); border-radius: var(--r); background: var(--panel); padding: 1rem 1.15rem; }
-  .sidenote + .sidenote { margin-top: 1rem; }
+  .sidenote { font-size: var(--step--1); color: var(--ink-2); border-top: 2px solid var(--ink); padding-top: 0.8rem; }
+  .sidenote + .sidenote { margin-top: 1.5rem; }
   .sidenote b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 0.2rem; }
 
   /* Figures: big honest numbers on rounded cards (after the Ox reference); the one that fails our bar is inverted. */
   .figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; }
-  .figure { padding: 1.35rem 1.4rem 1.4rem; border: var(--hair); border-radius: 20px; background: var(--panel); display: flex; flex-direction: column; min-height: 11rem; }
-  .figure .n { font-family: var(--mono); font-size: var(--step-3); white-space: nowrap; font-weight: 400; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; line-height: 1; display: block; }
+  /* Each card is a size container, so the figure shrinks to fit its card ("0 · 16 · 4" is the widest). */
+  .figure { padding: 1.35rem 1.4rem 1.4rem; border: var(--hair); border-radius: 20px; background: var(--panel); display: flex; flex-direction: column; min-height: 11rem; container-type: inline-size; }
+  .figure .n { font-family: var(--mono); font-size: min(var(--step-3), 12.5cqi); white-space: nowrap; font-weight: 400; letter-spacing: -0.06em; font-variant-numeric: tabular-nums; line-height: 1; display: block; }
   .figure .l { display: block; margin-top: auto; padding-top: 1rem; font-size: var(--step--1); color: var(--ink-2); max-width: 32ch; }
-  @media (max-width: 40rem) { .figure { min-height: 0; } .figure .n { font-size: var(--step-2); } }
+  @media (max-width: 40rem) { .figure { min-height: 0; } }
   .figure.warn { background: var(--ink); color: var(--ground); border-color: var(--ink); position: relative; }
   .figure.warn::before { content: ""; position: absolute; top: 1.35rem; right: 1.4rem; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--red); }
+  .figure.warn .n { padding-right: 1.25rem; }
+  .figure.warn :focus-visible { outline-color: var(--ground); }
   .figure.warn .l, .figure.warn .claim { color: color-mix(in srgb, var(--ground) 80%, var(--ink)); }
 
   /* Badges: risk levels and maturity, as pills */
@@ -273,6 +279,9 @@
   .btn:hover { background: var(--band); }
   .btn-primary { background: var(--red); border-color: var(--red); color: var(--on-red); }
   .btn-primary:hover { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+  /* A dark pill for a strong link that is not the primary action (red stays with the one primary action). */
+  .btn-ink { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+  .btn-ink:hover { background: var(--ink-2); border-color: var(--ink-2); }
   .btn:has(.chip) { padding-right: 0.32rem; }
   .btn[disabled] { opacity: 0.6; cursor: progress; }
   .chip { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--ground); color: var(--ink); flex: none; transition: transform var(--fast) ease-out; }

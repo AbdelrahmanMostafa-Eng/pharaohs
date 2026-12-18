@@ -25,7 +25,7 @@ The owner supplied three commercial website templates (mirrored Framer sites) as
 - The templates use glowing blobs, gradients and glass panels. The brief bans decorative gradients and glowing blobs, so there are none. The one coloured edge on the assessor panel is data: its colour is the current risk level.
 - Icessia's glowing button became a flat pill. Ox's green "available" dot became an ink dot: green stays reserved for "verified".
 - Ox's centred hero with a screenshot is banned; the Home hero stays a left-aligned thesis beside the working assessor.
-- Ox repeats one card down the page. Here cards appear once (Numbers); lists stay ruled rows, the sprint is a process diagram.
+- Ox repeats one card down the page. Repeated cards appear in one register, the Home figures. The other raised surfaces are single objects with one job each: the assessor panel, the page-title fact box, a code card, the changelog. Sidenotes, levels and lists stay ruled rows; the sprint is a process diagram.
 - The templates' type (Framer-hosted faces) was not copied. The faces below are open-licence files taken from google/fonts.
 
 ## 1. Concept
@@ -86,22 +86,23 @@ Accents follow ancient pigments, and each accent has **one job**:
 - Gold appears in one place, the final stamp, so it never turns into a "luxury" palette.
 - The research notes say "carnelian" is a stone, not a pigment, so the red is named red ochre.
 
-**Contrast:** `npm run contrast` (`scripts/contrast.mjs`) computes the WCAG ratio of every text token on the ground, the band and the panel, in both themes, and fails the build below 4.5:1. `--rule` is decorative (hairlines, never the only cue for meaning), so it is held to 1.5:1; form controls use `--ink` borders, which pass the 3:1 non-text rule. There are no gradients and no glows. Shadows appear only under the floating header pill.
+**Contrast:** `npm run contrast` (`scripts/contrast.mjs`) computes the WCAG ratio of every text token on the ground, the band and the panel, in both themes, and fails the build below 4.5:1. `--rule` is decorative (hairlines, never the only cue for meaning), so it is held to 1.5:1; form controls use `--ink` borders, which pass the 3:1 non-text rule. There are no gradients and no glows. Shadows appear only under the floating header pill and the Home assessor panel, the two surfaces that sit above the page.
 
 ## 4. Type
 
 | Role | Face | Why |
 |---|---|---|
 | Display | **Newsreader** (Production Type, OFL), variable weight 400–600, optical size fixed at 48 | A sharp, high-contrast text-and-display serif with a true italic. Its cut wedge serifs carry the "chiselled authority" the brief asks for without imitating anything Egyptian. Set large with −0.03 em tracking; the second clause of a headline is set in italic. |
-| Text and grotesk heads | **Geist** (Vercel and Basement Studio, OFL), variable weight 400–700 | A neo-grotesque with open apertures, calm at 16–17 px. At weight 700, uppercase and tight tracking it gives the Home section heads their poster scale. It is not Inter, Roboto, Arial, system-ui or Space Grotesk. |
+| Text and grotesk heads | **Geist** (Vercel and Basement Studio, OFL), variable weight 400–700, roman and true italic | A neo-grotesque with open apertures, calm at 16–17 px. At weight 700, uppercase and tight tracking it gives the Home section heads their poster scale. It is not Inter, Roboto, Arial, system-ui or Space Grotesk. |
 | Data | **Geist Mono** (same authors, OFL), variable weight 400–600 | A true monospace drawn as Geist's companion; numerals are tabular, so every figure lines up. |
 
 **How the fonts load:**
 
-- `scripts/make_fonts.py` (dev-only, fontTools) builds every file from the official google/fonts sources: it subsets to Latin plus the arrows, minus, comparison signs, boxes and checks the copy uses, limits the axes, and writes WOFF2. Four files, about 121 KB in all; Newsreader roman and Geist are preloaded.
+- `scripts/make_fonts.py` (dev-only, fontTools) builds every file from the official google/fonts sources: it subsets to Latin plus the arrows, minus and comparison signs the copy uses, limits the axes, and writes WOFF2. Five files, 140,528 B in all; Newsreader roman, Geist roman and Geist Mono are preloaded (Geist Mono because claim ids and badges sit inside the paragraphs that are often the largest paint). The source fonts have no boxes or checks (■ □ ✓), Newsreader has no arrows and Geist Mono has no box-drawing lines; those few characters fall through to the local fallback face.
+- `font-synthesis: none`: every weight and style the CSS asks for exists in a shipped file, so the browser never fakes bold or italic.
 - The same script writes static TTF instances for the build-time OG images (`src/og/`).
 - `font-display: swap`.
-- Each face has a metric-matched fallback: a `local()` face with `size-adjust`, `ascent-override` and `descent-override` computed by the script from the font tables against Liberation Serif, Sans and Mono (metric twins of Times New Roman, Arial and Courier New).
+- Each face has a metric-matched fallback: a `local()` face with `size-adjust`, `ascent-override` and `descent-override` computed by the script from the shipped instances against Liberation Serif, Sans and Mono (metric twins of Times New Roman, Arial and Courier New).
 
 ## 5. Layout: registers in a ruled frame
 
@@ -149,7 +150,7 @@ Accents follow ancient pigments, and each accent has **one job**:
   - `ClaimRef`: a superscript link to a claim row.
   - `Arrow`: the one arrow glyph (SVG), used in the call-to-action chips.
   - `Command`: a code card with a header bar and a copy button.
-- A repeated card wall is not a component here. Cards appear once, for the Home figures; lists are tables or ruled rows.
+- A repeated card wall is not a component here. Repeated cards appear in one register, the Home figures. The other raised surfaces are single objects with one job each: the assessor panel, the page-title fact box, a code card, the changelog. Sidenotes, levels and lists stay ruled rows; the sprint is a process diagram.
 
 ## 9. Technical rules
 

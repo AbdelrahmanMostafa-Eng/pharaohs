@@ -3,6 +3,9 @@
   .theme-toggle { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; background: var(--ground); border: var(--hair); padding: 0.42rem 0.75rem 0.42rem 0.55rem; cursor: pointer; color: var(--ink); border-radius: var(--pill); }
   .theme-toggle::before { content: ""; width: 0.85rem; height: 0.85rem; border-radius: 50%; border: 1.5px solid currentColor; box-shadow: inset 0.33rem 0 0 0 currentColor; }
   .theme-toggle:hover { border-color: var(--ink); }
+  /* The display above would override [hidden]: without JavaScript the button stays out; with it, it keeps its box. */
+  .theme-toggle[hidden] { display: none; }
+  :root.js .theme-toggle[hidden] { display: inline-flex; visibility: hidden; }
 
   /* ---------------------------------------------------------- the balance */
   .assessor { --tilt: 0deg; }
@@ -172,7 +175,7 @@
   .hero .lede em { color: var(--ink); }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2rem; }
   .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.75rem; font-family: var(--mono); font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
-  .hero-meta span + span::before { content: "/"; margin-right: 1.5rem; color: var(--rule); }
+  .hero-meta span + span::before { content: "/"; margin-right: 1.5rem; color: var(--ink-2); }
 }
 @layer components {
   .key { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1.25rem 2rem; }
@@ -230,7 +233,7 @@
   .canon-meta { display: flex; gap: 0.75rem; align-items: baseline; }
   .search { max-width: 44rem; }
   .search label { font-weight: 600; display: block; margin-bottom: 0.4rem; }
-  .search input { width: 100%; background: var(--ground); border: 1px solid var(--ink); border-radius: var(--pill); padding-inline: 1rem !important; padding: 0.6rem 0.75rem; font-family: var(--mono); }
+  .search input { width: 100%; background: var(--ground); border: 1px solid var(--ink); border-radius: var(--pill); padding: 0.6rem 1rem; font-family: var(--mono); }
   .search [data-count] { margin-top: 0.6rem; }
   .search-results li { padding-block: 0.5rem; }
   .matrix-key { margin-bottom: 1rem; }
@@ -249,8 +252,7 @@
   .facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 }
 @layer components {
-  .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; padding: 0; }
-  .levels li { border: var(--hair); border-radius: var(--r); background: var(--panel); padding: 1.1rem 1.2rem; }
+  .levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; padding: 0; border-top: 2px solid var(--ink); padding-top: 1rem; }
   .levels li { display: flex; flex-direction: column; gap: 0.2rem; max-width: none; }
   .lv-n { font-size: var(--step--1); color: var(--red); }
   .lv-name { font-family: var(--display); font-size: var(--step-1); font-weight: 500; }
@@ -268,7 +270,7 @@
 @layer components {
   .doc-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
   @media (max-width: 52rem) { .doc-layout { grid-template-columns: 1fr; } }
-  .doc-nav { font-size: var(--step--1); position: sticky; top: 4.5rem; align-self: start; max-height: calc(100vh - 5rem); overflow-y: auto; padding-right: 0.5rem; }
+  .doc-nav { font-size: var(--step--1); position: sticky; top: 6.25rem; align-self: start; max-height: calc(100vh - 7rem); overflow-y: auto; padding-right: 0.5rem; }
   @media (max-width: 52rem) { .doc-nav { position: static; max-height: none; border-bottom: var(--hair); padding-bottom: 1rem; } }
   .doc-nav .doc-all { display: block; margin-bottom: 1rem; }
   .doc-nav details { padding-block: 0.5rem; }

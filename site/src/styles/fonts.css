@@ -4,9 +4,11 @@
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("/fonts/newsreader-italic.woff2") format("woff2"); font-weight: 400 600; font-style: italic; font-display: swap; }
 @font-face { font-family: "Geist"; src: url("/fonts/geist.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("/fonts/geist-italic.woff2") format("woff2"); font-weight: 400 700; font-style: italic; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono.woff2") format("woff2"); font-weight: 400 600; font-style: normal; font-display: swap; }
 
-@font-face { font-family: "Newsreader fallback"; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 100.5%; ascent-override: 73.2%; descent-override: 26.4%; line-gap-override: 0%; }
-@font-face { font-family: "Newsreader fallback"; font-style: italic; src: local("Times New Roman Italic"), local("Liberation Serif Italic"); size-adjust: 93.7%; ascent-override: 78.4%; descent-override: 28.3%; line-gap-override: 0%; }
+@font-face { font-family: "Newsreader fallback"; src: local("Times New Roman"), local("Liberation Serif"); size-adjust: 105.9%; ascent-override: 69.4%; descent-override: 25%; line-gap-override: 0%; }
+@font-face { font-family: "Newsreader fallback"; font-style: italic; src: local("Times New Roman Italic"), local("Liberation Serif Italic"); size-adjust: 98.2%; ascent-override: 74.8%; descent-override: 27%; line-gap-override: 0%; }
 @font-face { font-family: "Geist fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 105%; ascent-override: 95.7%; descent-override: 28.1%; line-gap-override: 0%; }
+@font-face { font-family: "Geist fallback"; font-style: italic; src: local("Arial Italic"), local("Liberation Sans Italic"); size-adjust: 103.4%; ascent-override: 97.2%; descent-override: 28.5%; line-gap-override: 0%; }
 @font-face { font-family: "Geist Mono fallback"; src: local("Courier New"), local("Liberation Mono"); size-adjust: 100%; ascent-override: 100.5%; descent-override: 29.5%; line-gap-override: 0%; }

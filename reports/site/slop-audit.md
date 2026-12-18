@@ -8,9 +8,9 @@
 |---|---|
 | Decorative gradients, glowing blobs, glass | None. The templates' glows were dropped; the only coloured edge (the Home panel's top) is the current risk level. |
 | Centred hero with pill badge, two buttons and a screenshot | The hero is left-aligned beside a working assessor. It has two buttons, no badge and no screenshot. |
-| One card component repeated down the page | Cards appear in one register (Numbers) and the page-title figure boxes; lists stay ruled rows; the sprint is a process diagram. |
+| One card component repeated down the page | Repeated cards appear in one register, the Home figures. The other raised surfaces are single objects with one job each: the assessor panel, the page-title fact box, a code card, the changelog. Sidenotes, levels and lists stay ruled rows; the sprint is a process diagram. The spec review found the first draft also boxed sidenotes and the levels list; both went back to ruled rows. |
 | Egyptian cliché | Unchanged from version 1: original line art only, no glyphs, no gold-and-black palette (the dark theme is warm basalt with gold confined to the released stamp). |
-| Copy that would fit any product | The new copy is three strings: the meta strip ("Risk checks, declarations and a ledger for coding agents", "Works offline") and the button labels "Install it", "Read the method", "Source". |
+| Copy that would fit any product | The new copy is five short strings: the meta strip ("Risk checks, declarations and a ledger for coding agents", "Works offline") and the button labels "Install it", "Read the method", "Source". |
 
 Fixed during the round: the Home panel's controls overlapped (they kept their outer grid areas), the phone header pushed the Source button onto its own row, the sprint ran to one column on phones, and the docs sidebar clipped its current-page pill.
 

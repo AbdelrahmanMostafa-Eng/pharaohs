@@ -25,14 +25,14 @@ The website is a separate Node project. It is not part of the Python package and
 
 ### Fonts, SIL Open Font License 1.1
 
-The site serves WOFF2 subsets that `site/scripts/make_fonts.py` builds with fontTools from the official google/fonts sources (`ofl/newsreader`, `ofl/geist`, `ofl/geistmono`, fetched 2026-12-18). The same script writes the static TTF instances the OG image renderer uses at build time.
+The site serves WOFF2 subsets that `site/scripts/make_fonts.py` builds with fontTools from the official google/fonts sources (`ofl/newsreader`, `ofl/geist`, `ofl/geistmono` at commit `f8656d9819bfc7754f09a597410c58825a5efcfc`). The same script writes the static TTF instances the OG image renderer uses at build time.
 The license file of each family ships next to the fonts as `site/public/fonts/OFL-*.txt`, with copies in `site/src/og/`.
 None of the three license files declares a Reserved Font Name, so the subsets keep the family names.
 
 | Font | Source | Copyright, as in the family's license |
 |---|---|---|
 | Newsreader (variable weight 400–600, optical size 48; roman and italic) | google/fonts `ofl/newsreader` | Copyright 2020 The Newsreader Project Authors (github.com/productiontype/Newsreader) |
-| Geist (variable weight 400–700) | google/fonts `ofl/geist` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
+| Geist (variable weight 400–700; roman and italic) | google/fonts `ofl/geist` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
 | Geist Mono (variable weight 400–600) | google/fonts `ofl/geistmono` | Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font) |
 
 The site's version 2 layout patterns were studied from three commercial website templates supplied by the owner (Tessera, Ox and Icessia, built on Framer). They were used as design reference only: no code, image, font, logo or text from them is in this repository. `site/DESIGN.md` section 0 lists what was taken as a pattern.

@@ -2,7 +2,8 @@
 
 Usage: python -I site/scripts/make_fonts.py <dir with the google/fonts TTFs> <repo root>
 
-Inputs (google/fonts, ofl/): Newsreader[opsz,wght].ttf, Newsreader-Italic[opsz,wght].ttf, Geist[wght].ttf,
+Inputs: google/fonts at commit f8656d9819bfc7754f09a597410c58825a5efcfc, from ofl/newsreader, ofl/geist and
+ofl/geistmono: Newsreader[opsz,wght].ttf, Newsreader-Italic[opsz,wght].ttf, Geist[wght].ttf, Geist-Italic[wght].ttf,
 GeistMono[wght].ttf. Outputs: WOFF2 subsets in site/public/fonts/ and static TTF instances for the OG renderer
 in site/src/og/. It prints the metric overrides for the local fallback faces in src/styles/fonts.css.
 """
@@ -16,7 +17,8 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 
-# Latin-1, the Fontsource "latin" extras, and the symbols the copy uses (arrows, minus, <=, >=, boxes, checks).
+# Latin-1, the Fontsource "latin" extras, and the symbols the copy uses. Glyphs a source font lacks (the boxes and
+# checks in all three, the arrows in Newsreader, box drawing in Geist Mono) fall through to the local fallback face.
 UNICODES = [
     *range(0x20, 0x7F),
     *range(0xA0, 0x100),
@@ -49,12 +51,14 @@ FACES = [
     ("Newsreader[opsz,wght].ttf", "newsreader", {"wght": (400, 600), "opsz": 48}, {"wght": 500, "opsz": 48}),
     ("Newsreader-Italic[opsz,wght].ttf", "newsreader-italic", {"wght": (400, 600), "opsz": 48}, None),
     ("Geist[wght].ttf", "geist", {"wght": (400, 700)}, {"wght": 400}),
+    ("Geist-Italic[wght].ttf", "geist-italic", {"wght": (400, 700)}, None),
     ("GeistMono[wght].ttf", "geist-mono", {"wght": (400, 600)}, {"wght": 400}),
 ]
 TWINS = {
     "newsreader": "LiberationSerif-Regular.ttf",
     "newsreader-italic": "LiberationSerif-Italic.ttf",
     "geist": "LiberationSans-Regular.ttf",
+    "geist-italic": "LiberationSans-Italic.ttf",
     "geist-mono": "LiberationMono-Regular.ttf",
 }
 
@@ -76,6 +80,10 @@ def width(font: TTFont, text: str) -> float:
     return sum(hmtx[cmap[ord(c)]][0] for c in text if ord(c) in cmap) / upm
 
 
+def pct(v: float) -> str:
+    return f"{v * 100:.1f}%"
+
+
 def overrides(font: TTFont, twin: TTFont) -> str:
     upm = font["head"].unitsPerEm
     os2, hhea = font["OS/2"], font["hhea"]
@@ -83,11 +91,21 @@ def overrides(font: TTFont, twin: TTFont) -> str:
     asc, desc = (os2.sTypoAscender, -os2.sTypoDescender) if typo else (hhea.ascent, -hhea.descent)
     gap = os2.sTypoLineGap if typo else hhea.lineGap
     adj = width(font, SAMPLE) / width(twin, SAMPLE)
-    pct = lambda v: f"{v * 100:.1f}%"  # noqa: E731
     return (
         f"size-adjust: {pct(adj)}; ascent-override: {pct(asc / upm / adj)}; "
         f"descent-override: {pct(desc / upm / adj)}; line-gap-override: {pct(gap / upm / adj)};"
     )
+
+
+def plain_family(font: TTFont) -> None:
+    """Name a static instance by its typographic family ("Newsreader", not the default "Newsreader 16pt")."""
+    table = font["name"]
+    family = table.getDebugName(16) or table.getDebugName(1)
+    for rec in list(table.names):
+        if rec.nameID in (16, 17):
+            table.removeNames(nameID=rec.nameID)
+        elif rec.nameID == 1:
+            rec.string = family
 
 
 def main(src: Path, root: Path) -> None:
@@ -99,9 +117,11 @@ def main(src: Path, root: Path) -> None:
         out = web / f"{stem}.woff2"
         limited.save(out)
         twin = TTFont(FALLBACK / TWINS[stem])
-        print(f"{out.name}: {out.stat().st_size:,} B; fallback {TWINS[stem]}: {overrides(TTFont(src / name), twin)}")
+        # Measured on the shipped instance (pinned optical size), not the full source font.
+        print(f"{out.name}: {out.stat().st_size:,} B; fallback {TWINS[stem]}: {overrides(limited, twin)}")
         if static:
             inst = instancer.instantiateVariableFont(cut(TTFont(src / name), None), static)
+            plain_family(inst)
             tag = "-".join(f"{k}{v}" for k, v in static.items())
             path = og / f"{stem}-{tag}.ttf"
             inst.save(path)

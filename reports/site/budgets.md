@@ -2,15 +2,17 @@
 
 ## Version 2 design (2026-12-18)
 
-After the template-led redesign (`site/DESIGN.md` section 0), Lighthouse 13.9.0 was run twice on each page with the same settings as below:
+After the template-led redesign (`site/DESIGN.md` section 0) and both review rounds, Lighthouse 13.9.0 was run with the same settings as below. Every run scored 100 for accessibility, best practices and SEO, and CLS was 0 in every run.
 
-| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS |
-|---|---|---|---|---|---|---|
-| Home `/` | 100 | 100 | 100 | 100 | 1.1–1.2 s | 0 |
-| The Weighing `/weighing/` | 100 | 100 | 100 | 100 | 1.3–1.4 s | 0 |
-| Rosetta `/rosetta/` | 100 | 100 | 100 | 100 | 1.1–1.2 s | 0 |
+| Page | Runs | LCP | Performance |
+|---|---|---|---|
+| Home `/` | 10 | 1.1–1.2 s in 8 runs; 2.3 s and 2.4 s in 2 | 100, or 98 in the two slow runs |
+| The Weighing `/weighing/` | 6 | 1.2–1.4 s | 100 |
+| Rosetta `/rosetta/` | 6 | 1.2–1.4 s | 100 |
 
-The JSON files beside this one are from the last of those runs. Fonts are now four WOFF2 files, 120,748 B in all (`du -cb site/dist/fonts/*.woff2`), two of them preloaded. The copy-button script grew by 2 bytes gzipped because it now finds its command through the code card. The sections below record the version 1 measurements.
+**The budget (LCP under 2.0 s) is not met on every Home run.** Two Home runs in ten came in at 2.3 to 2.4 s. Before Geist Mono was preloaded, Rosetta and The Weighing showed the same 2.4 s outlier; there the largest paint is a paragraph that contains claim ids and badges in the mono face. Preloading the Newsreader italic as well made no difference (one slow run in six), so it is not preloaded. The cause of the remaining Home outlier is not known; it is open for the Phase 5 measurement on the deployed site.
+
+The JSON files beside this one are from the last of those runs. Fonts are now five WOFF2 files, 140,528 B in all (`du -cb site/dist/fonts/*.woff2`), three of them preloaded (Newsreader, Geist and Geist Mono). The copy-button script grew by 2 bytes gzipped because it now finds its command through the code card. The sections below record the version 1 measurements.
 
 
 Measured on 2026-12-18 against `site/dist` served by `site/tests/serve.py`, which applies the `vercel.json` headers and runs the real `api/assess.py` handler.
