@@ -7,7 +7,7 @@ Date: 2026-12-18. The owner imported the repository into Vercel as project `phar
 | Item | Value |
 |---|---|
 | Commit | `1b94fe3` (merge of PR 8). Vercel set the commit status to "Deployment has completed". |
-| Production domain | `pharaohs-seven.vercel.app`. Vercel assigned it because `pharaohs.vercel.app` belongs to an unrelated site. |
+| Production domain | `pharaohs-agents.vercel.app`, added by the owner on 2026-12-18. The checks below ran against `pharaohs-seven.vercel.app`, the name Vercel assigned first (`pharaohs.vercel.app` belongs to an unrelated site). The owner has since removed that name, and it now answers 404. |
 | Team alias | `pharaohs-<team>.vercel.app` answers 302 to Vercel's login, because Deployment Protection is on. Expected. |
 | Configuration | `site/vercel.json` only. No services and no bindings. The one function is called from the browser on the same origin. |
 
