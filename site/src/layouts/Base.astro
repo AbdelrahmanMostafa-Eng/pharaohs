@@ -48,7 +48,7 @@ const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const s
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <script is:inline src="/theme.js"></script>
   </head>
-  <body>
+  <body id="top">
     <GlyphSprite />
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true" data-progress></div>
@@ -108,23 +108,49 @@ const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const s
     </main>
     <footer class="site-foot">
       <div class="wrap">
-        <p class="about">
-          Pharaohs {meta.version}. MIT licensed, no runtime dependencies, Python {meta.python.replace(">=", "")} or newer.
-          Every figure on this site links to the command that produced it in the <a href="/docs/claims/">claims ledger</a>.
-          The signs are drawn from Noto Sans Egyptian Hieroglyphs (OFL); the design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
-        </p>
-        <nav aria-label="Footer">
-          <a href={REPO}>Source on GitHub</a>
-          <a href="/docs/method/">Method</a>
-          <a href="/docs/claims/">Claims ledger</a>
-          <a href="/trust/#changelog">Changelog</a>
-          <a href="/docs/credits/">Credits</a>
-          <a href="/llms.txt">llms.txt</a>
+        <div class="foot-brand">
+          <p class="foot-name">Pharaohs<span class="foot-v">{meta.version}</span></p>
+          <p class="foot-line">Risk checks, declarations and a ledger for coding agents.</p>
+          <p class="about">
+            MIT licensed, no runtime dependencies, Python {meta.python.replace(">=", "")} or newer.
+            Every figure on this site links to the command that produced it in the <a href="/docs/claims/">claims ledger</a>.
+            The signs are drawn from Noto Sans Egyptian Hieroglyphs (OFL); the design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
+          </p>
+        </div>
+        <nav class="foot-nav" aria-label="Footer">
+          <div class="foot-col">
+            <p class="foot-h" id="foot-chambers">Chambers</p>
+            <ul role="list" aria-labelledby="foot-chambers">
+              {CHAMBER_NAV.map((c) => <li><a href={c.href}><Glyph name={c.sign as GlyphName} />{c.label}</a></li>)}
+            </ul>
+          </div>
+          <div class="foot-col">
+            <p class="foot-h" id="foot-read">Read</p>
+            <ul role="list" aria-labelledby="foot-read">
+              <li><a href="/docs/method/">Method</a></li>
+              <li><a href="/docs/">Docs</a></li>
+              <li><a href="/docs/claims/">Claims ledger</a></li>
+              <li><a href="/docs/credits/">Credits</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <p class="foot-h" id="foot-project">Project</p>
+            <ul role="list" aria-labelledby="foot-project">
+              <li><a href={REPO}>Source on GitHub</a></li>
+              <li><a href="/trust/">Trust and roadmap</a></li>
+              <li><a href="/trust/#changelog">Changelog</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+            </ul>
+          </div>
         </nav>
-        <ul class="frieze" role="list" aria-label="The hieroglyphs used on this site">
-          {signs.map((s) => <li><Glyph name={s} /><span class="fz-cap">{glyphs[s].gardiner}<br />{glyphs[s].depicts}</span></li>)}
+        <ul class="frieze" role="list" aria-label="The hieroglyphs used on this site" tabindex="0">
+          {signs.map((s) => <li><span class="fz-seal"><Glyph name={s} /></span><span class="fz-cap">{glyphs[s].gardiner}<br />{glyphs[s].depicts}</span></li>)}
         </ul>
-        <p class="foot-mark" aria-hidden="true"><Mark />Pharaohs</p>
+        <div class="foot-bar">
+          <p>Pharaohs {meta.version} · MIT licence · Built without trackers or third-party requests.</p>
+          <a class="foot-top" href="#top">Back to top<span class="chip" aria-hidden="true"><Arrow /></span></a>
+        </div>
+        <p class="foot-mark" aria-hidden="true">Pharaohs</p>
       </div>
     </footer>
     <dialog class="qs" data-qs data-repo={REPO} aria-label="Search the site">
