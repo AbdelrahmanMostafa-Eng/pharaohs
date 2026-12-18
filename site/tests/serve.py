@@ -51,15 +51,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_POST(self) -> None:
-        if self.path.split("?")[0] == "/api/assess":
+    def _api_route(self) -> bool:
+        # Like Vercel with trailingSlash: true, the bare path answers 308 to the slashed one.
+        path = self.path.split("?")[0]
+        if path == "/api/assess":
+            # Drain the body so the connection stays usable for the follow-up request.
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            self.send_response(308)
+            self.send_header("Location", "/api/assess/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return True
+        if path == "/api/assess/":
             self._api()
-        else:
+            return True
+        return False
+
+    def do_POST(self) -> None:
+        if not self._api_route():
             self.send_error(405)
 
     def do_GET(self) -> None:
-        if self.path.split("?")[0] == "/api/assess":
-            self._api()
+        if self._api_route():
             return
         target = DIST / self.path.split("?")[0].lstrip("/")
         if not target.exists() or (target.is_dir() and not (target / "index.html").exists()):

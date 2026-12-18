@@ -64,7 +64,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
     button.disabled = true;
     fallback.hidden = true;
     try {
-      const response = await fetch("/api/assess", {
+      const response = await fetch("/api/assess/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: task }),
