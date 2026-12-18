@@ -9,6 +9,8 @@ const { compact = false, id = "assessor" } = Astro.props;
 const examples = examplesJson as unknown as { task: string; assessment: Assessment; route: Route }[];
 const first = examples[0]!;
 const hasLede = Astro.slots.has("lede");
+// Home has no register heading above the assessor, so its examples heading sits one level higher.
+const ExamplesHeading = compact ? "h2" : "h3";
 ---
 <section class:list={["assessor", { compact, "has-lede": hasLede }]} id={id} data-assessor data-level={first.assessment.risk_level} aria-label={hasLede ? undefined : "Risk check"} aria-labelledby={hasLede ? `${id}-lede` : undefined}>
   {hasLede && <div class="a-lede" id={`${id}-lede`}><slot name="lede" /></div>}
@@ -34,7 +36,7 @@ const hasLede = Astro.slots.has("lede");
     <noscript><p class="note">JavaScript is off, so the live check is unavailable. The examples are the engine's real output, computed when the site was built.</p></noscript>
   </div>
   <nav class="a-examples examples" aria-label="Examples">
-    <h3 class="examples-h">Examples <span class="note">computed with <code>pharaohs assess</code> at build time</span></h3>
+    <ExamplesHeading class="examples-h">Examples <span class="note">computed with <code>pharaohs assess</code> at build time</span></ExamplesHeading>
     <ol role="list">
       {examples.map((e, i) => (
         <li><a href={`#${id}-ex-${i}`} data-example={i} data-level={e.assessment.risk_level}>

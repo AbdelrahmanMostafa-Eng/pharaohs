@@ -33,7 +33,7 @@ const skills = defineCollection({
     pattern: canonPaths,
     generateId: ({ entry }) => entry.replace(/\/SKILL\.md$/, ""),
   }),
-  schema: z.object({ name: z.string().optional(), description: z.string().optional() }).passthrough(),
+  schema: z.looseObject({ name: z.string().optional(), description: z.string().optional() }),
 });
 
 const pages = defineCollection({

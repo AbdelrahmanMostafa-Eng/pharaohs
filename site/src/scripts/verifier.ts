@@ -1,6 +1,5 @@
 // In-browser ledger verification with the repository's own verifier (src/vendor/verify.js is a byte copy of
 // hieroglyphics/ledger/verify.js). Nothing leaves the page.
-// @ts-expect-error -- plain JavaScript module without type declarations
 import { parseAnchor, verifyLedger } from "../vendor/verify.js";
 
 interface Sample { name: string; about: string; anchor: string; text: string }

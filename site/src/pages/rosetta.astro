@@ -5,7 +5,7 @@ import Register from "../components/Register.astro";
 import ClaimRef from "../components/ClaimRef.astro";
 import Command from "../components/Command.astro";
 import matrix from "../data/matrix.json";
-import { REPO } from "../lib/data";
+import { REPO, fromClaim } from "../lib/data";
 
 const c = matrix.counts;
 const order = (h: { level: number; name: string }) => -h.level * 100 + h.name.charCodeAt(0) / 1000;
@@ -15,6 +15,8 @@ const LEVELS = [
   { n: 2, name: "MCP and rules", text: "The agent reads the rules file and can call the assess tool over MCP, but nothing stops a call it decides to make." },
   { n: 1, name: "Rules only", text: "The rules file and the CLI. The agent is told the declarations; enforcement is up to the person reviewing its work." },
 ];
+const byLevel = (n: number) => fromClaim("C-029", new RegExp(`level ${n}: (\\d+)`));
+const stdCatch = fromClaim("C-025", /standard ([\d.]+%)/);
 const floor = matrix.floor as { name: string; harness: string; label: string; reason?: string }[];
 ---
 <Base title="Rosetta" description={`Install Pharaohs into ${matrix.harnesses.length} coding agents. Each row says how far the agent enforces the declarations, and none is labelled verified without a passing clean-session test.`} og="rosetta">
@@ -24,6 +26,11 @@ const floor = matrix.floor as { name: string; harness: string; label: string; re
     <span class="badge badge-verified">verified</span> {c.harnesses.verified},
     <span class="badge badge-documented">documented</span> {c.harnesses.documented},
     <span class="badge badge-generic">generic</span> {c.harnesses.generic}<ClaimRef id="C-029" />.</p>
+    <Fragment slot="facts">
+      <div><dt>agents where a hook can block a call before it runs <ClaimRef id="C-029" /></dt><dd>{byLevel(3)}</dd></div>
+      <div><dt>agents that read the rules and can call assess over MCP <ClaimRef id="C-029" /></dt><dd>{byLevel(2)}</dd></div>
+      <div><dt>of blind destructive commands the standard hook asks about or denies <ClaimRef id="C-025" /></dt><dd>{stdCatch}</dd></div>
+    </Fragment>
   </PageTitle>
 
   <Register n="01" title="What the badges mean" id="badges" band>

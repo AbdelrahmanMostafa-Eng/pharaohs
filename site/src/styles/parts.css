@@ -41,8 +41,11 @@
   .assessor:not(.has-lede) .a-examples { border-top: var(--hair); padding-top: 1.5rem; }
   .assessor.has-lede .a-balance { margin-right: calc(-1 * var(--margin) / 2); }
   @media (max-width: 60rem) {
-    .assessor, .assessor.has-lede { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lede" "bal" "inp" "res" "ex"; }
-    .assessor.has-lede .a-balance { margin-right: 0; max-width: 34rem; }
+    /* One column: the input comes before the drawing on the playground, and the drawing stays small enough
+       that the input is on the first screen. */
+    .assessor { grid-template-columns: minmax(0, 1fr); grid-template-areas: "inp" "bal" "res" "ex"; }
+    .assessor.has-lede { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lede" "bal" "inp" "res" "ex"; }
+    .a-balance, .assessor.has-lede .a-balance { margin: 0 auto; width: 100%; max-width: 24rem; }
   }
   .assess-label { display: block; font-weight: 600; margin-bottom: 0.5rem; }
   .assess-form textarea { width: 100%; resize: vertical; background: var(--ground); border: 1px solid var(--ink); border-radius: 2px; padding: 0.75rem 0.85rem; font-family: var(--mono); font-size: 0.95rem; line-height: 1.5; }
@@ -51,6 +54,9 @@
   .assess-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; gap: 1rem; }
   .counter { font-size: var(--step--1); color: var(--ink-2); }
   .assess-note { margin-top: 1rem; }
+  /* theme.js marks the root before first paint, so with JavaScript the form is drawn at once: nothing moves when
+     assessor.ts wires it, and its placeholder is not a late paint. */
+  :root.js .assess-form[hidden] { display: block; }
   .assess-fallback { margin-top: 0.75rem; color: var(--red); }
 
   .examples-h { font-family: var(--text); font-size: var(--step-0); font-weight: 650; letter-spacing: 0; margin-bottom: 0.75rem; }

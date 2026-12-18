@@ -132,8 +132,11 @@
   .nav a[aria-current="page"] { border-bottom-color: var(--red); }
   @media (max-width: 52rem) {
     .site-head { position: static; }
-    .nav { margin-left: 0; width: 100%; padding-bottom: 0.6rem; }
+    .nav { margin-left: 0; width: 100%; padding-bottom: 0.6rem; order: 3; }
+    .theme-toggle { order: 2; margin-left: auto; }
   }
+  /* theme.js marks the root before first paint; the button keeps its box while hidden so revealing it moves nothing. */
+  :root.js .theme-toggle[hidden] { display: inline-block; visibility: hidden; }
 
   /* Registers: banded rows separated by hairlines, heading left, content right. */
   .register { border-top: var(--hair); padding-block: clamp(2.5rem, 6vw, 5rem); }
@@ -170,6 +173,17 @@
   .page-title .kicker { font-family: var(--mono); font-size: var(--step--1); color: var(--ink-2); letter-spacing: 0.04em; margin-bottom: 1rem; display: block; }
   .page-title h1 { max-width: 18ch; }
   .page-title .lede { font-size: var(--step-1); line-height: 1.45; margin-top: 1.25rem; max-width: 48ch; color: var(--ink); }
+  /* A column of figures beside the title: a hairline on its left, numbers in mono, each with its claim id. */
+  .page-title.has-facts > .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; }
+  .page-title.has-facts .pt-main { grid-column: 1 / span 7; }
+  .title-facts { grid-column: 9 / span 4; border-left: var(--hair); padding-left: var(--gutter); display: grid; gap: 1.25rem; }
+  .title-facts > div { display: grid; gap: 0.2rem; }
+  .title-facts dt { order: 2; font-size: var(--step--1); color: var(--ink-2); line-height: 1.4; }
+  .title-facts dd { order: 1; margin: 0; font-family: var(--mono); font-size: var(--step-2); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05; white-space: nowrap; }
+  @media (max-width: 60rem) {
+    .page-title.has-facts > .wrap { display: block; }
+    .title-facts { margin-top: 2rem; border-left: 0; padding-left: 0; border-top: var(--hair); padding-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+  }
   .reveal { animation: reveal 400ms ease-out both; }
   @keyframes reveal { from { opacity: 0; transform: translateY(6px); } }
   @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }

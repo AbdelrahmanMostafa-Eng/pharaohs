@@ -1,11 +1,17 @@
 ---
+// Page heading. The optional "facts" slot fills the right-hand columns on wide screens with a short list of
+// figures, each taken from the claims ledger by the page (never typed here).
 interface Props { kicker: string; title: string }
 const { kicker, title } = Astro.props;
+const hasFacts = Astro.slots.has("facts");
 ---
-<section class="register page-title">
+<section class:list={["register page-title", { "has-facts": hasFacts }]}>
   <div class="wrap reveal">
-    <span class="kicker">{kicker}</span>
-    <h1>{title}</h1>
-    <div class="lede"><slot /></div>
+    <div class="pt-main">
+      <span class="kicker">{kicker}</span>
+      <h1>{title}</h1>
+      <div class="lede"><slot /></div>
+    </div>
+    {hasFacts && <dl class="title-facts"><slot name="facts" /></dl>}
   </div>
 </section>

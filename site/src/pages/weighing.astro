@@ -8,10 +8,13 @@ import Plate from "../components/Plate.astro";
 import Confusion from "../components/Confusion.astro";
 import score from "../data/scoreboard.json";
 import { getEntry, render } from "astro:content";
-import { fmt } from "../lib/data";
+import { fmt, fromClaim } from "../lib/data";
 
 const dev = score.dev;
 const test = score.test.score;
+const devExact = fromClaim("C-022", /\(([\d.]+%)\)$/);
+const blindExact = fromClaim("C-023", /;\s*\d+ of \d+ \(([\d.]+%)\);/);
+const blindUnder = fromClaim("C-023", /^\d+ of \d+ \(([\d.]+%)\)/);
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const method = await getEntry("repo", "hieroglyphics/weighing/method");
 if (!method) throw new Error("METHOD.md missing");
@@ -22,6 +25,11 @@ const kinds = Object.entries(dev.by_kind) as [string, { total: number; exact: nu
   <PageTitle kicker="The risk check · live engine · benchmark" title="The Weighing">
     <p>Type a task and the engine rates it, marks the words that decided the level, and lists the controls the work must pass before it can be called done.
     Below it, the scoreboard shows how often the engine gets the level right, on the split it was tuned against and on a blind split it never saw.</p>
+    <Fragment slot="facts">
+      <div><dt>exact level on the dev split, which the engine was tuned against <ClaimRef id="C-022" /></dt><dd>{devExact}</dd></div>
+      <div><dt>exact level on the blind split, measured once <ClaimRef id="C-023" /></dt><dd>{blindExact}</dd></div>
+      <div><dt>of high or critical blind tasks rated too low <ClaimRef id="C-023" /></dt><dd>{blindUnder}</dd></div>
+    </Fragment>
   </PageTitle>
 
   <Register n="01" title="Playground" id="playground" band full>
