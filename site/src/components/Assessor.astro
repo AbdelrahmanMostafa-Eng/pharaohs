@@ -1,5 +1,6 @@
 ---
 import Balance from "./Balance.astro";
+import Arrow from "./Arrow.astro";
 import examplesJson from "../data/examples.json";
 import { chambers } from "../lib/data";
 import { renderResult, type Assessment, type Route } from "../lib/render";
@@ -14,37 +15,39 @@ const ExamplesHeading = compact ? "h2" : "h3";
 ---
 <section class:list={["assessor", { compact, "has-lede": hasLede }]} id={id} data-assessor data-level={first.assessment.risk_level} aria-label={hasLede ? undefined : "Risk check"} aria-labelledby={hasLede ? `${id}-lede` : undefined}>
   {hasLede && <div class="a-lede" id={`${id}-lede`}><slot name="lede" /></div>}
-  <div class="a-balance">
-    <Balance />
-    <p class="pan-labels" aria-hidden="true"><span>the task</span><span>the {chambers.declarations.count} declarations</span></p>
+  <div class="a-panel">
+    <div class="a-balance">
+      <Balance />
+      <p class="pan-labels" aria-hidden="true"><span>the task</span><span>the {chambers.declarations.count} declarations</span></p>
+    </div>
+    <div class="a-input">
+      <form class="assess-form" data-form hidden>
+        <label for={`${id}-task`} class="assess-label">Type a task an agent might be given</label>
+        <textarea id={`${id}-task`} name="task" rows={3} maxlength={2000} required spellcheck="false"
+          placeholder="e.g. delete the staging bucket and redeploy"></textarea>
+        <div class="assess-actions">
+          <button type="submit" class="btn btn-primary">Weigh it<span class="chip"><Arrow /></span></button>
+          <span class="counter mono" data-counter aria-live="off">0 / 2,000</span>
+        </div>
+      </form>
+      <p class="assess-note note">
+        Runs the real engine (<code>pharaohs/policy</code>) in a server function: no model, no third-party call, nothing logged or stored.
+        It is a first-pass heuristic, not a verdict on your project.
+      </p>
+      <p class="assess-fallback note" data-fallback hidden></p>
+      <noscript><p class="note">JavaScript is off, so the live check is unavailable. The examples are the engine's real output, computed when the site was built.</p></noscript>
+    </div>
+    <nav class="a-examples examples" aria-label="Examples">
+      <ExamplesHeading class="examples-h">Examples <span class="note">computed with <code>pharaohs assess</code> at build time</span></ExamplesHeading>
+      <ol role="list">
+        {examples.map((e, i) => (
+          <li><a href={`#${id}-ex-${i}`} data-example={i} data-level={e.assessment.risk_level}>
+            <span class={`lvl lvl-${e.assessment.risk_level}`}>{e.assessment.risk_level}</span><span class="ex-task">{e.task}</span>
+          </a></li>
+        ))}
+      </ol>
+    </nav>
   </div>
-  <div class="a-input">
-    <form class="assess-form" data-form hidden>
-      <label for={`${id}-task`} class="assess-label">Type a task an agent might be given</label>
-      <textarea id={`${id}-task`} name="task" rows={3} maxlength={2000} required spellcheck="false"
-        placeholder="e.g. delete the staging bucket and redeploy"></textarea>
-      <div class="assess-actions">
-        <button type="submit" class="btn btn-primary">Weigh it</button>
-        <span class="counter mono" data-counter aria-live="off">0 / 2,000</span>
-      </div>
-    </form>
-    <p class="assess-note note">
-      Runs the real engine (<code>pharaohs/policy</code>) in a server function: no model, no third-party call, nothing logged or stored.
-      It is a first-pass heuristic, not a verdict on your project.
-    </p>
-    <p class="assess-fallback note" data-fallback hidden></p>
-    <noscript><p class="note">JavaScript is off, so the live check is unavailable. The examples are the engine's real output, computed when the site was built.</p></noscript>
-  </div>
-  <nav class="a-examples examples" aria-label="Examples">
-    <ExamplesHeading class="examples-h">Examples <span class="note">computed with <code>pharaohs assess</code> at build time</span></ExamplesHeading>
-    <ol role="list">
-      {examples.map((e, i) => (
-        <li><a href={`#${id}-ex-${i}`} data-example={i} data-level={e.assessment.risk_level}>
-          <span class={`lvl lvl-${e.assessment.risk_level}`}>{e.assessment.risk_level}</span><span class="ex-task">{e.task}</span>
-        </a></li>
-      ))}
-    </ol>
-  </nav>
   <div class="a-results results">
     {examples.map((e, i) => (
       <article class="result example" id={`${id}-ex-${i}`} data-level={e.assessment.risk_level} tabindex="-1">

@@ -22,7 +22,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 let failed = 0;
 const rows = [];
 for (const [name, t] of [["light", light], ["dark", dark]]) {
-  for (const ground of ["ground", "band"]) {
+  for (const ground of ["ground", "band", "panel"]) {
     for (const fg of ["ink", "ink-2", "blue", "green", "red", "gold"]) {
       const r = ratio(t[fg], t[ground]);
       const ok = r >= 4.5; if (!ok) failed++;

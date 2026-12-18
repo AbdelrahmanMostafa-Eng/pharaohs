@@ -2,7 +2,7 @@
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
   button.hidden = false;
   button.addEventListener("click", async () => {
-    const code = button.parentElement?.querySelector("code")?.textContent ?? "";
+    const code = button.closest(".cmd")?.querySelector("code")?.textContent ?? "";
     try {
       await navigator.clipboard.writeText(code);
       button.textContent = "Copied";

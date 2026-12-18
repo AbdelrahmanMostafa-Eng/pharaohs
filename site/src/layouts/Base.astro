@@ -3,6 +3,7 @@ import "../styles/fonts.css";
 import "../styles/site.css";
 import "../styles/parts.css";
 import Mark from "../components/Mark.astro";
+import Arrow from "../components/Arrow.astro";
 import { NAV, REPO, meta } from "../lib/data";
 
 interface Props { title: string; description: string; og?: string }
@@ -22,14 +23,12 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/source-sans-3-italic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/plex-mono-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f3ede2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c1b19" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141310" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
@@ -50,6 +49,7 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
           {NAV.map((n) => <a href={n.href} aria-current={current(n.href) ? "page" : undefined}>{n.label}</a>)}
         </nav>
         <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
+        <a class="head-cta" href={REPO}><span class="cta-t">Source</span><span class="chip"><Arrow /></span></a>
       </div>
     </header>
     <main id="main" tabindex="-1">
@@ -70,6 +70,7 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
           <a href="/docs/credits/">Credits</a>
           <a href="/llms.txt">llms.txt</a>
         </nav>
+        <p class="foot-mark" aria-hidden="true">Pharaohs</p>
       </div>
     </footer>
     <script>
