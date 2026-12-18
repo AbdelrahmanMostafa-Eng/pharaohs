@@ -130,6 +130,12 @@ class RefusalTests(unittest.TestCase):
     def test_exactly_the_limit_is_allowed(self) -> None:
         self.assertEqual(_post("a" * FUNCTION.MAX_CHARS)[0], 200)
 
+    def test_any_task_within_the_limit_fits_the_body_however_it_is_escaped(self) -> None:
+        # json.dumps escapes non-ASCII: an accented letter takes 6 bytes and a sign outside the BMP takes 12.
+        for ch in ("\u00e9", "\x01", "\U0001f600"):
+            with self.subTest(ch=ascii(ch)):
+                self.assertEqual(_post(ch * FUNCTION.MAX_CHARS)[0], 200)
+
     def test_oversized_body_is_refused_without_reading_it(self) -> None:
         headers = {"Host": HOST, "Content-Type": "application/json", "Content-Length": "999999"}
         self.assertEqual(FUNCTION.respond("POST", headers, io.BytesIO(b"{}"))[0], 413)
@@ -138,7 +144,7 @@ class RefusalTests(unittest.TestCase):
         headers = {"Host": HOST, "Content-Type": "application/json", "Content-Length": "999999"}
         status, _, body = FUNCTION.respond("POST", headers, io.BytesIO(b"{}"))
         self.assertEqual(status, 413)
-        self.assertIn("8 KiB", json.loads(body)["error"])
+        self.assertIn("32 KiB", json.loads(body)["error"])
 
     def test_negative_content_length_is_refused_without_reading(self) -> None:
         headers = {"Host": HOST, "Content-Type": "application/json", "Content-Length": "-1"}

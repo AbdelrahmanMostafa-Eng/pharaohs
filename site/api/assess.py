@@ -3,7 +3,8 @@
 The engine in ``_engine/`` is a byte-for-byte copy of ``pharaohs/policy/`` (``tools/site_data.py`` writes it and
 ``tests/test_site_parity.py`` checks it). This file adds only the HTTP edge:
 
-* POST only, ``application/json``, with a Content-Length of at most 8 KiB and at most 2,000 characters of task text.
+* POST only, ``application/json``, with a Content-Length of at most 32 KiB and at most 2,000 characters of task text.
+  32 KiB holds any 2,000-character task however a client escapes it (a sign outside the BMP escapes to 12 bytes).
 * A cross-site request guard, not access control: a browser request from another site is refused (Origin and
   Sec-Fetch-Site are checked when present), while a request with neither header, such as ``curl``, is answered.
   The engine is public and the repository ships it, so there is nothing to protect beyond a browser being made
@@ -26,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _engine import assess
 
 MAX_CHARS = 2000
-MAX_BODY = 8 * 1024
+MAX_BODY = 32 * 1024
 JSON_TYPE = "application/json; charset=utf-8"
 
 
@@ -78,7 +79,7 @@ def respond(method: str, headers: dict[str, str], body: _Readable) -> tuple[int,
     if length < 0:
         return _error(400, "Content-Length is negative.")
     if length > MAX_BODY:
-        return _error(413, "The body is larger than 8 KiB.")
+        return _error(413, "The body is larger than 32 KiB.")
     try:
         data: Any = json.loads(body.read(length).decode("utf-8"))
     except (UnicodeDecodeError, ValueError, RecursionError):
