@@ -1,5 +1,6 @@
 // End-to-end gate for the built site (run after `npm run build`):
-//   axe (WCAG 2.2 AA) on every page in both themes, keyboard use of the assessor, verifier and search,
+//   axe (WCAG 2.2 AA) on every page in both themes, keyboard use of the assessor, verifier, catalog search and the
+//   header quick search,
 //   every ledger vector through the in-browser verifier, JavaScript off, a failing function, links and anchors,
 //   security headers from vercel.json, and no console errors.
 // It serves dist/ and the real Python function with tests/serve.py.
@@ -179,6 +180,47 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const count = await page.textContent("[data-count]");
   check("search finds results", n > 0, `${n}: ${count}`);
   await page.close();
+}
+
+// 6b. Quick search from the header, by keyboard only, in both themes: "/" opens it, results come from the site
+// index and the catalog, the arrows move through them, Escape closes on the first press, Ctrl+K reopens it, Enter
+// opens the chosen result, and axe passes with the dialog open. Without JavaScript the link goes to the catalog.
+for (const scheme of ["light", "dark"]) {
+  const ctx = await browser.newContext({ colorScheme: scheme });
+  const page = await ctx.newPage();
+  await page.goto(base + "/declarations/", { waitUntil: "networkidle" });
+  await page.keyboard.press("/");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  const focused = await page.evaluate(() => !!document.activeElement?.matches("[data-qs-input]"));
+  await page.keyboard.type("release");
+  await page.waitForFunction(() => /results?\./.test(document.querySelector("[data-qs-status]")?.textContent ?? ""), null, { timeout: 4000 }).catch(() => {});
+  const groups = await page.$$eval(".qs-gh", (els) => els.map((e) => e.textContent ?? ""));
+  await settle(page);
+  const axe = await new AxeBuilder({ page }).include(".qs").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  const before = await page.getAttribute("[data-qs-input]", "aria-activedescendant");
+  await page.keyboard.press("ArrowDown");
+  const after = await page.getAttribute("[data-qs-input]", "aria-activedescendant");
+  await page.keyboard.press("Escape");
+  await page.waitForFunction(() => !document.querySelector(".qs")?.open, null, { timeout: 2000 }).catch(() => {});
+  const closed = await page.evaluate(() => !document.querySelector(".qs")?.open);
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".qs[open]", { timeout: 2000 });
+  await page.fill("[data-qs-input]", "D03");
+  await page.waitForFunction(() => document.querySelector(".qs-o.on")?.getAttribute("href") === "/declarations/#d03", null, { timeout: 4000 }).catch(() => {});
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/\/declarations\/#d03$/, { timeout: 4000 }).catch(() => {});
+  const ok = focused && groups.some((g) => g.startsWith("Canon skills")) && groups.some((g) => g.startsWith("Declarations")) && groups.some((g) => g.startsWith("Catalog skills"))
+    && axe.violations.length === 0 && before !== after && closed && page.url().endsWith("/declarations/#d03");
+  check(`quick search ${scheme}`, ok, JSON.stringify({ focused, groups, axe: axe.violations.map((v) => v.id), moved: before !== after, closed, url: page.url().replace(base, "") }));
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  const href = await page.getAttribute("[data-qs-open]", "href");
+  check("quick search without JavaScript links to the catalog search", href === "/canon/#search", `href=${href}`);
+  await ctx.close();
 }
 
 // 7. Reduced motion shows the final state with no transition.

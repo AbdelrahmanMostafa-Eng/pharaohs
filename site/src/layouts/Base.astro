@@ -20,6 +20,7 @@ const ogImage = new URL(`/og/${og}.png`, Astro.site).href;
 const signs = Object.keys(glyphs) as GlyphName[];
 const inChambers = CHAMBER_NAV.some((c) => path.startsWith(c.href));
 const linkCurrent = (l: { href: string; exact: boolean }) => (l.exact ? path === l.href : path.startsWith(l.href) && !HEAD_LINKS.some((o) => o.exact && path === o.href));
+const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const satisfies readonly GlyphName[];
 const current = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 ---
 <!doctype html>
@@ -84,6 +85,7 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
           {HEAD_LINKS.map((l) => <a class="nav-i" href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="roll" data-t={l.label}><span>{l.label}</span></span></a>)}
         </nav>
         <div class="head-end">
+          <a class="search-btn" href="/canon/#search" data-qs-open aria-keyshortcuts="/ Control+K Meta+K"><svg class="search-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg><span class="search-t">Search</span><kbd class="search-k" aria-hidden="true">/</kbd></a>
           <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
           <a class="head-cta" href={REPO} data-magnetic><span class="cta-t"><span class="roll" data-t="Source"><span>Source</span></span></span><span class="chip"><Arrow /></span></a>
           <details class="m-menu" data-menu>
@@ -126,8 +128,22 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
         <p class="foot-mark" aria-hidden="true"><Mark />Pharaohs</p>
       </div>
     </footer>
+    <dialog class="qs" data-qs aria-label="Search the site">
+      <svg class="qs-sprite" aria-hidden="true" focusable="false">
+        {QS_SIGNS.map((n) => <symbol id={`qs-${n}`} viewBox={`0 0 ${glyphs[n].width} ${glyphs[n].height}`}><use href={`#gl-${n}`} /></symbol>)}
+      </svg>
+      <form class="qs-form" role="search" method="dialog">
+        <svg class="qs-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
+        <input class="qs-input" type="search" data-qs-input placeholder="Search skills, declarations, docs and agents" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search the site" aria-autocomplete="list" aria-expanded="false" aria-controls="qs-list" />
+        <kbd class="qs-esc" aria-hidden="true">Esc</kbd>
+      </form>
+      <p class="qs-status" data-qs-status aria-live="polite"></p>
+      <div class="qs-list" id="qs-list" role="listbox" aria-label="Results" data-qs-list hidden></div>
+      <p class="qs-foot" aria-hidden="true"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>/</kbd> or <kbd>Ctrl K</kbd> from any page</span></p>
+    </dialog>
     <script>
       import "../scripts/common";
+      import "../scripts/quick-search";
     </script>
   </body>
 </html>
