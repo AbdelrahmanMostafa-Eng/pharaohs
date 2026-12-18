@@ -222,7 +222,7 @@
     "command": "`python3 tools/hook_rates.py` (`evaluation/hooks/results.json`)",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "`docs/hooks.md`; site: Rosetta, Trust"
+    "used_in": "README, `docs/hooks.md`; site: Rosetta, Trust"
   },
   {
     "id": "C-026",
@@ -231,7 +231,7 @@
     "command": "`python3 tools/hook_rates.py`",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "`docs/hooks.md`; site: Trust"
+    "used_in": "README, `docs/hooks.md`; site: Trust"
   },
   {
     "id": "C-027",
@@ -258,6 +258,6 @@
     "command": "`python3 tools/generate_matrix.py --check` (counts in `hieroglyphics/rosetta/matrix.json`)",
     "status": "measured",
     "measured_at": "`0267266`",
-    "used_in": "`docs/harnesses.md`; site: Home, Rosetta, Trust"
+    "used_in": "README, `docs/harnesses.md`; site: Home, Rosetta, Trust"
   }
 ]

@@ -1,33 +1,59 @@
 # Roadmap
 
-Pharaohs grows by measured capability, not by accumulating prompts. Every stage must preserve the portable skill contract and add evaluation evidence before claiming improvement.
+Pharaohs grows by measured capability. A stage is done when its number moves and the claims ledger (`docs/claims.md`) records the command that measured it. Negative results stay on the scoreboard.
 
-## Current foundation — 0.3.0
+## Where it stands: 1.0.0rc1
 
-The current foundation provides deterministic risk assessment, explicit governance states, structured evidence ledgers, a searchable skill registry, explainable routing, schema checks, repository diagnostics, a reproducible scenario suite, portable adapters, and contributor-facing documentation. The large catalog remains honest about its maturity: most entries are experimental scaffolds.
+- **Risk engine:** deterministic, with no model call.
+  - Dev corpus: 486 of 486.
+  - Held-out wave 1, measured once: 80.6% exact level, 6 high or critical tasks rated lower.
+  - Blind weighing split, measured once: 25.5% of high or critical tasks rated lower, 73.2% exact.
+  - The last two fail the project's own bar.
+- **Declarations:** 42, each proven by its cases.
+- **Ledger:** hash-chained, with Python and browser verifiers that agree on 37 vectors.
+- **Canon:** 23 skills.
+- **Harnesses:** adapters for 20 harnesses. Pharaohs hooks ship for 9 (level 3 in the matrix); aider and the generic adapter have no MCP client. 16 are `documented`, 4 are `generic` and none is `verified`.
+- **Site:** live at <https://pharaohs-agents.vercel.app>.
 
-## Delivered in the 0.4.0 direction
+## Next: close the blind-split gap
 
-The ecosystem now includes explainable quality scoring, scalable duplicate and overlap analysis, relationship validation, measurable coverage reports, curated registry-validated packs, reproducible agent exports, draft skill scaffolding, and CI quality/security gates.
+**Measure:** the share of high and critical tasks rated lower on a new blind split, written by a separate agent from the rubric only and measured once.
 
-## Next — safety and interoperability
+**Target:** under 10%, with exact level at 85% or above.
 
-The next release should add a formal approval-event schema, secret-redaction checks, dependency and action pinning checks, adapter manifests for major coding-agent harnesses, clean-session acceptance tests, and a generated searchable catalog view. Adapter exports currently preserve canonical content but do not edit vendor-global configuration.
+**Work:**
+- Study the 26 under-rated blind tasks by kind, without tuning on them.
+- Write general rules and dev items for each failure class.
+- Freeze a fresh blind split before the next measurement.
+- Keep the old split's result on the scoreboard.
 
-## Following — outcome evaluation
+## Then: a verified harness
 
-The evaluation system should grow to include locked benchmark versions, baseline comparisons, cost and latency reporting, reviewer calibration, adversarial cases, and published regression thresholds. Negative results and known failure modes should be reported rather than hidden.
+**Measure:** the number of `verified` labels in `hieroglyphics/rosetta/matrix.json`.
 
-## Production readiness
+**Target:** at least one. Claude Code is first, because `tools/verify_claude_code.py` already runs most steps. Two are open: the `claude -p` step needs model credentials, and the uninstall step fails because Claude Code leaves its plugin cache and a `.claude.json` entry behind. `verified` needs every step to pass.
 
-A production release requires deployment and observability adapters, migration verification helpers, progressive rollout and rollback templates, incident workflows, accessibility and performance automation, and domain packs with qualified review requirements.
+**Work:** make uninstall clean, or document the residue as Claude Code's and change the step's pass condition with a test. Then run the full clean-sandbox test with the owner's login and commit the result file, so the matrix generator can label the harness `verified`. Then repeat for one harness without Claude Code's plugin system, such as Codex or Gemini CLI.
 
-## Ecosystem scale
+## Then: hook coverage
 
-Longer-term work includes signed releases, compatibility badges, community governance, translations, a deprecation policy, and contribution tooling that rewards measurable outcomes rather than repository size.
+**Measure:** hook catch rate on the blind destructive corpus, `standard` profile (now 76.9%, C-025), and the false-ask rate on the benign corpus (now 2.7%, C-026).
+
+**Target:** above 90% caught, with false asks staying under 5%, measured on a new blind corpus. The current corpus stops measuring anything once the engine is tuned on it.
+
+**Work:** rules for the two largest miss classes in `docs/hooks.md`:
+- exfiltration: 14 of 18 missed, for example `nc` reading a credentials file, or a reverse shell;
+- Windows system commands: 12 of 20 missed, such as registry deletes, turning off Defender or the firewall, and deleting shadow copies.
+
+## Later
+
+- A held-out routing set. Routing recall is a dev number today.
+- A published PyPI release, once the owner approves it.
+- Egyptological sources opened and checked by a person. The credits mark each one unverified.
+- Signed releases.
 
 ## Non-goals
 
-Pharaohs will not replace engineering judgment, guarantee security, autonomously approve high-impact changes, or optimize for repository size. The project will remain explicit about uncertainty and human accountability.
+Pharaohs will not replace engineering judgment, guarantee security, approve high-impact changes on its own, or grow by adding generated skills. The 2,905 scaffolds stay `experimental` until a person rewrites them.
 
-For the detailed architecture and release notes, see [`docs/architecture/unified-runtime.md`](docs/architecture/unified-runtime.md), [`docs/roadmap.md`](docs/roadmap.md), and [`CHANGELOG.md`](CHANGELOG.md).
+For release notes, see [`CHANGELOG.md`](CHANGELOG.md). For the method behind each number, see [`docs/evaluation/README.md`](docs/evaluation/README.md).
