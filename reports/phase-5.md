@@ -17,4 +17,4 @@
 
 - A nicer production domain (owner action).
 - Re-run the live checks after the redirect fix deploys.
-- npm audit: 5 moderate advisories, build-time only. GitHub reports 3 moderate on `main`.
+- npm audit: 5 moderate advisories, build-time only (Phase 4). GitHub's push message reported 3 moderate Dependabot alerts on `main`; the message was not saved.

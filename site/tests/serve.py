@@ -55,8 +55,6 @@ class Handler(SimpleHTTPRequestHandler):
         # Like Vercel with trailingSlash: true, the bare path answers 308 to the slashed one.
         path = self.path.split("?")[0]
         if path == "/api/assess":
-            # Drain the body so the connection stays usable for the follow-up request.
-            self.rfile.read(int(self.headers.get("Content-Length") or 0))
             self.send_response(308)
             self.send_header("Location", "/api/assess/")
             self.send_header("Content-Length", "0")
