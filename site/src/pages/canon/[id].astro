@@ -26,7 +26,7 @@ const { Content } = await render(entry);
         <dt>Risk</dt><dd>{skill.risk}</dd>
         <dt>Confirmation</dt><dd>{skill.confirmation}</dd>
         <dt>Quality score</dt><dd class="mono">{skill.quality}</dd>
-        <dt>Upholds</dt><dd>{skill.upholds.map((d, i) => <>{i > 0 && " "}<a href={`/declarations/#${d.toLowerCase()}`}>{d}</a></>)}</dd>
+        <dt>Upholds</dt><dd>{skill.upholds.map((d, i) => <>{i > 0 && " "}<a class="target-link" href={`/declarations/#${d.toLowerCase()}`}>{d}</a></>)}</dd>
         <dt>Source</dt><dd><a href={`${REPO}/blob/main/${skill.path}`}>{skill.path}</a></dd>
       </dl>
       <p class="sidenote"><a href="/canon/">All canon skills</a></p>

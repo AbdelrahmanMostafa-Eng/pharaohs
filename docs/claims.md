@@ -1,6 +1,6 @@
 # Claims ledger
 
-Every number in the README, the documentation or the website comes from this table. Each row gives the command that reproduces it and the commit it was measured at. A number that is not in this table should not be published. `tools/check_claims.py` (Phase 4) will rerun the commands and fail the site build on a mismatch. Until then, the rows are checked by hand at each gate.
+Every number in the README, the documentation or the website comes from this table. Each row gives the command that reproduces it and the commit it was measured at. A number that is not in this table should not be published. Every claim the website quotes is checked against the repository on each site build: `tools/site_data.py` recomputes the figures and `site/scripts/check-data.mjs` fails the build when a row disagrees or when a page quotes a claim no check covers. C-002 and C-003 are also rerun under coverage by `python tools/check_claims.py --coverage` in the Site workflow. The other rows are checked by hand at each gate.
 
 Rules:
 

@@ -6,6 +6,10 @@ import { remarkRepoLinks } from "./src/lib/remark-repo-links.mjs";
 import rehypePreFocus from "./src/lib/rehype-pre-focus.mjs";
 
 // The production URL comes from Vercel at build time; locally the preview server's address is used.
+// A build on Vercel without it would publish localhost in canonical tags, the sitemap and robots.txt, so it stops.
+if (process.env.VERCEL && !process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  throw new Error("VERCEL_PROJECT_PRODUCTION_URL is not set: canonical URLs would point at localhost");
+}
 const site = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:4321";

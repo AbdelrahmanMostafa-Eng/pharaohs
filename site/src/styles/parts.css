@@ -255,3 +255,14 @@
 @layer components {
   .changelog { max-height: 48rem; overflow-y: auto; border: var(--hair); padding: 1rem 1.25rem; max-width: 76ch; }
 }
+
+@layer components {
+  /* Declaration test status: plain words; red only when failing (green is kept for "verified"). */
+  .test-status { font-weight: 650; color: var(--ink); }
+  .test-status.fail { color: var(--red); }
+}
+
+@layer components {
+  /* Short links set side by side (declaration ids) get a 24 px target (WCAG 2.5.8). */
+  .target-link { display: inline-block; min-width: 1.5rem; min-height: 1.5rem; padding: 0.1rem 0.2rem; margin-right: 0.15rem; }
+}

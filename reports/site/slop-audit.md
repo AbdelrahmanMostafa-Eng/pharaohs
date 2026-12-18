@@ -3,11 +3,11 @@
 The builder graded these rounds. The Gate 4 reviewers re-grade from the same screenshots and are not bound by these grades.
 The screenshots show the first screen of Home, The Weighing and Rosetta at 360, 768, 1280 and 1728 px wide, in the light and dark themes (24 per round):
 
-- `round-1/` is the build as first finished.
+- `round-1/` is the build as first finished, with all eight pages built.
 - `round-3/` is the build after the fixes.
+- `round-3/full/` holds full-page JPEGs of Home, Declarations, The Weighing, Ledger, Canon, Rosetta and Trust at 1280 px (light). It also holds Home, The Weighing and Rosetta at 1280 and 360 px in dark. These are the evidence for the grades below that rest on content below the first screen: the confusion matrix, the catalog matrix, the ledger view and the declarations tables.
 
-Round 2 was an intermediate pass. Its screenshots were replaced by round 3 and are not kept.
-Full-page screenshots were also taken and reviewed in each round. They are not committed because of their size (18 MB per round).
+**Not kept.** The plan asked for a `round-0/` of the shell and Home before the other pages were built. Home was reviewed from screenshots at that point (they led to the hero restructure), but those screenshots stayed in a scratch folder and were not committed. The round-2 screenshots were replaced by round 3. Both gaps are recorded in the plan's decision log.
 
 ## Round 1 findings
 
@@ -34,9 +34,9 @@ Full-page screenshots were also taken and reviewed in each round. They are not c
 | Copy | A− | Plain declarative sentences that name limits, for example "None has passed yet", "fails the bar". The banned-word gate in `check-dist.mjs` passes on 61 pages. |
 | Imagery | A− | One drawing, the balance, made for the site as hand-authored SVG, with a document in one pan and a feather in the other. No stock images, no illustrations of people, no icon set. |
 | Motion | A− | One motion only: the beam settles when a level arrives (`--settle`). It is off under `prefers-reduced-motion`, which the e2e test checks. The text equivalent is the `aria-live` announcement, which the e2e test also checks. |
-| Component originality | A− | The site uses: the balance driven by a CSS custom property; the level stamp; the governance path drawn as cartouche-like steps; the ledger strip of entries appended in a visit; a confusion matrix plate; the catalog matrix (■ □ ·) that shows most entries are scaffolds; and the facts column. There are no cards in a grid and no pill badges in the hero. |
+| Component originality | A− | Full pages in `round-3/full/` show these. The site uses: the balance driven by a CSS custom property; the level stamp; the governance path drawn as cartouche-like steps; the ledger strip of entries appended in a visit; a confusion matrix plate; the catalog matrix (■ □ ·) that shows most entries are scaffolds; and the facts column. There are no cards in a grid and no pill badges in the hero. |
 | Data honesty | A | Every figure is pulled from `docs/claims.md` with `fromClaim()`, and the build fails if a value is missing or its pattern does not match. Two tamper tests confirm this (see budgets.md). Blind and failing numbers sit beside the good ones. The badges say "verified 0". |
-| Cultural care | B+ | The site is Egyptian-inspired, without claiming authenticity: no hieroglyphs, no pyramids, no gold-on-black, and no "ancient secrets". The Method page explains the myth once. **Unverified:** none of the Egyptological sources could be opened from this environment (403, 429 or empty responses), so the credits list them as unverified, and no glyph or motif was drawn from them. |
+| Cultural care | B+ | The site is Egyptian-inspired, without claiming authenticity: no hieroglyphs, no pyramids, no gold-on-black, and no "ancient secrets". After Gate 4, the Method page states no Egyptological detail as fact: it names the popular image and points to the Credits page, where each source is marked unverified. **Unverified:** none of the Egyptological sources could be opened from this environment (403, 429 or empty responses), so the credits list them as unverified, and no glyph or motif was drawn from them. |
 
 Every dimension is at B+ or better, so the gate passes after three rounds.
 

@@ -31,26 +31,30 @@ for (let i = 0; i < 50; i++) {
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const htmlFiles = walk(dist).filter((f) => f.endsWith(".html"));
 const route = (f) => "/" + f.slice(dist.length + 1).replaceAll("\\", "/").replace(/index\.html$/, "").replace(/\.html$/, "");
-const PAGES = ["/", "/declarations/", "/weighing/", "/ledger/", "/canon/", "/rosetta/", "/docs/", "/trust/",
-  "/docs/method/", "/docs/credits/", "/docs/claims/", "/docs/hooks/", "/canon/core.risk-assessment/", "/no-such-page/"];
+// Every built page, plus a URL that does not exist (served the 404 page).
+const ALL = [...new Set(htmlFiles.map(route)), "/no-such-page/"].sort();
+const MAIN = ["/", "/declarations/", "/weighing/", "/ledger/", "/canon/", "/rosetta/", "/docs/", "/trust/"];
 
 const browser = await chromium.launch();
 
-// 1. axe and console errors, both themes.
-for (const scheme of ["light", "dark"]) {
-  const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 1280, height: 900 } });
-  const page = await ctx.newPage();
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
-  for (const p of PAGES) {
-    await page.goto(base + p, { waitUntil: "networkidle" });
-    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-    const v = r.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`);
-    check(`axe ${scheme} ${p}`, v.length === 0, v.join("; "));
+// 1. axe and console errors: every page at 1280 px and the main pages at 360 px, in both themes.
+for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
+  for (const scheme of ["light", "dark"]) {
+    const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width, height: 900 } });
+    const page = await ctx.newPage();
+    const errors = [];
+    const violations = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text()); });
+    for (const p of pages) {
+      await page.goto(base + p, { waitUntil: "networkidle" });
+      const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      for (const x of r.violations) violations.push(`${p} ${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`);
+    }
+    check(`axe ${scheme} ${width}px on ${pages.length} pages`, violations.length === 0, violations.slice(0, 10).join("; "));
+    check(`console ${scheme} ${width}px`, errors.length === 0, errors.slice(0, 3).join(" | "));
+    await ctx.close();
   }
-  check(`console ${scheme}`, errors.length === 0, errors.slice(0, 3).join(" | "));
-  await ctx.close();
 }
 
 // 2. The assessor from the keyboard, live.

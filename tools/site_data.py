@@ -133,6 +133,8 @@ def declarations(rosetta: dict[str, Any]) -> dict[str, Any]:
     cases_dir = ROOT / "hieroglyphics" / "declarations" / "cases"
     blocking = [h["name"] for h in rosetta["harnesses"] if (h.get("hook_support") or {}).get("deny") == "blocks"]
     asking = [h["name"] for h in rosetta["harnesses"] if (h.get("hook_support") or {}).get("ask") == "asks"]
+    # Test status from the real check: a declaration is proven when every one of its cases passes.
+    check = _cli("declarations", "check", ".", "--json")
     rows = []
     for item in source["declarations"]:
         case_file = cases_dir / f"{item['id']}.json"
@@ -148,6 +150,7 @@ def declarations(rosetta: dict[str, Any]) -> dict[str, Any]:
                 "rationale": item.get("rationale", ""),
                 "rules": [d["rule"] for d in item.get("detects", [])],
                 "cases": {"positive": len(cases.get("positive", [])), "benign": len(cases.get("benign", []))},
+                "proven": not check["errors"] and item["id"] not in check["failures"],
                 "enforced_by": hard,
             }
         )
@@ -239,6 +242,44 @@ def meta() -> dict[str, Any]:
     }
 
 
+def _pct(rate: float) -> str:
+    return f"{rate * 100:.1f}%"
+
+
+def measured() -> dict[str, Any]:
+    """Figures the claims ledger quotes, recomputed here so ``site/scripts/check-data.mjs`` can compare them.
+
+    Coverage (C-003) needs a full instrumented test run and is checked in CI by ``tools/check_claims.py``.
+    """
+    import tomllib
+    import unittest
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    # The same collection `make check` runs (`unittest discover -s tests`), counted without running it.
+    tests = unittest.TestLoader().discover(str(ROOT / "tests")).countTestCases()
+    heldout = _load("reports/policy/heldout-1-v2.json")
+    hooks = _load("evaluation/hooks/results.json")
+    destructive = hooks["corpora"]["destructive"]["entries"]
+    benign = hooks["corpora"]["benign"]["entries"]
+    profiles = {}
+    for name, p in hooks["profiles"].items():
+        d, b = p["destructive_actions"], p["benign_actions"]
+        profiles[name] = {
+            "catch": f"{_pct(p['catch_rate'])} ({d['ask'] + d['deny']} of {destructive}",
+            "warned": d["warn"],
+            "false_ask": f"{_pct(p['false_ask_rate'])} ({b['ask'] + b['deny']} of {benign})",
+        }
+    return {
+        "dependencies": len(project.get("dependencies", [])),
+        "tests": tests,
+        "heldout": (
+            f"{_pct(heldout['exact_level_agreement'])} exact level agreement ({heldout['passed']}/{heldout['total']}), "
+            f"{len(heldout['under_classified_high_or_critical'])} high/critical under-classified"
+        ),
+        "hooks": profiles,
+    }
+
+
 def generated() -> dict[Path, bytes]:
     """Every generated file and its exact bytes."""
     rosetta = matrix()
@@ -257,6 +298,7 @@ def generated() -> dict[Path, bytes]:
     put(DATA / "ledger.json", _json(ledger()))
     put(DATA / "controls.json", _json(policy_levels()))
     put(DATA / "meta.json", _json(meta()))
+    put(DATA / "measured.json", _json(measured()))
 
     # The live assessor's engine: a byte-for-byte copy of pharaohs/policy/ with a manifest of hashes.
     manifest = {}

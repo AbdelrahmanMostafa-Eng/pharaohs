@@ -4,7 +4,7 @@ This file comes before any component. Every page must follow it. Where the build
 
 ## 1. Concept
 
-In the Book of the Dead, the heart is weighed against Maat, meaning truth and order, while Thoth records the verdict. The site maps that scene onto the product once and keeps the mapping consistent:
+The site alludes to the weighing-of-the-heart scene as it is popularly known: a balance, a feather, a scribe recording the result. None of its Egyptological detail could be verified from the build environment (see the Credits page), so no page states that detail as fact. The site maps the general image onto the product once and keeps the mapping consistent:
 
 | Scene | Product | Where it appears |
 |---|---|---|
@@ -103,7 +103,7 @@ Accents follow ancient pigments, and each accent has **one job**:
 ## 7. Voice
 
 - Write as a precise engineer: specific, dry, evidence-led. Every number links to its row in `docs/claims.md` (shown as a superscript claim id). Limits are stated where the number is, not in a footnote elsewhere.
-- **Banned:** supercharge, unleash, seamless, next-generation, revolutionize, elevate, game-changer, cutting-edge, robust, leverage, delve, "ancient secrets", "unlock the power". `scripts/check-copy.mjs` greps the built HTML for them and fails the build.
+- **Banned:** supercharge, unleash, seamless, next-generation, revolutionize, elevate, game-changer, cutting-edge, robust, leverage, delve, "ancient secrets", "unlock the power". `scripts/check-dist.mjs` checks the visible text of the built HTML for them and fails the build.
 - **Also avoided:** rule-of-three cadences, "not just X but Y", stacked em dashes, rhetorical-question headings, empty intensifiers.
 
 ## 8. Components (hand-authored CSS, cascade layers)
@@ -112,7 +112,7 @@ Accents follow ancient pigments, and each accent has **one job**:
 - **Components:**
   - `Register`: a numbered band.
   - `Plate`: a captioned figure.
-  - `Cartouche`: the state stamp.
+  - The state stamp: CSS on the rendered result (`.stamp`), not a component.
   - `Balance`: the SVG scale.
   - `Assessor`: the form, the precomputed examples and the result.
   - `ClaimRef`: a superscript link to a claim row.
