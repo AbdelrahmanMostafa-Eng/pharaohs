@@ -1,8 +1,23 @@
-# Design: "The Weighing" (version 2)
+# Design: "The Weighing" (version 3)
 
 This file comes before any component. Every page must follow it. Where the build and this file disagree, fix one of them in the same commit.
 
-## 0. Version 2: what the redesign took from three reference templates
+## 0. Version 3: closer to the templates, real signs, a gold finish
+
+The owner rejected version 2 and asked for three things, in their words: use the templates, add "hieroglyphic symbols beside related stuff for premium feel", and make "everything more premium… only upgrades, no downgrades". Version 3 keeps the version 2 structure (registers, the assessor, every page and check) and changes the surface.
+
+- **Templates, more literally.** Light grey ground (`#ebebeb`) with white panels, big Geist 650 headings with a Newsreader italic accent, pill buttons with a round arrow chip that turns on hover, magnetic buttons, card grids with a pointer spotlight (Ox); the command pill above the headline and code cards with a header bar (Tessera); the dark rounded closing band and card footers (Icessia). Dark theme: `#0a0a0a` ground, `#161616` panels.
+- **Signs.** Thirteen real hieroglyphs from Noto Sans Egyptian Hieroglyphs (OFL), extracted by `scripts/make_glyphs.py` into `src/data/glyphs.json` and drawn from one SVG sprite per page (`GlyphSprite`, `Glyph`, `Sign`), so a repeated sign adds no weight. Each chamber has one: Declarations H6 feather, The Weighing F34 heart, Ledger Y3 palette, Canon R11 djed, Rosetta V10 cartouche, Docs Y1 papyrus, Trust D10 eye; the live check uses U38 scales. Captions give the Gardiner number and what the sign depicts. The mark is O1 over O29 (*pr-ꜥꜣ*, "great house", from standard references). The credits page lists every sign and says the meanings are sign-list readings not checked against a primary source.
+- **The finish (`src/styles/finish.css`).** Each sign sits on a seal: a domed tile lit from the top left with an inner rim and a pressed-in sign. On hover the seal turns to black stone with a gold sign and a gold rim runs round it. Signs are carved in: the outline runs in gold, then fills with ink. Page titles and the Home check carry a large sign as a gold double-line engraving that drifts as the page scrolls. Section markers are gold lozenges; ink buttons have a lit top edge; chamber cards catch a gold edge under the pointer; the page ground has a fine neutral grain. **Gold is decoration only**: it never carries text, so every text colour is still one of the checked tokens.
+- **Header (`src/styles/head.css`).** A floating pill that tightens on scroll; a Chambers menu with each chamber's sign and a live-check card; one ink pill that glides between items; labels that roll on hover; a search pill; the theme switch, which reveals the new theme in a circle (View Transitions API); a full-screen menu on phones. Both menus are `<details>`, so they work without JavaScript.
+- **Search.** `/` or Ctrl/Cmd+K opens a dialog over the page that searches pages, documents, declarations, canon skills and agents (`/search.json`) and the full skills catalog (`/catalog.json`), both built with the site. Without JavaScript the Search link goes to the catalog search on Canon.
+- **Motion.** Reveal on scroll, headline lines that rise, count-up figures, the Home statement darkening word by word, a dot-and-ring cursor on fine pointers, magnetic buttons, a reading line, a marquee that speeds up with the scroll, and cross-document view transitions. All of it is off under `prefers-reduced-motion: reduce`, where every element is shown in its final state. Scroll hijacking (inertial scrolling) was left out on purpose: it fights the reader's own settings and assistive technology.
+
+### What version 3 overrides, and why
+
+Section 2 below is the version 2 rule set. Three of its rules are overridden at the owner's explicit request and are marked there: rule 2 (no hieroglyphs), and from rule 5 the bans on a gold-and-black palette and on hieroglyph imagery as decoration. The grain is neutral noise, not a papyrus texture. Rules 3 and 4 stand: no jokes or mock-ancient copy, and the credits page states that the design is Egyptian-inspired and lists every source with its status.
+
+## 0a. Version 2: what the redesign took from three reference templates
 
 The owner supplied three commercial website templates (mirrored Framer sites) as **design direction only**. Nothing from them ships: no code, images, fonts, logos, testimonials or text. They were studied offline from screenshots taken with JavaScript and network access off. What each contributed, as a pattern re-drawn in this site's own CSS:
 
@@ -48,13 +63,13 @@ The site alludes to the weighing-of-the-heart scene as it is popularly known: a 
 
 ## 2. Cultural care (rules, not suggestions)
 
-1. **All artwork is original SVG line art drawn for this site:** the balance, the feather silhouette and the rounded status stamp. No museum photographs, no traced artwork and no other people's illustrations.
-2. **No hieroglyphs in this release.** The brief allows real glyphs only when each meaning is verified against a museum or scholarly source.
+1. **All artwork is original SVG line art drawn for this site, or a sign from the Noto font (version 3).** No museum photographs, no traced artwork and no other people's illustrations.
+2. *Overridden in version 3 at the owner's request (section 0): the site now shows thirteen signs from Noto Sans Egyptian Hieroglyphs, with their sign-list meanings marked as unchecked on the credits page.* Version 2 rule: **No hieroglyphs in this release.** The brief allows real glyphs only when each meaning is verified against a museum or scholarly source.
    - The source fetch for that check was blocked from the build environment, so shen (V9), djed (R11) and the feather (H6) all stay out.
    - The feather in the balance is drawn as a plain feather shape. It is not offered as a glyph or given a caption claiming one.
 3. The figures are treated factually and respectfully: no jokes, no "curse", no "secrets of the tomb", no mock-ancient microcopy.
 4. The credits page says that the design is Egyptian-inspired and not a claim of authenticity. It lists every source and states whether it was opened.
-5. Banned imagery:
+5. Banned imagery (*version 3 lifts the gold-and-black ban and uses real signs as emblems, at the owner's request; the rest stands*):
    - pyramids, sphinxes, mummies;
    - gold-and-black "luxury" palettes;
    - papyrus textures and pseudo-hieroglyph fonts;
@@ -123,7 +138,7 @@ Accents follow ancient pigments, and each accent has **one job**:
 ## 6. Motion
 
 - There is one signature motion, **the weighing**:
-  1. The task's pan sinks by an angle set by the level (low 2°, medium 5°, high 9°, critical 13°).
+  1. The task's pan sinks by an angle set by the level (low 2°, medium 5°, high 9°, critical 13°). In version 3 the scales sign (U38) tilts instead, by low 2°, medium 4°, high 7°, critical 10°.
   2. The beam settles over 560 ms on a damped curve.
   3. The verdict stamps into the rounded stamp: 180 ms scale from 1.12 to 1 with opacity.
   4. A line appends to the ledger strip: 200 ms.

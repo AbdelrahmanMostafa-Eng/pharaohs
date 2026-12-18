@@ -1,5 +1,22 @@
 # Site budgets
 
+## Version 3 design (2026-12-18)
+
+Version 3 adds a gold finish, the hieroglyph signs, a richer header and a search dialog, so the shared stylesheet grew from 36,826 B to 69,434 B (14,642 B with `gzip -9`), and Home also loads an 8,744 B page stylesheet. The first build inlined every sign's outline at each use, which made the Home HTML 113,579 B; the outlines are now in one sprite per page (`GlyphSprite.astro`), and Home is 62,867 B.
+
+Version 2 (commit 90a4c40) and version 3 were built side by side and measured with the same Lighthouse settings as below, performance only, on two scratch servers: one that gzips text, as Vercel does, and one that does not, as `tests/serve.py`. `lighthouse-v3.txt` has every run.
+
+| Page | v2, gzip | v3, gzip | v2, no compression | v3, no compression |
+|---|---|---|---|---|
+| Home | 99–100; LCP 1.0–2.0 s (3 runs) | 100; LCP 1.1 s (3 runs) | 100; LCP 1.1–1.2 s (2) | 99; LCP 1.7 s (2) |
+| Canon | 100; LCP 0.9 s (2) | 100; LCP 1.1 s (2) | not run | not run |
+| The Weighing | 100; LCP 1.0 s (2) | 100; LCP 1.1 s (2) | not run | not run |
+| Rosetta | 100; LCP 0.9 s (1) | 100; LCP 1.1 s (1) | not run | not run |
+
+CLS was 0 in every run. TBT was 0–70 ms in version 3 and 0 in version 2.
+
+**What this means.** With compression, version 3 meets the budget on every page measured, and Home no longer has the slow outliers; the other pages paint 0.1–0.2 s later than in version 2, the cost of the larger stylesheet. Without compression the stylesheet costs about 0.5 s on Home. The deployed site is measured again after release.
+
 ## Version 2 design (2026-12-18)
 
 After the template-led redesign (`site/DESIGN.md` section 0) and both review rounds, Lighthouse 13.9.0 was run with the same settings as below. Every run scored 100 for accessibility, best practices and SEO, and CLS was 0 in every run.
