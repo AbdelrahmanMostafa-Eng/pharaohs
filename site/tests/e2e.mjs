@@ -37,6 +37,14 @@ const MAIN = ["/", "/declarations/", "/weighing/", "/ledger/", "/canon/", "/rose
 
 const browser = await chromium.launch();
 
+// Shows every block that waits for the scroll to fade in, then waits for the entrance animations to end, so axe
+// measures what a reader is left with on every part of the page rather than a heading half-way through its fade.
+// Endless animations (the marquee) keep running.
+async function settle(page) {
+  await page.evaluate(() => { for (const el of document.querySelectorAll(".rv")) el.classList.add("in"); });
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), null, { timeout: 10000 });
+}
+
 // 1. axe and console errors: every page at 1280 px and the main pages at 360 px, in both themes.
 for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   for (const scheme of ["light", "dark"]) {
@@ -57,6 +65,7 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
     for (const p of pages) {
       current = p;
       await page.goto(base + p, { waitUntil: "networkidle" });
+      await settle(page);
       const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
       for (const x of r.violations) violations.push(`${p} ${x.id} (${x.nodes.length}): ${x.nodes[0]?.target}`);
     }
@@ -116,9 +125,10 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await page.click('#home a[href="#home-ex-4"]');
   const fourth = await page.$eval("#home-ex-4", (el) => getComputedStyle(el).display);
   const firstAfter = await page.$eval("#home-ex-0", (el) => getComputedStyle(el).display);
+  // Example 4 is a high-risk task, and high tips the scales by 7 degrees (parts.css).
   const tilt = await page.$eval("#home", (el) => getComputedStyle(el).getPropertyValue("--tilt").trim());
   check("no-JS default example", first === "block" && formHidden, `first=${first} formHidden=${formHidden}`);
-  check("no-JS example by :target", fourth === "block" && firstAfter === "none" && tilt === "9deg", `fourth=${fourth} first=${firstAfter} tilt=${tilt}`);
+  check("no-JS example by :target", fourth === "block" && firstAfter === "none" && tilt === "7deg", `fourth=${fourth} first=${firstAfter} tilt=${tilt}`);
   await ctx.close();
 }
 
@@ -176,8 +186,15 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
   const page = await ctx.newPage();
   await page.goto(base + "/", { waitUntil: "networkidle" });
-  const d = await page.$eval(".b-beam", (el) => getComputedStyle(el).transitionDuration);
-  check("reduced motion", d === "0s", d);
+  const home = await page.evaluate(() => ({
+    motion: document.documentElement.classList.contains("motion"),
+    hidden: document.querySelectorAll(".rv").length,
+    running: document.getAnimations().filter((a) => a.playState === "running").length,
+    rise: getComputedStyle(document.querySelector(".rise .ln > span")).animationName,
+  }));
+  await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
+  const d = await page.$eval(".scale-glyph", (el) => getComputedStyle(el).transitionDuration);
+  check("reduced motion", !home.motion && home.hidden === 0 && home.running === 0 && home.rise === "none" && d === "0s", JSON.stringify({ ...home, scales: d }));
   await ctx.close();
 }
 

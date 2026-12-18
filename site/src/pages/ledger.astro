@@ -17,7 +17,7 @@ const BECOMES: Record<string, string> = { plan: "planned", authorize: "authorize
 const short = (h: string) => `${h.slice(0, 8)}…${h.slice(-4)}`;
 ---
 <Base title="Ledger" description="The Pharaohs evidence ledger: a hash-chained JSON Lines record of each step of a task. Read the spec, inspect a complete ledger, and verify one in your browser." og="ledger">
-  <PageTitle kicker={`pharaohs.ledger/v1 · spec ${chambers.ledger.spec_version} · ${chambers.ledger.vectors} test vectors`} title="The record a reviewer can check">
+  <PageTitle glyph="palette" kicker={`pharaohs.ledger/v1 · spec ${chambers.ledger.spec_version} · ${chambers.ledger.vectors} test vectors`} title="The record a reviewer can check">
     <p>Every step of a task, from the risk check to the release, is one line of JSON that carries the hash of the line before it.
     Edit, drop, insert or reorder a line and the chain breaks at that line. A human-only step recorded by an agent fails the check too.
     The verifier below runs in your browser; it is the same file the Python verifier is tested against on all {chambers.ledger.vectors} vectors.</p>

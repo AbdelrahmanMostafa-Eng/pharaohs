@@ -1,15 +1,20 @@
 ---
-// `big` sets the heading as an oversized uppercase line across the full width, with the content below (Home).
-interface Props { n?: string; title?: string; id?: string; band?: boolean; notes?: boolean; full?: boolean; big?: boolean; label?: string }
-const { n, title, id, band = false, full = false, big = false, label } = Astro.props;
+// `big` sets the heading as an oversized line across the full width, with the content below (Home). `sign` puts a
+// hieroglyph tile with its caption above the heading; `accent` ends the heading with a serif italic clause.
+import Sign from "./Sign.astro";
+import type { GlyphName } from "./Glyph.astro";
+
+interface Props { n?: string; title?: string; id?: string; band?: boolean; notes?: boolean; full?: boolean; big?: boolean; label?: string; sign?: GlyphName; accent?: string }
+const { n, title, id, band = false, full = false, big = false, label, sign, accent } = Astro.props;
 const hasNotes = Astro.slots.has("notes");
 ---
 <section class:list={["register", { band, big }]} id={id} aria-labelledby={title && id ? `${id}-h` : undefined}>
   <div class="wrap">
     {title && (
       <header class="register-head">
+        {sign && <Sign name={sign} />}
         {n && <span class="sec">{n}{label && <> / {label}</>}</span>}
-        <h2 id={id ? `${id}-h` : undefined}>{title}</h2>
+        <h2 id={id ? `${id}-h` : undefined}>{title}{accent && <> <em>{accent}</em></>}</h2>
         <slot name="head" />
       </header>
     )}

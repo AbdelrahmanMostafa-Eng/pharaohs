@@ -20,7 +20,7 @@ const stdCatch = fromClaim("C-025", /standard ([\d.]+%)/);
 const floor = matrix.floor as { name: string; harness: string; label: string; reason?: string }[];
 ---
 <Base title="Rosetta" description={`Install Pharaohs into ${matrix.harnesses.length} coding agents. Each row says how far the agent enforces the declarations, and none is labelled verified without a passing clean-session test.`} og="rosetta">
-  <PageTitle kicker={`${matrix.harnesses.length} agents with an adapter · ${floor.length} in the reference floor`} title="One set of declarations, many agents">
+  <PageTitle glyph="cartouche" kicker={`${matrix.harnesses.length} agents with an adapter · ${floor.length} in the reference floor`} title="One set of declarations, many agents">
     <p>Pharaohs writes each agent's own files: its skills folder, its rules file, and where the agent has one, its hook and MCP configuration.
     How much that enforces depends on the agent. A badge says how much we have proven:
     <span class="badge badge-verified">verified</span> {c.harnesses.verified},

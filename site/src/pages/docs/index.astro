@@ -8,7 +8,7 @@ const docs = await allDocs();
 const groups = GROUP_ORDER.map((g) => ({ g, items: docs.filter((d) => d.group === g) })).filter((x) => x.items.length);
 ---
 <Base title="Docs" description="The Pharaohs documentation, rendered from the repository: the method, the CLI, hooks, harnesses, governance, evaluation and the claims ledger." og="docs">
-  <PageTitle kicker={`${docs.length} documents, rendered from the repository`} title="Documentation">
+  <PageTitle glyph="papyrus" kicker={`${docs.length} documents, rendered from the repository`} title="Documentation">
     <p>Start with <a href="/docs/method/">the method</a>, then <a href="/docs/getting-started/">getting started</a>. Every number on this site is traced in <a href="/docs/claims/">the claims ledger</a>.</p>
   </PageTitle>
   {groups.map(({ g, items }, i) => (

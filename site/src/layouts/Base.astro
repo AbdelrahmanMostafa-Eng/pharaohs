@@ -2,9 +2,13 @@
 import "../styles/fonts.css";
 import "../styles/site.css";
 import "../styles/parts.css";
+import "../styles/head.css";
+import "../styles/finish.css";
 import Mark from "../components/Mark.astro";
 import Arrow from "../components/Arrow.astro";
-import { NAV, REPO, meta } from "../lib/data";
+import Glyph, { type GlyphName } from "../components/Glyph.astro";
+import glyphs from "../data/glyphs.json";
+import { CHAMBER_NAV, HEAD_LINKS, REPO, meta } from "../lib/data";
 
 interface Props { title: string; description: string; og?: string }
 const { title, description, og = "home" } = Astro.props;
@@ -12,6 +16,9 @@ const path = Astro.url.pathname;
 const canonical = new URL(path, Astro.site).href;
 const full = path === "/" ? `Pharaohs: ${title}` : `${title} · Pharaohs`;
 const ogImage = new URL(`/og/${og}.png`, Astro.site).href;
+const signs = Object.keys(glyphs) as GlyphName[];
+const inChambers = CHAMBER_NAV.some((c) => path.startsWith(c.href));
+const linkCurrent = (l: { href: string; exact: boolean }) => (l.exact ? path === l.href : path.startsWith(l.href) && !HEAD_LINKS.some((o) => o.exact && path === o.href));
 const current = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 ---
 <!doctype html>
@@ -27,8 +34,8 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
     <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#f6f2ea" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#141310" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ebebeb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
@@ -42,14 +49,55 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-head">
-      <div class="wrap">
-        <a class="wordmark" href="/" aria-label="Pharaohs, home"><Mark />Pharaohs</a>
-        <nav class="nav" aria-label="Main">
-          {NAV.map((n) => <a href={n.href} aria-current={current(n.href) ? "page" : undefined}>{n.label}</a>)}
+    <div class="progress" aria-hidden="true" data-progress></div>
+    <header class="site-head" data-head>
+      <div class="wrap head-bar">
+        <a class="wordmark" href="/">
+          <span class="mark-tile"><Mark /></span><span class="wm-t">Pharaohs<span class="visually-hidden">, home</span></span><span class="wm-v" aria-hidden="true">{meta.version}</span>
+        </a>
+        <nav class="nav" aria-label="Main" data-nav>
+          <span class="nav-pill" aria-hidden="true"></span>
+          <details class="mega" data-menu>
+            <summary class:list={["nav-i", { on: inChambers }]}><span class="roll" data-t="Chambers"><span>Chambers</span></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+            <div class="mega-panel">
+              <ul class="mega-list" role="list">
+                {CHAMBER_NAV.map((c) => (
+                  <li><a href={c.href} aria-current={path.startsWith(c.href) ? "page" : undefined}>
+                    <span class="mg-tile"><Glyph name={c.sign as GlyphName} /></span>
+                    <span class="mg-t">{c.label}</span>
+                    <span class="mg-d">{c.desc}</span>
+                    <span class="mg-c" aria-hidden="true">{glyphs[c.sign as GlyphName].gardiner} · {glyphs[c.sign as GlyphName].depicts}</span>
+                  </a></li>
+                ))}
+              </ul>
+              <a class="mega-feature" href="/weighing/#playground">
+                <Glyph name="scales" class="mf-glyph" />
+                <span class="mf-k">Live engine</span>
+                <span class="mf-t">Weigh a task now</span>
+                <span class="mf-d">Type what an agent is about to do and see the level it gets.</span>
+                <span class="chip"><Arrow /></span>
+              </a>
+            </div>
+          </details>
+          {HEAD_LINKS.map((l) => <a class="nav-i" href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="roll" data-t={l.label}><span>{l.label}</span></span></a>)}
         </nav>
-        <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
-        <a class="head-cta" href={REPO}><span class="cta-t">Source</span><span class="chip"><Arrow /></span></a>
+        <div class="head-end">
+          <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
+          <a class="head-cta" href={REPO} data-magnetic><span class="cta-t"><span class="roll" data-t="Source"><span>Source</span></span></span><span class="chip"><Arrow /></span></a>
+          <details class="m-menu" data-menu>
+            <summary class="m-btn"><span class="m-lines" aria-hidden="true"></span><span class="m-t">Menu</span></summary>
+            <div class="m-sheet">
+              <nav aria-label="Site">
+                <ol class="m-list" role="list">
+                  <li><a href="/" aria-current={path === "/" ? "page" : undefined}><span class="m-n" aria-hidden="true">00</span>Home</a></li>
+                  {CHAMBER_NAV.map((c, i) => <li><a href={c.href} aria-current={path.startsWith(c.href) ? "page" : undefined}><span class="m-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{c.label}<Glyph name={c.sign as GlyphName} /></a></li>)}
+                  {HEAD_LINKS.map((l, i) => <li><a href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="m-n" aria-hidden="true">{String(i + 6).padStart(2, "0")}</span>{l.label}</a></li>)}
+                </ol>
+              </nav>
+              <p class="m-foot"><a class="btn btn-ink" href={REPO}>Source on GitHub<span class="chip"><Arrow /></span></a><span class="m-ver">Pharaohs {meta.version}</span></p>
+            </div>
+          </details>
+        </div>
       </div>
     </header>
     <main id="main" tabindex="-1">
@@ -60,7 +108,7 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
         <p class="about">
           Pharaohs {meta.version}. MIT licensed, no runtime dependencies, Python {meta.python.replace(">=", "")} or newer.
           Every figure on this site links to the command that produced it in the <a href="/docs/claims/">claims ledger</a>.
-          The design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
+          The signs are drawn from Noto Sans Egyptian Hieroglyphs (OFL); the design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
         </p>
         <nav aria-label="Footer">
           <a href={REPO}>Source on GitHub</a>
@@ -70,7 +118,10 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
           <a href="/docs/credits/">Credits</a>
           <a href="/llms.txt">llms.txt</a>
         </nav>
-        <p class="foot-mark" aria-hidden="true">Pharaohs</p>
+        <ul class="frieze" role="list" aria-label="The hieroglyphs used on this site">
+          {signs.map((s) => <li><Glyph name={s} /><span class="fz-cap">{glyphs[s].gardiner}<br />{glyphs[s].depicts}</span></li>)}
+        </ul>
+        <p class="foot-mark" aria-hidden="true"><Mark />Pharaohs</p>
       </div>
     </footer>
     <script>

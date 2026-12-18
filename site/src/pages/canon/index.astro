@@ -22,7 +22,7 @@ const scaffolds = rows.length - authored;
 const share = ((scaffolds / rows.length) * 100).toFixed(1);
 ---
 <Base title="Canon" description={`The ${canon.length} curated Pharaohs skills, and the whole catalog of ${fmt(rows.length)} entries drawn so that its maturity is visible: ${share}% are generated scaffolds.`} og="canon">
-  <PageTitle kicker={`${canon.length} curated · ${fmt(rows.length)} in the catalog · ${share}% scaffolds`} title="A small canon and a large, honest catalog">
+  <PageTitle glyph="djed" kicker={`${canon.length} curated · ${fmt(rows.length)} in the catalog · ${share}% scaffolds`} title="A small canon and a large, honest catalog">
     <p>The canon is the {canon.length} skills the sprint actually uses. Each one passed every admission rule<ClaimRef id="C-024" /> and routes correctly on its own scenarios.
     The catalog around it is large because it was generated: {fmt(scaffolds)} of its {fmt(rows.length)} entries are scaffolds with a name and a template, not a reviewed procedure<ClaimRef id="C-007" />. They are kept so the router can say "nothing confident" instead of inventing a skill, and they are labelled as what they are.</p>
   </PageTitle>

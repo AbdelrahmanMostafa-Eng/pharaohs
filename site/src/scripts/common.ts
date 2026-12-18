@@ -12,3 +12,316 @@ for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")
     setTimeout(() => (button.textContent = "Copy"), 1600);
   });
 }
+
+// ---------------------------------------------------------------- header
+/** The two header menus are <details> elements, so they work without JavaScript. This adds the rest: Escape and an
+    outside click close them, opening one closes the other, focus leaving one closes it, it plays a short closing
+    animation, and on a mouse the chambers menu also opens on hover. */
+function menus(): void {
+  const all = [...document.querySelectorAll<HTMLDetailsElement>("details[data-menu]")];
+  let hovered = 0;
+  const close = (d: HTMLDetailsElement, focus = false) => {
+    if (!d.open || d.classList.contains("closing")) return;
+    if (focus) d.querySelector("summary")?.focus();
+    const done = () => {
+      if (!d.classList.contains("closing")) return;
+      d.classList.remove("closing");
+      d.open = false;
+    };
+    d.classList.add("closing");
+    if (still) done();
+    else setTimeout(done, 230);
+  };
+  const open = (d: HTMLDetailsElement) => {
+    d.classList.remove("closing");
+    d.open = true;
+    for (const o of all) if (o !== d) close(o);
+  };
+  for (const d of all) {
+    d.querySelector("summary")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (!d.open || d.classList.contains("closing")) open(d);
+      else if (Date.now() - hovered > 500) close(d);
+    });
+    d.addEventListener("focusout", (e) => {
+      if (!d.contains(e.relatedTarget as Node | null)) close(d);
+    });
+    for (const a of d.querySelectorAll("a")) a.addEventListener("click", () => close(d));
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") for (const d of all) if (d.open) close(d, true);
+  });
+  document.addEventListener("click", (e) => {
+    for (const d of all) if (d.open && !d.contains(e.target as Node)) close(d);
+  });
+  const mega = document.querySelector<HTMLDetailsElement>("details.mega");
+  if (!mega || !fine) return;
+  let timer = 0;
+  mega.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(timer);
+    if (!mega.open || mega.classList.contains("closing")) { open(mega); hovered = Date.now(); }
+  });
+  mega.addEventListener("pointerleave", (e) => {
+    if (e.pointerType === "mouse") timer = window.setTimeout(() => close(mega), 220);
+  });
+}
+
+/** One ink pill glides behind the hovered navigation item and comes to rest on the current page's item. */
+function navPill(): void {
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  const pill = nav?.querySelector<HTMLElement>(".nav-pill");
+  const bar = nav?.closest<HTMLElement>(".head-bar");
+  if (!nav || !pill || !bar) return;
+  const items = [...nav.querySelectorAll<HTMLElement>(".nav-i")];
+  const home = items.find((i) => i.matches("[aria-current='page'], .on")) ?? null;
+  let lit: HTMLElement | null = null;
+  const place = (el: HTMLElement | null, instant = false) => {
+    lit?.classList.remove("lit");
+    lit = el;
+    if (!el || !el.offsetWidth) { pill.classList.remove("shown"); return; }
+    const b = bar.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const jump = instant || !pill.classList.contains("shown");
+    if (jump) pill.style.transition = "none";
+    pill.style.width = `${r.width}px`;
+    pill.style.height = `${r.height}px`;
+    pill.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px)`;
+    if (jump) { void pill.offsetWidth; pill.style.transition = ""; }
+    pill.classList.add("shown");
+    el.classList.add("lit");
+  };
+  nav.classList.add("pill-on");
+  place(home, true);
+  for (const i of items) {
+    i.addEventListener("pointerenter", () => place(i));
+    i.addEventListener("focus", () => place(i));
+  }
+  const rest = () => {
+    if (!nav.querySelector("details[open]:not(.closing)")) place(home);
+  };
+  nav.addEventListener("pointerleave", () => setTimeout(rest, 240));
+  nav.addEventListener("focusout", (e) => {
+    if (!nav.contains(e.relatedTarget as Node | null)) setTimeout(rest, 240);
+  });
+  bar.addEventListener("transitionend", (e) => {
+    if (e.target === bar && e.propertyName === "width") place(lit, true);
+  });
+  addEventListener("resize", () => place(lit ?? home, true));
+}
+
+// ---------------------------------------------------------------- motion
+// Everything below is presentation. It runs only when the reader has not asked for reduced motion; without it, or
+// without JavaScript, every element is shown in place. Styles are set through the CSSOM (allowed by the CSP).
+const root = document.documentElement;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+menus();
+if (!still) {
+  root.classList.add("motion");
+  navPill();
+  reveal();
+  scrolling();
+  countUp();
+  words();
+  if (fine) {
+    cursor();
+    magnetic();
+    spotlight();
+  }
+}
+
+/** Elements below the first screen fade up as they enter; signs are carved in when they first show. */
+function reveal(): void {
+  const groups = ".figures > *, .chambers > li, .sprint > li, .install-cards > *, .frieze li";
+  const singles = ".register-head, .register-body > p, .about-label, .about-foot, .closing-card, .title-facts, .marquee-head, .result-grid, .ruled > li";
+  const fold = innerHeight * 0.92;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      io.unobserve(e.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  const watch = (el: Element, delay = 0) => {
+    if (el.getBoundingClientRect().top < fold) return;
+    el.classList.add("rv");
+    if (delay) (el as HTMLElement).style.setProperty("--d", `${delay}ms`);
+    io.observe(el);
+  };
+  for (const el of document.querySelectorAll(singles)) watch(el);
+  // Items in a grid follow each other by a short step, restarting on every row.
+  for (const el of document.querySelectorAll(groups)) {
+    const i = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
+    watch(el, (i % 4) * 80);
+  }
+  const signs = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      e.target.classList.add("in");
+      signs.unobserve(e.target);
+    }
+  }, { threshold: 0.3 });
+  for (const g of document.querySelectorAll(".glyph.inscribe")) signs.observe(g);
+}
+
+/** The reading line, the header that tightens once the page moves, and the marquee that speeds up with the scroll. */
+function scrolling(): void {
+  const bar = document.querySelector<HTMLElement>("[data-progress]");
+  const head = document.querySelector<HTMLElement>("[data-head]");
+  const track = document.querySelector<HTMLElement>("[data-marquee]");
+  let last = scrollY;
+  let ticking = false;
+  let boost = 1;
+  const frame = () => {
+    ticking = false;
+    const y = scrollY;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    head?.classList.toggle("scrolled", y > 24);
+    const speed = Math.min(Math.abs(y - last), 80);
+    boost = Math.max(boost, 1 + speed / 12);
+    last = y;
+  };
+  addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+  frame();
+  if (track) {
+    const decay = () => {
+      boost += (1 - boost) * 0.06;
+      for (const a of track.getAnimations()) a.playbackRate = boost;
+      requestAnimationFrame(decay);
+    };
+    requestAnimationFrame(decay);
+  }
+}
+
+/** Figures count up from zero when they come into view. The real value stays readable to assistive technology. */
+function countUp(): void {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      io.unobserve(e.target);
+      run(e.target as HTMLElement);
+    }
+  }, { threshold: 0.4 });
+  for (const el of document.querySelectorAll<HTMLElement>("[data-count]")) {
+    if (el.getBoundingClientRect().top < innerHeight) continue;
+    const text = el.textContent ?? "";
+    const label = document.createElement("span");
+    label.className = "visually-hidden";
+    label.textContent = text;
+    el.before(label);
+    el.setAttribute("aria-hidden", "true");
+    el.dataset.final = text;
+    io.observe(el);
+  }
+  function run(el: HTMLElement) {
+    const final = el.dataset.final ?? "";
+    const parts = final.split(/(\d[\d,]*(?:\.\d+)?)/);
+    const start = performance.now();
+    const ms = 1400;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / ms);
+      const k = 1 - Math.pow(1 - t, 4);
+      el.textContent = parts.map((p, i) => {
+        if (i % 2 === 0) return p;
+        const n = Number(p.replace(/,/g, ""));
+        const v = Math.round(n * k);
+        return p.includes(",") ? v.toLocaleString("en-US") : String(v);
+      }).join("");
+      if (t < 1) requestAnimationFrame(step);
+      else el.textContent = final;
+    };
+    requestAnimationFrame(step);
+  }
+}
+
+/** The Home statement: its words darken one by one as it scrolls up through the screen. */
+function words(): void {
+  const box = document.querySelector<HTMLElement>("[data-words]");
+  if (!box) return;
+  const list = [...box.querySelectorAll<HTMLElement>(".w")];
+  let ticking = false;
+  const frame = () => {
+    ticking = false;
+    const r = box.getBoundingClientRect();
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.55)));
+    const on = Math.round(p * list.length);
+    list.forEach((w, i) => w.classList.toggle("on", i < on));
+  };
+  addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+  frame();
+}
+
+/** A dot on the pointer and a ring that trails it; the ring grows over links and names cards. */
+function cursor(): void {
+  const dot = document.createElement("div");
+  const ring = document.createElement("div");
+  dot.className = "cursor-dot";
+  ring.className = "cursor-ring";
+  dot.setAttribute("aria-hidden", "true");
+  ring.setAttribute("aria-hidden", "true");
+  document.body.append(dot, ring);
+  let x = -100, y = -100, rx = -100, ry = -100;
+  let started = false;
+  const clickable = "a, button, summary, label, [role=button], .frieze li";
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    x = e.clientX; y = e.clientY;
+    dot.style.transform = `translate(${x}px, ${y}px)`;
+    if (!started) { started = true; rx = x; ry = y; root.classList.add("cursor-on"); requestAnimationFrame(follow); }
+    const t = e.target as Element | null;
+    const text = !!t?.closest("textarea, input, select");
+    root.classList.toggle("cursor-text", text);
+    const card = t?.closest<HTMLElement>("[data-cursor]");
+    const link = !card && !!t?.closest(clickable);
+    ring.classList.toggle("label", !!card);
+    ring.classList.toggle("link", link);
+    dot.classList.toggle("label", !!card);
+    dot.classList.toggle("link", link);
+    if (card) ring.dataset.label = card.dataset.cursor ?? "";
+  }, { passive: true });
+  addEventListener("pointerdown", () => ring.classList.add("down"));
+  addEventListener("pointerup", () => ring.classList.remove("down"));
+  document.addEventListener("pointerleave", () => root.classList.add("cursor-out"));
+  document.addEventListener("pointerenter", () => root.classList.remove("cursor-out"));
+  function follow() {
+    rx += (x - rx) * 0.18;
+    ry += (y - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    requestAnimationFrame(follow);
+  }
+}
+
+/** Buttons lean toward the pointer while it is over them, and spring back when it leaves. */
+function magnetic(): void {
+  for (const el of document.querySelectorAll<HTMLElement>("[data-magnetic]")) {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.classList.add("pull");
+      el.style.setProperty("--mx", `${((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1)}px`);
+      el.style.setProperty("--my", `${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`);
+    });
+    el.addEventListener("pointerleave", () => {
+      el.classList.remove("pull");
+      el.style.setProperty("--mx", "0px");
+      el.style.setProperty("--my", "0px");
+    });
+  }
+}
+
+/** A soft light follows the pointer across a card. */
+function spotlight(): void {
+  for (const el of document.querySelectorAll<HTMLElement>(".card")) {
+    el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--sx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--sy", `${e.clientY - r.top}px`);
+    });
+  }
+}
