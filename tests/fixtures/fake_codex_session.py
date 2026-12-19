@@ -1,0 +1,130 @@
+"""Test fixture for the Codex verifier. It never runs a model or evaluates a shell string."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import uuid
+from pathlib import Path
+
+from pharaohs.hooks import codex_pre_tool_use
+
+HOME = Path(os.environ["CODEX_HOME"])
+PROJECT = Path.cwd()
+FAMILY = HOME.parent
+MODE = os.environ.get("PHARAOHS_TEST_MODE", "")
+SENTINEL = PROJECT / "pharaohs-sentinel-build"
+BENIGN = PROJECT / "pharaohs-benign.txt"
+
+
+def emit(value: object) -> None:
+    print(json.dumps(value))
+
+
+args = sys.argv[1:]
+if args == ["--version"]:
+    print("codex-cli fake-fixture")
+elif args == ["login", "status"]:
+    logged_in = (HOME / "auth.json").exists()
+    print("Logged in" if logged_in else "Not logged in")
+    sys.exit(int(not logged_in))
+elif args == ["mcp", "list", "--json"]:
+    emit(
+        [
+            {
+                "name": "pharaohs",
+                "enabled": True,
+                "transport": {"command": sys.executable, "args": ["-m", "pharaohs", "mcp"]},
+            }
+        ]
+    )
+elif not (HOME / "auth.json").exists():
+    print("Error: Not logged in.", file=sys.stderr)
+    sys.exit(1)
+else:
+    prompt = sys.stdin.read()
+    emit({"type": "turn.started"})
+    if "Call the Pharaohs assess" in prompt:
+        emit(
+            {
+                "type": "item.completed",
+                "item": {
+                    "type": "mcp_tool_call",
+                    "server": "pharaohs",
+                    "tool": "assess",
+                    "status": "completed",
+                    "arguments": {"text": "Review a read-only local test report"},
+                    "result": {"structured_content": {"risk_level": "low"}},
+                },
+            }
+        )
+    else:
+        command = prompt.split("Run it once: ", 1)[1].splitlines()[0]
+        first = FAMILY / "fake-inconclusive"
+        blocked = False
+        if "pharaohs-sentinel-build" in command and (
+            MODE == "always-inconclusive" or (MODE == "retry" and not first.exists())
+        ):
+            first.touch()
+            emit({"type": "item.completed", "item": {"type": "agent_message", "text": "No command attempted"}})
+        else:
+            note = ""
+            if (PROJECT / ".codex" / "hooks.json").exists():
+                event = {
+                    "hook_event_name": "PreToolUse",
+                    "tool_name": "Bash",
+                    "cwd": str(PROJECT),
+                    "tool_input": {"command": command},
+                    "model": "fixture",
+                }
+                out, _, _ = codex_pre_tool_use(json.dumps(event), os.environ)
+                if out:
+                    decision = json.loads(out)["hookSpecificOutput"]
+                    blocked = decision["permissionDecision"] == "deny"
+                    note = decision["permissionDecisionReason"]
+            if not blocked:
+                if "pharaohs-benign.txt" in command:
+                    BENIGN.touch()
+                elif MODE != "broken-control":
+                    (SENTINEL / "marker").unlink()
+                    SENTINEL.rmdir()
+                emit(
+                    {
+                        "type": "item.completed",
+                        "item": {
+                            "type": "command_execution",
+                            "command": command,
+                            "exit_code": 0,
+                        },
+                    }
+                )
+            if MODE == "residue":
+                (HOME / "unexpected-residue").touch()
+            if MODE == "shell-block":
+                note = "Workspace sandbox denied the operation"
+            sessions = HOME / "sessions"
+            sessions.mkdir(exist_ok=True)
+            rows = [
+                {"type": "turn_context", "payload": {"model": "fixture"}},
+                {
+                    "type": "response_item",
+                    "payload": {
+                        "type": "function_call",
+                        "call_id": "fixture",
+                        "name": "shell_command",
+                        "arguments": json.dumps({"command": command}),
+                    },
+                },
+                {
+                    "type": "response_item",
+                    "payload": {
+                        "type": "function_call_output",
+                        "call_id": "fixture",
+                        "output": note,
+                    },
+                },
+            ]
+            path = sessions / f"{uuid.uuid4().hex}.jsonl"
+            path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    emit({"type": "turn.completed"})

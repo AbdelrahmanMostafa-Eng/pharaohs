@@ -277,9 +277,10 @@ class CliTests(unittest.TestCase):
             code, out, _ = run("uninstall", "--agent", "codex", "--project", project)
             self.assertEqual(code, 0)
             self.assertEqual(list(Path(project).iterdir()), [])
-            code, _, err = run("uninstall", "--agent", "codex", "--project", project)
-            self.assertEqual(code, 2)
-            self.assertIn("not installed", err)
+            code, out, _ = run("uninstall", "--agent", "codex", "--project", project)
+            self.assertEqual(code, 0)
+            self.assertIn("Removed 0 file(s)", out)
+            self.assertEqual(list(Path(project).iterdir()), [])
 
     def test_an_unknown_agent_is_refused(self) -> None:
         with tempfile.TemporaryDirectory() as output:

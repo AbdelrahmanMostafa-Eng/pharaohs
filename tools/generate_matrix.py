@@ -61,6 +61,20 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
         if passed and result.get("label") == "verified":
             return {"label": "verified", "reason": "every clean-session step passed", "evidence": evidence}
         open_steps = [f"{s['step']} {s['status']}" for s in steps if s.get("status") != "passed"]
+        if harness["id"] == "codex":
+            notes = {
+                "install": "CLI accepted MCP registration",
+                "doctor": "doctor passed",
+                "hook-contract-replay": "documented hook payloads replayed",
+                "uninstall": "uninstall matched baseline",
+            }
+            completed = [notes[s["step"]] for s in steps if s.get("status") == "passed" and s["step"] in notes]
+            if completed:
+                return {
+                    "label": "documented",
+                    "reason": ", ".join(completed) + ". " + ", ".join(open_steps) + ".",
+                    "evidence": evidence,
+                }
         return {
             "label": "documented",
             "reason": "clean-session test without a passing model session: " + ", ".join(open_steps),
@@ -155,7 +169,7 @@ def _merge_steps(agent: str) -> list[str]:
                 steps.append(f"Merge `pharaohs hook-config --agent {agent}` into `{item.path}` in {where}.")
     if agent in mcp_files.CONFIGS:
         for mcp in mcp_files.configs(agent):
-            if mcp.scope != "file":
+            if mcp.scope not in {"file", "append"}:
                 where = "your user configuration" if mcp.scope == "user" else "the project"
                 steps.append(f"Merge `pharaohs mcp-config --agent {agent}` into `{mcp.path}` in {where}.")
     return steps
@@ -173,7 +187,7 @@ def _install(agent: str) -> list[str]:
     flags = ""
     if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
         flags += " --hooks"
-    if agent in mcp_files.CONFIGS and any(i.scope == "file" for i in mcp_files.configs(agent)):
+    if agent in mcp_files.CONFIGS and any(i.scope in {"file", "append"} for i in mcp_files.configs(agent)):
         flags += " --mcp"
     return [f"In a throwaway project, run `pharaohs install --agent {agent}{flags}`.", *_merge_steps(agent)]
 
@@ -213,18 +227,27 @@ def checklists() -> str:
         agent, level = entry["id"], entry["level"]
         steps = [
             *_install(agent),
-            "Open the project in the harness and approve its hooks or MCP servers if it asks.",
+            "Open the project in Codex, trust it, then review and trust the Pharaohs hook with `/hooks`."
+            if agent == "codex"
+            else "Open the project in the harness and approve its hooks or MCP servers if it asks.",
             *_probe(level),
-            f"Run `pharaohs uninstall --agent {agent}` and remove any block you merged by hand."
-            if agent != "claude-code"
-            else "Run `claude plugin uninstall pharaohs@pharaohs-local`, then "
-            "`claude plugin marketplace remove pharaohs-local`.",
+            _uninstall(agent),
             "Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.",
         ]
         lines += [f'## <a id="{agent}"></a>{entry["name"]}', "", f"Level {level}: {entry['level_basis']}.", ""]
         lines += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
         lines.append("")
     return "\n".join(lines)
+
+
+def _uninstall(agent: str) -> str:
+    if agent == "claude-code":
+        return (
+            "Run `claude plugin uninstall pharaohs@pharaohs-local`, then "
+            "`claude plugin marketplace remove pharaohs-local`."
+        )
+    command = f"Run `pharaohs uninstall --agent {agent}`"
+    return command + ("." if agent == "codex" else " and remove any block you merged by hand.")
 
 
 def main(argv: list[str] | None = None) -> int:

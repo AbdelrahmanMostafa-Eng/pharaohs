@@ -2,7 +2,7 @@
 
 Scopes as in :mod:`.hook_files`: ``file`` (a file the harness reads for MCP servers alone, which ``install --mcp``
 may create when absent), ``merge`` (a general settings file, printed by ``mcp-config`` for you to merge) and
-``user`` (the harness reads MCP servers only from your user configuration). Every server is
+``user`` (only from your user configuration), or ``append`` (an opt-in addition to project TOML). Every server is
 ``<python> -m pharaohs mcp``, run in the project, so the ``pharaohs`` package must be importable by that interpreter.
 Sources for each format are recorded in ``hieroglyphics/rosetta/capabilities.json`` and docs/hooks.md.
 """
@@ -35,7 +35,7 @@ def _servers(key: str, python: str, **extra: Any) -> str:
 
 def _toml(python: str) -> str:
     args = ", ".join(json.dumps(arg) for arg in ARGS)
-    return f"[mcp_servers.pharaohs]\ncommand = {json.dumps(python)}\nargs = [{args}]\n"
+    return f"[mcp_servers.pharaohs]\ncommand = {json.dumps(python, ensure_ascii=False)}\nargs = [{args}]\n"
 
 
 def _goose(python: str) -> str:
@@ -59,7 +59,7 @@ def _one(path: str, scope: str, render: Callable[[str], str]) -> Callable[[str],
 
 
 CONFIGS: dict[str, Callable[[str], list[McpConfig]]] = {
-    "codex": _one(".codex/config.toml", "merge", _toml),
+    "codex": _one(".codex/config.toml", "append", _toml),
     "gemini-cli": _one(".gemini/settings.json", "merge", lambda py: _servers("mcpServers", py)),
     "qwen-code": _one(".qwen/settings.json", "merge", lambda py: _servers("mcpServers", py)),
     "copilot": _one(".github/mcp.json", "file", lambda py: _servers("mcpServers", py, type="local", tools=["*"])),

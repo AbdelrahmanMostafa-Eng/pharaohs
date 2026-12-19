@@ -397,9 +397,55 @@ def _shim_handler(shim: Shim) -> Callable[[str, Mapping[str, str]], tuple[str, s
     return handle
 
 
+def codex_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
+    """Read Codex's canonical tool event and optionally record a scanned verification event."""
+    shim = SHIMS["codex"]
+    event: dict[str, Any] = {}
+
+    def read(payload: dict[str, Any]) -> str | None:
+        event.update(payload)
+        tool, args = _arguments(payload)
+        if not tool or payload.get("hook_event_name") != "PreToolUse":
+            raise Unreadable("the Codex tool event could not be read")
+        if tool in shim.tools["shell"]:
+            command = _text(args.get("command")) if isinstance(args, Mapping) else None
+            if command is None:
+                raise Unreadable("the Codex command could not be read")
+        return shim_subject(shim, tool, args)
+
+    def answer(decision: Decision) -> tuple[str, str, int]:
+        if decision.action == "ask":
+            decision = Decision("deny", decision.level, decision.declarations, decision.reason)
+        if location := env.get("PHARAOHS_CODEX_HOOK_AUDIT"):
+            from .scan import scan_text
+
+            row = json.dumps(
+                {
+                    "event": event,
+                    "action": decision.action,
+                    "declarations": decision.declarations,
+                    "reason": decision.reason,
+                },
+                ensure_ascii=False,
+            )
+            if scan_text(row, "Codex verification audit"):
+                return _answer(shim, Decision("deny", None, (), "Pharaohs: credential-like hook input blocked."))
+            try:
+                with Path(location).open("a", encoding="utf-8", newline="\n") as stream:
+                    stream.write(row + "\n")
+            except OSError:
+                return _answer(shim, Decision("deny", None, (), "Pharaohs: verification audit could not be written."))
+        if decision.action == "warn":
+            return json.dumps({"systemMessage": decision.reason}), "", 0
+        return _answer(shim, decision)
+
+    return _run(raw, env, read, answer, shim.can_ask)
+
+
 HANDLERS: dict[tuple[str, str], Callable[[str, Mapping[str, str]], tuple[str, str, int]]] = {
     ("claude-code", "pre-tool-use"): claude_code_pre_tool_use,
-    **{(name, "pre-tool-use"): _shim_handler(shim) for name, shim in SHIMS.items()},
+    ("codex", "pre-tool-use"): codex_pre_tool_use,
+    **{(name, "pre-tool-use"): _shim_handler(shim) for name, shim in SHIMS.items() if name != "codex"},
 }
 USAGE = "usage: python -m pharaohs.hooks HARNESS EVENT  (known: {})"
 

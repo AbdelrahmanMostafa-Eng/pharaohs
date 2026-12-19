@@ -10,13 +10,14 @@ do with it:
 * ``user``: the harness ignores project hooks, so the block belongs in your user configuration, by hand.
 
 Every command is ``<python> -m pharaohs.hooks <agent> pre-tool-use`` (the hook module alone, not the CLI), so the
-``pharaohs`` package must be importable by that interpreter. Where the harness offers a fail-closed switch (Codex
-``onFailure``, Qwen Code ``onFailure``, goose ``on_failure``, Junie ``blockOnError``) it is set, so a hook that cannot
+``pharaohs`` package must be importable by that interpreter. Where the harness offers a fail-closed switch (Qwen Code
+``onFailure``, goose ``on_failure``, Junie ``blockOnError``) it is set, so a hook that cannot
 start blocks the call instead of letting it through. Sources for each format are listed in docs/hooks.md.
 """
 
 from __future__ import annotations
 
+import shlex
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
@@ -42,7 +43,17 @@ def _nested(event: str, matcher: str, command: str, **extra: Any) -> dict[str, A
 
 
 def _codex(cmd: str) -> list[HookConfig]:
-    data = {"hooks": _nested("PreToolUse", "^(Bash|apply_patch)$", cmd, timeout=TIMEOUT, onFailure="block")}
+    python, _, args = cmd.rpartition(" -m ")
+    windows = f"& '{python.replace(chr(39), chr(39) * 2)}' -m {args}" if not python.isidentifier() else cmd
+    data = {
+        "hooks": _nested(
+            "PreToolUse",
+            "^(Bash|apply_patch)$",
+            f"{shlex.quote(python)} -m {args}",
+            timeout=TIMEOUT,
+            commandWindows=windows,
+        )
+    }
     return [HookConfig(".codex/hooks.json", data, "file")]
 
 

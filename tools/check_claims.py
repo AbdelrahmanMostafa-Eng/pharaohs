@@ -14,6 +14,7 @@ It needs the development tools from ``requirements/dev.txt`` (coverage).
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -57,12 +58,72 @@ def check_coverage(rows: dict[str, str]) -> list[str]:
     return problems
 
 
+def update_claims(*, rosetta: bool, unittest_log: Path | None) -> None:
+    """Refresh the measured values directly from generated evidence and a passing test log."""
+    replacements: dict[str, tuple[str, str | None, str | None]] = {}
+    if rosetta:
+        matrix = json.loads((ROOT / "hieroglyphics/rosetta/matrix.json").read_text(encoding="utf-8"))
+        counts = matrix["counts"]
+        harnesses, floor, levels = counts["harnesses"], counts["floor"], counts["levels"]
+        floor_value = f"documented {floor['documented']}, generic {floor['generic']}"
+        if floor["verified"]:
+            floor_value += f", verified {floor['verified']}"
+        value = (
+            f"verified {harnesses['verified']}, documented {harnesses['documented']}, generic {harnesses['generic']}; "
+            f"floor: {floor_value}; " + ", ".join(f"level {level}: {levels[level]}" for level in ("3", "2", "1"))
+        )
+        replacements["C-029"] = (value, None, None)
+    if unittest_log is not None:
+        report = unittest_log.read_text(encoding="utf-8-sig")
+        count = re.search(r"^Ran (\d+) tests? in ", report, re.M)
+        if count is None or not re.search(r"^OK(?: \(skipped=\d+\))?\s*\Z", report, re.M):
+            raise SystemExit("check-claims: a full passing unittest report is required")
+        head = subprocess.run(
+            ["git", "log", "-1", "--format=%h"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        replacements["C-002"] = (
+            f"{int(count.group(1)):,} (full suite; environment-specific skips)",
+            f"`python -m unittest discover -s tests -q` (`Ran {count.group(1)} tests`)",
+            f"`{head}`",
+        )
+    path = ROOT / "docs" / "claims.md"
+    content = path.read_text(encoding="utf-8")
+    lines = content.splitlines(keepends=True)
+    for index, line in enumerate(lines):
+        if not line.startswith("| C-"):
+            continue
+        fields = line.split(" | ", maxsplit=6)
+        claim = fields[0].removeprefix("| ")
+        if claim not in replacements:
+            continue
+        value, command, revision = replacements[claim]
+        fields[2] = value
+        if command is not None:
+            fields[3] = command
+        if revision is not None:
+            fields[5] = revision
+        lines[index] = " | ".join(fields)
+    updated = "".join(lines)
+    if updated != content:
+        path.write_text(updated, encoding="utf-8", newline="\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--coverage", action="store_true", help="run the tests under coverage; check C-002 and C-003")
+    parser.add_argument("--update-rosetta", action="store_true", help="regenerate C-029 from the generated matrix")
+    parser.add_argument("--unittest-log", type=Path, help="refresh C-002 from a passing full unittest run")
     args = parser.parse_args(argv)
+    if not (args.coverage or args.update_rosetta or args.unittest_log):
+        parser.error("choose --coverage, --update-rosetta or --unittest-log")
+    if args.update_rosetta or args.unittest_log:
+        update_claims(rosetta=args.update_rosetta, unittest_log=args.unittest_log)
     if not args.coverage:
-        parser.error("choose a check: --coverage")
+        return 0
     problems = check_coverage(ledger())
     for problem in problems:
         print(f"check-claims: {problem}", file=sys.stderr)

@@ -104,11 +104,15 @@ def _install_steps() -> dict[str, dict[str, list[str]]]:
 
 
 def matrix() -> dict[str, Any]:
+    from generate_matrix import _install, _uninstall
+
     source = _load("hieroglyphics/rosetta/matrix.json")
     steps = _install_steps()
     harnesses = []
     for row in source["harnesses"]:
         own = steps.get(row["id"], {})
+        if row["id"] == "codex" and not own:
+            own = {"install": _install("codex"), "uninstall": [_uninstall("codex")]}
         harnesses.append(
             {
                 "id": row["id"],

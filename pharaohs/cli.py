@@ -764,7 +764,7 @@ def _print_manual_blocks(args: argparse.Namespace) -> None:
         groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
     for verb, files in groups:
         for path, scope in files:
-            if scope == "file":
+            if scope in {"file", "append"}:
                 continue
             where = "your user configuration" if scope == "user" else "a settings file Pharaohs does not edit"
             print(

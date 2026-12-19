@@ -4,9 +4,9 @@ Every harness in ``resources/rosetta/capabilities.json`` gets an :class:`Adapter
 canon skills into the harness's skills directory; subclasses add rules files, hooks and MCP configuration where the
 harness supports them.
 
-An install writes a record of every file it created, with its SHA-256, under ``.pharaohs/installs/``. It never
-changes a file it did not write, and refuses any path that leaves the project through a symbolic link. Uninstall
-removes only files whose content is unchanged, and the directories the install created, if they are empty.
+An install records files and opt-in configuration additions under ``.pharaohs/installs/``. It refuses paths
+that leave the project through a symbolic link. Uninstall removes unchanged files and additions, and directories
+the install created if they are empty.
 """
 
 from __future__ import annotations
@@ -15,7 +15,9 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -85,6 +87,7 @@ class RenderedFile:
     path: str  # POSIX path relative to the project root
     content: bytes
     optional: bool = False  # if another file is already there, leave it alone and report it instead of refusing
+    append_toml: bool = False
 
     @property
     def sha256(self) -> str:
@@ -161,6 +164,14 @@ def _read_record(path: Path) -> dict[str, Any]:
         for entry in record.get("files", []):
             if not isinstance(entry.get("path"), str) or not isinstance(entry.get("sha256"), str):
                 raise ValueError("a file entry lacks path or sha256")
+            prefix = entry.get("prefix")
+            if prefix is not None and (
+                not isinstance(prefix, dict)
+                or type(prefix.get("size")) is not int
+                or prefix["size"] < 0
+                or not isinstance(prefix.get("sha256"), str)
+            ):
+                raise ValueError("invalid config prefix")
     except (OSError, ValueError, AttributeError) as error:
         raise AdapterError(f"{path} is not a readable install record ({error}); remove it by hand") from None
     return record
@@ -184,6 +195,21 @@ def _write_record(project: Path, path: Path, record: dict[str, Any]) -> None:
 
 def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _config_addition(target: Path, addition: bytes) -> tuple[bytes, bytes | None]:
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise AdapterError(f"{target.name} is not a regular config file")
+    previous = target.read_bytes() if target.is_file() else None
+    newline = b"\r\n" if previous and b"\r\n" in previous else b"\n"
+    suffix = addition.replace(b"\n", newline)
+    if previous:
+        suffix = newline + suffix
+    try:
+        tomllib.loads(((previous or b"") + suffix).decode("utf-8"))
+    except ValueError:
+        raise AdapterError(f"{target.name} cannot accept mcp_servers.pharaohs; check for a conflicting table") from None
+    return suffix, previous
 
 
 @dataclass(frozen=True)
@@ -222,20 +248,22 @@ class Adapter:
         extra = (self.render_hooks() if hooks else []) + (self.render_mcp() if mcp else [])
         return self.render_rules(root) + self.render_skills(root) + extra
 
-    def render_mcp(self, python: str = mcp_files.DEFAULT_PYTHON) -> list[RenderedFile]:
-        """The MCP registration, where the harness reads it from a file of its own; never a settings file."""
+    def render_mcp(self, python: str | None = None) -> list[RenderedFile]:
+        """MCP files Pharaohs can install, including Codex's opt-in project TOML addition."""
         if self.id not in mcp_files.CONFIGS:
             return []
+        python = python or (sys.executable if self.id == "codex" else mcp_files.DEFAULT_PYTHON)
         return [
-            RenderedFile(item.path, item.text.encode("utf-8"), optional=True)
+            RenderedFile(item.path, item.text.encode("utf-8"), optional=True, append_toml=item.scope == "append")
             for item in mcp_files.configs(self.id, python)
-            if item.scope == "file"
+            if item.scope in {"file", "append"}
         ]
 
-    def render_hooks(self, python: str = hook_files.DEFAULT_PYTHON) -> list[RenderedFile]:
+    def render_hooks(self, python: str | None = None) -> list[RenderedFile]:
         """Hook files the harness reads for hooks alone; never a settings file another tool owns."""
         if self.id not in hook_files.CONFIGS:
             return []
+        python = python or (sys.executable if self.id == "codex" else hook_files.DEFAULT_PYTHON)
         return [
             RenderedFile(item.path, (json.dumps(item.data, indent=2) + "\n").encode("utf-8"), optional=True)
             for item in hook_files.configs(self.id, python)
@@ -349,6 +377,11 @@ class Adapter:
         if record_path.is_symlink():
             raise AdapterError(f"{record_path} is a symbolic link, not an install record; refusing to follow it")
         if record_path.exists():
+            if self.id == "codex":
+                installed = self._record(project)
+                options = {"hooks": hooks, "mcp": mcp}
+                if installed.get("options") == options and all(check["ok"] for check in self.doctor(project)):
+                    return InstallResult([], [])
             raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
         files = self.render(root, hooks=hooks, mcp=mcp)
         doubled = self._doubled(project, files)
@@ -372,10 +405,14 @@ class Adapter:
                 if others.get(copy_path) == item.sha256:
                     shared.append(RenderedFile(copy_path, item.content))
             files = kept_files
-        to_write: list[tuple[RenderedFile, Path]] = []
+        to_write: list[tuple[RenderedFile, Path, bytes | None]] = []
         skipped: list[str] = []
         for item in files:
             target = _inside(project, item.path)
+            if item.append_toml:
+                suffix, previous = _config_addition(target, item.content)
+                to_write.append((RenderedFile(item.path, suffix), target, previous))
+                continue
             if target.exists() or target.is_symlink():
                 same = target.is_file() and not target.is_symlink() and _digest(target) == item.sha256
                 if same and others.get(item.path) == item.sha256:
@@ -385,27 +422,50 @@ class Adapter:
                     skipped.append(item.path)
                     continue
                 raise AdapterError(f"{item.path} exists and was not written by Pharaohs; refusing to change it")
-            to_write.append((item, target))
+            to_write.append((item, target, None))
         _inside(project, RECORDS.as_posix())
         created: list[str] = []
-        for _item, target in to_write:
+        for target in [record_path, *(target for _, target, _ in to_write)]:
             parent = target.parent
             missing: list[Path] = []
             while not parent.exists():
                 missing.append(parent)
                 parent = parent.parent
             created.extend(path.relative_to(project).as_posix() for path in missing)
-        record = {
+        entries: list[dict[str, Any]] = [{"path": item.path, "sha256": item.sha256} for item in shared]
+        for item, _, previous in to_write:
+            entry: dict[str, Any] = {
+                "path": item.path,
+                "sha256": hashlib.sha256((previous or b"") + item.content).hexdigest(),
+            }
+            if previous is not None:
+                entry["prefix"] = {"size": len(previous), "sha256": hashlib.sha256(previous).hexdigest()}
+            entries.append(entry)
+        record: dict[str, Any] = {
             "format": RECORD_FORMAT,
             "agent": self.id,
-            "files": [{"path": item.path, "sha256": item.sha256} for item in [*shared, *(i for i, _ in to_write)]],
+            "files": entries,
             "dirs": sorted(set(created), key=lambda path: (-path.count("/"), path)),
+            "tracks_record_dirs": True,
         }
+        if self.id == "codex":
+            record["options"] = {"hooks": hooks, "mcp": mcp}
         _write_record(project, record_path, record)
-        for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
+        for item, target, previous in to_write:  # record first, so an interrupted install can be uninstalled
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(item.content)
-        return InstallResult([item.path for item, _ in to_write], skipped, already, doubled)
+            if previous is None:
+                target.write_bytes(item.content)
+                continue
+            with target.open("r+b") as stream:
+                if stream.read() != previous:
+                    raise AdapterError(f"{item.path} changed while installing Pharaohs")
+                try:
+                    stream.write(item.content)
+                    stream.flush()
+                except OSError:
+                    stream.truncate(len(previous))
+                    raise
+        return InstallResult([item.path for item, _, _ in to_write], skipped, already, doubled)
 
     def _record(self, project: Path) -> dict[str, Any]:
         path = self._record_path(project)
@@ -418,6 +478,9 @@ class Adapter:
 
     def uninstall(self, project: Path) -> tuple[list[str], list[str]]:
         """Remove what the install wrote. Returns ``(removed, kept)``; an edited file is kept."""
+        record_path = self._record_path(project)
+        if self.id == "codex" and not record_path.exists() and not record_path.is_symlink():
+            return [], []
         record = self._record(project)
         others = self._others(project)
         removed: list[str] = []
@@ -426,7 +489,18 @@ class Adapter:
             target = _inside(project, entry["path"])
             if entry["path"] in others or not target.is_file():
                 continue  # another install still uses it, or it is already gone
-            if _digest(target) == entry["sha256"]:
+            prefix = entry.get("prefix")
+            if target.is_symlink():
+                kept.append(entry["path"])
+            elif prefix is not None:
+                with target.open("r+b") as stream:
+                    content = stream.read()
+                    if hashlib.sha256(content).hexdigest() == entry["sha256"]:
+                        stream.truncate(prefix["size"])
+                        removed.append(entry["path"])
+                    elif len(content) != prefix["size"] or hashlib.sha256(content).hexdigest() != prefix["sha256"]:
+                        kept.append(entry["path"])
+            elif _digest(target) == entry["sha256"]:
                 target.unlink()
                 removed.append(entry["path"])
             else:
@@ -447,7 +521,7 @@ class Adapter:
             elif path.is_dir():
                 leftover.append(directory)
         self._hand_over(project, leftover)
-        for directory in (RECORDS, RECORDS.parent):
+        for directory in () if record.get("tracks_record_dirs") else (RECORDS, RECORDS.parent):
             path = project / directory
             if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
                 path.rmdir()
@@ -460,7 +534,8 @@ class Adapter:
             if path.stem == self.id:
                 continue
             other = _read_record(path)
-            mine = [d for d in directories if any(e["path"].startswith(d + "/") for e in other.get("files", []))]
+            owned = [path.relative_to(project).as_posix(), *(entry["path"] for entry in other["files"])]
+            mine = [d for d in directories if any(file.startswith(d + "/") for file in owned)]
             if mine:
                 dirs = sorted(set(other.get("dirs", [])) | set(mine), key=lambda d: (-d.count("/"), d))
                 other["dirs"] = dirs

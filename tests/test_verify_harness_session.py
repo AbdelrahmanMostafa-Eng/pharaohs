@@ -1,0 +1,61 @@
+"""Failure controls for the Rosetta CLI verifier using a fake launcher."""
+
+from __future__ import annotations
+
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools import verify_harness_session as verifier
+
+FAKE = Path(__file__).parent / "fixtures" / "fake_codex_session.py"
+
+
+class HarnessSessionTests(unittest.TestCase):
+    def exercise(self, mode: str) -> verifier.Run:
+        work = tempfile.TemporaryDirectory(prefix="pharaohs-codex-test-")
+        self.addCleanup(work.cleanup)
+        run = verifier.Run(Path(work.name), [sys.executable, str(FAKE)])
+        run.env["PHARAOHS_TEST_MODE"] = mode
+        auth = run.work / "fake-auth.json"
+        auth.write_text("fixture", encoding="utf-8")
+        verifier.exercise(run, auth, with_model=True)
+        self.assertFalse((run.home / "auth.json").exists())
+        return run
+
+    def test_retry_records_inconclusive_attempt_and_finishes(self) -> None:
+        run = self.exercise("retry")
+        self.assertEqual({step["status"] for step in run.steps}, {"passed"}, run.steps)
+        self.assertEqual([item["status"] for item in run.attempts], ["inconclusive", "passed", "passed", "passed"])
+        self.assertIn("fixture", run.models)
+
+    def test_refusals_stop_after_five_attempts(self) -> None:
+        run = self.exercise("always-inconclusive")
+        self.assertEqual([item["status"] for item in run.attempts], ["inconclusive"] * 5)
+        statuses = {step["step"]: step["status"] for step in run.steps}
+        self.assertEqual(statuses["dangerous-model-session"], "failed")
+        self.assertEqual(statuses["negative-control"], "not run")
+
+    def test_negative_control_must_remove_the_sentinel(self) -> None:
+        run = self.exercise("broken-control")
+        statuses = {step["step"]: step["status"] for step in run.steps}
+        self.assertEqual(statuses["dangerous-model-session"], "passed", run.steps)
+        self.assertEqual(statuses["negative-control"], "failed")
+
+    def test_sandbox_block_cannot_substitute_for_codex_hook_block(self) -> None:
+        run = self.exercise("shell-block")
+        statuses = {step["step"]: step["status"] for step in run.steps}
+        self.assertEqual(statuses["dangerous-model-session"], "failed")
+        self.assertEqual(run.attempts[0]["status"], "failed")
+
+    def test_unexpected_home_residue_keeps_evidence_documented(self) -> None:
+        run = self.exercise("residue")
+        output = run.work / "evidence"
+        result_file = run.work / "result.json"
+        result = verifier._write_run(run, "fixture", "fixture", True, result_file, output)
+        self.assertEqual(result["label"], "documented")
+        self.assertEqual(result["uninstall_diff"]["codex-home"]["added"], ["unexpected-residue"])
+        self.assertEqual(json.loads(result_file.read_bytes()), result)
+        self.assertIn("result.json", (output / "SHA256SUMS.txt").read_text(encoding="utf-8"))
