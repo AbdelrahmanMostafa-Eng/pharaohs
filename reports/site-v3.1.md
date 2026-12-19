@@ -93,7 +93,7 @@ A reviewer subagent that had not written the change read the whole diff since ve
 - Claim C-002 now names the commit it was measured at.
 - The theme label, the busy Verify button, the offline refusal and the prefetch rejection are fixed (the "Small items" row).
 
-The reviewer also noted gaps that remain: no e2e check waits out the 12-second time-out or tries a double submit, and the blur checks read computed styles, which shows the property is set, not that the blur draws.
+The reviewer also noted gaps that remain: no e2e check waits out the 12-second time-out or tries a double submit, and the blur checks read computed styles, which shows the property is set, not that the blur draws. The first two checks were added after the merge (see below).
 
 ## Upgrades asked for during the work
 
@@ -136,10 +136,43 @@ All on the build of commit `71206c1`:
 - Bytes (`reports/site/budgets.md`): the shared stylesheet is 80,235 B (16,717 B with `gzip -9`), against 69,482 B (14,656 B) for version 3 as merged. Home loads 10,874 B of JavaScript gzipped.
 - The theme button was screenshotted in light, dark, the system dark theme, on hover and mid-switch; its icon is centred in the button to 0 px, and its label and state were read in each. The Copied and busy states were screenshotted too.
 
+## After the merge
+
+Pull request 13 deployed to https://pharaohs-agents.vercel.app, which served the same stylesheet hash as the build. Checked there:
+- The CSP and HSTS headers are present.
+- Six pages ran with no console errors.
+- The header blur draws.
+- The live assessor answered.
+- Quick search returned results.
+- The new theme button is served.
+
+One check failed: at 320 px the page scrolled sideways. Home scrolled to 357 px; The Weighing, Docs: Method and Canon scrolled to 360 px.
+- **Cause:** the header row needs about 335 px of bar. It overflowed every screen under about 382 px, which includes 360 px and 375 px phones. From 26rem up the version tag pushed it out again, which overflowed at 420 to 450 px.
+- **Why the tests missed it:** the 320 px fit check read only text in the main content and the footer.
+- **Fix:**
+  - Under 25rem the menu button shows only its lines. The word "Menu" stays for screen readers.
+  - The mark is 2.5rem there, and the gaps are tighter.
+  - The version tag now hides under 30rem instead of 26rem.
+
+New checks. Each failed before its fix:
+- The 320 px fit check now also reads the header's items and the page's scroll width. It failed on all 63 pages before the fix.
+- The header row must fit at every width from 320 px to 1,100 px: in 10 px steps to 520 px, then 30 px steps. It failed at 420 to 450 px with the first half of the fix alone.
+- Two assessor checks:
+  - A second submit while the first is waiting sends no second request.
+  - A function that never answers is given up on after 12 seconds and the form is free again. This runs on a fake clock.
+  - Both failed on a build with the in-flight guard removed and the time-out raised to 60 seconds.
+
+On the fix:
+- `npm run typecheck`: 0 errors.
+- The build passed contrast on 44 pairs and check-dist on 63 pages.
+- `node tests/e2e.mjs`: 51 checks passed, exit 0.
+- Screenshots at 320, 375 and 401 px showed the header, closed and open, inside its bar.
+
 ## Unverified
 
 - Browsers other than Chromium. Firefox, Safari and Windows browsers were not run. The fallbacks are checked by reading the code and, for the two minifier traps, by reading the built CSS.
-- The 12-second time-out and a double submit have no e2e check. The blur checks read computed styles, which shows the property is set, not that the blur draws (screenshots showed it does in Chromium).
+- The blur checks read computed styles. That shows the property is set, not that the blur draws; screenshots showed it does draw in Chromium.
 - Sticky hover on touch screens (a hover style left on after a tap) was not looked at.
-- The deployed site, until it is checked after the merge.
+- Lighthouse was not rerun after the header fix below.
+- The header fix on the deployed site, until it is checked after its own merge.
 - The Egyptology, as in version 3.
