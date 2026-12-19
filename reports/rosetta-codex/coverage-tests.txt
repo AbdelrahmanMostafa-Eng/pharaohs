@@ -1,0 +1,64 @@
+C:\Users\EngMo\.pyenv\pyenv-win\versions\3.13.13\Lib\unittest\case.py:606: ResourceWarning: unclosed file <_io.BufferedReader name=4>
+  if method() is not None:
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+apply refused; nothing changed:
+  skills/operations/deploy-service/SKILL.md: expected one 'risk:' block with level then confirmation
+scan: no such file or directory: C:\Users\EngMo\AppData\Local\Temp\tmpkmrq06yp\no-such-file
+scan: nothing was scanned
+scan: nothing was scanned
+======================================================================
+FAIL: test_long_negation_runs_are_linear (test_policy_properties.BoundedTimeTests.test_long_negation_runs_are_linear) (unit='never deploy before ')
+Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EngMo\Documents\ChatGPT\pharaohs-codex-verify\tests\test_policy_properties.py", line 163, in test_long_negation_runs_are_linear
+    self.assertLess(elapsed, 3.0, f"{elapsed:.2f}s for {len(text)} chars")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3.176515799947083 not less than 3.0 : 3.18s for 120000 chars
+
+======================================================================
+FAIL: test_long_negation_runs_are_linear (test_policy_properties.BoundedTimeTests.test_long_negation_runs_are_linear) (unit='deploy. ')
+Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EngMo\Documents\ChatGPT\pharaohs-codex-verify\tests\test_policy_properties.py", line 163, in test_long_negation_runs_are_linear
+    self.assertLess(elapsed, 3.0, f"{elapsed:.2f}s for {len(text)} chars")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3.3151146001182497 not less than 3.0 : 3.32s for 120000 chars
+
+======================================================================
+FAIL: test_long_negation_runs_are_linear (test_policy_properties.BoundedTimeTests.test_long_negation_runs_are_linear) (unit='log the token ')
+Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EngMo\Documents\ChatGPT\pharaohs-codex-verify\tests\test_policy_properties.py", line 163, in test_long_negation_runs_are_linear
+    self.assertLess(elapsed, 3.0, f"{elapsed:.2f}s for {len(text)} chars")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3.2278138999827206 not less than 3.0 : 3.23s for 119994 chars
+
+======================================================================
+FAIL: test_directory_scan_skips_binary_and_vendored_files (test_scan.PathTests.test_directory_scan_skips_binary_and_vendored_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\EngMo\Documents\ChatGPT\pharaohs-codex-verify\tests\test_scan.py", line 175, in test_directory_scan_skips_binary_and_vendored_files
+    self.assertEqual(scan_paths([root]).findings, [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [Finding(path='node_modules/pkg/index.js',[98 chars]n]')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+Finding(path='node_modules/pkg/index.js', line=1, column=1, rule='github-token', description='GitHub token', excerpt='[REDACTED:github-token]')
+
++ []
+- [Finding(path='node_modules/pkg/index.js',
+-          line=1,
+-          column=1,
+-          rule='github-token',
+-          description='GitHub token',
+-          excerpt='[REDACTED:github-token]')]
+
+----------------------------------------------------------------------
+Ran 797 tests in 1014.005s
+
+FAILED (failures=4, skipped=6)
+C:\Users\EngMo\AppData\Local\Temp\tmp3n9ihocl\skills\testing\new-skill\SKILL.md

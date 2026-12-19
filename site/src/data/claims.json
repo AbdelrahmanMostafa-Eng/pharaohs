@@ -10,11 +10,11 @@
   },
   {
     "id": "C-002",
-    "claim": "Tests in the suite, all passing",
-    "value": "785 (1 skipped on a root or Windows user)",
-    "command": "`make check` (test step: `Ran 785 tests`, `OK (skipped=1)`)",
+    "claim": "Tests in the suite",
+    "value": "797 (4 failures, 6 skipped in the local coverage run)",
+    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 797 tests`)",
     "status": "measured",
-    "measured_at": "`3d1251a`",
+    "measured_at": "`4105479`",
     "used_in": "README; site: Home"
   },
   {

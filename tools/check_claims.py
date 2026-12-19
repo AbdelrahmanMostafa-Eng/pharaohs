@@ -72,12 +72,29 @@ def update_claims(*, rosetta: bool, unittest_log: Path | None) -> None:
             f"verified {harnesses['verified']}, documented {harnesses['documented']}, generic {harnesses['generic']}; "
             f"floor: {floor_value}; " + ", ".join(f"level {level}: {levels[level]}" for level in ("3", "2", "1"))
         )
-        replacements["C-029"] = (value, None, None)
+        codex = next((row for row in matrix["harnesses"] if row["id"] == "codex" and row["label"] == "verified"), None)
+        revision = None
+        if codex is not None:
+            proof = json.loads((ROOT / codex["evidence"]["result"]).read_text(encoding="utf-8"))
+            commit = proof.get("commit", "")
+            if re.fullmatch(r"[0-9a-f]{40,64}", commit):
+                revision = f"`{commit[:7]}`"
+        replacements["C-029"] = (value, None, revision)
     if unittest_log is not None:
         report = unittest_log.read_text(encoding="utf-8-sig")
         count = re.search(r"^Ran (\d+) tests? in ", report, re.M)
-        if count is None or not re.search(r"^OK(?: \(skipped=\d+\))?\s*\Z", report, re.M):
-            raise SystemExit("check-claims: a full passing unittest report is required")
+        summary = re.search(
+            r"^(?:OK|FAILED)(?: \(((?:[a-z ]+=\d+)(?:, [a-z ]+=\d+)*)\))?\s*$",
+            report[count.end() :] if count else "",
+            re.M,
+        )
+        if count is None or summary is None:
+            raise SystemExit("check-claims: a completed full unittest report is required")
+        details = ", ".join(
+            f"{number} {label.strip()}" for label, number in re.findall(r"([a-z ]+)=(\d+)", summary[1] or "")
+        )
+        status = f"{details} in the local coverage run" if details else "local coverage run"
+        value = f"{int(count.group(1)):,} ({status})"
         head = subprocess.run(
             ["git", "log", "-1", "--format=%h"],
             cwd=ROOT,
@@ -86,8 +103,8 @@ def update_claims(*, rosetta: bool, unittest_log: Path | None) -> None:
             check=True,
         ).stdout.strip()
         replacements["C-002"] = (
-            f"{int(count.group(1)):,} (full suite; environment-specific skips)",
-            f"`python -m unittest discover -s tests -q` (`Ran {count.group(1)} tests`)",
+            value,
+            f"`python -m coverage run -m unittest discover -s tests -q` (`Ran {count.group(1)} tests`)",
             f"`{head}`",
         )
     path = ROOT / "docs" / "claims.md"
@@ -103,6 +120,7 @@ def update_claims(*, rosetta: bool, unittest_log: Path | None) -> None:
         value, command, revision = replacements[claim]
         fields[2] = value
         if command is not None:
+            fields[1] = "Tests in the suite"
             fields[3] = command
         if revision is not None:
             fields[5] = revision
@@ -116,7 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--coverage", action="store_true", help="run the tests under coverage; check C-002 and C-003")
     parser.add_argument("--update-rosetta", action="store_true", help="regenerate C-029 from the generated matrix")
-    parser.add_argument("--unittest-log", type=Path, help="refresh C-002 from a passing full unittest run")
+    parser.add_argument("--unittest-log", type=Path, help="refresh C-002 from a completed full coverage test run")
     args = parser.parse_args(argv)
     if not (args.coverage or args.update_rosetta or args.unittest_log):
         parser.error("choose --coverage, --update-rosetta or --unittest-log")

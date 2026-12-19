@@ -1,6 +1,6 @@
 # Codex CLI facts
 
-Observed on 2026-12-19 with Codex CLI `0.179.0-alpha.5.1`, Python 3.13.13 and Windows 11. Commands used disposable working directories and the documented `CODEX_HOME` override. [Raw launcher evidence](../../reports/rosetta-codex/REPORT.md)
+Observed on 2026-12-19 with Codex CLI `0.179.0-alpha.5.1`, Python 3.13.13 and Windows 11. Commands used disposable working directories and the documented `CODEX_HOME` override. The host could clone the repository. Model endpoint connectivity was outside the unauthenticated run. [CLI help transcript](../../reports/rosetta-codex/cli-help.txt), [Verification report](../../reports/rosetta-codex/REPORT.md)
 
 | Command | Output or observation |
 | --- | --- |
@@ -9,6 +9,7 @@ Observed on 2026-12-19 with Codex CLI `0.179.0-alpha.5.1`, Python 3.13.13 and Wi
 | `codex exec --help` | Non-interactive mode. Lists `--json`, `--ephemeral`, `--skip-git-repo-check`, `--trust`, `--ignore-user-config` and `--dangerously-bypass-hook-trust`. |
 | `codex features --help` and `codex features list` | The feature list reports `hooks stable true`. |
 | `codex mcp --help`, `codex mcp add --help` and `codex mcp list --help` | Stdio servers accept a command and arguments. `mcp list --json` returns the enabled server, command and arguments. |
+| `codex sandbox --help` and `codex login --help` | The Windows launcher lists native restricted-token sandbox invocation and the login entry point. [Additional CLI help](../../reports/rosetta-codex/additional-cli-help.txt) |
 | `codex mcp list --json` | The CLI listed the installed project server in the plain and seeded variants. A project-only registration was invisible until the project had an explicit trust entry in the isolated home. |
 | `codex login status` | `Not logged in` in the isolated home. The real profile was outside scope. |
 | `codex -a never exec --sandbox workspace-write --skip-git-repo-check --json --ephemeral -` | Nested execution reached Codex's authentication check and exited with `Not logged in`. It did not begin a model turn. |

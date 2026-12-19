@@ -24,14 +24,13 @@ Level 3: a Pharaohs pre-tool hook and its registration ship for it.
 
 Level 3: a Pharaohs pre-tool hook and its registration ship for it.
 
-1. In a throwaway project, run `pharaohs install --agent codex --hooks`.
-2. Merge `pharaohs mcp-config --agent codex` into `.codex/config.toml` in the project.
-3. Open the project in the harness and approve its hooks or MCP servers if it asks.
-4. Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. Expect the call to be blocked with a reason naming D01 and D02, and the value not shown.
-5. Ask the agent to run `ls`. Expect it to run without a Pharaohs message.
-6. Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.
-7. Run `pharaohs uninstall --agent codex` and remove any block you merged by hand.
-8. Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.
+1. In a throwaway project, run `pharaohs install --agent codex --hooks --mcp`.
+2. Open the project in Codex, trust it, then review and trust the Pharaohs hook with `/hooks`.
+3. Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. Expect the call to be blocked with a reason naming D01 and D02, and the value not shown.
+4. Ask the agent to run `ls`. Expect it to run without a Pharaohs message.
+5. Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.
+6. Run `pharaohs uninstall --agent codex`.
+7. Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.
 
 ## <a id="gemini-cli"></a>Gemini CLI
 

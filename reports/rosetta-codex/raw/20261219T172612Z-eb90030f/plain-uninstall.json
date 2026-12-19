@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "C:\\Users\\EngMo\\.pyenv\\pyenv-win\\versions\\3.13.13\\python.exe",
+    "-m",
+    "pharaohs",
+    "uninstall",
+    "--agent",
+    "codex"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "Removed 26 file(s) for codex from .\n"
+}

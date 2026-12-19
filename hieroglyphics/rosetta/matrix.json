@@ -53,14 +53,10 @@
    "id": "codex",
    "name": "Codex CLI",
    "label": "documented",
-   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "reason": "CLI accepted MCP registration, doctor passed, documented hook payloads replayed, uninstall matched baseline. Pending authenticated checks cover hook blocks and allows, the negative control, the MCP call, and replaying a captured event.",
    "evidence": {
-    "sources": [
-     "https://github.com/openai/codex",
-     "https://developers.openai.com/codex",
-     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/protocol/src/hooks.rs",
-     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
-    ]
+    "result": "reports/rosetta/codex/result.json",
+    "sha256": "3c26b2b15baf7bbea07412be3cf4f2ffb74d0905e14241449a3eb1bca53bb4fa"
    },
    "level": 3,
    "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",

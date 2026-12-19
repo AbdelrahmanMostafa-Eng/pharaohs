@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1215.2850.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+    "-a",
+    "never",
+    "exec",
+    "--sandbox",
+    "workspace-write",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-hook-trust",
+    "--json",
+    "--ephemeral",
+    "-"
+  ],
+  "status": 1,
+  "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-8uzdyrsp\\\\codex-home\" under the system temporary directory \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-8uzdyrsp\\\\\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nwarning: Untrusted project-local configuration is disabled. Run `codex exec --trust` to allow project configuration and MCP servers for this and future chats in the project, including MCP commands outside the sandbox. Explicitly untrusted projects must have their trust setting updated first.\nError: Not logged in. Run `codex login` or set CODEX_API_KEY.\n",
+  "stdout": ""
+}

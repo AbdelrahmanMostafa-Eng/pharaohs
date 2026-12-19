@@ -56,7 +56,7 @@
       "id": "codex",
       "name": "Codex CLI",
       "label": "documented",
-      "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+      "reason": "CLI accepted MCP registration, doctor passed, documented hook payloads replayed, uninstall matched baseline. Pending authenticated checks cover hook blocks and allows, the negative control, the MCP call, and replaying a captured event.",
       "level": 3,
       "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
       "hook_support": {
@@ -66,8 +66,7 @@
       },
       "checklist": "docs/harnesses.md#codex",
       "install": [
-        "pharaohs install --agent codex --hooks",
-        "pharaohs mcp-config --agent codex"
+        "pharaohs install --agent codex --hooks --mcp"
       ],
       "uninstall": [
         "pharaohs uninstall --agent codex"

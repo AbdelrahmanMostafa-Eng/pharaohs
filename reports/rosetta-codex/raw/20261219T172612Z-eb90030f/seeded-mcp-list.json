@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1215.2850.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+    "mcp",
+    "list",
+    "--json"
+  ],
+  "status": 0,
+  "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-8uzdyrsp\\\\codex-home\" under the system temporary directory \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-8uzdyrsp\\\\\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\n",
+  "stdout": "[\n  {\n    \"name\": \"pharaohs\",\n    \"enabled\": true,\n    \"disabled_reason\": null,\n    \"transport\": {\n      \"type\": \"stdio\",\n      \"command\": \"C:\\\\Users\\\\EngMo\\\\.pyenv\\\\pyenv-win\\\\versions\\\\3.13.13\\\\python.exe\",\n      \"args\": [\n        \"-m\",\n        \"pharaohs\",\n        \"mcp\"\n      ],\n      \"env\": null,\n      \"env_vars\": [],\n      \"cwd\": null\n    },\n    \"startup_timeout_sec\": null,\n    \"tool_timeout_sec\": null,\n    \"auth_status\": \"unsupported\"\n  },\n  {\n    \"name\": \"unrelated\",\n    \"enabled\": true,\n    \"disabled_reason\": null,\n    \"transport\": {\n      \"type\": \"stdio\",\n      \"command\": \"placeholder\",\n      \"args\": [],\n      \"env\": null,\n      \"env_vars\": [],\n      \"cwd\": null\n    },\n    \"startup_timeout_sec\": null,\n    \"tool_timeout_sec\": null,\n    \"auth_status\": \"unsupported\"\n  }\n]\n"
+}

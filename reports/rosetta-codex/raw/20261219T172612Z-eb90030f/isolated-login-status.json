@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1215.2850.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+    "login",
+    "status"
+  ],
+  "status": 1,
+  "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Cannot create Codex helper binaries because CODEX_HOME resolves to \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-8uzdyrsp\\\\codex-home\" under the system temporary directory \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-8uzdyrsp\\\\\". Set CODEX_HOME to an existing writable directory outside the system temporary directory.\nNot logged in\n",
+  "stdout": ""
+}

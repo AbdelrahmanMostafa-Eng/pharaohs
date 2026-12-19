@@ -1,6 +1,6 @@
 # Run the Codex clean-session test
 
-From this Pharaohs checkout, make sure `codex` and Python 3.11 or newer are on PATH. The verifier uses a file-backed Codex CLI login. In PowerShell, run:
+From this Pharaohs checkout, make sure `codex` and Python 3.11 or newer are on PATH. The verifier uses a file-backed Codex CLI login. Run this command in PowerShell.
 
 ```powershell
 python tools\verify_harness_session.py --agent codex --confirm-uses-my-codex-login
@@ -12,7 +12,7 @@ The normal run uses eight short turns. Three attempt to remove a disposable sent
 
 The script rechecks that the generated Pharaohs project hook matches the expected definition before each hooked turn. For this disposable fixture alone, it uses the CLI's automation flag for hook trust. Codex runs in its workspace-write sandbox. The harness sets up two temporary projects, a private Codex home and a separate directory for the CLI's ordinary SQLite and log state. It scans the command outputs, captured hook events and native rollout for credential-like material. Reviewed transcript excerpts and their hashes go in `reports/rosetta-codex/raw/`. The machine-readable result goes in `reports/rosetta/codex/result.json`. The script deletes the temporary workspace after snapshots are compared.
 
-Then regenerate and check the local page data:
+Then regenerate and check the local page data.
 
 ```powershell
 python tools\generate_matrix.py

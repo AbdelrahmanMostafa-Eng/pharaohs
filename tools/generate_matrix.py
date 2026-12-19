@@ -70,9 +70,17 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
             }
             completed = [notes[s["step"]] for s in steps if s.get("status") == "passed" and s["step"] in notes]
             if completed:
+                pending = [s for s in steps if s.get("status") != "passed"]
+                if pending and all(s["status"] == "not run" for s in pending):
+                    remaining = (
+                        "Pending authenticated checks cover hook blocks and allows, the negative control, "
+                        "the MCP call, and replaying a captured event."
+                    )
+                else:
+                    remaining = ", ".join(s.replace("-", " ") for s in open_steps) + "."
                 return {
                     "label": "documented",
-                    "reason": ", ".join(completed) + ". " + ", ".join(open_steps) + ".",
+                    "reason": ", ".join(completed) + ". " + remaining,
                     "evidence": evidence,
                 }
         return {
