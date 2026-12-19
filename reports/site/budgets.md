@@ -1,5 +1,26 @@
 # Site budgets
 
+## Version 3.1 (2026-12-18 to 19)
+
+Measured on commit 71206c1, with `gzip -9 -c`:
+- The shared stylesheet is 80,235 B (16,717 B), up from 69,482 B (14,656 B) at commit d8cf94c, version 3 as merged. The growth pays for the footer, the glass, the theme button, the button states, the disclosures, print styles and the older-browser fallbacks.
+- Home also loads an 8,588 B page stylesheet (2,510 B). Home's HTML is 66,081 B (17,048 B).
+- JavaScript on Home: 10,874 B in all, from `theme.js` 1,276 B, the shared script (header, quick search, copy buttons) 5,380 B, the assessor 3,623 B and the fetch helper they share 595 B. The budget is about 60 KB.
+
+Lighthouse in all four categories, two runs per page, with gzip (`lighthouse-v3.1.txt`):
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Home | 100, 100 | 100, 100 | 100, 100 | 100, 100 | 1.1 s | 0 | 20–50 ms |
+| Canon | 100, 100 | 100, 100 | 100, 100 | 100, 100 | 1.1 s | 0 | 50–60 ms |
+| Declarations | 100, 100 | 100, 100 | 100, 100 | 100, 100 | 1.1 s | 0 | 20 ms |
+| The Weighing | 100, 100 | 100, 100 | 100, 100 | 100, 100 | 1.1 s | 0 | 0 ms |
+| Docs: Method | 100, 100 | 100, 100 | 100, 100 | 100, 100 | 0.9 s | 0 | 0 ms |
+
+An earlier round on commit 617f42e, before the glass, the buttons and the review fixes, gave the same scores.
+
+The version 3 section below gave 69,434 B, 14,642 B and 8,744 B. Those figures came from a working tree before the last version 3 commit; the commit as merged measured 69,482 B, 14,656 B and 8,742 B.
+
 ## Version 3 design (2026-12-18)
 
 Version 3 adds a gold finish, the hieroglyph signs, a richer header and a search dialog, so the shared stylesheet grew from 36,826 B to 69,434 B (14,642 B with `gzip -9`), and Home also loads an 8,744 B page stylesheet. The first build inlined every sign's outline at each use, which made the Home HTML 113,579 B; the outlines are now in one sprite per page (`GlyphSprite.astro`), and Home is 62,867 B.
