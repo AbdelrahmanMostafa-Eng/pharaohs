@@ -219,7 +219,18 @@
     .search-k { display: none; }
     .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), var(--max)); }
   }
-  @media (max-width: 26rem) { .wm-v { display: none; } }
+  /* The version tag needs about 4rem more than the row has on a phone under 30rem (it once overflowed at 420px). */
+  @media (max-width: 30rem) { .wm-v { display: none; } }
+  /* The full row needs about 21rem of bar, so on a narrower phone (360px, 375px, 320px) the menu button keeps only
+     its lines (the word stays for screen readers), and the mark and gaps tighten; nothing scrolls sideways. */
+  @media (max-width: 25rem) {
+    .head-bar { gap: 0.5rem; }
+    .wordmark { gap: 0.5rem; padding-right: 0; font-size: 1.05rem; }
+    .mark-tile { width: 2.5rem; height: 2.5rem; }
+    .head-end { gap: 0.3rem; }
+    .m-btn { width: 2.6rem; padding: 0; justify-content: center; }
+    .m-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
 
   /* The quick-search dialog: a panel over a blurred page, with each result on a small seal (finish.css tokens). */
   .qs { width: min(42rem, 100% - 2rem); max-width: none; max-height: min(38rem, 100vh - 5rem); max-height: min(38rem, 100dvh - 5rem); margin: min(12vh, 7rem) auto auto; padding: 0; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); overflow: hidden;
