@@ -10,7 +10,7 @@ const block = (selector) => {
   return Object.fromEntries([...body.matchAll(/--([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
 };
 const light = block(":root");
-const dark = block(':root[data-theme="dark"], :root[data-theme="dark"] .invert-safe');
+const dark = block(':root[data-theme="dark"], :root[data-theme="dark"] .invert-safe, .site-foot'); // the footer is dark in both themes
 const system = block(':root:not([data-theme="light"])');
 const lum = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)

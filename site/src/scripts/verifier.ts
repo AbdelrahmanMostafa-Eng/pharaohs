@@ -24,20 +24,37 @@ if (form) {
     out.className = "v-out";
   });
 
+  const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+  let busy = false;
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    let result: Result;
+    if (busy) return; // one check at a time; a long ledger takes a moment to hash
+    busy = true;
+    button?.setAttribute("aria-busy", "true");
+    if (button) button.disabled = true;
+    const fail = (code: string, error: unknown): Result =>
+      ({ valid: false, count: 0, head: null, error: { code, line: null, message: error instanceof Error ? error.message : String(error) } });
+    let result: Result | null = null;
+    let parsed: ReturnType<typeof parseAnchor> | null = null;
     const raw = anchor.value.trim();
     try {
-      result = await verifyLedger(text.value, { anchor: raw ? parseAnchor(raw) : null });
+      if (raw) { try { parsed = parseAnchor(raw); } catch (error) { result = fail("anchor-format", error); } }
+      if (!result) result = await verifyLedger(text.value, { anchor: parsed });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      result = { valid: false, count: 0, head: null, error: { code: raw ? "anchor-format" : "verifier-error", line: null, message } };
+      // Only a ledger that needs hashing reaches Web Crypto, so an empty one still passes on such a page.
+      result = fail("verifier-error", globalThis.crypto?.subtle ? error : "this browser cannot hash on this page, because Web Crypto needs HTTPS.");
+    } finally {
+      busy = false;
+      button?.removeAttribute("aria-busy");
+      if (button) button.disabled = false;
     }
+    result ??= fail("verifier-error", "No result.");
     out.className = `v-out ${result.valid ? "ok" : "bad"}`;
     out.dataset.code = result.error?.code ?? "ok";
     out.textContent = result.valid
       ? `Intact: ${result.count} ${result.count === 1 ? "entry" : "entries"}${result.head ? `; head is entry ${result.head.seq}, ${result.head.hash.slice(0, 12)}…` : ""}.`
-      : `Tampered or malformed: ${result.error?.code}${result.error?.line ? ` at line ${result.error.line}` : ""}. ${result.error?.message ?? ""}`;
+      : result.error?.code === "verifier-error"
+        ? `Could not check the ledger: ${result.error.message}`
+        : `Tampered or malformed: ${result.error?.code}${result.error?.line ? ` at line ${result.error.line}` : ""}. ${result.error?.message ?? ""}`;
   });
 }

@@ -21,7 +21,6 @@ const signs = Object.keys(glyphs) as GlyphName[];
 const inChambers = CHAMBER_NAV.some((c) => path.startsWith(c.href));
 const linkCurrent = (l: { href: string; exact: boolean }) => (l.exact ? path === l.href : path.startsWith(l.href) && !HEAD_LINKS.some((o) => o.exact && path === o.href));
 const QS_SIGNS = ["house", "djed", "feather", "papyrus", "cartouche"] as const satisfies readonly GlyphName[];
-const current = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 ---
 <!doctype html>
 <html lang="en">
@@ -49,7 +48,7 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
     <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
     <script is:inline src="/theme.js"></script>
   </head>
-  <body>
+  <body id="top">
     <GlyphSprite />
     <a class="skip" href="#main">Skip to content</a>
     <div class="progress" aria-hidden="true" data-progress></div>
@@ -61,12 +60,12 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
         <nav class="nav" aria-label="Main" data-nav>
           <span class="nav-pill" aria-hidden="true"></span>
           <details class="mega" data-menu>
-            <summary class:list={["nav-i", { on: inChambers }]}><span class="roll" data-t="Chambers"><span>Chambers</span></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
+            <summary class:list={["nav-i", { on: inChambers }]}><span class="roll"><span>Chambers</span><span aria-hidden="true">Chambers</span></span><svg class="chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg></summary>
             <div class="mega-panel">
               <ul class="mega-list" role="list">
                 {CHAMBER_NAV.map((c) => (
                   <li><a href={c.href} aria-current={path.startsWith(c.href) ? "page" : undefined}>
-                    <span class="mg-tile"><Glyph name={c.sign as GlyphName} /></span>
+                    <span class="mg-tile"><Glyph name={c.sign as GlyphName} inscribe /></span>
                     <span class="mg-t">{c.label}</span>
                     <span class="mg-d">{c.desc}</span>
                     <span class="mg-c" aria-hidden="true">{glyphs[c.sign as GlyphName].gardiner} · {glyphs[c.sign as GlyphName].depicts}</span>
@@ -82,19 +81,30 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
               </a>
             </div>
           </details>
-          {HEAD_LINKS.map((l) => <a class="nav-i" href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="roll" data-t={l.label}><span>{l.label}</span></span></a>)}
+          {HEAD_LINKS.map((l) => <a class="nav-i" href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="roll"><span>{l.label}</span><span aria-hidden="true">{l.label}</span></span></a>)}
         </nav>
         <div class="head-end">
           <a class="search-btn" href="/canon/#search" data-qs-open aria-keyshortcuts="/ Control+K Meta+K"><svg class="search-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg><span class="search-t">Search</span><kbd class="search-k" aria-hidden="true">/</kbd></a>
-          <button type="button" class="theme-toggle" data-theme-toggle hidden>Theme</button>
-          <a class="head-cta" href={REPO} data-magnetic><span class="cta-t"><span class="roll" data-t="Source"><span>Source</span></span></span><span class="chip"><Arrow /></span></a>
+          <button type="button" class="theme-toggle" data-theme-toggle hidden aria-label="Switch theme">
+            {/* Light: the sun disk, a ring with a dot at its centre, inside a ring of rays. Dark: a shadow slides across
+                 the disk and leaves a crescent, and a star comes out. */}
+            <svg class="tt" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <defs><mask id="tt-bite"><rect width="24" height="24" fill="#fff" /><circle class="tt-shade" cx="16.6" cy="7.4" r="5.6" fill="#000" /></mask></defs>
+              <circle class="tt-rays" cx="12" cy="12" r="10.4" />
+              <g mask="url(#tt-bite)"><circle class="tt-disk" cx="12" cy="12" r="6.6" /></g>
+              <circle class="tt-dot" cx="12" cy="12" r="1.7" />
+              <path class="tt-star" d="M5.4 4.2 6 5.8 7.6 6.4 6 7 5.4 8.6 4.8 7 3.2 6.4 4.8 5.8Z" />
+            </svg>
+            <span class="visually-hidden" data-theme-label>Theme</span>
+          </button>
+          <a class="head-cta" href={REPO} data-magnetic><span class="cta-t"><span class="roll"><span>Source</span><span aria-hidden="true">Source</span></span></span><span class="chip"><Arrow /></span></a>
           <details class="m-menu" data-menu>
             <summary class="m-btn"><span class="m-lines" aria-hidden="true"></span><span class="m-t">Menu</span></summary>
             <div class="m-sheet">
               <nav aria-label="Site">
                 <ol class="m-list" role="list">
                   <li><a href="/" aria-current={path === "/" ? "page" : undefined}><span class="m-n" aria-hidden="true">00</span>Home</a></li>
-                  {CHAMBER_NAV.map((c, i) => <li><a href={c.href} aria-current={path.startsWith(c.href) ? "page" : undefined}><span class="m-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{c.label}<Glyph name={c.sign as GlyphName} /></a></li>)}
+                  {CHAMBER_NAV.map((c, i) => <li><a href={c.href} aria-current={path.startsWith(c.href) ? "page" : undefined}><span class="m-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>{c.label}<Glyph name={c.sign as GlyphName} inscribe /></a></li>)}
                   {HEAD_LINKS.map((l, i) => <li><a href={l.href} aria-current={linkCurrent(l) ? "page" : undefined}><span class="m-n" aria-hidden="true">{String(i + 6).padStart(2, "0")}</span>{l.label}</a></li>)}
                 </ol>
               </nav>
@@ -109,33 +119,59 @@ const current = (href: string) => (href === "/" ? path === "/" : path.startsWith
     </main>
     <footer class="site-foot">
       <div class="wrap">
-        <p class="about">
-          Pharaohs {meta.version}. MIT licensed, no runtime dependencies, Python {meta.python.replace(">=", "")} or newer.
-          Every figure on this site links to the command that produced it in the <a href="/docs/claims/">claims ledger</a>.
-          The signs are drawn from Noto Sans Egyptian Hieroglyphs (OFL); the design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
-        </p>
-        <nav aria-label="Footer">
-          <a href={REPO}>Source on GitHub</a>
-          <a href="/docs/method/">Method</a>
-          <a href="/docs/claims/">Claims ledger</a>
-          <a href="/trust/#changelog">Changelog</a>
-          <a href="/docs/credits/">Credits</a>
-          <a href="/llms.txt">llms.txt</a>
+        <div class="foot-brand">
+          <p class="foot-name">Pharaohs<span class="foot-v">{meta.version}</span></p>
+          <p class="foot-line">Risk checks, declarations and a ledger for coding agents.</p>
+          <p class="about">
+            MIT licensed, no runtime dependencies, Python {meta.python.replace(">=", "")} or newer.
+            Every figure on this site links to the command that produced it in the <a href="/docs/claims/">claims ledger</a>.
+            The signs are drawn from Noto Sans Egyptian Hieroglyphs (OFL); the design is Egyptian-inspired, not a claim of authenticity: see <a href="/docs/credits/">credits</a>.
+          </p>
+        </div>
+        <nav class="foot-nav" aria-label="Footer">
+          <div class="foot-col">
+            <p class="foot-h" id="foot-chambers">Chambers</p>
+            <ul role="list" aria-labelledby="foot-chambers">
+              {CHAMBER_NAV.map((c) => <li><a href={c.href}><Glyph name={c.sign as GlyphName} inscribe />{c.label}</a></li>)}
+            </ul>
+          </div>
+          <div class="foot-col">
+            <p class="foot-h" id="foot-read">Read</p>
+            <ul role="list" aria-labelledby="foot-read">
+              <li><a href="/docs/method/">Method</a></li>
+              <li><a href="/docs/">Docs</a></li>
+              <li><a href="/docs/claims/">Claims ledger</a></li>
+              <li><a href="/docs/credits/">Credits</a></li>
+            </ul>
+          </div>
+          <div class="foot-col">
+            <p class="foot-h" id="foot-project">Project</p>
+            <ul role="list" aria-labelledby="foot-project">
+              <li><a href={REPO}>Source on GitHub</a></li>
+              <li><a href="/trust/">Trust and roadmap</a></li>
+              <li><a href="/trust/#changelog">Changelog</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+            </ul>
+          </div>
         </nav>
-        <ul class="frieze" role="list" aria-label="The hieroglyphs used on this site">
-          {signs.map((s) => <li><Glyph name={s} /><span class="fz-cap">{glyphs[s].gardiner}<br />{glyphs[s].depicts}</span></li>)}
+        <ul class="frieze" role="list" aria-label="The hieroglyphs used on this site" tabindex="0">
+          {signs.map((s) => <li><span class="fz-seal"><Glyph name={s} inscribe /></span><span class="fz-cap">{glyphs[s].gardiner}<br />{glyphs[s].depicts}</span></li>)}
         </ul>
-        <p class="foot-mark" aria-hidden="true"><Mark />Pharaohs</p>
+        <div class="foot-bar">
+          <p>Pharaohs {meta.version} · MIT licence · Built without trackers or third-party requests.</p>
+          <a class="foot-top" href="#top">Back to top<span class="chip" aria-hidden="true"><Arrow /></span></a>
+        </div>
+        <p class="foot-mark" aria-hidden="true">Pharaohs</p>
       </div>
     </footer>
-    <dialog class="qs" data-qs aria-label="Search the site">
+    <dialog class="qs" data-qs data-repo={REPO} aria-label="Search the site">
       <svg class="qs-sprite" aria-hidden="true" focusable="false">
         {QS_SIGNS.map((n) => <symbol id={`qs-${n}`} viewBox={`0 0 ${glyphs[n].width} ${glyphs[n].height}`}><use href={`#gl-${n}`} /></symbol>)}
       </svg>
       <form class="qs-form" role="search" method="dialog">
         <svg class="qs-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="m10.4 10.4 3.4 3.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /></svg>
         <input class="qs-input" type="search" data-qs-input placeholder="Search skills, declarations, docs and agents" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search the site" aria-autocomplete="list" aria-expanded="false" aria-controls="qs-list" />
-        <kbd class="qs-esc" aria-hidden="true">Esc</kbd>
+        <button class="qs-close" type="button" data-qs-close><kbd class="qs-close-k">Esc</kbd><span class="qs-close-t">Close</span></button>
       </form>
       <p class="qs-status" data-qs-status aria-live="polite"></p>
       <div class="qs-list" id="qs-list" role="listbox" aria-label="Results" data-qs-list hidden></div>

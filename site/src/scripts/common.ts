@@ -1,15 +1,45 @@
-// Copy buttons for command blocks. Without JavaScript the commands stay selectable text.
+// Copy buttons for command blocks. Without JavaScript the commands stay selectable text. Where the clipboard is
+// refused (an insecure page, a browser setting), the command is selected so a key press copies it.
+const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+// The buttons keep their aria-label, so the outcome is also read out from one polite status region. It exists
+// from the start (a region created already filled is often not read), and is emptied first so a repeat is read.
+const region = document.createElement("div");
+region.className = "visually-hidden";
+region.setAttribute("role", "status");
+if (document.querySelector("[data-copy]")) document.body.append(region);
+const say = (message: string) => {
+  region.textContent = "";
+  window.setTimeout(() => { region.textContent = message; }, 60);
+};
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
   button.hidden = false;
+  let timer = 0;
   button.addEventListener("click", async () => {
-    const code = button.closest(".cmd")?.querySelector("code")?.textContent ?? "";
+    const node = button.closest(".cmd")?.querySelector("code");
+    const code = node?.textContent ?? "";
+    window.clearTimeout(timer);
     try {
+      if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(code);
       button.textContent = "Copied";
+      button.dataset.state = "done";
+      say("Copied to the clipboard.");
     } catch {
-      button.textContent = "Select and copy";
+      const selection = getSelection();
+      if (node && selection) {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      button.textContent = mac ? "Press ⌘C" : "Press Ctrl+C";
+      delete button.dataset.state;
+      say(`The clipboard is not available here. The command is selected: press ${mac ? "Command C" : "Control C"} to copy it.`);
     }
-    setTimeout(() => (button.textContent = "Copy"), 1600);
+    timer = window.setTimeout(() => {
+      button.textContent = "Copy";
+      delete button.dataset.state;
+    }, 1800);
   });
 }
 
@@ -47,6 +77,8 @@ function menus(): void {
       if (!d.contains(e.relatedTarget as Node | null)) close(d);
     });
     for (const a of d.querySelectorAll("a")) a.addEventListener("click", () => close(d));
+    // The phone menu also marks the root, which does what the CSS :has() rules do for browsers without :has().
+    if (d.classList.contains("m-menu")) d.addEventListener("toggle", () => document.documentElement.classList.toggle("m-open", d.open));
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") for (const d of all) if (d.open) close(d, true);
@@ -161,14 +193,31 @@ function reveal(): void {
     const i = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
     watch(el, (i % 4) * 80);
   }
+  // Signs that come into view together are carved one after another, in reading order: the footer's chamber list and
+  // then its frieze run left to right, and a strip of seals on a phone carves each seal as it is swiped in.
   const signs = new IntersectionObserver((entries) => {
+    let k = 0;
     for (const e of entries) {
       if (!e.isIntersecting) continue;
+      (e.target as SVGElement).style.setProperty("--ink-d", `${Math.min(k++, 18) * 85}ms`);
       e.target.classList.add("in");
       signs.unobserve(e.target);
     }
   }, { threshold: 0.3 });
-  for (const g of document.querySelectorAll(".glyph.inscribe")) signs.observe(g);
+  for (const g of document.querySelectorAll(".glyph.inscribe")) if (!g.closest("details[data-menu]")) signs.observe(g);
+  // The menus carve their signs again each time they open.
+  for (const d of document.querySelectorAll<HTMLDetailsElement>("details[data-menu]")) {
+    d.addEventListener("toggle", () => {
+      if (!d.open) return;
+      // They start once their items have risen into place.
+      d.querySelectorAll<SVGElement>(".glyph.inscribe").forEach((g, i) => {
+        g.style.setProperty("--ink-d", `${140 + i * 60}ms`);
+        g.classList.remove("in");
+        void g.getBoundingClientRect(); // restart the animation
+        g.classList.add("in");
+      });
+    });
+  }
 }
 
 /** The reading line, the header that tightens once the page moves, and the marquee that speeds up with the scroll. */

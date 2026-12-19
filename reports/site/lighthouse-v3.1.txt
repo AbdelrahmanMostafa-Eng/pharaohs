@@ -1,0 +1,13 @@
+# Lighthouse 13.9.0, mobile, all four categories, 2026-12-19. One line per run, printed by the run.
+# v3.1 = commit 71206c1 (site version 3.1 with the review fixes), built with `npm run build` and served from a copy
+# of dist/ by a scratch static server that gzips text, as Vercel does.
+v3.1gz-home perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 20 ms
+v3.1gz-home perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 50 ms
+v3.1gz-canon perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 60 ms
+v3.1gz-canon perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 50 ms
+v3.1gz-declarations perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 20 ms
+v3.1gz-declarations perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 20 ms
+v3.1gz-weighing perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 0 ms
+v3.1gz-weighing perf 100 a11y 100 bp 100 seo 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 0 ms
+v3.1gz-docs-method perf 100 a11y 100 bp 100 seo 100 FCP 0.9 s LCP 0.9 s CLS 0 TBT 0 ms
+v3.1gz-docs-method perf 100 a11y 100 bp 100 seo 100 FCP 0.9 s LCP 0.9 s CLS 0 TBT 0 ms

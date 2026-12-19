@@ -6,6 +6,7 @@ const { data, caption } = Astro.props;
 const L = ["low", "medium", "high", "critical"] as const;
 const rank = (l: string) => L.indexOf(l as (typeof L)[number]);
 ---
+<div class="t-scroll" role="region" aria-label={caption} tabindex="0">
 <table class="confusion">
   <caption class="visually-hidden">{caption}</caption>
   <thead><tr><th scope="col">Label ↓ / engine →</th>{L.map((l) => <th scope="col" class="num">{l}</th>)}<th scope="col" class="num">n</th></tr></thead>
@@ -28,3 +29,4 @@ const rank = (l: string) => L.indexOf(l as (typeof L)[number]);
     })}
   </tbody>
 </table>
+</div>

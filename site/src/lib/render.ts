@@ -125,8 +125,8 @@ export function renderResult(task: string, a: Assessment, route?: Route, opts: {
     return html;
   }
   html += `<div class="result-grid">`
-    + `<section><h4>Signals</h4>${signals.length ? `<table class="signals"><thead><tr><th>Level</th><th>Words</th><th>Rule</th><th>Declarations</th></tr></thead><tbody>${rows(signals)}</tbody></table>` : `<p class="note">No signal fired. The level comes from the baseline: ${a.reasons.map(esc).join(", ")}.</p>`}`
-    + (quiet.length ? `<details class="quiet"><summary>${quiet.length} negated or only mentioned (not counted)</summary><table class="signals"><tbody>${rows(quiet)}</tbody></table></details>` : "")
+    + `<section><h4>Signals</h4>${signals.length ? `<div class="t-scroll" role="region" aria-label="Signals" tabindex="0"><table class="signals"><thead><tr><th>Level</th><th>Words</th><th>Rule</th><th>Declarations</th></tr></thead><tbody>${rows(signals)}</tbody></table></div>` : `<p class="note">No signal fired. The level comes from the baseline: ${a.reasons.map(esc).join(", ")}.</p>`}`
+    + (quiet.length ? `<details class="quiet"><summary>${quiet.length} negated or only mentioned (not counted)</summary><div class="t-scroll" role="region" aria-label="Negated or mentioned signals" tabindex="0"><table class="signals"><tbody>${rows(quiet)}</tbody></table></div></details>` : "")
     + `</section>`
     + `<section><h4>Required controls</h4><ol class="controls">${a.required_controls.map((c) => `<li>${esc(c)}</li>`).join("")}</ol>`
     + `<h4>Reasons</h4><p class="note">${a.reasons.map(esc).join(" · ")}</p></section>`
@@ -134,9 +134,9 @@ export function renderResult(task: string, a: Assessment, route?: Route, opts: {
   if (route) {
     html += `<section><h4>Routing trace <span class="note">(pharaohs route, precomputed)</span></h4>`
       + (route.fallback ? `<p class="note">No stable skill matched confidently, so the router fell back to scaffolds. Treat these as leads, not instructions.</p>` : "")
-      + `<table class="route"><thead><tr><th>Skill</th><th class="num">Score</th><th>Tier</th><th>Why</th></tr></thead><tbody>`
+      + `<div class="t-scroll" role="region" aria-label="Routing trace" tabindex="0"><table class="route"><thead><tr><th>Skill</th><th class="num">Score</th><th>Tier</th><th>Why</th></tr></thead><tbody>`
       + route.selected.map((m) => `<tr><td class="mono">${esc(m.id)}</td><td class="num">${esc(m.score.toFixed(2))}</td><td>${esc(m.tier ?? "")}</td><td class="note">${(m.reasons ?? []).map(esc).join(", ")}</td></tr>`).join("")
-      + `</tbody></table></section>`;
+      + `</tbody></table></div></section>`;
   }
   return html;
 }

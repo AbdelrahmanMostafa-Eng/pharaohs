@@ -5,10 +5,30 @@
 @layer components {
   .site-head { position: sticky; top: 0.85rem; z-index: 30; padding-top: 0.85rem; margin-top: -0.85rem; }
   .head-bar { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.75rem; min-height: 3.9rem; padding: 0.42rem 0.45rem 0.42rem 0.5rem;
-    background: color-mix(in srgb, var(--panel) 84%, transparent); border: var(--soft); border-radius: var(--pill); box-shadow: var(--lift);
-    backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
+    /* Solid by default. Where the browser can blur, it turns to frosted glass (the @supports rules below): a thin
+       tint over a strong blur that keeps the colour of what passes beneath. A sheen fades down from a lit top edge. */
+    background: var(--panel);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--glow) 50%, transparent), transparent 75%);
+    border: var(--soft); border-radius: var(--pill); box-shadow: inset 0 1px 0 var(--glow), var(--lift);
+    backdrop-filter: blur(24px) saturate(1.8);
     transition: width 700ms var(--ease-out), box-shadow var(--med), background-color var(--med), min-height 500ms var(--ease-out); }
-  .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), 66rem); min-height: 3.5rem; box-shadow: var(--lift-2); background: color-mix(in srgb, var(--panel) 92%, transparent); }
+  .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), 66rem); min-height: 3.5rem; box-shadow: inset 0 1px 0 var(--glow), var(--lift-2); }
+  /* The glass. Without a blur the tint would let busy content show through the labels, so the bar stays solid
+     there. Never write `@supports not (a or b)` with both spellings: the minifier drops the prefixed one, and the
+     condition then matches Safari before 18, which blurs only with the prefix. A browser that blurs but lacks
+     color-mix() drops the tint and keeps the solid panel. */
+  @supports (backdrop-filter: blur(1px)) {
+    .head-bar { background-color: color-mix(in srgb, var(--panel) 66%, transparent); }
+    .site-head.scrolled .head-bar { background-color: color-mix(in srgb, var(--panel) 76%, transparent); }
+  }
+  /* Safari before 18 knows only the prefixed property. It sits in its own rule because the minifier, given both
+     spellings in one block, keeps only the prefixed one, which Chrome and Firefox ignore. */
+  @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
+    .head-bar { -webkit-backdrop-filter: blur(24px) saturate(1.8); background-color: color-mix(in srgb, var(--panel) 66%, transparent); }
+    .site-head.scrolled .head-bar { background-color: color-mix(in srgb, var(--panel) 76%, transparent); }
+    :root.m-open .head-bar { -webkit-backdrop-filter: none; }
+    @supports selector(:has(a)) { .head-bar:has(.m-menu[open]) { -webkit-backdrop-filter: none; } }
+  }
   /* First visit only (theme.js sets the class): the bar drops in and its contents settle. It moves without fading,
      so the header's text is painted with the first frame (a fade would hold back Largest Contentful Paint). */
   @media (prefers-reduced-motion: no-preference) {
@@ -25,7 +45,13 @@
   .mark-tile::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%); transform: translateX(-120%); }
   .wordmark:hover .mark-tile { transform: rotate(-10deg) scale(1.06); }
   .wordmark:hover .mark-tile::after { transform: translateX(120%); transition: transform 800ms var(--ease-out); }
-  .wm-v { font-family: var(--mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); padding: 0.12rem 0.45rem; border: var(--soft); border-radius: var(--pill); overflow: hidden; max-width: 8rem;
+  /* Header durations are set per element, so reduced motion turns them off here, and the mark stays still on hover. */
+  @media (prefers-reduced-motion: reduce) {
+    .head-bar, .mark-tile, .mark-tile .mark, .wm-v, .nav-i, .chev, .mg-tile, .mega-feature .mf-glyph, .theme-toggle, .tt *, .m-lines::before, .m-lines::after { transition-duration: 0ms; }
+    .wordmark:hover .mark-tile { transform: none; }
+    .wordmark:hover .mark-tile::after { transform: translateX(-120%); transition: none; }
+  }
+  .wm-v { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); padding: 0.12rem 0.45rem; border: var(--soft); border-radius: var(--pill); overflow: hidden; max-width: 8rem;
     transition: max-width 600ms var(--ease-out), opacity var(--med), padding 600ms var(--ease-out), border-color var(--med); }
   .site-head.scrolled .wm-v { max-width: 0; opacity: 0; padding-inline: 0; border-color: transparent; }
 
@@ -36,8 +62,11 @@
   summary.nav-i::-webkit-details-marker { display: none; }
   .nav-i:hover { background: var(--band); }
   .nav-i[aria-current="page"], .nav-i.on { background: var(--ink); color: var(--ground); }
-  .chev { width: 0.75rem; height: 0.75rem; transition: transform 400ms var(--ease-spring); }
-  .mega[open] .chev { transform: rotate(180deg); }
+  /* The arrow dips toward the panel on hover and turns over, without a bounce, as the panel opens. */
+  .chev { width: 0.75rem; height: 0.75rem; transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), translate 260ms var(--ease-out); }
+  .nav-i:hover .chev { translate: 0 1.5px; }
+  .mega[open] .chev { transform: rotate(-180deg); translate: 0 0; }
+  .mega.closing .chev { transform: none; }
   /* With JavaScript a single pill glides behind the hovered item and rests on the current one. */
   /* The pill is placed in the bar (common.ts), so the chambers panel can be placed against the bar too. */
   .nav-pill { position: absolute; z-index: 0; left: 0; top: 0; height: 2.3rem; width: 0; border-radius: var(--pill); background: var(--ink); opacity: 0; pointer-events: none;
@@ -49,20 +78,19 @@
   .nav.pill-on .nav-i.lit { color: var(--ground); }
   .nav.pill-on .nav-pill.shown { opacity: 1; }
 
-  /* The text roll: on hover the label slides up and a copy rises from below (the copy is hidden from assistive
-     technology by the empty alternative text after the slash). */
+  /* The text roll: on hover the label slides up and a copy rises from below (the copy is aria-hidden markup). */
   .roll { position: relative; display: inline-flex; overflow: hidden; line-height: 1.3; vertical-align: top; }
   .roll > span { display: block; }
-  .roll::after { content: attr(data-t) / ""; position: absolute; left: 0; top: 100%; }
+  .roll > span + span { position: absolute; left: 0; top: 100%; }
   @media (prefers-reduced-motion: no-preference) {
-    .roll > span, .roll::after { transition: transform 520ms var(--ease-out); }
-    .nav-i:hover .roll > span, .nav-i:hover .roll::after, .head-cta:hover .roll > span, .head-cta:hover .roll::after { transform: translateY(-100%); }
+    .roll > span { transition: transform 520ms var(--ease-out); }
+    .nav-i:hover .roll > span, .head-cta:hover .roll > span { transform: translateY(-100%); }
   }
 
   /* The chambers menu: a panel under the bar with each chamber's sign, and the live check as a dark card. */
   .mega { position: static; }
   .mega-panel { position: absolute; left: 0; right: 0; top: calc(100% + 0.6rem); display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 0.5rem; padding: 0.5rem;
-    background: var(--panel); border: var(--soft); border-radius: var(--r-lg); box-shadow: var(--lift-2); transform-origin: 50% 0; }
+    background: var(--panel); border: var(--soft); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--glow), var(--lift-2); transform-origin: 50% 0; }
   /* A bridge over the gap, so the pointer can cross from the button to the panel without closing it. */
   .mega-panel::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 0.7rem; }
   .mega-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding: 0; margin: 0; list-style: none; }
@@ -102,13 +130,29 @@
 
   /* The end of the bar: theme switch, source link, phone menu. */
   .head-end { display: flex; align-items: center; gap: 0.4rem; }
-  .theme-toggle { position: relative; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: var(--soft); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 0; transition: background-color var(--fast), border-color var(--fast), transform 500ms var(--ease-spring); }
-  .theme-toggle::before { content: ""; width: 1rem; height: 1rem; border-radius: 50%; border: 1.5px solid currentColor; box-shadow: inset 0.4rem 0 0 0 currentColor; transition: transform 700ms var(--ease-spring); }
-  .theme-toggle:hover { background: var(--band); border-color: var(--ink); }
-  .theme-toggle:active { transform: scale(0.92); }
-  :root[data-theme="dark"] .theme-toggle::before { transform: rotate(180deg); }
+  .theme-toggle { position: relative; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: var(--soft); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color var(--fast), border-color var(--fast), color var(--med); }
+  .theme-toggle:hover { background: var(--band); border-color: var(--ink); color: var(--gold); }
   .theme-toggle[hidden] { display: none; }
   :root.js .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
+  .tt { width: 1.3rem; height: 1.3rem; overflow: visible; }
+  .tt * { transform-box: fill-box; transform-origin: center; transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms var(--ease-out), fill-opacity 500ms var(--ease-out); }
+  .tt-disk { fill: currentColor; fill-opacity: 0; stroke: currentColor; stroke-width: 1.6; }
+  .tt-dot { fill: currentColor; }
+  .tt-rays { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 0.1 4.25; opacity: 0.85; }
+  .tt-shade { transform: translate(9px, -9px); }
+  .tt-star { fill: currentColor; opacity: 0; transform: scale(0.2) rotate(-60deg); }
+  .theme-toggle:hover .tt-rays { transform: rotate(45deg); }
+  /* Dark, chosen here or by the system: the shadow crosses the disk, the rays withdraw, a star comes out. */
+  :root[data-theme="dark"] .tt-disk { fill-opacity: 1; }
+  :root[data-theme="dark"] .tt-shade { transform: none; }
+  :root[data-theme="dark"] .tt-dot, :root[data-theme="dark"] .tt-rays { opacity: 0; transform: scale(0.4); }
+  :root[data-theme="dark"] .tt-star { opacity: 1; transform: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tt-disk { fill-opacity: 1; }
+    :root:not([data-theme="light"]) .tt-shade { transform: none; }
+    :root:not([data-theme="light"]) .tt-dot, :root:not([data-theme="light"]) .tt-rays { opacity: 0; transform: scale(0.4); }
+    :root:not([data-theme="light"]) .tt-star { opacity: 1; transform: none; }
+  }
   .head-cta { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.3rem 0.3rem 1.05rem; border-radius: var(--pill); background: var(--ink); color: var(--ground); font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
   .head-cta:hover .chip { transform: rotate(-45deg); }
 
@@ -161,9 +205,14 @@
     .nav { display: none; }
     .head-end { margin-left: auto; }
     .m-menu { display: block; }
-    :root:has(.m-menu[open]) { overflow: hidden; }
+    /* Each :has() rule sits in @supports selector(:has(a)), apart from its class fallback. In one selector list a
+       browser without :has() would drop both, and the minifier merges separate rules with the same body into one
+       list (it also unwraps a lone :is(), so that does not help). */
+    :root.m-open { overflow: hidden; }
+    @supports selector(:has(a)) { :root:has(.m-menu[open]) { overflow: hidden; } }
     /* A blur or a transform on the bar would trap the fixed sheet inside it. */
-    .head-bar:has(.m-menu[open]) { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border-color: transparent; }
+    :root.m-open .head-bar { backdrop-filter: none; box-shadow: none; border-color: transparent; }
+    @supports selector(:has(a)) { .head-bar:has(.m-menu[open]) { backdrop-filter: none; box-shadow: none; border-color: transparent; } }
     .head-cta { display: none; }
     .search-btn { width: 2.6rem; padding: 0; justify-content: center; }
     .search-btn .search-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -173,13 +222,25 @@
   @media (max-width: 26rem) { .wm-v { display: none; } }
 
   /* The quick-search dialog: a panel over a blurred page, with each result on a small seal (finish.css tokens). */
-  .qs { width: min(42rem, 100% - 2rem); max-width: none; max-height: min(38rem, 100dvh - 5rem); margin: min(12vh, 7rem) auto auto; padding: 0; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); overflow: hidden;
+  .qs { width: min(42rem, 100% - 2rem); max-width: none; max-height: min(38rem, 100vh - 5rem); max-height: min(38rem, 100dvh - 5rem); margin: min(12vh, 7rem) auto auto; padding: 0; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); overflow: hidden;
     box-shadow: inset 0 1px 0 var(--seal-hi), 0 40px 100px -30px rgb(0 0 0 / 0.55); }
   .qs[open] { display: flex; flex-direction: column; }
-  .qs::backdrop { background: rgb(11 11 11 / 0.38); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .qs::backdrop { background: rgb(11 11 11 / 0.42); backdrop-filter: blur(10px) saturate(1.15); }
+  /* The dialog is glass too: it sits in the top layer, so its blur reaches the page under the dimmed backdrop. */
+  .qs { box-shadow: inset 0 1px 0 var(--glow), var(--lift-2); backdrop-filter: blur(28px) saturate(1.6); }
+  /* Its tint, after the rule above so it wins; solid where the browser cannot blur, as for the header. */
+  @supports (backdrop-filter: blur(1px)) { .qs { background-color: color-mix(in srgb, var(--panel) 88%, transparent); } }
+  @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
+    .qs { -webkit-backdrop-filter: blur(28px) saturate(1.6); background-color: color-mix(in srgb, var(--panel) 88%, transparent); }
+    .qs::backdrop { -webkit-backdrop-filter: blur(10px) saturate(1.15); }
+  }
   .qs-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .qs-form { display: flex; align-items: center; gap: 0.8rem; padding: 0.95rem 1rem 0.95rem 1.3rem; border-bottom: var(--soft); transition: box-shadow var(--fast); }
   .qs-form:focus-within { box-shadow: inset 0 -2px 0 var(--ink); }
+  /* Closes the dialog: the Esc key cap on wide screens, a Close pill on phones (no Escape key there). */
+  .qs-close { display: inline-flex; align-items: center; flex: none; padding: 0; border: 0; border-radius: 0.45rem; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+  .qs-close:hover .qs-close-k { border-color: var(--ink); color: var(--ink); }
+  .qs-close-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .qs-ic { width: 1.15rem; height: 1.15rem; color: var(--ink-2); flex: none; }
   .qs-input { flex: 1; min-width: 0; padding: 0.35rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.12rem; letter-spacing: -0.01em; outline: none; }
   .qs-input::placeholder { color: var(--ink-2); opacity: 1; }
@@ -207,7 +268,11 @@
   .qs-foot { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; margin: 0; padding: 0.7rem 1.3rem; max-width: none; border-top: var(--soft); font-size: 0.72rem; color: var(--ink-2); background: color-mix(in srgb, var(--band) 45%, var(--panel)); }
   .qs-foot span { display: inline-flex; align-items: center; gap: 0.3rem; }
   :root:has(.qs[open]) { overflow: hidden; }
-  @media (max-width: 40rem) { .qs { margin-top: 1rem; max-height: calc(100dvh - 2rem); } .qs-foot { display: none; } }
+  @media (max-width: 40rem) {
+    .qs { margin-top: 1rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
+    .qs-foot, .qs .qs-close-k { display: none; }
+    .qs-close-t { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; padding: 0.4rem 0.85rem; border: var(--soft); border-radius: var(--pill); font-size: 0.85rem; color: var(--ink); }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .qs[open] { animation: qs-in 300ms var(--ease-out); }
     .qs[open]::backdrop { animation: qs-fade 300ms ease-out; }
@@ -222,4 +287,4 @@
 /* Switching the theme reveals the new one in a circle from the button (theme.js, View Transitions API). Unlayered,
    like the page-change rules in site.css that it overrides. */
 :root.theme-vt::view-transition-old(root), :root.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-:root.theme-vt .site-head { view-transition-name: none; }
+:root.theme-vt .head-bar { view-transition-name: none; }

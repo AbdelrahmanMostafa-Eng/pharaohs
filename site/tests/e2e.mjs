@@ -1,13 +1,13 @@
 // End-to-end gate for the built site (run after `npm run build`):
 //   axe (WCAG 2.2 AA) on every page in both themes, keyboard use of the assessor, verifier, catalog search and the
-//   header quick search,
+//   header quick search (Enter straight after typing, aria-selected, a close button on phones, same-page results),
 //   every ledger vector through the in-browser verifier, JavaScript off, a failing function, links and anchors,
-//   security headers from vercel.json, and no console errors.
+//   security headers from vercel.json, nothing cut off on a 320px screen, and no console errors.
 // It serves dist/ and the real Python function with tests/serve.py.
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";
-import { readFileSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { walk } from "../scripts/walk.mjs";
@@ -26,7 +26,8 @@ const server = spawn(process.env.PYTHON ?? "python3", [join(here, "serve.py"), S
 const stop = () => server.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
-  try { if ((await fetch(base + "/")).ok) break; } catch { /* not up yet */ }
+  // Each body is read to the end: an unread body left open when the server stops trips an assertion in Node's fetch.
+  try { const r = await fetch(base + "/"); await r.arrayBuffer(); if (r.ok) break; } catch { /* not up yet */ }
   await new Promise((r) => setTimeout(r, 100));
 }
 
@@ -114,6 +115,101 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const example = await page.$eval("#home-ex-0", (el) => getComputedStyle(el).display);
   check("function failure shows a note and keeps the examples", /did not answer/.test(note ?? "") && example === "block", note ?? "");
   await page.close();
+}
+
+// 3b. The assessor holds up. A function that is starting up gets one more try; a fault offers Try again; an answer
+// with missing fields is not drawn; an example chosen while waiting is not replaced by the late answer; Ctrl+Enter
+// weighs from the box.
+{
+  const page = await browser.newPage();
+  let mode = "pass";
+  let calls = 0;
+  let held = null;
+  await page.route("**/api/assess/", async (r) => {
+    calls++;
+    if (mode === "cold" && calls === 1) return r.fulfill({ status: 503, contentType: "application/json", body: '{"error":"starting"}' });
+    if (mode === "fault") return r.fulfill({ status: 500, contentType: "application/json", body: '{"error":"x"}' });
+    if (mode === "half") return r.fulfill({ status: 200, contentType: "application/json", body: '{"risk_level":"high"}' });
+    if (mode === "hold") { held = r; return; }
+    return r.continue();
+  });
+  await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
+  const liveShown = () => page.waitForFunction(() => document.querySelector("#weigh [data-live]")?.classList.contains("shown"), null, { timeout: 5000 }).then(() => true, () => false);
+  const reset = () => page.evaluate(() => { const l = document.querySelector("#weigh [data-live]"); l.classList.remove("shown"); l.hidden = true; });
+
+  mode = "cold"; calls = 0;
+  await page.fill("#weigh-task", "drop the users table");
+  await page.click("#weigh button[type=submit]");
+  check("assessor retries once when the function is starting up", (await liveShown()) && calls === 2, `calls=${calls}`);
+
+  await reset();
+  mode = "fault";
+  await page.click("#weigh button[type=submit]");
+  await page.waitForSelector("#weigh .a-retry", { timeout: 5000 }).catch(() => {});
+  const fault = await page.textContent("#weigh [data-fallback]");
+  mode = "pass";
+  await page.click("#weigh .a-retry").catch(() => {});
+  const kept = await page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName);
+  const retried = await liveShown();
+  const noteGone = await page.$eval("#weigh [data-fallback]", (el) => el.hidden);
+  check("a fault says why and Try again weighs again", /server had a fault, HTTP 500/.test(fault ?? "") && retried && noteGone, fault ?? "");
+  check("Try again keeps keyboard focus in the form", kept === "weigh-task", String(kept));
+
+  await reset();
+  mode = "half";
+  await page.click("#weigh button[type=submit]");
+  await page.waitForSelector("#weigh [data-fallback]:not([hidden])", { timeout: 5000 }).catch(() => {});
+  const half = await page.textContent("#weigh [data-fallback]");
+  const drawn = await page.$eval("#weigh [data-live]", (el) => el.classList.contains("shown"));
+  check("an answer with missing fields is not drawn", /could not be read/.test(half ?? "") && !drawn, half ?? "");
+
+  mode = "hold"; held = null;
+  await page.click("#weigh button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#weigh button[type=submit]")?.getAttribute("aria-busy") === "true", null, { timeout: 2000 }).catch(() => {});
+  await page.click('#weigh a[data-example="2"]');
+  await held?.continue().catch(() => {});
+  await page.waitForTimeout(400);
+  const late = await page.evaluate(() => ({
+    example: getComputedStyle(document.querySelector("#weigh-ex-2")).display,
+    live: document.querySelector("#weigh [data-live]").classList.contains("shown"),
+    busy: document.querySelector("#weigh button[type=submit]").disabled,
+    note: document.querySelector("#weigh [data-fallback]").hidden,
+  }));
+  check("an example chosen while waiting is not replaced by the late answer", late.example === "block" && !late.live && !late.busy && late.note, JSON.stringify(late));
+
+  mode = "pass";
+  await reset();
+  await page.fill("#weigh-task", "rotate the production signing key");
+  await page.focus("#weigh-task");
+  await page.keyboard.press("Control+Enter");
+  check("Ctrl+Enter weighs from the box", await liveShown(), "");
+  await page.close();
+}
+
+// 3c. Search without the catalog still finds pages, and says what is missing; a refused clipboard selects the command.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.route("**/catalog.json", (r) => r.abort());
+  await page.goto(base + "/", { waitUntil: "load" });
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  await page.fill("[data-qs-input]", "ledger");
+  await page.waitForFunction(() => /catalog did not load/.test(document.querySelector("[data-qs-status]")?.textContent ?? ""), null, { timeout: 5000 }).catch(() => {});
+  const qs = await page.evaluate(() => ({ status: document.querySelector("[data-qs-status]")?.textContent ?? "", options: document.querySelectorAll(".qs-o").length }));
+  check("quick search without the catalog still lists results and says the catalog is missing", qs.options > 0 && /catalog did not load/.test(qs.status), JSON.stringify(qs));
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("denied")) }, configurable: true }); });
+  const copy = await page.$("[data-copy]");
+  await copy?.scrollIntoViewIfNeeded();
+  await copy?.click();
+  const fell = await page.evaluate(() => ({
+    label: document.querySelector("[data-copy]")?.textContent ?? "",
+    selected: getSelection()?.toString() ?? "",
+    code: document.querySelector("[data-copy]")?.closest(".cmd")?.querySelector("code")?.textContent ?? "",
+  }));
+  check("a refused clipboard selects the command and says which keys copy it", /Press (Ctrl\+C|⌘C)/.test(fell.label) && fell.selected === fell.code && fell.code.length > 0, JSON.stringify(fell));
+  await ctx.close();
 }
 
 // 4. JavaScript off: precomputed examples via :target, no form.
@@ -223,6 +319,84 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// 6c. Details of the quick search: Enter right after typing opens a result for what was typed, not for the previous
+// query; the active option carries aria-selected; on a phone the dialog has a close button; and with reduced motion,
+// choosing a result on the same page leaves the page at that result (focus does not jump back to the opener).
+{
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.goto(base + "/ledger/", { waitUntil: "networkidle" });
+  await page.keyboard.press("/");
+  await page.waitForSelector(".qs-o.on", { timeout: 4000 });
+  const selected = await page.$$eval(".qs-o", (os) => os.filter((o) => o.getAttribute("aria-selected") === "true").map((o) => o.classList.contains("on")));
+  await page.keyboard.type("D03");
+  await page.keyboard.press("Enter");
+  await page.waitForURL(/#d03$/, { timeout: 4000 }).catch(() => {});
+  check("quick search Enter right after typing", page.url().endsWith("/declarations/#d03"), page.url().replace(base, ""));
+  check("quick search marks the active option selected", selected.length === 1 && selected[0], JSON.stringify(selected));
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 740 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.click("[data-qs-open]");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  const btn = await page.$("[data-qs-close]");
+  const visible = btn ? await btn.isVisible() : false;
+  if (btn) await btn.click();
+  await page.waitForFunction(() => !document.querySelector(".qs")?.open, null, { timeout: 2000 }).catch(() => {});
+  const closed = await page.evaluate(() => !document.querySelector(".qs")?.open);
+  check("quick search closes from a button on a phone", visible && closed, `visible=${visible} closed=${closed}`);
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(base + "/declarations/", { waitUntil: "networkidle" });
+  await page.focus("footer a[href='/llms.txt']");
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".qs[open]", { timeout: 4000 });
+  await page.keyboard.type("D03");
+  await page.waitForFunction(() => document.querySelector(".qs-o.on")?.getAttribute("href") === "/declarations/#d03", null, { timeout: 4000 }).catch(() => {});
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  const top = await page.$eval("#d03", (el) => el.getBoundingClientRect().top);
+  const vh = await page.evaluate(() => innerHeight);
+  check("quick search stays on a same-page result with reduced motion", top >= -5 && top < vh, `#d03 top=${Math.round(top)} viewport=${vh}`);
+  await ctx.close();
+}
+
+// 6d. Nothing is cut off on a 320px screen: every visible block of text (and every table and code block) ends inside
+// the screen or inside a box that scrolls sideways. A section clips what overflows it, so a wide element there would
+// otherwise lose the end of its lines without any scroll bar (the docs pages did, before their grid could shrink).
+{
+  const FIT = ALL.filter((p) => p !== "/no-such-page/");
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  const cut = [];
+  for (const f of FIT) {
+    await page.goto(base + f, { waitUntil: "load" });
+    const bad = await page.evaluate(() => {
+      const vw = document.documentElement.clientWidth, out = [];
+      for (const el of document.querySelectorAll("main p, main h1, main h2, main h3, main li, main pre, main table, main nav, main dl, main blockquote, footer p, footer li")) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || getComputedStyle(el).visibility === "hidden" || el.closest(".marquee")) continue;
+        let a = el.parentElement, scrolls = false;
+        for (; a && a !== document.body; a = a.parentElement) if (/auto|scroll/.test(getComputedStyle(a).overflowX)) { scrolls = true; break; }
+        // Text that does not wrap can spill out of its own box (and a clipping slab may hide the spill), so a box whose
+        // content is wider than the box fails too, unless the box itself scrolls or clips on purpose.
+        const own = /auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowX), right = own ? r.right : Math.max(r.right, r.left + el.scrollWidth);
+        if (!scrolls && (right > vw + 1 || r.left < -1 || (!own && el.clientWidth && el.scrollWidth > el.clientWidth + 1))) out.push(`${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).split(" ")[0] : ""} ends at ${Math.round(right)}`);
+      }
+      return out.slice(0, 2);
+    });
+    if (bad.length) cut.push(`${f}: ${bad.join(", ")}`);
+  }
+  check(`content fits a 320px screen on ${FIT.length} pages`, cut.length === 0, cut.slice(0, 8).join("; "));
+  await ctx.close();
+}
+
 // 7. Reduced motion shows the final state with no transition.
 {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
@@ -237,7 +411,78 @@ for (const scheme of ["light", "dark"]) {
   await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
   const d = await page.$eval(".scale-glyph", (el) => getComputedStyle(el).transitionDuration);
   check("reduced motion", !home.motion && home.hidden === 0 && home.running === 0 && home.rise === "none" && d === "0s", JSON.stringify({ ...home, scales: d }));
+  await page.hover(".wordmark");
+  await page.waitForTimeout(150);
+  const wm = await page.$eval(".mark-tile", (el) => ({ transform: getComputedStyle(el).transform, turn: getComputedStyle(el).transitionDuration, sweep: getComputedStyle(el, "::after").transitionDuration }));
+  check("reduced motion: the header mark does not turn or shine on hover", wm.transform === "none" && wm.turn === "0s" && wm.sweep === "0s", JSON.stringify(wm));
   await ctx.close();
+}
+
+// 7b. The glass and the paper. The minifier once kept only -webkit-backdrop-filter, which Chromium ignores, and a
+// view-transition-name on the header made it a backdrop root, so the header had no blur at all; and a page printed
+// before it was scrolled had blank sections where blocks waited to be revealed.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  const glass = await page.evaluate(() => {
+    const bar = document.querySelector(".head-bar");
+    const roots = [];
+    for (let a = bar.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (s.viewTransitionName !== "none" || s.filter !== "none" || Number(s.opacity) < 1) roots.push(a.tagName.toLowerCase() + "." + a.className);
+    }
+    return { blur: getComputedStyle(bar).backdropFilter, roots };
+  });
+  check("the header bar blurs what passes beneath it", /blur/.test(glass.blur) && glass.roots.length === 0, JSON.stringify(glass));
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector("dialog.qs[open]");
+  const qs = await page.evaluate(() => [getComputedStyle(document.querySelector("dialog.qs")).backdropFilter, getComputedStyle(document.querySelector("dialog.qs"), "::backdrop").backdropFilter]);
+  check("the search dialog and its backdrop blur the page", qs.every((v) => /blur/.test(v)), JSON.stringify(qs));
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ media: "print" });
+  const waiting = await page.evaluate(() => document.querySelectorAll(".rv, main .glyph use").length);
+  const hidden = await page.evaluate(() => [...document.querySelectorAll(".rv, main .glyph use")].filter((e) => getComputedStyle(e).opacity === "0" || getComputedStyle(e).fillOpacity === "0").length);
+  check("a printed page shows every block that waits to be revealed or carved", waiting > 20 && hidden === 0, `${hidden} of ${waiting} hidden`);
+  await ctx.close();
+  // Printed from the dark theme, every text still reads against what is behind it on paper: the page keeps its
+  // fills (print-color-adjust: exact), and the tokens turn light.
+  const dark = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const dp = await dark.newPage();
+  await dp.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await dp.goto(base + "/weighing/", { waitUntil: "load" });
+  await dp.emulateMedia({ media: "print" });
+  const pale = await dp.evaluate(() => {
+    // rgb()/rgba() give 0-255; color-mix() results come back as color(srgb r g b / a) with 0-1 values.
+    const rgba = (c) => { const k = c.startsWith("color(") ? 255 : 1; const m = c.replace(/^color\(srgb/, "").match(/[\d.]+/g).map(Number); return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 }; };
+    const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const bgOf = (el) => { for (let a = el; a; a = a.parentElement) { const c = rgba(getComputedStyle(a).backgroundColor); if (c.a > 0.5) return c; } return { r: 255, g: 255, b: 255 }; };
+    const out = [];
+    if (getComputedStyle(document.documentElement).printColorAdjust !== "exact") out.push("fills are not kept");
+    for (const el of document.querySelectorAll("main *")) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const s = getComputedStyle(el);
+      if (s.display === "none" || s.visibility === "hidden" || el.closest(".visually-hidden")) continue;
+      const a = lum(rgba(s.color)), b = lum(bgOf(el));
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < 3) out.push(`${el.tagName.toLowerCase()}.${el.className} ${s.color} ${ratio.toFixed(2)}`);
+    }
+    return out;
+  });
+  check("a page printed from the dark theme has readable text throughout", pale.length === 0, pale.slice(0, 4).join("; "));
+  await dark.close();
+}
+
+// 7c. Two minifier traps, read from the built CSS. A selector list that holds a :has() selector is dropped whole
+// by a browser without :has(), fallback and all; and `@supports not (a or -webkit-a)` comes out as `not (a)`,
+// which matches Safari before 18 although it blurs.
+{
+  const dir = join(here, "..", "dist", "_astro");
+  const css = readdirSync(dir).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+  const top = (sel) => { const parts = []; let depth = 0, cur = ""; for (const ch of sel) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch; } parts.push(cur); return parts; };
+  const mixed = [...css.matchAll(/([^{};@]+)\{/g)].map((m) => m[1].trim()).filter((sel) => sel.includes(":has(") && top(sel).length > 1 && top(sel).some((p) => !p.includes(":has(")));
+  check("no selector list puts a :has() selector beside its fallback", mixed.length === 0, mixed.slice(0, 3).join(" | "));
+  check("no @supports not (backdrop-filter …) in the built CSS", !/@supports not \(backdrop-filter/.test(css), "");
 }
 
 await browser.close();
@@ -275,6 +520,7 @@ await browser.close();
 // 9. Headers the local server copies from vercel.json (re-checked on the preview deployment in Phase 5).
 {
   const r = await fetch(base + "/");
+  await r.arrayBuffer();
   const csp = r.headers.get("content-security-policy") ?? "";
   check("CSP has no unsafe-inline and forbids framing", /script-src 'self'/.test(csp) && !/unsafe-inline/.test(csp) && /frame-ancestors 'none'/.test(csp), csp);
   for (const h of ["strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy"]) check(`header ${h}`, !!r.headers.get(h));

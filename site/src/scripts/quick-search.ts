@@ -2,7 +2,7 @@
 // documents, declarations, canon skills, agents) and, once a query is two letters long, the full skills catalog
 // (/catalog.json). Both are static files built with the site, so nothing leaves it. Without JavaScript the Search
 // link goes to the catalog search on the Canon page.
-export {};
+import { fetchJSON } from "../lib/net";
 
 type Item = [kind: string, title: string, url: string, detail: string, words: string];
 type Row = [id: string, name: string, domain: string, tier: string, status: string, risk: string];
@@ -15,7 +15,7 @@ function quickSearch(dlg: HTMLDialogElement): void {
   const list = dlg.querySelector<HTMLElement>("[data-qs-list]")!;
   const status = dlg.querySelector<HTMLElement>("[data-qs-status]")!;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const REPO = "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/blob/main/skills/";
+  const SKILLS = `${dlg.dataset.repo ?? ""}/blob/main/skills/`; // the repository URL comes from data.ts via Base.astro
   // Group order, the sign drawn beside each kind (a <symbol> in the dialog), and how many to show.
   const KINDS: Record<string, { label: string; sign: string; max: number }> = {
     Page: { label: "Pages", sign: "house", max: 6 },
@@ -30,19 +30,17 @@ function quickSearch(dlg: HTMLDialogElement): void {
   let index: Promise<Item[]> | null = null;
   let catalog: Promise<Item[]> | null = null;
   const loadIndex = () =>
-    (index ??= fetch("/search.json")
-      .then((r) => r.json() as Promise<{ items: Item[] }>)
+    (index ??= fetchJSON<{ items: Item[] }>("/search.json")
       .then((d) => d.items)
       .catch((e: unknown) => { index = null; throw e; }));
   const loadCatalog = () =>
-    (catalog ??= fetch("/catalog.json")
-      .then((r) => r.json() as Promise<{ skills: Row[] }>)
+    (catalog ??= fetchJSON<{ skills: Row[] }>("/catalog.json")
       .then((d) =>
         d.skills
           .filter((r) => r[4] !== "stable") // stable skills are the canon, already in the index
           .map((r): Item => {
             const [domain, ...rest] = r[0].split(".");
-            return ["Catalog", r[1], `${REPO}${domain}/${rest.join(".")}/SKILL.md`, `${r[3]} · ${r[2]} · risk ${r[5]} · on GitHub`, r[0].replace(/[._-]/g, " ")];
+            return ["Catalog", r[1], `${SKILLS}${domain}/${rest.join(".")}/SKILL.md`, `${r[3]} · ${r[2]} · risk ${r[5]} · on GitHub`, r[0].replace(/[._-]/g, " ")];
           }),
       )
       .catch((e: unknown) => { catalog = null; throw e; }));
@@ -60,13 +58,18 @@ function quickSearch(dlg: HTMLDialogElement): void {
   let options: HTMLAnchorElement[] = [];
   let latest = 0;
   let opener: HTMLElement | null = null;
+  let shownFor: string | null = null; // the query the listed results were built for
+  let leaving = false; // a result was chosen: closing must not send focus back to the opener
+  let pending: string | null = null; // a result on this page, opened once the dialog has closed
 
   const setActive = (i: number) => {
     options[active]?.classList.remove("on");
+    options[active]?.setAttribute("aria-selected", "false");
     active = options.length ? (i + options.length) % options.length : -1;
     const o = options[active];
     if (o) {
       o.classList.add("on");
+      o.setAttribute("aria-selected", "true");
       input.setAttribute("aria-activedescendant", o.id);
       o.scrollIntoView({ block: "nearest" });
     } else input.removeAttribute("aria-activedescendant");
@@ -125,6 +128,7 @@ function quickSearch(dlg: HTMLDialogElement): void {
         a.href = it[2];
         a.tabIndex = -1;
         a.setAttribute("role", "option");
+        a.setAttribute("aria-selected", "false");
         const tile = document.createElement("span");
         tile.className = "qs-tile";
         tile.append(sign(k.sign));
@@ -137,13 +141,17 @@ function quickSearch(dlg: HTMLDialogElement): void {
         detail.className = "qs-d";
         detail.textContent = it[3];
         body.append(title, detail);
-        const go = document.createElement("span");
-        go.className = "qs-go";
-        go.setAttribute("aria-hidden", "true");
-        go.textContent = it[2].startsWith("http") ? "↗" : "↵";
-        a.append(tile, body, go);
+        const arrow = document.createElement("span");
+        arrow.className = "qs-go";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = it[2].startsWith("http") ? "↗" : "↵";
+        a.append(tile, body, arrow);
         a.addEventListener("pointermove", () => { if (options[active] !== a) setActive(options.indexOf(a)); });
-        a.addEventListener("click", () => close());
+        a.addEventListener("click", (e) => {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a new tab or window
+          e.preventDefault();
+          go(a.href);
+        });
         options.push(a);
         group.append(a);
       }
@@ -157,18 +165,24 @@ function quickSearch(dlg: HTMLDialogElement): void {
 
   const run = async () => {
     const seq = ++latest;
-    const term = fold(input.value.trim());
+    const value = input.value;
+    const term = fold(value.trim());
     const words = term.split(/\s+/).filter(Boolean);
     let items: Item[];
+    let partial = false;
     try {
       if (!index) status.textContent = "Loading the index…";
       items = await loadIndex();
-      if (term.length >= 2) items = items.concat(await loadCatalog());
     } catch {
-      if (seq === latest) status.textContent = "The search index did not load. Try again.";
+      if (seq === latest) status.textContent = "The search index did not load. Check the connection and type again.";
       return;
     }
+    // Without the catalog the site's own index still answers; the status says what is missing.
+    if (term.length >= 2) {
+      try { items = items.concat(await loadCatalog()); } catch { partial = true; }
+    }
     if (seq !== latest) return; // a newer keystroke owns the results
+    shownFor = value;
     if (!words.length) {
       show([["Page", items.filter((i) => i[0] === "Page"), 0]], []);
       status.textContent = "Type to search pages, canon skills, the declarations, the documents, the agents and the full catalog.";
@@ -187,9 +201,10 @@ function quickSearch(dlg: HTMLDialogElement): void {
       return [kind, all.slice(0, KINDS[kind]!.max), all.length];
     });
     show(groups, words);
-    status.textContent = hits.length
+    status.textContent = (hits.length
       ? `${hits.length.toLocaleString("en-US")} result${hits.length === 1 ? "" : "s"}.`
-      : `No results for “${input.value.trim()}”. Try a skill, a declaration number such as D03, or an agent's name.`;
+      : `No results for “${input.value.trim()}”. Try a skill, a declaration number such as D03, or an agent's name.`)
+      + (partial ? " The full catalog did not load, so catalog skills are missing; type again to retry." : "");
   };
 
   const open = (from: HTMLElement | null) => {
@@ -206,22 +221,46 @@ function quickSearch(dlg: HTMLDialogElement): void {
     dlg.classList.add("closing");
     setTimeout(() => { if (dlg.classList.contains("closing")) { dlg.classList.remove("closing"); dlg.close(); } }, 160);
   };
-  dlg.addEventListener("close", () => { dlg.classList.remove("closing"); opener?.focus(); });
+  // Go to a chosen result. Another page loads at once. A result on this page waits until the dialog has closed,
+  // because closing a modal dialog moves focus back to where it was opened, which would scroll the page back there.
+  const go = (href: string) => {
+    leaving = true;
+    const url = new URL(href, location.href);
+    if (url.origin === location.origin && url.pathname === location.pathname) pending = href;
+    close();
+    if (!pending) location.href = href;
+  };
+  dlg.addEventListener("close", () => {
+    dlg.classList.remove("closing");
+    if (pending) {
+      location.href = pending;
+      pending = null;
+      const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+      if (target) {
+        if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      }
+    } else if (!leaving) opener?.focus();
+    leaving = false;
+  });
   dlg.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+  dlg.querySelector("[data-qs-close]")?.addEventListener("click", () => close());
 
   let timer: number | undefined;
+  // Enter typed straight after a keystroke would otherwise open a result of the previous query: search first.
+  const enter = async () => {
+    if (shownFor !== input.value) { clearTimeout(timer); await run(); }
+    const o = options[active];
+    if (o && shownFor === input.value) go(o.href);
+  };
   input.addEventListener("input", () => { clearTimeout(timer); timer = window.setTimeout(run, 90); });
   input.addEventListener("keydown", (e) => {
     // A search field would spend the first Escape on clearing itself; here Escape always closes.
     if (e.key === "Escape") { e.preventDefault(); close(); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
     else if (e.key === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
-    else if (e.key === "Enter") {
-      e.preventDefault();
-      const o = options[active];
-      if (o) { close(); location.href = o.href; }
-    }
+    else if (e.key === "Enter") { e.preventDefault(); void enter(); }
   });
 
   for (const a of document.querySelectorAll<HTMLElement>("[data-qs-open]")) {

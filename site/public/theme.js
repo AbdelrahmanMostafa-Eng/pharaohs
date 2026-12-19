@@ -12,24 +12,36 @@
       sessionStorage.setItem("seen", "1");
     }
   } catch (e) {}
+  // The browser's own bar follows a theme chosen here, not only the system setting the meta tags name.
+  function bar() {
+    var t = d.dataset.theme;
+    if (!t) return;
+    var m = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < m.length; i++) m[i].setAttribute("content", t === "dark" ? "#0a0a0a" : "#ebebeb");
+  }
   document.addEventListener("DOMContentLoaded", function () {
+    bar();
     var b = document.querySelector("[data-theme-toggle]");
     if (!b) return;
     var mq = matchMedia("(prefers-color-scheme: dark)");
     function cur() { return d.dataset.theme || (mq.matches ? "dark" : "light"); }
     function label() {
       var next = cur() === "dark" ? "light" : "dark";
-      b.textContent = next === "dark" ? "Dark" : "Light";
+      var l = b.querySelector("[data-theme-label]");
+      if (l) l.textContent = next === "dark" ? "Dark theme" : "Light theme";
       b.setAttribute("aria-label", "Switch to the " + next + " theme");
     }
     b.hidden = false;
     label();
+    // With no theme chosen the site follows the system, so the label follows it too when it changes.
+    if (mq.addEventListener) mq.addEventListener("change", label);
     b.addEventListener("click", function () {
       var n = cur() === "dark" ? "light" : "dark";
       function apply() {
         d.dataset.theme = n;
         try { localStorage.setItem("theme", n); } catch (e) {}
         label();
+        bar();
       }
       // Where the browser has view transitions, the new theme opens in a circle from the button.
       if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();

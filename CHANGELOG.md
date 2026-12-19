@@ -4,11 +4,65 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
 
+### Site version 3.1: fixes and a new footer
+
+- **Quick search, from the independent review of version 3:**
+  - Enter straight after typing opened a result for the previous text; it now waits for the current results.
+  - The highlighted option now carries `aria-selected`.
+  - Phones have no Esc key, so the dialog now has a Close button there.
+  - A result on the current page, under reduced motion, now scrolls to it and moves focus to it.
+  - Catalog links take the repository URL from the site's data instead of a second copy.
+- **The header blur never worked in Chrome or Firefox.**
+  - The CSS minifier kept only `-webkit-backdrop-filter`, which those browsers ignore.
+  - A `view-transition-name` on the header made it a backdrop root, which also left the bar's blur nothing to blur.
+  - The bar is now frosted glass: a thinner tint over a strong blur, a lit top edge, and a gold glint along its foot once it tightens on scroll.
+  - The search dialog and its backdrop now blur the page, too.
+  - Safari before 18 gets the prefixed property from its own rule.
+- **Signs are carved all the way down the page:**
+  - the footer's chamber list and frieze, the Chambers and phone menus (again each time they open), and the signs in the Home statement;
+  - signs that come into view together are carved one after another;
+  - each outline now ends as one closed line, without the notch a dash leaves where it starts.
+- **Menus and disclosures:**
+  - the Chambers arrow dips on hover and turns over without a bounce;
+  - disclosures have a drawn caret in place of the browser's triangle, and unfold smoothly where the browser can animate to an auto height.
+- **Printing:** a page printed before it was scrolled no longer has blank sections. Print drops the header, footer and decoration. Printed from the dark theme, the text was pale grey on white; paper now always uses the light tokens and keeps the page's fills.
+- **Theme button:** redrawn as a sun disk with a ring of rays that a shadow eclipses into a crescent with a star for the dark theme, and back.
+  - The old icon was off centre and ignored the system's dark theme: on a dark system with no choice made, it showed the wrong state. It now follows the system too.
+  - Choosing a theme on the site now also recolours the phone's browser bar. With no theme chosen, the button's label follows the system when it changes.
+- **Buttons:** every button now gives a little under the finger and springs back (the magnetic buttons still follow the pointer closely). Copy turns to ink with a drawn tick once the command is copied, and Weigh it shows a turning ring while the engine works. Under reduced motion there is no spring and the ring turns slowly.
+- **The live features hold up when something goes wrong:**
+  - The assessor stops waiting for an answer after 12 seconds instead of waiting for ever, and tries once more when the connection drops or the function is starting up, so the longest wait is about 25 seconds.
+  - When it fails, the note says why (offline, no answer in time, too many checks, a server fault, or the server's own message) and has a Try again button. The note is also read out.
+  - An answer with missing fields is not drawn. An example chosen while an answer is on its way is no longer replaced by it.
+  - Ctrl+Enter or Cmd+Enter weighs the task from the box. The character count is right when the browser restores the text.
+  - The function now accepts any task within 2,000 characters however the client escapes it. A task of accented letters was refused before, because escaping it took more than the 8 KiB body limit; the limit is now 32 KiB.
+  - Quick search still answers from the site's own index when the full catalog fails to load, and says the catalog is missing. Both searches give up on a download after 10 seconds.
+  - Where the clipboard is refused, Copy selects the command and says which keys copy it, and the result is read out.
+  - The ledger verifier runs one check at a time. Where the browser cannot hash (a page without HTTPS), it says so, as "Could not check the ledger" rather than "Tampered", and an empty ledger still passes.
+  - Try again keeps keyboard focus in the form. The Copy result is read out from a status region that exists from the start.
+- **Glows:** the two soft halos behind the Home panels were removed, since glowing blobs stay banned.
+- **Header:** the mark no longer turns or shines on hover under reduced motion. The rolling labels no longer use `content: attr() / ""`, which older Safari and Firefox drop, so the label no longer vanishes on hover there.
+- **Phones:**
+  - Docs pages were cut off at the right on narrow screens, because the article's grid track grew to fit its widest line. The track can now shrink, and long lines wrap.
+  - The Weighing tables (signals, routing trace, confusion matrices) now scroll sideways inside their own box.
+  - The Home example chips now shrink to the screen.
+  - Small tap targets were enlarged: footer links, the docs menu, claim links and disclosure summaries.
+  - Text below about 11 px was enlarged.
+  - Form fields are at least 16 px on touch screens, so iOS no longer zooms in when one gets focus.
+- **Older browsers:**
+  - Fallbacks for `dvh` and `color-mix()`.
+  - The `:has()` fallbacks did not work, because a browser without `:has()` drops a whole selector list that contains one, and the minifier merges rules with the same body back into such lists. The phone menu stayed trapped in the header bar there, and the live assessor result never appeared (that one was already in production, from Phase 4). Each `:has()` rule now sits in `@supports selector(:has(a))`, apart from its class fallback.
+  - Safari 15.4 to 17 got a solid header and dialog although it can blur: the minifier rewrote `@supports not (a or -webkit-a)` as `not (a)`. The bar is now solid by default and turns to glass inside `@supports` rules.
+  - A test reads the built CSS for both traps.
+- **Footer:** now a dark stone slab in both themes, with a gold top edge, a short description, three link columns under gold headings, a frieze of all thirteen signs on seals (a scrolling strip on narrow screens), a licence bar with a Back to top button, and the name cast in gold. At the owner's request, no symbol sits beside the name.
+- **Social card:** the glow behind the mark was removed, since glowing blobs stay banned.
+- **Tests:** e2e checks that nothing is cut off on a 320 px screen on every page, and covers each quick search fix, the header and dialog blur, printing, and each failure path of the assessor, search and Copy. A unit test covers the escaped-task limit. Each new check failed before its fix.
+
 ### Site version 3
 
 - **Closer to the owner's templates:** a light grey ground with white panels, big Geist headings with a serif accent, pill buttons with a turning arrow chip, card grids, a command pill above the headline and a dark closing band. `site/DESIGN.md` §0 records what changed and which version 2 rules the owner's requests override.
 - **Hieroglyphs beside the things they stand for:** thirteen signs from Noto Sans Egyptian Hieroglyphs (OFL), drawn from outlines that `site/scripts/make_glyphs.py` extracts. Each page carries each outline once and points to it, so a sign can repeat without adding weight. The mark and favicon are O1 over O29. The credits page lists each sign with its Gardiner number and says the meanings are sign-list readings not checked against a primary source.
-- **A gold finish:** signs on seals with a gold rim, a gilded carve-in, gold engravings behind page titles and the Home check, lit button edges, gold edges on cards and a fine paper grain. Gold never carries text, so the contrast check is unchanged.
+- **A gold finish:** signs on seals with a gold rim, a gilded carve-in, gold engravings behind page titles and the Home check, lit button edges, gold edges on cards and a fine grain. Gold never carries text, so the contrast check is unchanged.
 - **A new header:** a floating pill that tightens on scroll, a Chambers menu with each chamber's sign, a gliding ink pill, rolling labels, a full-screen phone menu, and a theme switch that reveals the new theme in a circle. The menus work without JavaScript.
 - **Site search:** `/` or Ctrl/Cmd+K opens a search over pages, documents, declarations, canon skills, agents and the full skills catalog, from static indexes built with the site.
 - **Motion:** reveal on scroll, rising headlines, count-up figures, a custom cursor, magnetic buttons and page cross-fades, all off under reduced motion.

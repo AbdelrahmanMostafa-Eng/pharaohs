@@ -42,13 +42,12 @@
       "lede lede lede lede lede lede panel panel panel panel panel panel"
       "res res res res res res res res res res res res"; align-items: center; }
   .assessor.has-lede .a-panel { grid-area: panel; position: relative; display: grid; background: var(--panel); border: var(--soft); border-radius: var(--r-lg); box-shadow: var(--lift-2); }
-  .assessor.has-lede .a-panel::before { content: ""; position: absolute; inset: -12% -8% -14%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, var(--glow), transparent 72%); pointer-events: none; }
   .assessor.has-lede .a-panel > * { grid-area: auto; min-width: 0; }
   .a-bar { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.8rem 0.7rem 0.9rem; border-bottom: var(--soft); }
   .a-bar .glyph { height: 1.15rem; color: var(--ink); }
   .a-bar .glyph use { stroke-width: 40; }
   .a-bar-t { font-family: var(--mono); font-size: 0.78rem; color: var(--ink); }
-  .a-bar-live { margin-left: auto; display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); padding: 0.2rem 0.6rem; border: var(--soft); border-radius: var(--pill); }
+  .a-bar-live { margin-left: auto; display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); padding: 0.2rem 0.6rem; border: var(--soft); border-radius: var(--pill); }
   .a-bar-live::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--lvl-c); transition: background-color var(--settle); }
   @media (prefers-reduced-motion: no-preference) { .a-bar-live::before { animation: pulse 2.4s ease-in-out infinite; } }
   @keyframes pulse { 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--lvl-c) 18%, transparent); } }
@@ -58,12 +57,13 @@
   .assessor.has-lede .a-examples { padding: 1.1rem 1.25rem 1.25rem; }
   .assessor.has-lede .examples-h { font-size: 0.8rem; }
   .assessor.has-lede .examples ol { border-top: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .assessor.has-lede .examples li { border: 0; }
+  .assessor.has-lede .examples li { border: 0; max-width: 100%; min-width: 0; }
   .assessor.has-lede .examples a { display: inline-flex; grid-template-columns: none; align-items: center; gap: 0.5rem; padding: 0.28rem 0.8rem 0.28rem 0.3rem; border: var(--soft); border-radius: var(--pill); background: var(--panel); font-size: 0.8rem;
     transition: border-color var(--fast), transform var(--med) var(--ease-spring), box-shadow var(--med) var(--ease-out); }
   .assessor.has-lede .examples a:hover { background: var(--panel); border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--lift); }
-  .assessor.has-lede .examples .lvl { font-size: 0.62rem; padding: 0.05rem 0.45rem; }
-  .assessor.has-lede .ex-task { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assessor.has-lede .examples .lvl { font-size: 0.7rem; padding: 0.05rem 0.45rem; }
+  .assessor.has-lede .examples a { max-width: 100%; }
+  .assessor.has-lede .ex-task { max-width: 24ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .a-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--soft); font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); counter-reset: step; padding: 0; margin: 0; list-style: none; }
   .a-steps li { counter-increment: step; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.9rem; max-width: none; }
   .a-steps li + li { border-left: var(--soft); }
@@ -88,6 +88,8 @@
      assessor.ts wires it, and its placeholder is not a late paint. */
   :root.js .assess-form[hidden] { display: block; }
   .assess-fallback { margin-top: 0.75rem; color: var(--red); }
+  .a-retry { display: inline-flex; align-items: center; min-height: 2rem; margin-top: 0.4rem; padding: 0 0.9rem; font: 500 0.82rem/1 var(--text); color: var(--ink); background: var(--ground); border: var(--soft); border-radius: var(--pill); cursor: pointer; }
+  .a-retry:hover { background: var(--ink); color: var(--ground); border-color: var(--ink); }
 
   .examples-h { font-family: var(--text); font-size: var(--step-0); font-weight: 650; letter-spacing: 0; margin-bottom: 0.75rem; }
   .examples-h .note { display: block; font-weight: 400; margin-top: 0.15rem; }
@@ -99,18 +101,19 @@
 
   /* Results: one shown at a time. Without JavaScript, :target picks it; the first is the default. */
   .result { display: none; }
-  .assessor:not(.js) .result.example:target,
-  .assessor:not(.js) .results:not(:has(.example:target)) .example:first-of-type,
-  .assessor.js .result.shown { display: block; }
+  /* The :has() rule stands apart, in @supports: in one list with the others, a browser without :has() would drop
+     the whole rule, and the live result would never show. */
+  .assessor.js .result.shown, .assessor:not(.js) .result.example:target { display: block; }
+  @supports selector(:has(a)) { .assessor:not(.js) .results:not(:has(.example:target)) .example:first-of-type { display: block; } }
   .result section { margin-top: 1.5rem; }
   .result h4 + * { margin-top: 0; }
   .result section > * + h4 { margin-top: 1.25rem; }
   .result h4 { font-family: var(--mono); font-size: var(--step--1); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); margin-bottom: 0.5rem; }
   .result-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2rem; }
-  @media (max-width: 48rem) { .result-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 48rem) { .result-grid { grid-template-columns: minmax(0, 1fr); } }
   .result table { font-size: var(--step--1); }
   .result td code { white-space: pre-wrap; }
-  .controls { padding-left: 1.2rem; font-size: var(--step--1); }
+  .controls { padding-left: 1.2rem; font-size: var(--step--1); overflow-wrap: anywhere; }
   .controls li + li { margin-top: 0.15rem; }
   .quiet { margin-top: 0.75rem; font-size: var(--step--1); }
   .quiet summary { cursor: pointer; color: var(--ink-2); }
@@ -166,7 +169,7 @@
   .sprint li:hover::before { background: var(--ink); color: var(--panel); }
   .sprint li::after { content: ""; position: absolute; top: 2.6rem; left: 4.6rem; right: 1.3rem; border-top: 1px dashed var(--rule); }
   .sprint .s-name { font-family: var(--text); font-size: var(--step-1); font-weight: 650; display: block; letter-spacing: -0.035em; }
-  .sprint .s-ledger { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-2); display: inline-block; margin-top: 0.45rem; padding: 0.05rem 0.55rem; border: var(--soft); border-radius: var(--pill); }
+  .sprint .s-ledger { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); display: inline-block; margin-top: 0.45rem; padding: 0.05rem 0.55rem; border: var(--soft); border-radius: var(--pill); }
   .sprint .s-note { font-size: 0.85rem; color: var(--ink-2); display: block; margin-top: 0.6rem; line-height: 1.45; }
   @media (max-width: 60rem) { .sprint { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 26rem) { .sprint { grid-template-columns: minmax(0, 1fr); } }
@@ -180,7 +183,7 @@
   .decl .decl-r { margin-top: 0.3rem; max-width: 60ch; }
   .decl td { padding-block: 0.75rem; }
   .decl tr:target { background: color-mix(in srgb, var(--blue) 8%, transparent); }
-  .decl details summary { cursor: pointer; color: var(--blue); }
+  .decl details summary { cursor: pointer; color: var(--blue); padding-block: 0.25rem; }
   .decl details { margin-top: 0.2rem; max-width: 18rem; }
 }
 @layer components {
@@ -256,20 +259,20 @@
   .ag-name { font-size: var(--step-1); font-weight: 600; margin-right: auto; }
   .ag-why { margin-top: 0.35rem; }
   .ag-cmds { margin-top: 0.5rem; }
-  .ag-cmds summary { cursor: pointer; color: var(--blue); font-size: var(--step--1); }
+  .ag-cmds summary { cursor: pointer; color: var(--blue); font-size: var(--step--1); padding-block: 0.3rem; }
   .ag-cmds h4 { font-size: var(--step--1); margin: 0.75rem 0 0.25rem; }
   .ag-cmds pre { font-size: 0.8rem; }
   .floor td, .floor th { font-size: var(--step--1); }
 }
 @layer components {
   .doc-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
-  @media (max-width: 52rem) { .doc-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 52rem) { .doc-layout { grid-template-columns: minmax(0, 1fr); } }
   .doc-nav { font-size: var(--step--1); position: sticky; top: 6.25rem; align-self: start; max-height: calc(100vh - 7rem); overflow-y: auto; padding-right: 0.5rem; }
   @media (max-width: 52rem) { .doc-nav { position: static; max-height: none; border-bottom: var(--soft); padding-bottom: 1rem; } }
-  .doc-nav .doc-all { display: block; margin-bottom: 1rem; }
+  .doc-nav .doc-all { display: block; margin-bottom: 1rem; padding-block: 0.3rem; }
   .doc-nav details { padding-block: 0.5rem; }
   .doc-nav details + details { border-top: var(--soft); }
-  .doc-nav summary { cursor: pointer; font-family: var(--mono); font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); padding-block: 0.2rem; }
+  .doc-nav summary { cursor: pointer; font-family: var(--mono); font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); padding-block: 0.4rem; }
   .doc-nav ul { margin-top: 0.4rem; }
   .doc-nav li { padding-block: 0.05rem; }
   .doc-nav li a { display: block; padding: 0.3rem 0.65rem; border-radius: var(--r-sm); }
@@ -277,9 +280,9 @@
   .doc-nav a { color: var(--ink); text-decoration: none; }
   .doc-nav a:hover { background: var(--band); }
   .doc-nav a[aria-current="page"] { background: var(--ink); color: var(--ground); font-weight: 500; }
-  .doc-body { max-width: 72ch; }
+  .doc-body { max-width: 72ch; min-width: 0; overflow-wrap: break-word; }
   .doc-body h1:first-child, .doc-sign + h1 { margin-top: 0; }
-  .doc-sign { display: flex; align-items: center; gap: 0.9rem; margin-bottom: 1.4rem; max-width: none; }
+  .doc-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.9rem; margin-bottom: 1.4rem; max-width: none; }
   .doc-sign .kicker { margin: 0; }
   .doc-src { margin-top: 3rem; border-top: var(--soft); padding-top: 1rem; }
   .doc-index li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; padding-block: 0.75rem; }
