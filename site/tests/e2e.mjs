@@ -7,7 +7,7 @@
 import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 import { spawn } from "node:child_process";
-import { readFileSync, statSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { walk } from "../scripts/walk.mjs";
@@ -26,7 +26,8 @@ const server = spawn(process.env.PYTHON ?? "python3", [join(here, "serve.py"), S
 const stop = () => server.kill();
 process.on("exit", stop);
 for (let i = 0; i < 50; i++) {
-  try { if ((await fetch(base + "/")).ok) break; } catch { /* not up yet */ }
+  // Each body is read to the end: an unread body left open when the server stops trips an assertion in Node's fetch.
+  try { const r = await fetch(base + "/"); await r.arrayBuffer(); if (r.ok) break; } catch { /* not up yet */ }
   await new Promise((r) => setTimeout(r, 100));
 }
 
@@ -148,9 +149,11 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const fault = await page.textContent("#weigh [data-fallback]");
   mode = "pass";
   await page.click("#weigh .a-retry").catch(() => {});
+  const kept = await page.evaluate(() => document.activeElement?.id ?? document.activeElement?.tagName);
   const retried = await liveShown();
   const noteGone = await page.$eval("#weigh [data-fallback]", (el) => el.hidden);
   check("a fault says why and Try again weighs again", /server had a fault, HTTP 500/.test(fault ?? "") && retried && noteGone, fault ?? "");
+  check("Try again keeps keyboard focus in the form", kept === "weigh-task", String(kept));
 
   await reset();
   mode = "half";
@@ -438,9 +441,48 @@ for (const scheme of ["light", "dark"]) {
   check("the search dialog and its backdrop blur the page", qs.every((v) => /blur/.test(v)), JSON.stringify(qs));
   await page.keyboard.press("Escape");
   await page.emulateMedia({ media: "print" });
+  const waiting = await page.evaluate(() => document.querySelectorAll(".rv, main .glyph use").length);
   const hidden = await page.evaluate(() => [...document.querySelectorAll(".rv, main .glyph use")].filter((e) => getComputedStyle(e).opacity === "0" || getComputedStyle(e).fillOpacity === "0").length);
-  check("a printed page shows every block that waits to be revealed or carved", hidden === 0, `${hidden} hidden`);
+  check("a printed page shows every block that waits to be revealed or carved", waiting > 20 && hidden === 0, `${hidden} of ${waiting} hidden`);
   await ctx.close();
+  // Printed from the dark theme, every text still reads against what is behind it on paper: the page keeps its
+  // fills (print-color-adjust: exact), and the tokens turn light.
+  const dark = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const dp = await dark.newPage();
+  await dp.addInitScript(() => localStorage.setItem("theme", "dark"));
+  await dp.goto(base + "/weighing/", { waitUntil: "load" });
+  await dp.emulateMedia({ media: "print" });
+  const pale = await dp.evaluate(() => {
+    // rgb()/rgba() give 0-255; color-mix() results come back as color(srgb r g b / a) with 0-1 values.
+    const rgba = (c) => { const k = c.startsWith("color(") ? 255 : 1; const m = c.replace(/^color\(srgb/, "").match(/[\d.]+/g).map(Number); return { r: m[0] * k, g: m[1] * k, b: m[2] * k, a: m.length > 3 ? m[3] : 1 }; };
+    const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+    const bgOf = (el) => { for (let a = el; a; a = a.parentElement) { const c = rgba(getComputedStyle(a).backgroundColor); if (c.a > 0.5) return c; } return { r: 255, g: 255, b: 255 }; };
+    const out = [];
+    if (getComputedStyle(document.documentElement).printColorAdjust !== "exact") out.push("fills are not kept");
+    for (const el of document.querySelectorAll("main *")) {
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const s = getComputedStyle(el);
+      if (s.display === "none" || s.visibility === "hidden" || el.closest(".visually-hidden")) continue;
+      const a = lum(rgba(s.color)), b = lum(bgOf(el));
+      const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (ratio < 3) out.push(`${el.tagName.toLowerCase()}.${el.className} ${s.color} ${ratio.toFixed(2)}`);
+    }
+    return out;
+  });
+  check("a page printed from the dark theme has readable text throughout", pale.length === 0, pale.slice(0, 4).join("; "));
+  await dark.close();
+}
+
+// 7c. Two minifier traps, read from the built CSS. A selector list that holds a :has() selector is dropped whole
+// by a browser without :has(), fallback and all; and `@supports not (a or -webkit-a)` comes out as `not (a)`,
+// which matches Safari before 18 although it blurs.
+{
+  const dir = join(here, "..", "dist", "_astro");
+  const css = readdirSync(dir).filter((f) => f.endsWith(".css")).map((f) => readFileSync(join(dir, f), "utf8")).join("\n");
+  const top = (sel) => { const parts = []; let depth = 0, cur = ""; for (const ch of sel) { if (ch === "(") depth++; if (ch === ")") depth--; if (ch === "," && depth === 0) { parts.push(cur); cur = ""; } else cur += ch; } parts.push(cur); return parts; };
+  const mixed = [...css.matchAll(/([^{};@]+)\{/g)].map((m) => m[1].trim()).filter((sel) => sel.includes(":has(") && top(sel).length > 1 && top(sel).some((p) => !p.includes(":has(")));
+  check("no selector list puts a :has() selector beside its fallback", mixed.length === 0, mixed.slice(0, 3).join(" | "));
+  check("no @supports not (backdrop-filter …) in the built CSS", !/@supports not \(backdrop-filter/.test(css), "");
 }
 
 await browser.close();
@@ -478,6 +520,7 @@ await browser.close();
 // 9. Headers the local server copies from vercel.json (re-checked on the preview deployment in Phase 5).
 {
   const r = await fetch(base + "/");
+  await r.arrayBuffer();
   const csp = r.headers.get("content-security-policy") ?? "";
   check("CSP has no unsafe-inline and forbids framing", /script-src 'self'/.test(csp) && !/unsafe-inline/.test(csp) && /frame-ancestors 'none'/.test(csp), csp);
   for (const h of ["strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy"]) check(`header ${h}`, !!r.headers.get(h));

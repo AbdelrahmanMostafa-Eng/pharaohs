@@ -127,11 +127,15 @@
     transition: background-color var(--fast), color var(--med), border-color var(--fast), box-shadow var(--med), translate 600ms var(--ease-spring), scale 260ms var(--ease-spring);
   }
   :is(.btn, .head-cta, .cmd .copy, .site-foot .foot-top, .qs-close, .m-btn, .search-btn, .theme-toggle, .a-retry):active:not([disabled]) { scale: 0.96; transition-duration: var(--fast), var(--med), var(--fast), var(--med), 600ms, 90ms; }
+  /* A magnetic button follows the pointer closely while pulled; the list above would make it trail on a spring. */
+  :is(.btn, .head-cta)[data-magnetic].pull { transition: translate 120ms linear, background-color var(--fast), color var(--med), border-color var(--fast), box-shadow var(--med), scale 260ms var(--ease-spring); }
   /* Copied: the pill turns to ink with a drawn tick. */
   .cmd .copy[data-state="done"] { background: var(--ink); color: var(--ground); border-color: var(--ink); }
   .cmd .copy[data-state="done"]::before { content: ""; display: inline-block; width: 0.32rem; height: 0.6rem; margin: 0 0.45rem 0.12rem 0.05rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; vertical-align: middle; }
   /* Waiting for the engine: the arrow in the chip gives way to a turning ring. */
-  .btn[aria-busy="true"] { opacity: 1; cursor: progress; }
+  /* The assessor's button keeps its full colour while the ring turns; other busy buttons stay dimmed. */
+  .btn[aria-busy="true"]:has(.chip) { opacity: 1; }
+  .btn[aria-busy="true"] { cursor: progress; }
   .btn[aria-busy="true"] .chip > * { opacity: 0; }
   .btn[aria-busy="true"] .chip::after { content: ""; grid-area: 1 / 1; width: 0.95rem; height: 0.95rem; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: busy 700ms linear infinite; }
   .btn[aria-busy="true"] .chip > * { grid-area: 1 / 1; }

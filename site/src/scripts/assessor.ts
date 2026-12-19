@@ -138,7 +138,11 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
       retry.type = "button";
       retry.className = "a-retry";
       retry.textContent = "Try again";
-      retry.addEventListener("click", () => { fallback.hidden = true; form.requestSubmit ? form.requestSubmit(button) : button.click(); });
+      retry.addEventListener("click", () => {
+        input.focus(); // the button is about to be hidden; keep the reader's place in the form
+        fallback.hidden = true;
+        form.requestSubmit ? form.requestSubmit(button) : button.click();
+      });
       fallback.replaceChildren(`The live engine did not answer: ${why(error)}. The examples are real engine output from build time. `, retry);
       fallback.hidden = false;
       announce.textContent = `The live engine did not answer: ${why(error)}.`;

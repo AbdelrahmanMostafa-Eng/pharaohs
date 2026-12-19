@@ -33,6 +33,8 @@
     }
     b.hidden = false;
     label();
+    // With no theme chosen the site follows the system, so the label follows it too when it changes.
+    if (mq.addEventListener) mq.addEventListener("change", label);
     b.addEventListener("click", function () {
       var n = cur() === "dark" ? "light" : "dark";
       function apply() {

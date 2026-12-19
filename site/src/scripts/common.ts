@@ -1,16 +1,15 @@
 // Copy buttons for command blocks. Without JavaScript the commands stay selectable text. Where the clipboard is
 // refused (an insecure page, a browser setting), the command is selected so a key press copies it.
 const mac = /Mac|iPhone|iPad/.test(navigator.userAgent);
-// The buttons keep their aria-label, so the outcome is also read out from one polite status region.
-let region: HTMLElement | null = null;
+// The buttons keep their aria-label, so the outcome is also read out from one polite status region. It exists
+// from the start (a region created already filled is often not read), and is emptied first so a repeat is read.
+const region = document.createElement("div");
+region.className = "visually-hidden";
+region.setAttribute("role", "status");
+if (document.querySelector("[data-copy]")) document.body.append(region);
 const say = (message: string) => {
-  if (!region) {
-    region = document.createElement("div");
-    region.className = "visually-hidden";
-    region.setAttribute("role", "status");
-    document.body.append(region);
-  }
-  region.textContent = message;
+  region.textContent = "";
+  window.setTimeout(() => { region.textContent = message; }, 60);
 };
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
   button.hidden = false;

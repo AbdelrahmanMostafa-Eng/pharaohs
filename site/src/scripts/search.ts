@@ -47,7 +47,7 @@ if (form) {
     }
   };
   let timer: number | undefined;
-  q.addEventListener("focus", () => void load(), { once: true });
+  q.addEventListener("focus", () => void load().catch(() => {}), { once: true }); // a failure is reported on typing
   q.addEventListener("input", () => { clearTimeout(timer); timer = window.setTimeout(run, 120); });
   form.addEventListener("submit", (e) => { e.preventDefault(); void run(); });
 }

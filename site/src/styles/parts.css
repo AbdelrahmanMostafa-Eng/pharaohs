@@ -101,9 +101,10 @@
 
   /* Results: one shown at a time. Without JavaScript, :target picks it; the first is the default. */
   .result { display: none; }
-  .assessor:not(.js) .result.example:target,
-  .assessor:not(.js) .results:not(:has(.example:target)) .example:first-of-type,
-  .assessor.js .result.shown { display: block; }
+  /* The :has() rule stands apart, in @supports: in one list with the others, a browser without :has() would drop
+     the whole rule, and the live result would never show. */
+  .assessor.js .result.shown, .assessor:not(.js) .result.example:target { display: block; }
+  @supports selector(:has(a)) { .assessor:not(.js) .results:not(:has(.example:target)) .example:first-of-type { display: block; } }
   .result section { margin-top: 1.5rem; }
   .result h4 + * { margin-top: 0; }
   .result section > * + h4 { margin-top: 1.25rem; }

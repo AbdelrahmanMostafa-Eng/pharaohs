@@ -21,7 +21,6 @@ export class FetchError extends Error {
 /** GET or POST and parse JSON. Rejects with a FetchError on no connection, a time-out, a caller's abort, a non-2xx
     answer (with the parsed body, when it has one) or a body that is not JSON. */
 export async function fetchJSON<T>(url: string, init: RequestInit = {}, ms = 10_000, signal?: AbortSignal): Promise<T> {
-  if (offline()) throw new FetchError("offline", "You are offline.");
   const ctrl = new AbortController();
   let timedOut = false;
   const timer = window.setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);

@@ -148,7 +148,7 @@
      browser, turning a quarter as the box opens. Where the browser can animate to an auto height, the box unfolds. */
   details:not([data-menu]) > summary { list-style: none; }
   details:not([data-menu]) > summary::-webkit-details-marker { display: none; }
-  details:not([data-menu]) > summary::before { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0.6em 0.12em 0.1em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: -45deg; transition: rotate 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+  details:not([data-menu]) > summary::before { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin: 0 0.6em 0.12em 0.1em; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: -45deg; transition: rotate var(--med) cubic-bezier(0.22, 1, 0.36, 1); }
   details:not([data-menu])[open] > summary::before { rotate: 45deg; }
   details:not([data-menu]) > summary:hover::before { translate: 1px 0; }
   /* Inside small labels (table headings, captions) 0.86em would fall under 11px. */
@@ -448,6 +448,13 @@
   @media print {
     .site-head, .site-foot, .skip, .qs, .progress, .cursor-dot, .cursor-ring, .marquee, .pt-watermark, .hero-engraving { display: none !important; }
     html, body { background: #fff !important; color: #000 !important; }
+    /* Filled parts (the ink button, the level badges) keep their fill, or their light text would vanish on paper. */
+    html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    /* Paper is light whatever the screen theme: components read the tokens directly, so a dark theme would print
+       pale grey text on white. This layer comes after the tokens, so these win. */
+    :root, :root .invert-safe { color-scheme: light; --ground: #fff; --band: #f2f2f2; --panel: #fff; --ink: #000; --ink-2: #404040; --rule: #b5b5b5; --line: #d9d9d9;
+      --blue: #1f3fae; --green: #1d6a47; --red: #b02a14; --gold: #74560f; --on-red: #fff; --lift: none; --lift-2: none; --glow: transparent; }
+    *, *::before, *::after { transition: none !important; } /* no colour fading in from the screen theme */
     .rv { opacity: 1 !important; transform: none !important; }
     .glyph use { animation: none !important; stroke-dasharray: none !important; fill-opacity: 1 !important; }
     pre, table, figure, .card { break-inside: avoid; }
