@@ -163,9 +163,15 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const drawn = await page.$eval("#weigh [data-live]", (el) => el.classList.contains("shown"));
   check("an answer with missing fields is not drawn", /could not be read/.test(half ?? "") && !drawn, half ?? "");
 
-  mode = "hold"; held = null;
+  mode = "hold"; held = null; calls = 0;
   await page.click("#weigh button[type=submit]");
   await page.waitForFunction(() => document.querySelector("#weigh button[type=submit]")?.getAttribute("aria-busy") === "true", null, { timeout: 2000 }).catch(() => {});
+  // A second submit while the first is waiting (Ctrl+Enter, or Enter from a script) sends nothing more.
+  await page.focus("#weigh-task");
+  await page.keyboard.press("Control+Enter");
+  await page.evaluate(() => document.querySelector("#weigh-task").form.requestSubmit());
+  await page.waitForTimeout(300);
+  check("a second submit while waiting sends no second request", calls === 1, `calls=${calls}`);
   await page.click('#weigh a[data-example="2"]');
   await held?.continue().catch(() => {});
   await page.waitForTimeout(400);
@@ -183,6 +189,31 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await page.focus("#weigh-task");
   await page.keyboard.press("Control+Enter");
   check("Ctrl+Enter weighs from the box", await liveShown(), "");
+  await page.close();
+}
+
+// 3b2. A function that never answers: on a fake clock, the reader gets the reason after 12 seconds, with no retry,
+// and the form is free again.
+{
+  const page = await browser.newPage();
+  let calls = 0;
+  const hung = [];
+  await page.route("**/api/assess/", (r) => { calls++; hung.push(r); });
+  await page.clock.install();
+  await page.goto(base + "/weighing/", { waitUntil: "load" });
+  await page.fill("#weigh-task", "drop the users table");
+  await page.click("#weigh button[type=submit]");
+  await page.waitForTimeout(200);
+  await page.clock.runFor(11_000);
+  const early = await page.$eval("#weigh [data-fallback]", (el) => el.hidden);
+  await page.clock.runFor(1_500);
+  await page.waitForSelector("#weigh [data-fallback]:not([hidden])", { timeout: 3000 }).catch(() => {});
+  const after = await page.evaluate(() => ({
+    note: document.querySelector("#weigh [data-fallback]").textContent ?? "",
+    busy: document.querySelector("#weigh button[type=submit]").disabled,
+  }));
+  check("a function that never answers gives up after 12 seconds and says so", early && /no answer within 12 seconds/.test(after.note) && !after.busy && calls === 1, JSON.stringify({ early, calls, ...after }));
+  for (const r of hung) await r.abort().catch(() => {});
   await page.close();
 }
 
@@ -389,12 +420,38 @@ for (const scheme of ["light", "dark"]) {
         const own = /auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowX), right = own ? r.right : Math.max(r.right, r.left + el.scrollWidth);
         if (!scrolls && (right > vw + 1 || r.left < -1 || (!own && el.clientWidth && el.scrollWidth > el.clientWidth + 1))) out.push(`${el.tagName.toLowerCase()}${el.className ? "." + String(el.className).split(" ")[0] : ""} ends at ${Math.round(right)}`);
       }
+      // The header row too (it once pushed its buttons 40px past a 320px screen), and the page as a whole.
+      const bar = document.querySelector(".head-bar")?.getBoundingClientRect();
+      for (const el of document.querySelectorAll(".head-bar > *, .head-end > *")) {
+        const r = el.getBoundingClientRect();
+        if (bar && r.width && (r.right > bar.right + 1 || r.right > vw + 1)) out.push(`header ${el.tagName.toLowerCase()}.${String(el.className).split(" ")[0]} ends at ${Math.round(r.right)}px, bar at ${Math.round(bar.right)}px`);
+      }
+      if (document.documentElement.scrollWidth > vw + 1) out.push(`the page scrolls sideways to ${document.documentElement.scrollWidth}px`);
       return out.slice(0, 2);
     });
     if (bad.length) cut.push(`${f}: ${bad.join(", ")}`);
   }
   check(`content fits a 320px screen on ${FIT.length} pages`, cut.length === 0, cut.slice(0, 8).join("; "));
   await ctx.close();
+}
+// 6e. The header row fits at every width between a small phone and the desktop menu, not only at 320px: the menu
+// word and the version tag come back at their own widths, and each once pushed the buttons off a 375px or 420px screen.
+{
+  const page = await browser.newPage();
+  const over = [];
+  for (let w = 320; w <= 1100; w += w < 520 ? 10 : 30) {
+    await page.setViewportSize({ width: w, height: 700 });
+    if (w === 320) await page.goto(base + "/", { waitUntil: "load" });
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector(".head-bar").getBoundingClientRect();
+      let right = 0;
+      for (const el of document.querySelectorAll(".head-bar > *, .head-end > *")) { const b = el.getBoundingClientRect(); if (b.width) right = Math.max(right, b.right); }
+      return { bar: bar.right, right, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+    });
+    if (r.right > r.bar + 1 || r.sw > r.cw + 1) over.push(`${w}px: header ends at ${Math.round(r.right)}px, bar at ${Math.round(r.bar)}px, page ${r.sw}px`);
+  }
+  check("the header row fits at every width from 320px to 1100px", over.length === 0, over.slice(0, 6).join("; "));
+  await page.close();
 }
 
 // 7. Reduced motion shows the final state with no transition.

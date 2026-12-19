@@ -57,6 +57,11 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 - **Footer:** now a dark stone slab in both themes, with a gold top edge, a short description, three link columns under gold headings, a frieze of all thirteen signs on seals (a scrolling strip on narrow screens), a licence bar with a Back to top button, and the name cast in gold. At the owner's request, no symbol sits beside the name.
 - **Social card:** the glow behind the mark was removed, since glowing blobs stay banned.
 - **Tests:** e2e checks that nothing is cut off on a 320 px screen on every page, and covers each quick search fix, the header and dialog blur, printing, and each failure path of the assessor, search and Copy. A unit test covers the escaped-task limit. Each new check failed before its fix.
+- **Found on the live site after the merge:** the page scrolled sideways on phones under about 382 px, including 360 px and 375 px. The header row was wider than its bar, and from 26rem up the version tag pushed it out again.
+  - Under 25rem the menu button shows only its lines; the word stays for screen readers. The mark and the gaps tighten.
+  - The version tag hides under 30rem.
+  - e2e now checks the header and the page's scroll width at 320 px on every page, and the header row at every width from 320 px to 1100 px.
+  - It also checks two failure paths: a second submit while the first is waiting sends no second request, and a function that never answers is given up on after 12 seconds, on a fake clock.
 
 ### Site version 3
 
