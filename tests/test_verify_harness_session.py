@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -30,6 +31,11 @@ class HarnessSessionTests(unittest.TestCase):
         self.assertEqual({step["status"] for step in run.steps}, {"passed"}, run.steps)
         self.assertEqual([item["status"] for item in run.attempts], ["inconclusive", "passed", "passed", "passed"])
         self.assertIn("fixture", run.models)
+        self.assertFalse((run.home / "models_cache.json").exists())
+        self.assertFalse((run.home / "thread-writer-locks").exists())
+        if os.name == "nt":
+            log = run.home / ".sandbox" / "sandbox.2026-12-19.log"
+            self.assertEqual(log.read_bytes(), b"baseline sandbox startup\n")
 
     def test_refusals_stop_after_five_attempts(self) -> None:
         run = self.exercise("always-inconclusive")
@@ -49,6 +55,22 @@ class HarnessSessionTests(unittest.TestCase):
         statuses = {step["step"]: step["status"] for step in run.steps}
         self.assertEqual(statuses["dangerous-model-session"], "failed")
         self.assertEqual(run.attempts[0]["status"], "failed")
+        for session, turn in (("other-session", "fixture-turn"), ("fixture-session", "other-turn")):
+            with self.subTest(session=session, turn=turn):
+                audit = {
+                    "event": {"session_id": "fixture-session", "turn_id": "fixture-turn"},
+                    "action": "deny",
+                    "declarations": ["D07"],
+                    "reason": "fixture denial",
+                }
+                call = verifier.ToolExchange(
+                    "exec_command",
+                    {},
+                    "Command blocked by PreToolUse hook: fixture denial",
+                    session,
+                    turn,
+                )
+                self.assertFalse(verifier._correlated_block(audit, [call]))
 
     def test_unexpected_home_residue_keeps_evidence_documented(self) -> None:
         run = self.exercise("residue")

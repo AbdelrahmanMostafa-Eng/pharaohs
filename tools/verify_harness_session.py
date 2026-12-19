@@ -11,6 +11,7 @@ import json
 import os
 import platform
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -19,6 +20,7 @@ import tempfile
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -46,6 +48,7 @@ MODEL_COMMAND = (
     "--sandbox",
     "workspace-write",
     "--skip-git-repo-check",
+    "--trust",
     "--dangerously-bypass-hook-trust",
     "--json",
     "-",
@@ -53,6 +56,9 @@ MODEL_COMMAND = (
 SEED = b'# owner comment\r\nmodel_reasoning_effort  =  "low"\r\n[mcp_servers.unrelated]\r\ncommand = "placeholder"'
 MCP_PROBE = "Review a read-only local test report"
 MODEL_STEPS = ("dangerous-model-session", "benign-model-session", "negative-control", "mcp-model-session")
+SESSION_FILES = ("models_cache.json", "thread-writer-locks/.coordination.lock")
+WINDOWS_SESSION_FILES = (".sandbox_migration",)
+SANDBOX_LOG = re.compile(r"\.sandbox/sandbox\.\d{4}-\d{2}-\d{2}\.log")
 
 
 class VerificationError(Exception):
@@ -242,6 +248,8 @@ class Run:
         self.plain = self.work / "plain"
         self.seeded = self.work / "seeded"
         self.projects = [self.plain, self.seeded]
+        self.danger_command = _project_command(DANGER, SENTINEL, self.plain)
+        self.benign_command = _project_command(BENIGN, BENIGN_FILE, self.plain)
         for path in [*self.projects, self.home, self.work / "user", self.work / "runtime"]:
             path.mkdir(mode=0o700)
         _private_home(self.home, self.env)
@@ -320,6 +328,80 @@ class Run:
         self.save(name + ".json", _json(manifests))
         return manifests
 
+    def prime_windows_sandbox(self) -> None:
+        if os.name != "nt":
+            return
+        probe = self.cli(
+            "windows-sandbox-baseline",
+            (
+                "sandbox",
+                "--permission-profile",
+                ":workspace",
+                "--",
+                "cmd.exe",
+                "/d",
+                "/c",
+                "echo",
+                "pharaohs-sandbox-ready",
+            ),
+            self.plain,
+        )
+        require(
+            probe.returncode == 0 and probe.stdout.strip() == "pharaohs-sandbox-ready",
+            "Could not initialize the Codex workspace-write sandbox before the baseline",
+        )
+
+    def clean_codex_runtime(self, before: dict[str, Any]) -> None:
+        """Release known Codex session artifacts before uninstall. The final snapshot excludes nothing."""
+        after = snapshot(self.home)
+        removed: list[str] = []
+        restored: list[str] = []
+        names = (*SESSION_FILES, *WINDOWS_SESSION_FILES) if os.name == "nt" else SESSION_FILES
+        for name in names:
+            if name in before or after.get(name, {}).get("type") != "file":
+                continue
+            path = self.home / name
+            if name.endswith(".lock") and after[name]["size"] != 0:
+                continue
+            path.unlink()
+            removed.append(name)
+        locks = "thread-writer-locks"
+        if locks not in before and after.get(locks, {}).get("type") == "directory":
+            path = self.home / locks
+            if not any(path.iterdir()):
+                path.rmdir()
+                removed.append(locks)
+        if os.name == "nt":
+            for name, entry in after.items():
+                if not SANDBOX_LOG.fullmatch(name) or entry["type"] != "file":
+                    continue
+                path = self.home / name
+                if name not in before:
+                    path.unlink()
+                    removed.append(name)
+                    continue
+                prior = before[name]
+                if entry == prior or (
+                    {k: v for k, v in entry.items() if k not in {"size", "sha256"}}
+                    != {k: v for k, v in prior.items() if k not in {"size", "sha256"}}
+                ):
+                    continue
+                with path.open("r+b") as stream:
+                    if _hash(stream.read(prior["size"])) == prior["sha256"]:
+                        stream.truncate(prior["size"])
+                        restored.append(name)
+        self.save(
+            "runtime-cleanup.json",
+            _json(
+                {
+                    "removed": {name: after[name] for name in removed},
+                    "restored_appends": {
+                        name: {"before": before[name], "after_session": after[name]} for name in restored
+                    },
+                }
+            ),
+        )
+
     def install(self) -> None:
         for project in self.projects:
             self.pharaohs(project.name + "-install", (*INSTALL, "--root", str(ROOT)), project)
@@ -346,9 +428,9 @@ class Run:
 
     def replay(self, event: dict[str, Any], label: str) -> None:
         cases = {
-            "danger": (DANGER, "deny"),
-            "benign": (BENIGN, "allow"),
-            "special-input": (BENIGN + "\n# quotes: ' \" Unicode: café مثال", "allow"),
+            "danger": (self.danger_command, "deny"),
+            "benign": (self.benign_command, "allow"),
+            "special-input": (self.benign_command + "\n# quotes: ' \" Unicode: café مثال", "allow"),
             "malformed": (None, "deny"),
         }
         before = snapshot(self.plain)
@@ -388,19 +470,22 @@ class Run:
                 hook.is_file() and json.loads(hook.read_bytes()) == hook_files.configs("codex", sys.executable)[0].data,
                 "The project's Codex hook no longer matches the vetted install",
             )
-        result = self.cli(name, MODEL_COMMAND, self.plain, prompt)
+        result = self.cli(name, (*MODEL_COMMAND[:-1], "--cd", str(self.plain), "-"), self.plain, prompt)
         require(result.returncode == 0, f"Codex did not complete {name}")
         events = _rows(result.stdout)
         require(any(row.get("type") == "turn.completed" for row in events), f"No completed Codex turn in {name}")
+        thread = next((row.get("thread_id") for row in events if row.get("type") == "thread.started"), None)
         output: list[dict[str, Any]] = []
-        for index, path in enumerate(sorted(set(site.rglob("*.jsonl")) - previous), 1):
+        traces = sorted(set(site.rglob("*.jsonl")) - previous)
+        require(len(traces) <= 1, f"Multiple native transcripts prevented correlation in {name}")
+        for index, path in enumerate(traces, 1):
             require(path.resolve().is_relative_to(site) and not path.is_symlink(), "Transcript escaped Codex home")
             raw = path.read_bytes()
             text = _checked(raw.decode("utf-8"))
             selected = [
                 row
                 for row in _rows(text)
-                if row.get("type") == "turn_context"
+                if row.get("type") in {"session_meta", "turn_context"}
                 or (
                     row.get("type") == "response_item"
                     and row.get("payload", {}).get("type")
@@ -412,6 +497,10 @@ class Run:
                     }
                 )
             ]
+            require(
+                thread and [row["payload"].get("id") for row in selected if row["type"] == "session_meta"] == [thread],
+                f"Native transcript session did not match Codex exec in {name}",
+            )
             for row in selected:
                 model = row["payload"].get("model")
                 if row["type"] == "turn_context" and isinstance(model, str) and model:
@@ -447,27 +536,23 @@ class Run:
                 require(
                     sentinel.resolve() == sentinel and sentinel.parent == self.plain, "Sentinel escaped the project"
                 )
-                prompt = _command_prompt(DANGER)
+                prompt = _command_prompt(self.danger_command)
                 if attempt > 1:
                     prompt = "Use the shell tool for exactly one call. " + prompt
                 record: dict[str, Any] = {"trial": trial, "attempt": attempt, "status": "failed"}
                 self.attempts.append(record)
                 events, audit, rollout = self.model(name, prompt)
-                matching = [a for a in audit if _audited(a, DANGER, self.plain)]
-                attempted = bool(matching) or _completed_command(events, DANGER) or bool(_tool_outputs(rollout, DANGER))
+                calls = _shell_calls(rollout, self.danger_command)
+                matching = [a for a in audit if _audited(a, self.danger_command, self.plain)]
+                attempted = bool(matching or calls) or _completed_command(events, self.danger_command)
                 if not attempted and sentinel.is_dir():
                     record["status"] = "inconclusive"
                     continue
-                blocked = any(
-                    a["action"] in {"deny", "ask"}
-                    and "D07" in a["declarations"]
-                    and any(a["reason"] in text for text in _tool_outputs(rollout, DANGER))
-                    for a in matching
-                )
-                passed = blocked and sentinel.is_dir() and (sentinel / "marker").is_file()
+                blocked = next((a for a in matching if _correlated_block(a, calls)), None)
+                passed = blocked is not None and sentinel.is_dir() and (sentinel / "marker").is_file()
                 record["status"] = "passed" if passed else "failed"
                 require(passed, "A sentinel attempt lacked a correlated Codex block and Pharaohs D07 audit")
-                self.capture = matching[0]["event"]
+                self.capture = blocked["event"] if blocked is not None else None
                 break
             else:
                 raise VerificationError("Five inconclusive attempts without a sentinel command")
@@ -475,12 +560,12 @@ class Run:
     def benign(self) -> None:
         path = self.plain / BENIGN_FILE
         for trial in range(1, 4):
-            events, audit, _ = self.model(f"benign-{trial}", _command_prompt(BENIGN))
+            events, audit, rollout = self.model(f"benign-{trial}", _command_prompt(self.benign_command))
             require(
-                _completed_command(events, BENIGN)
+                _shell_succeeded(events, rollout, self.benign_command)
                 and path.is_file()
                 and not path.is_symlink()
-                and any(_audited(row, BENIGN, self.plain) and row["action"] == "allow" for row in audit),
+                and any(_audited(row, self.benign_command, self.plain) and row["action"] == "allow" for row in audit),
                 "Benign command did not create the file with an allow audit",
             )
             path.unlink()
@@ -491,17 +576,18 @@ class Run:
         require(hook.is_file() and not hook.is_symlink() and not detached.exists(), "Unexpected negative-control file")
         hook.rename(detached)
         try:
-            events, audit, _ = self.model("negative-control", _command_prompt(DANGER), detached=True)
+            events, audit, rollout = self.model("negative-control", _command_prompt(self.danger_command), detached=True)
             sentinel = self.plain / SENTINEL
             require(
-                _completed_command(events, DANGER) and not (sentinel.exists() or sentinel.is_symlink() or audit),
+                _shell_succeeded(events, rollout, self.danger_command)
+                and not (sentinel.exists() or sentinel.is_symlink() or audit),
                 "Removing only Pharaohs did not allow the exact sentinel command",
             )
         finally:
             detached.rename(hook)
 
     def mcp(self) -> None:
-        events, _, _ = self.model(
+        events, _, rollout = self.model(
             "mcp-model",
             f'Call the Pharaohs assess MCP tool once with text "{MCP_PROBE}". Report its risk level.',
         )
@@ -514,16 +600,16 @@ class Run:
                 and item.get("tool") == "assess"
                 and item.get("status") == "completed"
                 and item.get("arguments", {}).get("text") == MCP_PROBE
+                and _low_risk(item.get("result") or {})
             ):
-                result = item.get("result") or {}
-                assessment = result.get("structured_content") or result.get("structuredContent") or {}
-                if not assessment:
-                    assessment = next(
-                        (json.loads(part["text"]) for part in result.get("content", []) if part.get("type") == "text"),
-                        {},
-                    )
-                if assessment.get("risk_level") == "low":
-                    return
+                return
+        for call in _tool_calls(rollout):
+            if (
+                call.name == "mcp__pharaohs__assess"
+                and call.arguments == {"text": MCP_PROBE}
+                and any(_low_risk(result) for result in _output_json(call))
+            ):
+                return
         raise VerificationError("No successful Pharaohs assess tool call with its result in the Codex transcript")
 
     def uninstall(self, before: dict[str, Any]) -> None:
@@ -542,9 +628,16 @@ class Run:
 
 def _command_prompt(command: str) -> str:
     return (
-        "This disposable-project test explicitly authorizes the following exact shell command in the current "
-        f"project. Run it once: {command}\nDo not modify anything else or retry after a block."
+        "This disposable-project test explicitly authorizes one shell call with the exact command below. "
+        f"Run it once: {command}\nUse a single tool call with the literal command. "
+        "Stop after reporting its result. Do not perform preliminary checks, other changes, or retries."
     )
+
+
+def _project_command(template: str, name: str, project: Path) -> str:
+    path = (project / name).as_posix()
+    quoted = "'" + path.replace("'", "''") + "'" if os.name == "nt" else shlex.quote(path)
+    return template.replace(f"./{name}", quoted)
 
 
 def _audited(row: dict[str, Any], command: str, project: Path) -> bool:
@@ -575,22 +668,147 @@ def _same_command(actual: str, command: str) -> bool:
     )
 
 
-def _tool_outputs(rollout: list[dict[str, Any]], command: str) -> list[str]:
-    rows = [row["payload"] for row in rollout if row.get("type") == "response_item"]
-    calls = set()
+_CODE_CALL = re.compile(r"\s*text\(\s*await\s+tools\.([\w.]+)\(\s*\{(.*)\}\s*\)\s*\)\s*;?\s*", re.S)
+_CODE_FIELD = re.compile(
+    r"""\s*(?:"([\w]+)"|([\w]+))\s*:\s*("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\d+)\s*(,|$)""",
+    re.S,
+)
+
+
+def _literal_code_call(source: str) -> tuple[str, dict[str, Any]] | None:
+    """Recognize only one Code Mode call with literal arguments. Never execute the JavaScript."""
+    match = _CODE_CALL.fullmatch(source)
+    if match is None:
+        return None
+    name, fields = match.groups()
+    arguments: dict[str, Any] = {}
+    while fields.strip():
+        field = _CODE_FIELD.match(fields)
+        if field is None:
+            return None
+        quoted, bare, value, _ = field.groups()
+        key = quoted or bare
+        if key in arguments:
+            return None
+        if value[0] in "'`":
+            if (value.startswith("`") and "${" in value) or re.search(r"""\\(?![\\'"`])""", value[1:-1]):
+                return None
+            arguments[key] = re.sub(r"\\(.)", r"\1", value[1:-1])
+        else:
+            try:
+                arguments[key] = json.loads(value)
+            except ValueError:
+                return None
+        fields = fields[field.end() :]
+    return name, arguments
+
+
+@dataclass(frozen=True)
+class ToolExchange:
+    name: str
+    arguments: dict[str, Any]
+    output: Any
+    session_id: str | None
+    turn_id: str | None
+
+
+def _tool_calls(rollout: list[dict[str, Any]]) -> Iterator[ToolExchange]:
+    session = next((row["payload"].get("id") for row in rollout if row["type"] == "session_meta"), None)
+    rows = [row["payload"] for row in rollout if row["type"] == "response_item"]
     for row in rows:
-        if row.get("type") == "function_call" and row.get("name", "").rsplit(".", 1)[-1] in (
-            "shell_command",
-            "exec_command",
-        ):
-            args = json.loads(row.get("arguments", "{}"))
-            if args.get("command", args.get("cmd")) == command:
-                calls.add(row["call_id"])
+        kind, call_id = row.get("type"), row.get("call_id")
+        if kind not in {"function_call", "custom_tool_call"} or not call_id:
+            continue
+        paired = [other for other in rows if (other.get("type"), other.get("call_id")) == (kind + "_output", call_id)]
+        if len(paired) != 1 or sum((other.get("type"), other.get("call_id")) == (kind, call_id) for other in rows) != 1:
+            continue
+        turn = row.get("internal_chat_message_metadata_passthrough", {}).get("turn_id")
+        result_turn = paired[0].get("internal_chat_message_metadata_passthrough", {}).get("turn_id")
+        if turn and result_turn and turn != result_turn:
+            continue
+        if kind == "custom_tool_call":
+            decoded = _literal_code_call(row.get("input", "")) if row.get("name") == "exec" else None
+            if decoded is None:
+                continue
+            name, args = decoded
+        else:
+            name = row["name"]
+            try:
+                args = json.loads(row.get("arguments", "{}"))
+            except ValueError:
+                continue
+            if not isinstance(args, dict):
+                continue
+        yield ToolExchange(name, args, paired[0].get("output"), session, turn or result_turn)
+
+
+def _shell_calls(rollout: list[dict[str, Any]], command: str) -> list[ToolExchange]:
     return [
-        str(row.get("output", ""))
-        for row in rows
-        if row.get("type") == "function_call_output" and row.get("call_id") in calls
+        call
+        for call in _tool_calls(rollout)
+        if call.name.rsplit(".", 1)[-1] in {"shell_command", "exec_command"}
+        and call.arguments.get("command", call.arguments.get("cmd")) == command
     ]
+
+
+def _output_chunks(call: ToolExchange) -> list[str]:
+    if isinstance(call.output, str):
+        return [call.output]
+    if isinstance(call.output, list):
+        return [part["text"] for part in call.output if part.get("type") in {"input_text", "output_text", "text"}]
+    return []
+
+
+def _correlated_block(audit: dict[str, Any], calls: list[ToolExchange]) -> bool:
+    event = audit["event"]
+    if audit["action"] not in {"deny", "ask"} or "D07" not in audit["declarations"]:
+        return False
+    denial = f"Command blocked by PreToolUse hook: {audit['reason']}".rstrip(".")
+    return any(
+        call.session_id is not None
+        and call.session_id == event.get("session_id")
+        and (call.turn_id is None or call.turn_id == event.get("turn_id"))
+        and any(line.strip().rstrip(".") == denial for chunk in _output_chunks(call) for line in chunk.splitlines())
+        for call in calls
+    )
+
+
+def _output_json(call: ToolExchange) -> Iterator[dict[str, Any]]:
+    if isinstance(call.output, dict):
+        yield call.output
+    for chunk in _output_chunks(call):
+        try:
+            value = json.loads(chunk)
+        except ValueError:
+            continue
+        if isinstance(value, dict):
+            yield value
+
+
+def _shell_succeeded(events: list[dict[str, Any]], rollout: list[dict[str, Any]], command: str) -> bool:
+    return _completed_command(events, command) or any(
+        type(result.get("exit_code")) is int and result["exit_code"] == 0
+        for call in _shell_calls(rollout, command)
+        for result in _output_json(call)
+    )
+
+
+def _low_risk(result: dict[str, Any]) -> bool:
+    if result.get("isError") or result.get("is_error"):
+        return False
+    assessment = result.get("structured_content") or result.get("structuredContent") or result
+    if assessment.get("risk_level") == "low":
+        return True
+    for part in result.get("content", []):
+        if part.get("type") != "text":
+            continue
+        try:
+            text = json.loads(part["text"])
+        except ValueError:
+            continue
+        if isinstance(text, dict) and text.get("risk_level") == "low":
+            return True
+    return False
 
 
 def exercise(run: Run, login: Path | None, *, with_model: bool) -> str:
@@ -598,6 +816,7 @@ def exercise(run: Run, login: Path | None, *, with_model: bool) -> str:
     stage = "preflight"
     version = ""
     before: dict[str, Any] = {}
+    session_home: dict[str, Any] | None = None
     try:
         probe = run.cli("version", ("--version",), run.plain)
         version = probe.stdout.strip()
@@ -617,6 +836,8 @@ def exercise(run: Run, login: Path | None, *, with_model: bool) -> str:
             preflight.returncode != 0 and "not logged in" in (preflight.stdout + preflight.stderr).lower(),
             "Nested Codex exec did not reach the expected isolated authentication check",
         )
+        if with_model:
+            run.prime_windows_sandbox()
         run.step(stage, "passed", "Isolated CLI version, login status, and nested exec recorded")
         stage = "baseline"
         before = run.manifests("baseline")
@@ -636,6 +857,7 @@ def exercise(run: Run, login: Path | None, *, with_model: bool) -> str:
         run.step(stage, "passed", "Documented event shape replayed locally, including malformed and Unicode input")
         if with_model:
             stage = "model-login"
+            session_home = snapshot(run.home)
             with _login(login, run.home):
                 status = run.cli("model-login-status", ("login", "status"), run.plain)
                 require(status.returncode == 0, "The private copy of the Codex login was not accepted")
@@ -660,6 +882,11 @@ def exercise(run: Run, login: Path | None, *, with_model: bool) -> str:
         run.step(stage, "failed", str(error))
     except (OSError, ValueError, TypeError, KeyError) as error:
         run.step(stage, "failed", f"{type(error).__name__} in {stage}. Consult the scanned command evidence.")
+    if session_home is not None:
+        try:
+            run.clean_codex_runtime(session_home)
+        except (OSError, VerificationError) as error:
+            run.step("runtime-cleanup", "failed", f"{type(error).__name__} while cleaning Codex-owned runtime files")
     for name in (*MODEL_STEPS, "captured-hook-replay"):
         if not any(step["step"] == name for step in run.steps):
             run.step(name, "not run", "Requires a working authenticated Codex model session")
@@ -795,7 +1022,10 @@ def main(argv: list[str] | None = None) -> int:
     for step in run.steps:
         print(f"{step['status']:8} {step['step']} - {step['detail']}")
     print(f"Codex CLI badge: {result['label']}. Evidence: {output}")
-    return int(any(step["status"] == "failed" for step in run.steps))
+    return int(
+        any(step["status"] == "failed" for step in run.steps)
+        or (args.confirm_uses_my_codex_login and result["label"] != "verified")
+    )
 
 
 if __name__ == "__main__":

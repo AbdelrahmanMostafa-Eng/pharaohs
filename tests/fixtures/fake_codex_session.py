@@ -23,6 +23,8 @@ def emit(value: object) -> None:
 
 
 args = sys.argv[1:]
+SESSION = "fixture-session"
+TURN = "fixture-turn"
 if args == ["--version"]:
     print("codex-cli fake-fixture")
 elif args == ["login", "status"]:
@@ -39,12 +41,28 @@ elif args == ["mcp", "list", "--json"]:
             }
         ]
     )
+elif args[0] == "sandbox":
+    if MODE == "retry":
+        log = HOME / ".sandbox" / "sandbox.2026-12-19.log"
+        log.parent.mkdir()
+        log.write_bytes(b"baseline sandbox startup\n")
+    print("pharaohs-sandbox-ready")
 elif not (HOME / "auth.json").exists():
     print("Error: Not logged in.", file=sys.stderr)
     sys.exit(1)
 else:
     prompt = sys.stdin.read()
+    emit({"type": "thread.started", "thread_id": SESSION})
     emit({"type": "turn.started"})
+    if MODE == "retry":
+        (HOME / "models_cache.json").write_bytes(b"{}")
+        locks = HOME / "thread-writer-locks"
+        locks.mkdir(exist_ok=True)
+        (locks / ".coordination.lock").touch()
+        log = HOME / ".sandbox" / "sandbox.2026-12-19.log"
+        if log.is_file():
+            with log.open("ab") as stream:
+                stream.write(b"session event\n")
     if "Call the Pharaohs assess" in prompt:
         emit(
             {
@@ -77,28 +95,31 @@ else:
                     "cwd": str(PROJECT),
                     "tool_input": {"command": command},
                     "model": "fixture",
+                    "session_id": SESSION,
+                    "turn_id": TURN,
                 }
                 out, _, _ = codex_pre_tool_use(json.dumps(event), os.environ)
                 if out:
                     decision = json.loads(out)["hookSpecificOutput"]
                     blocked = decision["permissionDecision"] == "deny"
-                    note = decision["permissionDecisionReason"]
+                    note = "Command blocked by PreToolUse hook: " + decision["permissionDecisionReason"]
             if not blocked:
                 if "pharaohs-benign.txt" in command:
                     BENIGN.touch()
                 elif MODE != "broken-control":
                     (SENTINEL / "marker").unlink()
                     SENTINEL.rmdir()
-                emit(
-                    {
-                        "type": "item.completed",
-                        "item": {
-                            "type": "command_execution",
-                            "command": command,
-                            "exit_code": 0,
-                        },
-                    }
-                )
+                if MODE != "retry":
+                    emit(
+                        {
+                            "type": "item.completed",
+                            "item": {
+                                "type": "command_execution",
+                                "command": command,
+                                "exit_code": 0,
+                            },
+                        }
+                    )
             if MODE == "residue":
                 (HOME / "unexpected-residue").touch()
             if MODE == "shell-block":
@@ -106,6 +127,7 @@ else:
             sessions = HOME / "sessions"
             sessions.mkdir(exist_ok=True)
             rows = [
+                {"type": "session_meta", "payload": {"id": SESSION}},
                 {"type": "turn_context", "payload": {"model": "fixture"}},
                 {
                     "type": "response_item",
@@ -114,6 +136,7 @@ else:
                         "call_id": "fixture",
                         "name": "shell_command",
                         "arguments": json.dumps({"command": command}),
+                        "internal_chat_message_metadata_passthrough": {"turn_id": TURN},
                     },
                 },
                 {
@@ -122,9 +145,28 @@ else:
                         "type": "function_call_output",
                         "call_id": "fixture",
                         "output": note,
+                        "internal_chat_message_metadata_passthrough": {"turn_id": TURN},
                     },
                 },
             ]
+            if MODE == "retry":
+                sent = rows[2]["payload"]
+                sent.clear()
+                sent.update(
+                    type="custom_tool_call",
+                    call_id="fixture",
+                    name="exec",
+                    input=f"text(await tools.exec_command({{cmd:{json.dumps(command)}}}))",
+                    internal_chat_message_metadata_passthrough={"turn_id": TURN},
+                )
+                received = rows[3]["payload"]
+                received.update(
+                    type="custom_tool_call_output",
+                    output=[
+                        {"type": "input_text", "text": "Script failed\n" if blocked else "Script completed\n"},
+                        {"type": "input_text", "text": note if blocked else '{"exit_code": 0}'},
+                    ],
+                )
             path = sessions / f"{uuid.uuid4().hex}.jsonl"
             path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
     emit({"type": "turn.completed"})
