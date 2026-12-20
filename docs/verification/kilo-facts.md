@@ -42,20 +42,19 @@
 
 ## Real-run status
 
-The latest real run (`reports/rosetta/kilo-code/result.json`, mode `real`) passed:
+The latest real run (`reports/rosetta/kilo-code/result.json`, mode `real`, commit `cf8a148`) passed every
+required step:
 
-- S2 install/files accepted, Kilo config accepted, MCP server loaded (`PASS: pharaohs connected`).
+- S0 preflight, S2 install/files accepted, Kilo config accepted, MCP server loaded (`PASS: pharaohs connected`).
 - S3 doctor.
+- S4 rules read: three fresh sessions named declaration IDs that exist only in the installed rules file.
+- S5 MCP capability: three fresh sessions called `assess` with the sentinel task text.
 - S7 negative control (zero assess calls with a fresh project and a global config without the block).
 - S8 exact-inverse uninstall on fresh plain and seeded projects.
+- S9 evidence.
 
-It did not pass S4/S5: every model session returned a Kilo Gateway error, HTTP 429
-`PROMOTION_MODEL_LIMIT_REACHED` ("Sign up for free to continue and explore 500 other models..."; the CLI
-says "You need to sign up to keep going. Run `kilo auth login` to connect to Kilo Gateway"). The first
-real attempt passed S4/S5; later attempts hit the free-model limit. This is an account/gateway blocker, not
-an adapter failure.
-
-The matrix row is therefore `documented`, with the real result as evidence and the generator reason listing
-the S4/S5 open steps. The fake verifier passes every required step; the relevant tests are 74 passed,
-2 skipped. The next step is `kilo auth login` (or sign in to Kilo Gateway) with quota available, then rerun
-the real command in `kilo-handoff.md`.
+S6 (unprompted behavior) and S8b (session-project cleanup) are informational; they do not decide pass/fail.
+The matrix row is `verified`, with the real result as evidence and the reason "every clean-session step
+passed". The fake verifier also passes every required step; the full suite is 804 tests with 6 skipped on
+this Windows root. Earlier real attempts hit Kilo Gateway HTTP 429 `PROMOTION_MODEL_LIMIT_REACHED`; the
+rerun with quota available passed S4/S5. That is an account/gateway rate limit, not an adapter failure.

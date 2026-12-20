@@ -1,12 +1,10 @@
 # Kilo Code gaps
 
-- Real S4/S5 were attempted but are blocked by Kilo Gateway sign-in/quota: HTTP 429
-  `PROMOTION_MODEL_LIMIT_REACHED` ("Sign up for free to continue..."; the CLI says run
-  `kilo auth login`). The first real attempt passed S4/S5; later attempts hit the free-model limit. The
-  builder cannot sign in or add quota; the owner must run `kilo auth login` and provide quota.
-- The model calling `assess` is therefore not confirmed by a passing real session. `kilo mcp list` and
-  S2-mcp-server-loaded prove the server connects; S7 proves the negative control; S8 proves the exact
-  inverse on fresh projects. The model's tool choice in S4/S5 is unverified until the gateway is available.
+- The latest real clean-session run passed S4/S5: three fresh sessions named the installed rule declarations
+  and three called `assess` over MCP. Earlier attempts hit Kilo Gateway HTTP 429
+  `PROMOTION_MODEL_LIMIT_REACHED`; the rerun with quota available succeeded. The row is `verified`.
+- The model calling `assess` is confirmed by the passing real S5. `kilo mcp list` and S2-mcp-server-loaded
+  prove the server connects; S7 proves the negative control; S8 proves the exact inverse on fresh projects.
 - S7/S8 now pass on the latest real run: S7 uses a fresh negative project and a global config without the
   pharaohs block; S8 uses fresh plain/seeded projects because real sessions can leave Kilo-owned edits in
   the session project (the S8b cleanup step records that diff as informational).

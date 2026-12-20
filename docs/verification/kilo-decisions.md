@@ -32,14 +32,16 @@
   `reports/rosetta/kilo-code/result.json`; fake output must never replace that path.
 - The matrix generator accepts the verifier's `name` step field, treats informational steps as non-blocking,
   and marks a result `verified` only when no step is open and the result label is `verified`. A real result
-  with S4/S5 gateway errors stays `documented`; no result stays `documented` with the generic reason when a
-  real result exists. `matrix.json` is generated, never hand-edited; `--check` guards it.
+  with S4/S5 gateway errors stays `documented`; the current real result has no open steps and is `verified`.
+  No result stays `documented` with the generic reason when a real result exists. `matrix.json` is generated,
+  never hand-edited; `--check` guards it.
 
-## Outcome B / current blocker
+## Outcome / current state
 
-- The row stays `documented` until a real model-session result with every required step passed exists.
-  The latest real run passed S2/S3/S7/S8 but S4/S5 were blocked by Kilo Gateway sign-in/quota
-  (HTTP 429 `PROMOTION_MODEL_LIMIT_REACHED`). The account/gateway, not the adapter, is the blocker.
+- The row is `verified`: the latest real clean-session run passed every required step (S0-S5, S7, S8, S9).
+  S6 and S8b are informational and do not decide pass/fail. Earlier attempts hit Kilo Gateway HTTP 429
+  `PROMOTION_MODEL_LIMIT_REACHED`; the rerun with quota available passed S4/S5. The account/gateway is not
+  a blocker for this row.
 - The MCP connection is proven, the verifier is built and fault-tested, and the exact command is documented.
-  Fake results are not used to flip the label. After `kilo auth login` and quota, rerun the real command;
-  a passing result flips the row through the generator.
+  Fake results are never used to flip the label. Re-running the real command regenerates the evidence; the
+  matrix is generated, never hand-edited.

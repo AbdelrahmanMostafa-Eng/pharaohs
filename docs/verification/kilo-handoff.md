@@ -5,19 +5,14 @@
 - The Kilo CLI MCP connection is fixed and confirmed: with the isolated global config containing the
   generated block, `kilo mcp list` shows `PASS: pharaohs connected` and
   `C:\Python314\python.exe -m pharaohs mcp`.
-- The fake verifier passes every required step; the relevant test suite is 74 passed, 2 skipped.
-- The latest real run passed S2/S3/S7/S8 but S4/S5 were blocked by Kilo Gateway sign-in/quota
-  (HTTP 429 `PROMOTION_MODEL_LIMIT_REACHED`). The row stays `documented` with the real result evidence.
+- The real clean-session verifier passes every required step; the matrix row is `verified` with
+  `reports/rosetta/kilo-code/result.json` as evidence. The fake verifier also passes; the full suite is
+  804 tests with 6 skipped on this Windows root.
 
-## Unblock the real run
+## Rerun the real check
 
-The account needs to sign in to Kilo Gateway and have quota. The verifier does not sign in:
-
-```powershell
-kilo auth login
-```
-
-Then rerun the real clean-session test from the repository root:
+The current evidence is a verified real run. To reproduce it after a clean checkout, sign in to Kilo
+Gateway and ensure quota, then rerun from the repository root:
 
 ```powershell
 python tools/verify_harness_session.py --agent kilo-code --mode real `
@@ -28,8 +23,7 @@ python tools/verify_harness_session.py --agent kilo-code --mode real `
 
 - The verifier refuses real mode without `--confirm-uses-my-account`.
 - It writes `reports/rosetta/kilo-code/result.json`, the audit log, the manifest, and `REPORT.md`.
-- If all required steps pass, regenerate the matrix and it becomes `verified`:
-  `python tools/generate_matrix.py` then `python tools/generate_matrix.py --check`.
-- If the gateway still returns 429 or the free-model limit, wait for quota/sign-in and rerun; do not treat
-  the gateway error as an adapter failure. The S7/S8 and MCP fixes are already validated.
+- If all required steps pass, regenerate the matrix: `python tools/generate_matrix.py` then
+  `python tools/generate_matrix.py --check`. The row stays `verified`; a gateway 429 would make it
+  `documented` with the open steps listed.
 - Never replace `reports/rosetta/kilo-code/result.json` with fake-mode output.
