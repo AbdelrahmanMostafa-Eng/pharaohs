@@ -2,7 +2,7 @@
 
 Mode: real
 Label: documented
-Missing required steps: ['S4-rules-read', 'S5-mcp-capability']
+Missing required steps: ['S5-mcp-capability', 'S4-rules-read']
 S6 unprompted assess calls: 0/3
 Negative control assess calls: 0
 Plain uninstall diff: {'added': [], 'removed': [], 'changed': []}
