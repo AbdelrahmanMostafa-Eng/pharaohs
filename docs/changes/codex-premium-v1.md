@@ -149,3 +149,22 @@ The local action mirror produced two SARIF reports that validated against the of
 - `reports/codex-premium/track-g.json`
 - `tests/test_sarif.py`
 - `tools/pr_check.py`
+
+## H. Distribution and trust
+
+Both clean builds produced the same wheel hash. Windows pip, pipx and zipapp installs passed selftest. The CycloneDX inventory lists no runtime dependencies. The existing SECURITY.md supplies the private reporting route. See docs/security/threat-model.md for residual risks. Release is prepared and disabled.
+
+- `.github/workflows/release.disabled.yml`
+- `docs/changes/codex-premium-v1.md`
+- `docs/how-to/install.md`
+- `docs/security/threat-model.md`
+- `pharaohs/governance.py`
+- `pharaohs/project_policy.py`
+- `reports/codex-premium/distribution-smoke.json`
+- `reports/codex-premium/reproducibility.json`
+- `reports/codex-premium/sbom.cdx.json`
+- `reports/codex-premium/track-h.json`
+- `tests/test_distribution.py`
+- `tools/build_distribution.py`
+- `tools/distribution_smoke.py`
+- `tools/sbom.py`

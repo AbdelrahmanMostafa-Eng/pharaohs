@@ -9,13 +9,14 @@ import re
 import tempfile
 import tomllib
 from dataclasses import dataclass, replace
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
 from .policy import Assessment, RiskLevel, Signal, controls_for_level
-from .schema import load_schema, validate_payload
+from .schema import validate_payload
 
-SCHEMAS = Path(__file__).parent / "resources" / "schemas"
+SCHEMAS = files("pharaohs") / "resources" / "schemas"
 MAX_BYTES = 1_048_576
 TOKEN = re.compile(r"[^\s'\"(),;]+")
 PACK_ID = re.compile(r"[a-z][a-z0-9-]{0,127}")
@@ -40,7 +41,8 @@ def read_document(path: Path) -> str:
 
 
 def schema(name: str) -> dict[str, Any]:
-    return load_schema(SCHEMAS / f"{name}.schema.json")
+    result: dict[str, Any] = json.loads((SCHEMAS / f"{name}.schema.json").read_text(encoding="utf-8"))
+    return result
 
 
 def check(data: Any, name: str) -> dict[str, Any]:
