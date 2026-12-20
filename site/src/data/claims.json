@@ -11,10 +11,10 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite, all passing",
-    "value": "785 (1 skipped on a root or Windows user)",
-    "command": "`make check` (test step: `Ran 785 tests`, `OK (skipped=1)`)",
+    "value": "804 (6 skipped on a root or Windows user)",
+    "command": "`make check` (test step: `Ran 804 tests`, `OK (skipped=6)`)",
     "status": "measured",
-    "measured_at": "`3d1251a`",
+    "measured_at": "`7abc28e`",
     "used_in": "README; site: Home"
   },
   {
