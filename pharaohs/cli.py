@@ -284,12 +284,16 @@ def build_parser() -> argparse.ArgumentParser:
         "hook-config", help="print a harness's pre-tool hook registration, for files Pharaohs does not write"
     )
     hook_config_parser.add_argument("--agent", required=True, choices=sorted(_hook_agents()))
-    hook_config_parser.add_argument("--python", default=None, help="the interpreter the hook runs (default: the interpreter running Pharaohs)")
+    hook_config_parser.add_argument(
+        "--python", default=None, help="the interpreter the hook runs (default: the interpreter running Pharaohs)"
+    )
     mcp_config_parser = subparsers.add_parser(
         "mcp-config", help="print a harness's MCP server registration, for files Pharaohs does not write"
     )
     mcp_config_parser.add_argument("--agent", required=True, choices=sorted(_mcp_agents()))
-    mcp_config_parser.add_argument("--python", default=None, help="the interpreter the server runs (default: the interpreter running Pharaohs)")
+    mcp_config_parser.add_argument(
+        "--python", default=None, help="the interpreter the server runs (default: the interpreter running Pharaohs)"
+    )
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
@@ -693,8 +697,7 @@ def _run_mcp_config(args: argparse.Namespace) -> int:
 
     python = args.python or mcp_files.DEFAULT_PYTHON
     files = [
-        {"path": item.path, "scope": item.scope, "content": item.text}
-        for item in mcp_files.configs(args.agent, python)
+        {"path": item.path, "scope": item.scope, "content": item.text} for item in mcp_files.configs(args.agent, python)
     ]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0

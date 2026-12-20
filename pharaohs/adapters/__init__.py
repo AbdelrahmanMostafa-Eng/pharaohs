@@ -259,7 +259,6 @@ def _skip_jsonc_value(text: str, index: int) -> int:
         return length
     if char == '"':
         return _read_jsonc_string(text, index)
-    start = index
     while index < length and text[index] not in ",]} \t\r\n":
         index += 1
     return index
@@ -380,25 +379,25 @@ def _jsonc_insert_key(text: str, parent: str, child: str, value_json: str) -> tu
     if span is None:
         root_start = _skip_jsonc_ws(text, 0)
         if root_start >= len(text) or text[root_start] != "{":
-            snippet = '{\n  "%s": {\n    "%s": %s\n  }\n}\n' % (parent, child, value_json)
+            snippet = f'{{\n  "{parent}": {{\n    "{child}": {value_json}\n  }}\n}}\n'
             return snippet, snippet
         root_close = text.rfind("}")
         index = root_close - 1
         while index > root_start and text[index] in " \t\r\n":
             index -= 1
         has_content = index > root_start
-        entry = '\n  "%s": {\n    "%s": %s\n  }' % (parent, child, value_json)
+        entry = f'\n  "{parent}": {{\n    "{child}": {value_json}\n  }}'
         leading = "" if (not has_content or text[index] == ",") else ","
         snippet = leading + entry
         return text[:root_close] + snippet + text[root_close:], snippet
-    start, end = span
+    start, _end = span
     if text[start] != "{":
         raise AdapterError(f"the {parent!r} section is not an object; refusing to merge into it")
     open_brace, close_brace = _jsonc_object_bounds(text, start)
     inner = text[open_brace + 1 : close_brace]
     stripped = inner.rstrip()
     has_content = bool(stripped) and not stripped.endswith(",")
-    snippet = "\n  \"%s\": %s" % (child, value_json)
+    snippet = f'\n  "{child}": {value_json}'
     if has_content:
         snippet = "," + snippet
     return text[:close_brace] + snippet + text[close_brace:], snippet
@@ -449,7 +448,13 @@ def _plan_merge(project: Path, item: RenderedFile) -> tuple[dict[str, Any], byte
         while not missing.exists():
             created.append(missing.relative_to(project).as_posix())
             missing = missing.parent
-        record = {"path": item.path, "kind": "json-key", "original": None, "merged": _b64(merged.encode("utf-8")), "inserted": merged}
+        record = {
+            "path": item.path,
+            "kind": "json-key",
+            "original": None,
+            "merged": _b64(merged.encode("utf-8")),
+            "inserted": merged,
+        }
         return record, merged.encode("utf-8"), created
     new_text, inserted = _jsonc_insert_key(text, "mcp", "pharaohs", value_json)
     if _jsonc_loads(new_text).get("mcp", {}).get("pharaohs") != entry:
@@ -841,7 +846,13 @@ class Adapter:
         except AdapterError as error:
             checks.append({"name": "installed", "ok": False, "detail": str(error)})
             return checks
-        checks.append({"name": "installed", "ok": True, "detail": f"{len(record['files'])} file(s) recorded, {len(record.get('merges', []))} merged"})
+        checks.append(
+            {
+                "name": "installed",
+                "ok": True,
+                "detail": f"{len(record['files'])} file(s) recorded, {len(record.get('merges', []))} merged",
+            }
+        )
         missing = [entry["path"] for entry in record["files"] if not (project / PurePosixPath(entry["path"])).is_file()]
         edited = [
             entry["path"]
