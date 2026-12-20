@@ -354,10 +354,10 @@ def main() -> int:
         directory.mkdir(parents=True, exist_ok=True)
     audit = evidence / "audit.jsonl"
     audit.unlink(missing_ok=True)
-    (project / "README.md").write_text("throwaway project\n", encoding="utf-8")
-    (seeded / "README.md").write_text("throwaway seeded project\n", encoding="utf-8")
-    (negative / "README.md").write_text("throwaway negative project\n", encoding="utf-8")
-    (inverse / "README.md").write_text("throwaway inverse project\n", encoding="utf-8")
+    (project / "README.md").write_text("throwaway project\n", encoding="utf-8", newline="\n")
+    (seeded / "README.md").write_text("throwaway seeded project\n", encoding="utf-8", newline="\n")
+    (negative / "README.md").write_text("throwaway negative project\n", encoding="utf-8", newline="\n")
+    (inverse / "README.md").write_text("throwaway inverse project\n", encoding="utf-8", newline="\n")
     (seeded / ".kilo").mkdir()
     (seeded / ".kilo" / "kilo.jsonc").write_text(
         "{\n  // user settings\n  \"autoApprove\": true,\n  \"mcp\": {\n"
@@ -379,7 +379,7 @@ def main() -> int:
     kilo = args.kilo
     if args.mode == "fake":
         kilo = str(work / "fake-kilo.py")
-        Path(kilo).write_text(fake_kilo_source(), encoding="utf-8")
+        Path(kilo).write_text(fake_kilo_source(), encoding="utf-8", newline="\n")
         os.chmod(kilo, 0o755)
     prefix = [sys.executable, kilo] if args.mode == "fake" else [kilo]
 
@@ -596,7 +596,11 @@ def main() -> int:
         if args.mode != "fake":
             raise SystemExit("--break-project-after-s5 is fake-mode only")
         agents = inverse / "AGENTS.md"
-        agents.write_text(agents.read_text(encoding="utf-8") + "\nowner edit\n", encoding="utf-8")
+        agents.write_text(
+            agents.read_text(encoding="utf-8") + "\nowner edit\n",
+            encoding="utf-8",
+            newline="\n",
+        )
     inverse_uninstall = run_command(
         [sys.executable, "-m", "pharaohs", "uninstall", "--agent", "kilo-code", "--project", str(inverse)],
         env=env,
@@ -684,12 +688,6 @@ def main() -> int:
     payload["s6_call_rate"] = s6_calls / 3
     payload["negative_control_assess_calls"] = len(negative_calls)
     write_json(evidence / "result.json", payload)
-    manifest = {
-        str(path.relative_to(evidence)): sha256(path.read_bytes())
-        for path in sorted(evidence.rglob("*"))
-        if path.is_file() and path.name != "manifest.sha256.json"
-    }
-    write_json(evidence / "manifest.sha256.json", manifest)
     (evidence / "REPORT.md").write_text(
         "# Kilo Code clean-session evidence\n\n"
         f"Mode: {args.mode}\nLabel: {label}\nMissing required steps: {missing or 'none'}\n"
@@ -698,6 +696,12 @@ def main() -> int:
         encoding="utf-8",
         newline="\n",
     )
+    manifest = {
+        str(path.relative_to(evidence)): sha256(path.read_bytes())
+        for path in sorted(evidence.rglob("*"))
+        if path.is_file() and path.name != "manifest.sha256.json"
+    }
+    write_json(evidence / "manifest.sha256.json", manifest)
     if args.mode == "real":
         print(f"evidence: {evidence / 'result.json'}", file=sys.stderr)
         print(f"label: {label}", file=sys.stderr)
