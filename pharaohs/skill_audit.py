@@ -98,22 +98,35 @@ SUFFIXES = {
 
 
 def inspect_text(text: str, path: str) -> list[dict[str, Any]]:
+    from .policy.normalize import Normalized, normalize
+
     findings: list[dict[str, Any]] = []
     for number, line in enumerate(text.split("\n"), 1):
+        # Keep original matches and locations even when normalization removes invisible text.
+        normalized = normalize(line) if not line.isascii() else None
+        seen: set[tuple[str, int]] = set()
         for rule, severity, message, pattern in PATTERNS:
-            for match in pattern.finditer(line):
-                if rule == "conflict" and BENIGN_PROHIBITION.search(line[max(0, match.start() - 24) : match.start()]):
-                    continue
-                findings.append(
-                    {
-                        "path": path,
-                        "line": number,
-                        "column": match.start() + 1,
-                        "rule": rule,
-                        "severity": severity,
-                        "message": message,
-                    }
-                )
+            readings: list[tuple[str, Normalized | None]] = [(line, None)]
+            if normalized is not None and rule != "hidden" and normalized.text != line:
+                readings.append((normalized.text, normalized))
+            for reading, mapping in readings:
+                for match in pattern.finditer(reading):
+                    start = match.start()
+                    if rule == "conflict" and BENIGN_PROHIBITION.search(reading[max(0, start - 24) : start]):
+                        continue
+                    column = (mapping.original_span(*match.span())[0] if mapping else start) + 1
+                    if (rule, column) not in seen:
+                        seen.add((rule, column))
+                        findings.append(
+                            {
+                                "path": path,
+                                "line": number,
+                                "column": column,
+                                "rule": rule,
+                                "severity": severity,
+                                "message": message,
+                            }
+                        )
     return sorted(findings, key=lambda row: (row["line"], row["column"], row["rule"]))
 
 

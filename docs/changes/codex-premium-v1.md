@@ -168,3 +168,26 @@ Both clean builds produced the same wheel hash. Windows pip, pipx and zipapp ins
 - `tools/build_distribution.py`
 - `tools/distribution_smoke.py`
 - `tools/sbom.py`
+
+## I. Test depth and contracts
+
+Four thousand seeded fuzz cases passed. All four temporary mutations were detected after adding two behavioral guards. Core statement and branch coverage measured 97.33 percent. Twenty distinct documented shell CLI examples run against an isolated catalog. Owner-only publication commands and historical environment setup are excluded. The Phase 1 output contract tests preserve the existing JSON shapes.
+
+- `docs/changes/codex-premium-v1.md`
+- `docs/decisions/codex-doc-tests.md`
+- `pharaohs/skill_audit.py`
+- `reports/codex-premium/coverage.json`
+- `reports/codex-premium/fuzz.json`
+- `reports/codex-premium/mutate.json`
+- `reports/codex-premium/track-i.json`
+- `schemas/cli/phase-1-outputs.schema.json`
+- `tests/golden/documented-cli.json`
+- `tests/test_documented_cli.py`
+- `tests/test_evaluation_input_contracts.py`
+- `tests/test_existing_output_contracts.py`
+- `tests/test_policy_mutation_guards.py`
+- `tests/test_premium_boundaries.py`
+- `tests/test_premium_contracts.py`
+- `tests/test_premium_invariants.py`
+- `tools/fuzz.py`
+- `tools/mutate.py`
