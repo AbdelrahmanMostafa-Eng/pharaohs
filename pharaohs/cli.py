@@ -95,6 +95,7 @@ def build_parser() -> argparse.ArgumentParser:
     explain_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
 
     audit_parser = subparsers.add_parser("audit-skill", help="scan local agent instructions and hook files")
+    audit_parser.add_argument("--format", choices=("sarif",), help="output SARIF 2.1.0")
     audit_parser.add_argument("path")
     audit_parser.add_argument("--allowlist", help="justified JSON exceptions")
     audit_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
@@ -213,6 +214,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser = subparsers.add_parser(
         "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
     )
+    scan_parser.add_argument("--format", choices=("sarif",), help="output SARIF 2.1.0")
     scan_parser.add_argument("paths", nargs="*", help="files or directories (default: .)")
     scan_parser.add_argument("--diff", metavar="REV", help="scan only lines added since REV (tracked files)")
     scan_parser.add_argument("--root", default=".", help="repository for --diff (default: .)")
@@ -722,7 +724,11 @@ def _run_scan(args: argparse.Namespace) -> int:
 
     if args.pins:
         pins = scan_pins([Path(p) for p in args.paths or ["."]])
-        if args.json:
+        if getattr(args, "format", None) == "sarif":
+            from .sarif import report as sarif
+
+            _json_print(sarif([row.to_dict() for row in pins.findings], "pins"))
+        elif args.json:
             _json_print(pins.to_dict())
         else:
             for item in pins.findings:
@@ -750,7 +756,11 @@ def _run_scan(args: argparse.Namespace) -> int:
     if not args.diff and not report.files and not report.skipped and not report.unreadable:
         print("scan: nothing was scanned", file=sys.stderr)
         return 2
-    if args.json:
+    if getattr(args, "format", None) == "sarif":
+        from .sarif import report as sarif
+
+        _json_print(sarif([row.to_dict() for row in report.findings], "scan"))
+    elif args.json:
         _json_print(report.to_dict())
     else:
         for finding in report.findings:
@@ -974,7 +984,11 @@ def _dispatch(args: argparse.Namespace) -> int:
         except (ValueError, OSError) as exc:
             print(f"audit-skill: {_printable(str(exc))}", file=sys.stderr)
             return 2
-        if args.json:
+        if args.format == "sarif":
+            from .sarif import report as sarif
+
+            _json_print(sarif(report["findings"], "skill audit"))
+        elif args.json:
             _json_print(report)
         else:
             for item in report["findings"]:

@@ -134,3 +134,18 @@ Use skill new, skill check and skill promote --dry-run to create and review skil
 - `schemas/skill-new.schema.json`
 - `schemas/skill-review.schema.json`
 - `tests/test_authoring.py`
+
+## G. Pull request checks
+
+The local action mirror produced two SARIF reports that validated against the official schema. A sample skill finding produced exit 1. The GitHub upload was prepared only. The full suite ran 492 tests with four skips and the scorer matched all 477 baseline results.
+
+- `.github/actions/pharaohs-check/action.yml`
+- `docs/changes/codex-premium-v1.md`
+- `docs/how-to/pr-check.example.yml`
+- `docs/how-to/pr-check.md`
+- `pharaohs/cli.py`
+- `pharaohs/sarif.py`
+- `reports/codex-premium/sarif-validation.json`
+- `reports/codex-premium/track-g.json`
+- `tests/test_sarif.py`
+- `tools/pr_check.py`
