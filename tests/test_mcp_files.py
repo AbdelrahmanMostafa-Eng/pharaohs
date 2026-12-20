@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
+import sys
 import tempfile
 import tomllib
 import unittest
@@ -11,7 +13,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 
 from pharaohs import adapters, cli
-from pharaohs.adapters import mcp_files
+from pharaohs.adapters import hook_files, mcp_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,6 +40,38 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual((server["command"], server["args"]), ("py", ["-m", "pharaohs", "mcp"]))
         opencode = json.loads(mcp_files.configs("opencode", python="py")[0].text)
         self.assertEqual(opencode["mcp"]["servers"]["pharaohs"]["command"], ["py", "-m", "pharaohs", "mcp"])
+
+    def test_default_python_is_the_interpreter_running_pharaohs(self) -> None:
+        self.assertEqual(mcp_files.DEFAULT_PYTHON, sys.executable)
+        done = subprocess.run(
+            [mcp_files.DEFAULT_PYTHON, "-c", "import pharaohs"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_hook_default_python_is_the_interpreter_running_pharaohs(self) -> None:
+        self.assertEqual(hook_files.DEFAULT_PYTHON, sys.executable)
+        done = subprocess.run(
+            [hook_files.DEFAULT_PYTHON, "-c", "import pharaohs.hooks"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_mcp_config_default_uses_the_running_interpreter(self) -> None:
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(cli.main(["mcp-config", "--agent", "kilo-code"]), 0)
+        payload = json.loads(out.getvalue())
+        content = json.loads(payload["files"][0]["content"])
+        self.assertEqual(content["mcp"]["pharaohs"]["command"][0], sys.executable)
 
     def test_scopes(self) -> None:
         scope = {agent: mcp_files.configs(agent)[0].scope for agent in mcp_files.CONFIGS}

@@ -3,8 +3,8 @@
  "source": "tools/generate_matrix.py",
  "counts": {
   "harnesses": {
-   "verified": 0,
-   "documented": 16,
+   "verified": 1,
+   "documented": 15,
    "generic": 4
   },
   "floor": {
@@ -242,12 +242,11 @@
   {
    "id": "kilo-code",
    "name": "Kilo Code",
-   "label": "documented",
-   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "label": "verified",
+   "reason": "every clean-session step passed",
    "evidence": {
-    "sources": [
-     "https://github.com/Kilo-Org/kilocode"
-    ]
+    "result": "reports/rosetta/kilo-code/result.json",
+    "sha256": "acd7d5637486bc31ce52688a5e7faff93b4503859f7fedb3fbb4b4ea3784b975"
    },
    "level": 2,
    "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
@@ -256,7 +255,6 @@
     "ask": "advises (MCP)",
     "warn": "advises (MCP)"
    },
-   "checklist": "docs/harnesses.md#kilo-code",
    "capabilities": {
     "skills_dir": ".kilo/skills",
     "rules_file": "AGENTS.md",

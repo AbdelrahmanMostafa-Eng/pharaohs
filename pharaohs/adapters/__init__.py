@@ -11,6 +11,7 @@ removes only files whose content is unchanged, and the directories the install c
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import os
@@ -85,6 +86,7 @@ class RenderedFile:
     path: str  # POSIX path relative to the project root
     content: bytes
     optional: bool = False  # if another file is already there, leave it alone and report it instead of refusing
+    merge: str | None = None  # "append" or "json-key": merge into an existing file instead of writing it whole
 
     @property
     def sha256(self) -> str:
@@ -186,6 +188,288 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode("ascii")
+
+
+def _unb64(text: str) -> bytes:
+    return base64.b64decode(text.encode("ascii"))
+
+
+def _skip_jsonc_ws(text: str, index: int) -> int:
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char in " \t\r\n":
+            index += 1
+        elif text.startswith("//", index):
+            newline = text.find("\n", index)
+            index = length if newline < 0 else newline + 1
+        elif text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            index = length if end < 0 else end + 2
+        else:
+            break
+    return index
+
+
+def _read_jsonc_string(text: str, index: int) -> int:
+    index += 1
+    length = len(text)
+    while index < length:
+        char = text[index]
+        if char == "\\":
+            index += 2
+        elif char == '"':
+            return index + 1
+        else:
+            index += 1
+    return length
+
+
+def _skip_jsonc_value(text: str, index: int) -> int:
+    index = _skip_jsonc_ws(text, index)
+    length = len(text)
+    if index >= length:
+        return length
+    char = text[index]
+    if char in "{[":
+        closing = "}" if char == "{" else "]"
+        depth = 0
+        while index < length:
+            current = text[index]
+            if current == '"':
+                index = _read_jsonc_string(text, index)
+                continue
+            if text.startswith("//", index):
+                newline = text.find("\n", index)
+                index = length if newline < 0 else newline + 1
+                continue
+            if text.startswith("/*", index):
+                end = text.find("*/", index + 2)
+                index = length if end < 0 else end + 2
+                continue
+            if current == char:
+                depth += 1
+            elif current == closing:
+                depth -= 1
+                if depth == 0:
+                    return index + 1
+            index += 1
+        return length
+    if char == '"':
+        return _read_jsonc_string(text, index)
+    start = index
+    while index < length and text[index] not in ",]} \t\r\n":
+        index += 1
+    return index
+
+
+def _jsonc_top_level_key(text: str, key: str) -> tuple[int, int] | None:
+    """The value span of a top-level key in a JSON/JSONC object, or ``None``."""
+    index = _skip_jsonc_ws(text, 0)
+    length = len(text)
+    if index >= length or text[index] != "{":
+        return None
+    index += 1
+    while index < length:
+        index = _skip_jsonc_ws(text, index)
+        if index >= length:
+            return None
+        if text[index] == "}":
+            return None
+        if text[index] == ",":
+            index += 1
+            continue
+        if text[index] != '"':
+            index += 1
+            continue
+        end = _read_jsonc_string(text, index)
+        try:
+            name = json.loads(text[index:end])
+        except ValueError:
+            return None
+        index = _skip_jsonc_ws(text, end)
+        if index < length and text[index] == ":":
+            index = _skip_jsonc_ws(text, index + 1)
+            if name == key:
+                start = index
+                return start, _skip_jsonc_value(text, index)
+            index = _skip_jsonc_value(text, index)
+            continue
+        index = end
+    return None
+
+
+def _jsonc_object_bounds(text: str, start: int) -> tuple[int, int]:
+    """The matching closing brace for the ``{`` at ``start``."""
+    length = len(text)
+    depth = 0
+    index = start
+    while index < length:
+        char = text[index]
+        if char == '"':
+            index = _read_jsonc_string(text, index)
+            continue
+        if text.startswith("//", index):
+            newline = text.find("\n", index)
+            index = length if newline < 0 else newline + 1
+            continue
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            index = length if end < 0 else end + 2
+            continue
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return start, index
+        index += 1
+    return start, length - 1
+
+
+def _strip_jsonc(text: str) -> str:
+    """Remove comments and trailing commas, respecting strings, so JSONC can be checked with json."""
+    pieces: list[str] = []
+    index, length = 0, len(text)
+    in_string = False
+    escaped = False
+    while index < length:
+        char = text[index]
+        if in_string:
+            pieces.append(char)
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+            pieces.append(char)
+            index += 1
+            continue
+        if text.startswith("//", index):
+            newline = text.find("\n", index)
+            index = length if newline < 0 else newline + 1
+            continue
+        if text.startswith("/*", index):
+            end = text.find("*/", index + 2)
+            index = length if end < 0 else end + 2
+            continue
+        if char == ",":
+            lookahead = _skip_jsonc_ws(text, index + 1)
+            if lookahead < length and text[lookahead] in "}]":
+                index += 1
+                continue
+        pieces.append(char)
+        index += 1
+    return "".join(pieces)
+
+
+def _jsonc_loads(text: str) -> Any:
+    return json.loads(_strip_jsonc(text))
+
+
+def _jsonc_insert_key(text: str, parent: str, child: str, value_json: str) -> tuple[str, str]:
+    """Insert ``"child": value`` into the top-level ``parent`` object, leaving every other byte alone."""
+    span = _jsonc_top_level_key(text, parent)
+    if span is None:
+        root_start = _skip_jsonc_ws(text, 0)
+        if root_start >= len(text) or text[root_start] != "{":
+            snippet = '{\n  "%s": {\n    "%s": %s\n  }\n}\n' % (parent, child, value_json)
+            return snippet, snippet
+        root_close = text.rfind("}")
+        index = root_close - 1
+        while index > root_start and text[index] in " \t\r\n":
+            index -= 1
+        has_content = index > root_start
+        entry = '\n  "%s": {\n    "%s": %s\n  }' % (parent, child, value_json)
+        leading = "" if (not has_content or text[index] == ",") else ","
+        snippet = leading + entry
+        return text[:root_close] + snippet + text[root_close:], snippet
+    start, end = span
+    if text[start] != "{":
+        raise AdapterError(f"the {parent!r} section is not an object; refusing to merge into it")
+    open_brace, close_brace = _jsonc_object_bounds(text, start)
+    inner = text[open_brace + 1 : close_brace]
+    stripped = inner.rstrip()
+    has_content = bool(stripped) and not stripped.endswith(",")
+    snippet = "\n  \"%s\": %s" % (child, value_json)
+    if has_content:
+        snippet = "," + snippet
+    return text[:close_brace] + snippet + text[close_brace:], snippet
+
+
+def _plan_merge(project: Path, item: RenderedFile) -> tuple[dict[str, Any], bytes, list[str]]:
+    """Work out a merge without writing it; return the record entry, the new bytes and new parent dirs."""
+    target = _inside(project, item.path)
+    if target.is_symlink() or (target.exists() and not target.is_file()):
+        raise AdapterError(f"{item.path} is not a regular file; refusing to merge into it")
+    existing = target.read_bytes() if target.is_file() else None
+    text = existing.decode("utf-8") if existing is not None else ""
+    content = item.content.decode("utf-8")
+    created: list[str] = []
+    if item.merge == "append":
+        if content and content in text:
+            raise AdapterError(f"{item.path} already contains the Pharaohs block; refusing to duplicate it")
+        separator = ""
+        if text and not text.endswith("\n"):
+            separator = "\n"
+        if text and not text.endswith("\n\n"):
+            separator += "\n"
+        inserted = separator + content if content.endswith("\n") else separator + content + "\n"
+        merged = text + inserted
+        if existing is None:
+            missing = target.parent
+            while not missing.exists():
+                created.append(missing.relative_to(project).as_posix())
+                missing = missing.parent
+        record = {
+            "path": item.path,
+            "kind": "append",
+            "original": _b64(existing) if existing is not None else None,
+            "merged": _b64(merged.encode("utf-8")),
+            "inserted": inserted,
+        }
+        return record, merged.encode("utf-8"), created
+    if item.merge != "json-key":
+        raise AdapterError(f"unknown merge strategy {item.merge!r} for {item.path}")
+    data = json.loads(content)
+    entry = data.get("mcp", {}).get("pharaohs")
+    if entry is None:
+        raise AdapterError(f"the rendered MCP config for {item.path} has no mcp.pharaohs entry")
+    value_json = json.dumps(entry, separators=(",", ":"), sort_keys=True)
+    if existing is None:
+        merged = content if content.endswith("\n") else content + "\n"
+        missing = target.parent
+        while not missing.exists():
+            created.append(missing.relative_to(project).as_posix())
+            missing = missing.parent
+        record = {"path": item.path, "kind": "json-key", "original": None, "merged": _b64(merged.encode("utf-8")), "inserted": merged}
+        return record, merged.encode("utf-8"), created
+    new_text, inserted = _jsonc_insert_key(text, "mcp", "pharaohs", value_json)
+    if _jsonc_loads(new_text).get("mcp", {}).get("pharaohs") != entry:
+        raise AdapterError(f"could not merge the Pharaohs MCP entry into {item.path}")
+    if existing is not None and _jsonc_loads(text).get("mcp", {}).get("pharaohs") == entry:
+        raise AdapterError(f"{item.path} already contains the Pharaohs MCP entry; refusing to duplicate it")
+    record = {
+        "path": item.path,
+        "kind": "json-key",
+        "original": _b64(existing),
+        "merged": _b64(new_text.encode("utf-8")),
+        "inserted": inserted,
+    }
+    missing = target.parent
+    while not missing.exists():
+        created.append(missing.relative_to(project).as_posix())
+        missing = missing.parent
+    return record, new_text.encode("utf-8"), created
+
+
 @dataclass(frozen=True)
 class InstallResult:
     written: list[str]
@@ -226,6 +510,12 @@ class Adapter:
         """The MCP registration, where the harness reads it from a file of its own; never a settings file."""
         if self.id not in mcp_files.CONFIGS:
             return []
+        if self.id == "kilo-code":
+            return [
+                RenderedFile(item.path, item.text.encode("utf-8"), optional=True, merge="json-key")
+                for item in mcp_files.configs(self.id, python)
+                if item.scope == "merge"
+            ]
         return [
             RenderedFile(item.path, item.text.encode("utf-8"), optional=True)
             for item in mcp_files.configs(self.id, python)
@@ -253,6 +543,8 @@ class Adapter:
                 RenderedFile("AGENTS.md", text, optional=True),
                 RenderedFile("CLAUDE.md", rules.CLAUDE_MD.encode("utf-8"), optional=True),
             ]
+        if self.id == "kilo-code":
+            return [RenderedFile(rules_file, text, optional=True, merge="append")]
         return [RenderedFile(rules_file, text, optional=True)]
 
     def skills_target(self) -> str | None:
@@ -349,8 +641,16 @@ class Adapter:
         if record_path.is_symlink():
             raise AdapterError(f"{record_path} is a symbolic link, not an install record; refusing to follow it")
         if record_path.exists():
-            raise AdapterError(f"{self.id} is already installed in {project}; uninstall it first")
+            record = _read_record(record_path)
+            if self._record_intact(project, record):
+                paths = [entry["path"] for entry in record["files"]] + [
+                    merge["path"] for merge in record.get("merges", [])
+                ]
+                return InstallResult([], [], sorted(paths), [])
+            raise AdapterError(f"{self.id} is already installed in {project} with changed files; uninstall it first")
         files = self.render(root, hooks=hooks, mcp=mcp)
+        merge_items = [item for item in files if item.merge]
+        files = [item for item in files if not item.merge]
         doubled = self._doubled(project, files)
         loaded = self._loaded_elsewhere(project, files)
         already = sorted(loaded)
@@ -386,6 +686,9 @@ class Adapter:
                     continue
                 raise AdapterError(f"{item.path} exists and was not written by Pharaohs; refusing to change it")
             to_write.append((item, target))
+        planned: list[tuple[dict[str, Any], bytes, list[str]]] = []
+        for item in merge_items:
+            planned.append(_plan_merge(project, item))
         _inside(project, RECORDS.as_posix())
         created: list[str] = []
         for _item, target in to_write:
@@ -395,17 +698,37 @@ class Adapter:
                 missing.append(parent)
                 parent = parent.parent
             created.extend(path.relative_to(project).as_posix() for path in missing)
+        for _record, _content, dirs in planned:
+            created.extend(dirs)
         record = {
             "format": RECORD_FORMAT,
             "agent": self.id,
             "files": [{"path": item.path, "sha256": item.sha256} for item in [*shared, *(i for i, _ in to_write)]],
             "dirs": sorted(set(created), key=lambda path: (-path.count("/"), path)),
+            "merges": [entry for entry, _content, _dirs in planned],
         }
         _write_record(project, record_path, record)
         for item, target in to_write:  # the record goes first, so an interrupted install can be uninstalled
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(item.content)
-        return InstallResult([item.path for item, _ in to_write], skipped, already, doubled)
+        for (_entry, content, _dirs), item in zip(planned, merge_items, strict=True):
+            target = _inside(project, item.path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(content)
+        written = [item.path for item, _ in to_write] + [item.path for item in merge_items]
+        return InstallResult(written, skipped, already, doubled)
+
+    def _record_intact(self, project: Path, record: dict[str, Any]) -> bool:
+        for entry in record.get("files", []):
+            target = project / PurePosixPath(entry["path"])
+            if not target.is_file() or _digest(target) != entry["sha256"]:
+                return False
+        for merge in record.get("merges", []):
+            target = project / PurePosixPath(merge["path"])
+            current = target.read_bytes() if target.is_file() and not target.is_symlink() else None
+            if current != _unb64(merge["merged"]):
+                return False
+        return True
 
     def _record(self, project: Path) -> dict[str, Any]:
         path = self._record_path(project)
@@ -417,28 +740,68 @@ class Adapter:
         return record
 
     def uninstall(self, project: Path) -> tuple[list[str], list[str]]:
-        """Remove what the install wrote. Returns ``(removed, kept)``; an edited file is kept."""
+        """Remove what the install wrote. Returns ``(removed, kept)``; an edited file is kept.
+
+        A file Pharaohs merged into a user's own file is restored byte for byte when it is unchanged, and the
+        inserted Pharaohs block or key is removed when the user edited the file around it. Uninstalling an
+        uninstalled project is a no-op, so a second run never errors.
+        """
+        record_path = self._record_path(project)
+        if not record_path.exists() and not record_path.is_symlink():
+            return [], []
         record = self._record(project)
-        others = self._others(project)
+        merges = record.get("merges", [])
+        merge_paths = {merge["path"] for merge in merges}
         removed: list[str] = []
         kept: list[str] = []
+        for merge in merges:
+            target = _inside(project, merge["path"])
+            current = target.read_bytes() if target.is_file() and not target.is_symlink() else None
+            original = _unb64(merge["original"]) if merge.get("original") else None
+            merged = _unb64(merge["merged"])
+            inserted = merge.get("inserted", "").encode("utf-8")
+            if current == merged:
+                if original is None:
+                    if target.exists():
+                        target.unlink()
+                else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(original)
+                removed.append(merge["path"])
+            elif current is None and original is not None:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(original)
+                removed.append(merge["path"])
+            elif current is not None and inserted and inserted in current:
+                remaining = current.replace(inserted, b"", 1)
+                if original is None and not remaining.strip():
+                    target.unlink()
+                else:
+                    target.write_bytes(remaining)
+                removed.append(merge["path"])
+            else:
+                kept.append(merge["path"])
+        others = self._others(project)
+        kept_files: list[dict[str, Any]] = []
         for entry in record["files"]:
+            if entry["path"] in merge_paths:
+                continue
             target = _inside(project, entry["path"])
             if entry["path"] in others or not target.is_file():
-                continue  # another install still uses it, or it is already gone
+                continue
             if _digest(target) == entry["sha256"]:
                 target.unlink()
                 removed.append(entry["path"])
             else:
-                kept.append(entry["path"])
-        if kept:  # keep a record of what stays, so doctor still sees it and a later uninstall can finish
+                kept_files.append(entry)
+        if kept_files or kept:
             _write_record(
                 project,
-                self._record_path(project),
-                {**record, "files": [entry for entry in record["files"] if entry["path"] in kept]},
+                record_path,
+                {**record, "files": kept_files, "merges": [merge for merge in merges if merge["path"] in kept]},
             )
         else:
-            self._record_path(project).unlink()
+            record_path.unlink()
         leftover: list[str] = []
         for directory in record["dirs"]:
             path = project / PurePosixPath(directory)
@@ -451,7 +814,7 @@ class Adapter:
             path = project / directory
             if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
                 path.rmdir()
-        return removed, kept
+        return removed, sorted(set(kept) | {entry["path"] for entry in kept_files})
 
     def _hand_over(self, project: Path, directories: list[str]) -> None:
         """Give directories this install created, still holding another install's files, to that install."""
@@ -478,7 +841,7 @@ class Adapter:
         except AdapterError as error:
             checks.append({"name": "installed", "ok": False, "detail": str(error)})
             return checks
-        checks.append({"name": "installed", "ok": True, "detail": f"{len(record['files'])} file(s) recorded"})
+        checks.append({"name": "installed", "ok": True, "detail": f"{len(record['files'])} file(s) recorded, {len(record.get('merges', []))} merged"})
         missing = [entry["path"] for entry in record["files"] if not (project / PurePosixPath(entry["path"])).is_file()]
         edited = [
             entry["path"]
@@ -487,6 +850,17 @@ class Adapter:
         ]
         checks.append({"name": "files-present", "ok": not missing, "detail": ", ".join(missing) or "all present"})
         checks.append({"name": "files-unchanged", "ok": not edited, "detail": ", ".join(edited) or "all unchanged"})
+        merges = record.get("merges", [])
+        if merges:
+            broken = []
+            for merge in merges:
+                target = project / PurePosixPath(merge["path"])
+                current = target.read_bytes() if target.is_file() and not target.is_symlink() else None
+                if current != _unb64(merge["merged"]):
+                    broken.append(merge["path"])
+            checks.append(
+                {"name": "merges", "ok": not broken, "detail": ", ".join(broken) or "all merged files intact"}
+            )
         return checks
 
 

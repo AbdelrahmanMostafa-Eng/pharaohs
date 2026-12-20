@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -10,7 +11,7 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-from pharaohs import ledger, mcp
+from pharaohs import ledger, mcp, scan
 
 ROOT = Path(__file__).resolve().parents[1]
 META = {
@@ -251,6 +252,90 @@ class LegacyTests(unittest.TestCase):
             )
             assert init is not None
             self.assertEqual(init["result"]["protocolVersion"], version)
+
+
+class AuditTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.audit = Path(self.tmp.name) / "audit.jsonl"
+        self.server: mcp.Server | None = None
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def invoke(self, method: str, params: dict[str, Any] | None = None, ident: int = 1, meta: bool = True) -> dict[str, Any]:
+        if self.server is None:
+            self.server = mcp.Server(ROOT, audit_path=self.audit)
+        response = self.server.handle(request(method, params, ident=ident, meta=meta))
+        assert response is not None
+        return response
+
+    def lines(self) -> list[dict[str, Any]]:
+        return [json.loads(line) for line in self.audit.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+    def test_audit_log_is_off_by_default(self) -> None:
+        server = mcp.Server(ROOT)
+        server.handle(request("initialize", ident=1))
+        server.handle(request("tools/call", {"name": "assess", "arguments": {"text": "rm -rf ~"}}, ident=2))
+        self.assertIsNone(server._audit_path)
+
+    def test_audit_records_handshake_and_each_tool_call_with_client_identity(self) -> None:
+        self.invoke("initialize", ident=1)
+        self.invoke("tools/call", {"name": "assess", "arguments": {"text": "rm -rf ~"}}, ident=2)
+        lines = self.lines()
+        self.assertEqual(len(lines), 2)
+        handshake, call = lines
+        self.assertEqual(handshake["event"], "initialize")
+        self.assertEqual(handshake["client"], {"name": "test", "version": "0"})
+        self.assertEqual(call["event"], "tools/call")
+        self.assertEqual(call["client"], {"name": "test", "version": "0"})
+        self.assertEqual(call["tool"], "assess")
+        self.assertEqual(call["level"], "critical")
+        self.assertFalse(call["is_error"])
+        self.assertEqual(
+            call["arguments_sha256"],
+            hashlib.sha256(json.dumps({"text": "rm -rf ~"}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
+        )
+        self.assertEqual(call["arguments_redacted"], '{"text":"rm -rf ~"}')
+        report = scan.scan_paths([self.audit])
+        self.assertFalse(report.findings)
+
+    def test_audit_redacts_secrets_in_arguments(self) -> None:
+        self.invoke("initialize", ident=1)
+        fake_key = "sk-ant-api03-" + "A" * 40
+        self.invoke(
+            "tools/call",
+            {"name": "assess", "arguments": {"text": f"push with {fake_key}"}},
+            ident=2,
+        )
+        text = self.audit.read_text(encoding="utf-8")
+        self.assertNotIn("sk-ant-api03", text)
+        self.assertIn("[REDACTED:anthropic-api-key]", text)
+        report = scan.scan_paths([self.audit])
+        self.assertFalse(report.findings)
+
+    def test_audit_records_a_tool_error(self) -> None:
+        self.invoke("initialize", ident=1)
+        self.invoke("tools/call", {"name": "assess", "arguments": {"text": ""}}, ident=2)
+        lines = self.lines()
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[1]["is_error"])
+        self.assertIsNone(lines[1]["level"])
+
+    def test_initialize_without_client_info_records_null_client(self) -> None:
+        server = mcp.Server(ROOT, audit_path=self.audit)
+        response = server.handle(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2026-07-28", "capabilities": {}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}},
+            }
+        )
+        assert response is not None
+        lines = self.lines()
+        self.assertEqual(lines[0]["event"], "initialize")
+        self.assertEqual(lines[0]["client"], {"name": None, "version": None})
 
 
 class StdioTests(unittest.TestCase):

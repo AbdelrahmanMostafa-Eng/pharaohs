@@ -3,18 +3,22 @@
 Scopes as in :mod:`.hook_files`: ``file`` (a file the harness reads for MCP servers alone, which ``install --mcp``
 may create when absent), ``merge`` (a general settings file, printed by ``mcp-config`` for you to merge) and
 ``user`` (the harness reads MCP servers only from your user configuration). Every server is
-``<python> -m pharaohs mcp``, run in the project, so the ``pharaohs`` package must be importable by that interpreter.
-Sources for each format are recorded in ``hieroglyphics/rosetta/capabilities.json`` and docs/hooks.md.
+``<python> -m pharaohs mcp``, run in the project, so the ``pharaohs`` package must be importable by that
+interpreter. The default is the interpreter running Pharaohs (``sys.executable``), not a bare ``python3``:
+on Windows the ``python3`` name can be the Microsoft Store stub, which cannot import Pharaohs. Pass
+``--python`` to override it. Sources for each format are recorded in
+``hieroglyphics/rosetta/capabilities.json`` and docs/hooks.md.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-DEFAULT_PYTHON = "python3"
+DEFAULT_PYTHON = sys.executable
 ARGS = ["-m", "pharaohs", "mcp"]
 
 
