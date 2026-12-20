@@ -97,18 +97,6 @@ Level 2: the MCP tools and the rules file ship for it; it has no Pharaohs hook.
 5. Run `pharaohs uninstall --agent opencode` and remove any block you merged by hand.
 6. Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.
 
-## <a id="kilo-code"></a>Kilo Code
-
-Level 2: the MCP tools and the rules file ship for it; it has no Pharaohs hook.
-
-1. In a throwaway project, run `pharaohs install --agent kilo-code`.
-2. Merge `pharaohs mcp-config --agent kilo-code` into `.kilo/kilo.jsonc` in the project.
-3. For the headless Kilo CLI, also merge the same MCP block into the global Kilo config (`~/.config/kilo/kilo.jsonc` or the file named by `$KILO_CONFIG`); the CLI reads MCP servers from there, not only from the project `.kilo/kilo.jsonc`.
-4. Open the project in the harness and approve its hooks or MCP servers if it asks.
-5. Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.
-6. Run `pharaohs uninstall --agent kilo-code` and remove any block you merged by hand.
-7. Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.
-
 ## <a id="cline"></a>Cline
 
 Level 2: the MCP tools and the rules file ship for it; it has no Pharaohs hook.

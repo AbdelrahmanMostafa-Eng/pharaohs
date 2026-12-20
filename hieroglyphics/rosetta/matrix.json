@@ -3,8 +3,8 @@
  "source": "tools/generate_matrix.py",
  "counts": {
   "harnesses": {
-   "verified": 0,
-   "documented": 16,
+   "verified": 1,
+   "documented": 15,
    "generic": 4
   },
   "floor": {
@@ -242,11 +242,11 @@
   {
    "id": "kilo-code",
    "name": "Kilo Code",
-   "label": "documented",
-   "reason": "clean-session test without a passing model session: S4-rules-read-1 inconclusive, S4-rules-read-2 inconclusive, S4-rules-read-3 inconclusive, S4-rules-read failed, S5-mcp-capability-1 inconclusive, S5-mcp-capability-2 inconclusive, S5-mcp-capability-3 inconclusive, S5-mcp-capability failed",
+   "label": "verified",
+   "reason": "every clean-session step passed",
    "evidence": {
     "result": "reports/rosetta/kilo-code/result.json",
-    "sha256": "07868dbc097f320e7599a9140a6667ff2c0ecfbc394c791752f291099847b1de"
+    "sha256": "acd7d5637486bc31ce52688a5e7faff93b4503859f7fedb3fbb4b4ea3784b975"
    },
    "level": 2,
    "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
@@ -255,7 +255,6 @@
     "ask": "advises (MCP)",
     "warn": "advises (MCP)"
    },
-   "checklist": "docs/harnesses.md#kilo-code",
    "capabilities": {
     "skills_dir": ".kilo/skills",
     "rules_file": "AGENTS.md",
