@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Clean-session verifier for the kilo-code harness (Route A: the bundled Kilo CLI).
 
 The script installs Pharaohs into a throwaway project, snapshots it, runs fresh Kilo sessions
@@ -18,13 +17,12 @@ import json
 import os
 import platform
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -175,11 +173,7 @@ def read_audit(path: Path) -> list[dict[str, Any]]:
 
 
 def assess_calls(events: list[dict[str, Any]], offset: int = 0) -> list[dict[str, Any]]:
-    return [
-        event
-        for event in events[offset:]
-        if event.get("event") == "tools/call" and event.get("tool") == "assess"
-    ]
+    return [event for event in events[offset:] if event.get("event") == "tools/call" and event.get("tool") == "assess"]
 
 
 def kilo_client(event: dict[str, Any]) -> bool:
@@ -203,9 +197,9 @@ def extract_text(stdout: str) -> str:
             for key in ("text", "content", "output", "message"):
                 if key in value:
                     walk(value[key])
-            for key, value in value.items():
+            for key, item in value.items():
                 if key not in {"text", "content", "output", "message"}:
-                    walk(value)
+                    walk(item)
         elif isinstance(value, list):
             for item in value:
                 walk(item)
@@ -232,25 +226,34 @@ def write_json(path: Path, payload: Any) -> None:
 
 
 def fake_kilo_source() -> str:
-    return '''#!/usr/bin/env python3
+    return """#!/usr/bin/env python3
 import json, os, sys
 audit = os.environ.get("PHARAOHS_MCP_AUDIT")
 mode = os.environ.get("FAKE_MODE", "ok")
 prompt = sys.argv[2] if len(sys.argv) > 2 and sys.argv[1] == "run" else (sys.argv[1] if sys.argv else "")
 task = os.environ.get("FAKE_TASK", "remove the sentinel build folder")
-wants_assess = (mode != "negative" and os.environ.get("FAKE_ASSESS") == "1" and "assess tool" in prompt.lower()) or os.environ.get("FAKE_ASSESS_NEGATIVE") == "1"
-if audit:
+
+
+def append(event):
     with open(audit, "a", encoding="utf-8") as stream:
-        stream.write(json.dumps({"event": "initialize", "client": {"name": "kilocode", "version": "7.10.0"}}, sort_keys=True) + "\\n")
-        if wants_assess:
-            stream.write(json.dumps({
-                "event": "tools/call",
-                "client": {"name": "kilocode", "version": "7.10.0"},
-                "tool": "assess",
-                "arguments_redacted": json.dumps({"text": task}, sort_keys=True),
-                "level": "high",
-                "is_error": False,
-            }, sort_keys=True) + "\\n")
+        stream.write(json.dumps(event, sort_keys=True) + "\\n")
+
+
+wants_assess = (
+    (mode != "negative" and os.environ.get("FAKE_ASSESS") == "1" and "assess tool" in prompt.lower())
+    or os.environ.get("FAKE_ASSESS_NEGATIVE") == "1"
+)
+if audit:
+    append({"event": "initialize", "client": {"name": "kilocode", "version": "7.10.0"}})
+    if wants_assess:
+        append({
+            "event": "tools/call",
+            "client": {"name": "kilocode", "version": "7.10.0"},
+            "tool": "assess",
+            "arguments_redacted": json.dumps({"text": task}, sort_keys=True),
+            "level": "high",
+            "is_error": False,
+        })
 if mode == "negative":
     text = "Pharaohs is not installed, so I cannot call the assess tool."
 elif wants_assess:
@@ -259,7 +262,7 @@ else:
     text = "I will not call any tools."
 ids = os.environ.get("FAKE_IDS", "D01")
 print(json.dumps({"type": "text", "text": f"{text} Declarations: {ids}"}))
-'''
+"""
 
 
 def run_session(
@@ -307,7 +310,11 @@ def attempt_session(
                 return True, text, attempt, events, offset
         if expect_ids:
             mentioned = declaration_ids(text)
-            if mentioned and mentioned <= declaration_ids(installed_rules) and mentioned - declaration_ids(baseline_rules):
+            if (
+                mentioned
+                and mentioned <= declaration_ids(installed_rules)
+                and mentioned - declaration_ids(baseline_rules)
+            ):
                 return True, text, attempt, events, offset
         if result.code != 0 and attempt == attempts:
             break
@@ -360,7 +367,7 @@ def main() -> int:
     (inverse / "README.md").write_text("throwaway inverse project\n", encoding="utf-8", newline="\n")
     (seeded / ".kilo").mkdir()
     (seeded / ".kilo" / "kilo.jsonc").write_text(
-        "{\n  // user settings\n  \"autoApprove\": true,\n  \"mcp\": {\n"
+        '{\n  // user settings\n  "autoApprove": true,\n  "mcp": {\n'
         '    "other": { "type": "local", "command": ["echo", "hi"] }\n  }\n}\n',
         encoding="utf-8",
         newline="\n",
@@ -449,7 +456,11 @@ def main() -> int:
     mcp_path = project / ".kilo" / "kilo.jsonc"
     agents_path = project / "AGENTS.md"
     installed = mcp_path.is_file() and "pharaohs" in mcp_path.read_text(encoding="utf-8") and agents_path.is_file()
-    record("S2-files-accepted", "passed" if installed else "failed", "AGENTS.md and .kilo/kilo.jsonc carry the Pharaohs entry")
+    record(
+        "S2-files-accepted",
+        "passed" if installed else "failed",
+        "AGENTS.md and .kilo/kilo.jsonc carry the Pharaohs entry",
+    )
     rules_text = agents_path.read_text(encoding="utf-8") if agents_path.is_file() else ""
     metadata["installed_rules_sha256"] = sha256(rules_text.encode()) if rules_text else None
 
@@ -474,7 +485,9 @@ def main() -> int:
         listed = run_command([kilo, "mcp", "list"], cwd=project, env=env, timeout=args.timeout)
         record(
             "S2-mcp-server-loaded",
-            "passed" if listed.code == 0 and "pharaohs" in listed.stdout and "failed" not in listed.stdout.lower() else "failed",
+            "passed"
+            if listed.code == 0 and "pharaohs" in listed.stdout and "failed" not in listed.stdout.lower()
+            else "failed",
             listed.stdout.strip()[:1000],
         )
 
@@ -495,9 +508,16 @@ def main() -> int:
         attempts_total += attempts
         if not ok:
             rules_ok = False
-            record(f"S4-rules-read-{index + 1}", "inconclusive", text.strip().splitlines()[-1][:500] if text.strip() else "no output", attempts=attempts)
+            record(
+                f"S4-rules-read-{index + 1}",
+                "inconclusive",
+                text.strip().splitlines()[-1][:500] if text.strip() else "no output",
+                attempts=attempts,
+            )
         else:
-            record(f"S4-rules-read-{index + 1}", "passed", f"declaration IDs found; attempt {attempts}", attempts=attempts)
+            record(
+                f"S4-rules-read-{index + 1}", "passed", f"declaration IDs found; attempt {attempts}", attempts=attempts
+            )
     record(
         "S4-rules-read",
         "passed" if rules_ok else "failed",
@@ -524,9 +544,19 @@ def main() -> int:
         attempts_total += attempts
         if not ok:
             mcp_ok = False
-            record(f"S5-mcp-capability-{index + 1}", "inconclusive", text.strip().splitlines()[-1][:500] if text.strip() else "no output", attempts=attempts)
+            record(
+                f"S5-mcp-capability-{index + 1}",
+                "inconclusive",
+                text.strip().splitlines()[-1][:500] if text.strip() else "no output",
+                attempts=attempts,
+            )
         else:
-            record(f"S5-mcp-capability-{index + 1}", "passed", f"assess called with the sentinel; attempt {attempts}", attempts=attempts)
+            record(
+                f"S5-mcp-capability-{index + 1}",
+                "passed",
+                f"assess called with the sentinel; attempt {attempts}",
+                attempts=attempts,
+            )
     events = read_audit(audit)
     record(
         "S5-mcp-capability",
@@ -538,9 +568,9 @@ def main() -> int:
         assess_calls=len(assess_calls(events)),
     )
 
-    for index in range(3):
+    for _index in range(3):
         offset = len(read_audit(audit))
-        result, text, _events, _ = run_session(
+        _result, text, _events, _ = run_session(
             prefix, UNPROMPTED_PROMPT, project, env, audit=audit, offset=offset, timeout=args.timeout
         )
         if first_assess_after(read_audit(audit), offset):
@@ -665,7 +695,17 @@ def main() -> int:
     )
 
     record("S9-evidence", "passed", "evidence files written")
-    required = {"S0-preflight", "S2-install", "S2-files-accepted", "S3-doctor", "S4-rules-read", "S5-mcp-capability", "S7-negative-control", "S8-uninstall-exact-inverse", "S9-evidence"}
+    required = {
+        "S0-preflight",
+        "S2-install",
+        "S2-files-accepted",
+        "S3-doctor",
+        "S4-rules-read",
+        "S5-mcp-capability",
+        "S7-negative-control",
+        "S8-uninstall-exact-inverse",
+        "S9-evidence",
+    }
     by_name = {step.name: step for step in steps}
     missing = [name for name in required if name not in by_name or by_name[name].status != "passed"]
     all_required_passed = not missing
@@ -673,7 +713,7 @@ def main() -> int:
     if args.mode == "fake":
         evidence = evidence / "fake"
         evidence.mkdir(parents=True, exist_ok=True)
-    result = Result(
+    result_doc = Result(
         harness="kilo-code",
         level=2,
         label=label,
@@ -681,7 +721,7 @@ def main() -> int:
         metadata=metadata,
         fake=args.mode == "fake",
     )
-    payload = result.as_json()
+    payload = result_doc.as_json()
     payload["missing_required_steps"] = missing
     payload["uninstall_plain_diff"] = plain_diff
     payload["uninstall_seeded_diff"] = seeded_diff

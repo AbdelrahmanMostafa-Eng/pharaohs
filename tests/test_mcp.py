@@ -263,7 +263,9 @@ class AuditTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def invoke(self, method: str, params: dict[str, Any] | None = None, ident: int = 1, meta: bool = True) -> dict[str, Any]:
+    def invoke(
+        self, method: str, params: dict[str, Any] | None = None, ident: int = 1, meta: bool = True
+    ) -> dict[str, Any]:
         if self.server is None:
             self.server = mcp.Server(ROOT, audit_path=self.audit)
         response = self.server.handle(request(method, params, ident=ident, meta=meta))
@@ -294,7 +296,9 @@ class AuditTests(unittest.TestCase):
         self.assertFalse(call["is_error"])
         self.assertEqual(
             call["arguments_sha256"],
-            hashlib.sha256(json.dumps({"text": "rm -rf ~"}, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
+            hashlib.sha256(
+                json.dumps({"text": "rm -rf ~"}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest(),
         )
         self.assertEqual(call["arguments_redacted"], '{"text":"rm -rf ~"}')
         report = scan.scan_paths([self.audit])
@@ -329,7 +333,14 @@ class AuditTests(unittest.TestCase):
                 "jsonrpc": "2.0",
                 "id": 1,
                 "method": "initialize",
-                "params": {"protocolVersion": "2026-07-28", "capabilities": {}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}}},
+                "params": {
+                    "protocolVersion": "2026-07-28",
+                    "capabilities": {},
+                    "_meta": {
+                        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                        "io.modelcontextprotocol/clientCapabilities": {},
+                    },
+                },
             }
         )
         assert response is not None

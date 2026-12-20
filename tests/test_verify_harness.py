@@ -61,7 +61,17 @@ class FakeVerifierTests(unittest.TestCase):
         self.assertEqual(payload["label"], "verified")
         self.assertEqual(payload["missing_required_steps"], [])
         by_name = steps(payload)
-        for name in ("S0-preflight", "S2-install", "S2-files-accepted", "S3-doctor", "S4-rules-read", "S5-mcp-capability", "S7-negative-control", "S8-uninstall-exact-inverse", "S9-evidence"):
+        for name in (
+            "S0-preflight",
+            "S2-install",
+            "S2-files-accepted",
+            "S3-doctor",
+            "S4-rules-read",
+            "S5-mcp-capability",
+            "S7-negative-control",
+            "S8-uninstall-exact-inverse",
+            "S9-evidence",
+        ):
             self.assertEqual(by_name[name]["status"], "passed", name)
         self.assertEqual(by_name["S6-unprompted-behavior"]["status"], "informational")
 
