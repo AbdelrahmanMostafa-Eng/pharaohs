@@ -284,12 +284,12 @@ def build_parser() -> argparse.ArgumentParser:
         "hook-config", help="print a harness's pre-tool hook registration, for files Pharaohs does not write"
     )
     hook_config_parser.add_argument("--agent", required=True, choices=sorted(_hook_agents()))
-    hook_config_parser.add_argument("--python", default="python3", help="the interpreter the hook runs (python3)")
+    hook_config_parser.add_argument("--python", default=None, help="the interpreter the hook runs (default: the interpreter running Pharaohs)")
     mcp_config_parser = subparsers.add_parser(
         "mcp-config", help="print a harness's MCP server registration, for files Pharaohs does not write"
     )
     mcp_config_parser.add_argument("--agent", required=True, choices=sorted(_mcp_agents()))
-    mcp_config_parser.add_argument("--python", default="python3", help="the interpreter the server runs (python3)")
+    mcp_config_parser.add_argument("--python", default=None, help="the interpreter the server runs (default: the interpreter running Pharaohs)")
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
@@ -673,9 +673,10 @@ def _hook_agents() -> list[str]:
 def _run_hook_config(args: argparse.Namespace) -> int:
     from .adapters import hook_files
 
+    python = args.python or hook_files.DEFAULT_PYTHON
     files = [
         {"path": item.path, "scope": item.scope, "content": item.data}
-        for item in hook_files.configs(args.agent, args.python)
+        for item in hook_files.configs(args.agent, python)
     ]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0
@@ -690,9 +691,10 @@ def _mcp_agents() -> list[str]:
 def _run_mcp_config(args: argparse.Namespace) -> int:
     from .adapters import mcp_files
 
+    python = args.python or mcp_files.DEFAULT_PYTHON
     files = [
         {"path": item.path, "scope": item.scope, "content": item.text}
-        for item in mcp_files.configs(args.agent, args.python)
+        for item in mcp_files.configs(args.agent, python)
     ]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0
@@ -722,7 +724,8 @@ def _run_install(args: argparse.Namespace) -> int:
         return 2
     try:
         if args.command == "install":
-            result = adapter.install(_root(args.root), project, hooks=args.hooks, mcp=args.mcp)
+            root = _root(args.root)
+            result = adapter.install(root, project, hooks=args.hooks, mcp=args.mcp)
             print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
             for name in result.already:
                 print(f"  not written again: {_printable(name)}, which {args.agent} already loads from another folder")
@@ -739,7 +742,7 @@ def _run_install(args: argparse.Namespace) -> int:
                     f"  left alone (not written by Pharaohs): {_printable(path)}; "
                     f"`{NAME} {verb} --agent {args.agent}` writes it for you to merge by hand"
                 )
-            _print_manual_blocks(args)
+            _print_manual_blocks(args, adapter, root)
         else:
             removed, kept = adapter.uninstall(project)
             print(f"Removed {len(removed)} file(s) for {args.agent} from {project}")
@@ -753,10 +756,15 @@ def _run_install(args: argparse.Namespace) -> int:
     return 0
 
 
-def _print_manual_blocks(args: argparse.Namespace) -> None:
+def _print_manual_blocks(args: argparse.Namespace, adapter: adapters.Adapter, root: Path) -> None:
     """Name each hook or MCP block that install does not write, because it belongs in a file Pharaohs never edits."""
     from .adapters import hook_files, mcp_files
 
+    owned = {
+        item.path
+        for item in adapter.render(root, hooks=args.hooks, mcp=args.mcp)
+        if item.merge is not None or not item.optional
+    }
     groups: list[tuple[str, list[tuple[str, str]]]] = []
     if args.hooks and args.agent in hook_files.CONFIGS:
         groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent)]))
@@ -764,7 +772,7 @@ def _print_manual_blocks(args: argparse.Namespace) -> None:
         groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
     for verb, files in groups:
         for path, scope in files:
-            if scope == "file":
+            if scope == "file" or path in owned:
                 continue
             where = "your user configuration" if scope == "user" else "a settings file Pharaohs does not edit"
             print(

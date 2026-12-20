@@ -9,10 +9,14 @@ stdout carries only protocol messages, one JSON object per line; diagnostics go 
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import os
 import sys
+import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import IO, Any
@@ -21,6 +25,7 @@ from . import __version__, ledger
 from ._identity import NAME
 from .policy import assess
 from .policy.citations import INDEX_PATH
+from .scan import redact_text
 from .schema import validate_payload
 
 MODERN = ("2026-07-28",)
@@ -104,17 +109,79 @@ def _declarations() -> dict[str, dict[str, Any]]:
 
 
 class Server:
-    def __init__(self, root: Path, skills: Path | None = None) -> None:
+    def __init__(
+        self,
+        root: Path,
+        skills: Path | None = None,
+        *,
+        audit_path: Path | None = None,
+    ) -> None:
         self.root = root
         self.skills = skills  # a skills directory to route over when ``root`` is not a Pharaohs checkout
         self.legacy: str | None = None  # the negotiated 2025-11-25-era version, once initialize has been seen
         self._records: list[Any] | None = None
+        self._audit_path = audit_path
+        self._client: dict[str, str | None] = {"name": None, "version": None}
         self.tools: dict[str, Callable[[dict[str, Any]], dict[str, Any]]] = {
             "assess": self._assess,
             "route": self._route,
             "explain_declaration": self._explain,
             "verify_ledger": self._verify,
         }
+
+    # audit -----------------------------------------------------------------------------------------------------
+
+    def _audit(self, event: dict[str, Any]) -> None:
+        """Append one JSON line to the audit log, or do nothing when it is disabled.
+
+        The log is local and opt-in (``PHARAOHS_MCP_AUDIT`` names the file). It can contain task text the
+        user typed, so it must be protected like a transcript; the arguments are hashed and redacted.
+        """
+        if self._audit_path is None:
+            return
+        event = {"ts": datetime.now(UTC).isoformat(), **event}
+        self._audit_path.parent.mkdir(parents=True, exist_ok=True)
+        with self._audit_path.open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps(event, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
+
+    def _record_client(self, params: dict[str, Any]) -> None:
+        client = params.get("clientInfo")
+        if not isinstance(client, dict):
+            meta = params.get("_meta")
+            client = meta.get("io.modelcontextprotocol/clientInfo") if isinstance(meta, dict) else None
+        if isinstance(client, dict):
+            self._client = {
+                "name": client["name"] if isinstance(client.get("name"), str) else None,
+                "version": client["version"] if isinstance(client.get("version"), str) else None,
+            }
+        self._audit({"event": "initialize", "client": dict(self._client)})
+
+    def _record_call(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        *,
+        level: str | None,
+        failed: bool,
+        started: float,
+    ) -> None:
+        redacted, _findings = redact_text(
+            json.dumps(arguments, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        )
+        self._audit(
+            {
+                "event": "tools/call",
+                "client": dict(self._client),
+                "tool": name,
+                "arguments_sha256": hashlib.sha256(
+                    json.dumps(arguments, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                ).hexdigest(),
+                "arguments_redacted": redacted,
+                "level": level,
+                "is_error": failed,
+                "duration_ms": int((time.monotonic() - started) * 1000),
+            }
+        )
 
     # tools -----------------------------------------------------------------------------------------------------
 
@@ -205,6 +272,7 @@ class Server:
             raise _Protocol(INVALID_PARAMS, "arguments must be an object")
         schema = next(tool["inputSchema"] for tool in TOOLS if tool["name"] == name)
         problems = validate_payload(arguments, schema, path="arguments")
+        started = time.monotonic()
         try:
             if problems:
                 raise ToolError("; ".join(problems))
@@ -215,6 +283,11 @@ class Server:
         except Exception as error:  # a bug must not kill the server or reach stdout as a traceback
             print(f"{NAME} mcp: {name} failed: {error!r}", file=sys.stderr)
             content, text, failed = None, f"{name} failed: {type(error).__name__}", True
+        try:
+            level = content.get("risk_level") if isinstance(content, dict) else None
+            self._record_call(name, arguments, level=level, failed=failed, started=started)
+        except OSError as error:
+            print(f"{NAME} mcp: audit log: {error}", file=sys.stderr)
         result: dict[str, Any] = {"content": [{"type": "text", "text": text}], "isError": failed}
         if content is not None:
             result["structuredContent"] = content
@@ -241,6 +314,10 @@ class Server:
     def _initialize(self, params: dict[str, Any]) -> dict[str, Any]:
         requested = params.get("protocolVersion")
         self.legacy = requested if requested in LEGACY else LEGACY[0]
+        try:
+            self._record_client(params)
+        except OSError as error:
+            print(f"{NAME} mcp: audit log: {error}", file=sys.stderr)
         return {
             "protocolVersion": self.legacy,
             "capabilities": {"tools": {}},
@@ -316,7 +393,12 @@ def _error(ident: str | int | None, code: int, message: str, data: Any = None) -
 
 
 def serve(
-    root: Path, stdin: IO[bytes] | None = None, stdout: IO[str] | None = None, *, skills: Path | None = None
+    root: Path,
+    stdin: IO[bytes] | None = None,
+    stdout: IO[str] | None = None,
+    *,
+    skills: Path | None = None,
+    audit_path: Path | None = None,
 ) -> int:
     """Read newline-delimited JSON-RPC from stdin until EOF; write one response line per request."""
     reader = stdin if stdin is not None else sys.stdin.buffer
@@ -324,7 +406,10 @@ def serve(
         # MCP stdio is UTF-8 with \n framing; Windows would otherwise write the ANSI code page and \r\n.
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
     writer = stdout if stdout is not None else sys.stdout
-    server = Server(root, skills)
+    if audit_path is None:
+        named = os.environ.get("PHARAOHS_MCP_AUDIT")
+        audit_path = Path(named) if named else None
+    server = Server(root, skills, audit_path=audit_path)
     for raw in reader:
         line = raw.strip()
         if not line:

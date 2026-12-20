@@ -243,11 +243,10 @@
    "id": "kilo-code",
    "name": "Kilo Code",
    "label": "documented",
-   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "reason": "clean-session test without a passing model session: S4-rules-read-1 inconclusive, S4-rules-read-2 inconclusive, S4-rules-read-3 inconclusive, S4-rules-read failed, S5-mcp-capability-1 inconclusive, S5-mcp-capability-2 inconclusive, S5-mcp-capability-3 inconclusive, S5-mcp-capability failed",
    "evidence": {
-    "sources": [
-     "https://github.com/Kilo-Org/kilocode"
-    ]
+    "result": "reports/rosetta/kilo-code/result.json",
+    "sha256": "ae4f0f25783318025f8f21c06375515c0e6c7675eab4069459e418ae003bad84"
    },
    "level": 2,
    "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
