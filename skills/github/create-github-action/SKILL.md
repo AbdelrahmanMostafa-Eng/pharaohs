@@ -1,36 +1,24 @@
 ---
-id: github.create-github-action
-name: Create Github Action
-slug: create-github-action
-version: 0.1.0
-status: experimental
-summary: Apply the create github action capability in a controlled, verifiable way.
+name: create-github-action
 description: Use when the request requires create github action and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-github-action
-  - create github action
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.create-github-action
+  title: Create Github Action
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create github action capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-github-action, create github action
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Create Github Action
 

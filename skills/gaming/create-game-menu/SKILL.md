@@ -1,36 +1,24 @@
 ---
-id: gaming.create-game-menu
-name: Create Game Menu
-slug: create-game-menu
-version: 0.1.0
-status: experimental
-summary: Apply the create game menu capability in a controlled, verifiable way.
+name: create-game-menu
 description: Use when the request requires create game menu and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-game-menu
-  - create game menu
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.create-game-menu
+  title: Create Game Menu
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create game menu capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-game-menu, create game menu
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Create Game Menu
 

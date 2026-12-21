@@ -1,36 +1,24 @@
 ---
-id: swift.debug-swift-application
-name: Debug Swift Application
-slug: debug-swift-application
-version: 0.1.0
-status: experimental
-summary: Apply the debug swift application capability in a controlled, verifiable way.
+name: debug-swift-application
 description: Use when the request requires debug swift application and the task can be completed within the declared boundaries.
-domains:
-  - swift
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - debug-swift-application
-  - debug swift application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: swift
+metadata:
+  id: swift.debug-swift-application
+  title: Debug Swift Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the debug swift application capability in a controlled, verifiable way.
+  domains: swift
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: debug-swift-application, debug swift application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: swift
 ---
 # Debug Swift Application
 

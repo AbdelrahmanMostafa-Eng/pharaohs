@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-parallel-program
-name: Write Parallel Program
-slug: write-parallel-program
-version: 0.1.0
-status: experimental
-summary: Apply the write parallel program capability in a controlled, verifiable way.
+name: write-parallel-program
 description: Use when the request requires write parallel program and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-parallel-program
-  - write parallel program
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-parallel-program
+  title: Write Parallel Program
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write parallel program capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-parallel-program, write parallel program
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Parallel Program
 

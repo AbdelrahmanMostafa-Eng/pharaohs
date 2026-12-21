@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.create-crisis-communication
-name: Create Crisis Communication
-slug: create-crisis-communication
-version: 0.1.0
-status: experimental
-summary: Apply the create crisis communication capability in a controlled, verifiable way.
+name: create-crisis-communication
 description: Use when the request requires create crisis communication and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-crisis-communication
-  - create crisis communication
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.create-crisis-communication
+  title: Create Crisis Communication
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create crisis communication capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-crisis-communication, create crisis communication
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Create Crisis Communication
 

@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.create-trade-compliance-checklist
-name: Create Trade Compliance Checklist
-slug: create-trade-compliance-checklist
-version: 0.1.0
-status: experimental
-summary: Apply the create trade compliance checklist capability in a controlled, verifiable way.
+name: create-trade-compliance-checklist
 description: Use when the request requires create trade compliance checklist and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-trade-compliance-checklist
-  - create trade compliance checklist
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.create-trade-compliance-checklist
+  title: Create Trade Compliance Checklist
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create trade compliance checklist capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-trade-compliance-checklist, create trade compliance checklist
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Create Trade Compliance Checklist
 

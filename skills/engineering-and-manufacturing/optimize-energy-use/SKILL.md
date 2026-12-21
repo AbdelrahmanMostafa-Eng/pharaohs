@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.optimize-energy-use
-name: Optimize Energy Use
-slug: optimize-energy-use
-version: 0.1.0
-status: experimental
-summary: Apply the optimize energy use capability in a controlled, verifiable way.
+name: optimize-energy-use
 description: Use when the request requires optimize energy use and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-energy-use
-  - optimize energy use
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.optimize-energy-use
+  title: Optimize Energy Use
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize energy use capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-energy-use, optimize energy use
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Optimize Energy Use
 

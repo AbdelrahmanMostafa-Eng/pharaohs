@@ -1,36 +1,24 @@
 ---
-id: github.create-github-discussion
-name: Create Github Discussion
-slug: create-github-discussion
-version: 0.1.0
-status: experimental
-summary: Apply the create github discussion capability in a controlled, verifiable way.
+name: create-github-discussion
 description: Use when the request requires create github discussion and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-github-discussion
-  - create github discussion
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.create-github-discussion
+  title: Create Github Discussion
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create github discussion capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-github-discussion, create github discussion
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Create Github Discussion
 

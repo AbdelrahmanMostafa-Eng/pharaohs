@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-marketing-plan
-name: Create Marketing Plan
-slug: create-marketing-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create marketing plan capability in a controlled, verifiable way.
+name: create-marketing-plan
 description: Use when the request requires create marketing plan and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-marketing-plan
-  - create marketing plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-marketing-plan
+  title: Create Marketing Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create marketing plan capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-marketing-plan, create marketing plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Marketing Plan
 

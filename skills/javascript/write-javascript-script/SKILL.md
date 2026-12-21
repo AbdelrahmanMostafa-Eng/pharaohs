@@ -1,36 +1,24 @@
 ---
-id: javascript.write-javascript-script
-name: Write Javascript Script
-slug: write-javascript-script
-version: 0.1.0
-status: experimental
-summary: Apply the write javascript script capability in a controlled, verifiable way.
+name: write-javascript-script
 description: Use when the request requires write javascript script and the task can be completed within the declared boundaries.
-domains:
-  - javascript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-javascript-script
-  - write javascript script
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: javascript
+metadata:
+  id: javascript.write-javascript-script
+  title: Write Javascript Script
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write javascript script capability in a controlled, verifiable way.
+  domains: javascript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-javascript-script, write javascript script
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: javascript
 ---
 # Write Javascript Script
 

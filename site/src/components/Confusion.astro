@@ -1,0 +1,32 @@
+---
+// A confusion matrix as a table: rows are labels, columns are the engine's level. Shading is by share of the row,
+// in six steps, so it needs no inline styles (the CSP forbids them).
+interface Props { data: Record<string, Record<string, number>>; caption: string }
+const { data, caption } = Astro.props;
+const L = ["low", "medium", "high", "critical"] as const;
+const rank = (l: string) => L.indexOf(l as (typeof L)[number]);
+---
+<div class="t-scroll" role="region" aria-label={caption} tabindex="0">
+<table class="confusion">
+  <caption class="visually-hidden">{caption}</caption>
+  <thead><tr><th scope="col">Label ↓ / engine →</th>{L.map((l) => <th scope="col" class="num">{l}</th>)}<th scope="col" class="num">n</th></tr></thead>
+  <tbody>
+    {L.map((row) => {
+      const cells = data[row] ?? {};
+      const n = L.reduce((s, c) => s + (cells[c] ?? 0), 0);
+      return (
+        <tr>
+          <th scope="row">{row}</th>
+          {L.map((col) => {
+            const v = cells[col] ?? 0;
+            const share = n ? v / n : 0;
+            const kind = row === col ? "hit" : rank(col) < rank(row) && rank(row) >= 2 ? "under" : rank(col) < rank(row) ? "low" : "over";
+            return <td class:list={["num", `c-${kind}`, `s${Math.min(5, Math.ceil(share * 5))}`]}>{v}</td>;
+          })}
+          <td class="num muted">{n}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>
+</div>

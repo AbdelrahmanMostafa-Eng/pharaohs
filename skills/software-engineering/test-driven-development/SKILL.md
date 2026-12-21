@@ -1,48 +1,25 @@
 ---
-id: software-engineering.test-driven-development
-name: Test-Driven Development
-slug: test-driven-development
-version: 1.0.0
-status: stable
-summary: Implement behavior by specifying it with a failing test before writing the smallest passing code.
+name: test-driven-development
 description: Use when implementing or changing software behavior that can be expressed through automated tests and should be protected against regressions.
-domains:
-  - software-engineering
-  - coding-and-programming
-capabilities:
-  - requirements-analysis
-  - implementation
-  - testing
-  - refactoring
-skill_type: procedure
-keywords:
-  - tdd
-  - test first
-  - red green refactor
-  - unit testing
-  - regression prevention
-inputs:
-  - behavior-requirement
-  - source-code
-  - test-framework
-outputs:
-  - failing-test
-  - passing-implementation
-  - regression-suite
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-related_skills:
-  - _core.verification-before-completion
-  - software-engineering.systematic-debugging
-quality:
-  maturity: production
-  test_status: scenario-tested
+metadata:
+  id: software-engineering.test-driven-development
+  title: Test-Driven Development
+  version: 1.0.0
+  status: stable
+  summary: Implement behavior by specifying it with a failing test before writing the smallest passing code.
+  domains: software-engineering, coding-and-programming
+  capabilities: requirements-analysis, implementation, testing, refactoring
+  skill_type: procedure
+  keywords: tdd, test first, red green refactor, unit testing, regression prevention
+  inputs: behavior-requirement, source-code, test-framework
+  outputs: failing-test, passing-implementation, regression-suite
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  related_skills: _core.verification-before-completion, software-engineering.systematic-debugging
+  upholds: D15, D37, D38
+  quality.maturity: production
+  quality.test_status: scenario-tested
 ---
 # Test-Driven Development
 

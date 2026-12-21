@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.automate-deployment
-name: Automate Deployment
-slug: automate-deployment
-version: 0.1.0
-status: experimental
-summary: Apply the automate deployment capability in a controlled, verifiable way.
+name: automate-deployment
 description: Use when the request requires automate deployment and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - automate-deployment
-  - automate deployment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.automate-deployment
+  title: Automate Deployment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the automate deployment capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: automate-deployment, automate deployment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Automate Deployment
 

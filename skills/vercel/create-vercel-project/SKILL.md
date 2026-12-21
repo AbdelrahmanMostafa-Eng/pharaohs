@@ -1,36 +1,24 @@
 ---
-id: vercel.create-vercel-project
-name: Create Vercel Project
-slug: create-vercel-project
-version: 0.1.0
-status: experimental
-summary: Apply the create vercel project capability in a controlled, verifiable way.
+name: create-vercel-project
 description: Use when the request requires create vercel project and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-vercel-project
-  - create vercel project
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.create-vercel-project
+  title: Create Vercel Project
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create vercel project capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-vercel-project, create vercel project
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Create Vercel Project
 

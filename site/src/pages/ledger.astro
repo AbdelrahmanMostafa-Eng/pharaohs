@@ -1,0 +1,82 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Register from "../components/Register.astro";
+import Plate from "../components/Plate.astro";
+import ledger from "../data/ledger.json";
+import { chambers } from "../lib/data";
+import { getEntry, render } from "astro:content";
+
+const spec = await getEntry("repo", "hieroglyphics/ledger/spec");
+if (!spec) throw new Error("SPEC.md missing");
+const { Content } = await render(spec);
+const valid = ledger.samples.find((s) => s.name === "valid")!;
+type Entry = { seq: number; time: string; actor: { kind: string; id: string }; action: string; risk: string; decision: string; declaration_ids: string[]; prev_hash: string; hash: string };
+const entries: Entry[] = valid.text.trim().split("\n").map((l) => JSON.parse(l));
+const BECOMES: Record<string, string> = { plan: "planned", authorize: "authorized", execute: "executed", verify: "verified", approve: "approved", release: "released" };
+const short = (h: string) => `${h.slice(0, 8)}…${h.slice(-4)}`;
+---
+<Base title="Ledger" description="The Pharaohs evidence ledger: a hash-chained JSON Lines record of each step of a task. Read the spec, inspect a complete ledger, and verify one in your browser." og="ledger">
+  <PageTitle glyph="palette" kicker={`pharaohs.ledger/v1 · spec ${chambers.ledger.spec_version} · ${chambers.ledger.vectors} test vectors`} title="The record a reviewer can check">
+    <p>Every step of a task, from the risk check to the release, is one line of JSON that carries the hash of the line before it.
+    Edit, drop, insert or reorder a line and the chain breaks at that line. A human-only step recorded by an agent fails the check too.
+    The verifier below runs in your browser; it is the same file the Python verifier is tested against on all {chambers.ledger.vectors} vectors.</p>
+  </PageTitle>
+
+  <Register n="01" title="A complete ledger" id="viewer" band full>
+    <Plate n={3} title={`The reference test vector: one task, eight entries. ${valid.about}`} source="hieroglyphics/ledger/vectors/valid.jsonl">
+      <div class="scroll-x ledger-view" tabindex="0" role="region" aria-label="Ledger entries, scrolls sideways">
+        <table>
+          <thead><tr><th class="num">Seq</th><th>Actor</th><th>Action</th><th>Decision</th><th>State after</th><th>Declarations</th><th>prev_hash</th><th>hash</th></tr></thead>
+          <tbody>
+            {entries.map((e) => (
+              <tr>
+                <td class="num">{e.seq}</td>
+                <td class="mono">{e.actor.kind}:{e.actor.id}</td>
+                <td class="mono">{e.action}</td>
+                <td class="mono">{e.decision}</td>
+                <td>{BECOMES[e.action] ? <span class:list={["cart", `st-${BECOMES[e.action]}`]}>{BECOMES[e.action]}</span> : <span class="muted">—</span>}</td>
+                <td class="mono">{e.declaration_ids.join(" ") || "—"}</td>
+                <td class="mono hash">{short(e.prev_hash)}</td>
+                <td class="mono hash">{short(e.hash)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Plate>
+  </Register>
+
+  <Register n="02" title="Verify a ledger" id="verify">
+    <form class="verifier" data-verifier>
+      <div class="v-row">
+        <label for="v-sample">Load a sample</label>
+        <select id="v-sample" data-sample>
+          {ledger.samples.map((s) => <option value={s.name}>{s.name}{s.expect.valid ? " (intact)" : " (tampered)"}</option>)}
+        </select>
+      </div>
+      <label for="v-text" class="v-label">Ledger (JSON Lines)</label>
+      <textarea id="v-text" rows={10} spellcheck="false" data-text>{valid.text}</textarea>
+      <div class="v-row">
+        <label for="v-anchor">Anchor <span class="note">(optional: <code>seq:hash</code> of the last entry you trust, which also catches truncation)</span></label>
+        <input id="v-anchor" type="text" spellcheck="false" autocomplete="off" data-anchor value={valid.anchor} />
+      </div>
+      <button type="submit" class="btn btn-primary">Verify</button>
+      <p class="note v-about" data-about>{valid.about}</p>
+      <output class="v-out" data-out aria-live="polite" for="v-text v-anchor"></output>
+    </form>
+    <noscript><p class="note">The verifier needs JavaScript. Offline, run <code>pharaohs ledger verify ledger.jsonl</code>.</p></noscript>
+    <script type="application/json" id="ledger-samples" set:html={JSON.stringify(ledger.samples).replace(/</g, "\\u003c")} />
+    <Fragment slot="notes">
+      <p class="sidenote"><b>What it checks.</b> Each line's hash over its canonical JSON (RFC 8785), the link to the previous hash, sequence numbers, the allowed order of steps, and that only a human authorizes, approves or releases.</p>
+      <p class="sidenote"><b>What it does not.</b> It cannot tell whether the evidence in a line is true; only that the record was not changed after it was written.</p>
+    </Fragment>
+  </Register>
+
+  <Register n="03" title="Specification" id="spec" band>
+    <div class="prose"><Content /></div>
+  </Register>
+</Base>
+<script>
+  import "../scripts/verifier";
+</script>

@@ -1,36 +1,24 @@
 ---
-id: html-and-css.create-css-design-system
-name: Create Css Design System
-slug: create-css-design-system
-version: 0.1.0
-status: experimental
-summary: Apply the create css design system capability in a controlled, verifiable way.
+name: create-css-design-system
 description: Use when the request requires create css design system and the task can be completed within the declared boundaries.
-domains:
-  - html-and-css
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-css-design-system
-  - create css design system
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: html-and-css
+metadata:
+  id: html-and-css.create-css-design-system
+  title: Create Css Design System
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create css design system capability in a controlled, verifiable way.
+  domains: html-and-css
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-css-design-system, create css design system
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: html-and-css
 ---
 # Create Css Design System
 

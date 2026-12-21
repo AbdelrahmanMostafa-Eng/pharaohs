@@ -1,36 +1,24 @@
 ---
-id: audio-and-music.create-harmony
-name: Create Harmony
-slug: create-harmony
-version: 0.1.0
-status: experimental
-summary: Apply the create harmony capability in a controlled, verifiable way.
+name: create-harmony
 description: Use when the request requires create harmony and the task can be completed within the declared boundaries.
-domains:
-  - audio-and-music
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-harmony
-  - create harmony
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: audio-and-music
+metadata:
+  id: audio-and-music.create-harmony
+  title: Create Harmony
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create harmony capability in a controlled, verifiable way.
+  domains: audio-and-music
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-harmony, create harmony
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: audio-and-music
 ---
 # Create Harmony
 

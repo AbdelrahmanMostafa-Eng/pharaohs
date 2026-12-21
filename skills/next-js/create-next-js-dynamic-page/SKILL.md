@@ -1,36 +1,24 @@
 ---
-id: next-js.create-next-js-dynamic-page
-name: Create Next Js Dynamic Page
-slug: create-next-js-dynamic-page
-version: 0.1.0
-status: experimental
-summary: Apply the create next js dynamic page capability in a controlled, verifiable way.
+name: create-next-js-dynamic-page
 description: Use when the request requires create next js dynamic page and the task can be completed within the declared boundaries.
-domains:
-  - next-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-next-js-dynamic-page
-  - create next js dynamic page
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: next-js
+metadata:
+  id: next-js.create-next-js-dynamic-page
+  title: Create Next Js Dynamic Page
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create next js dynamic page capability in a controlled, verifiable way.
+  domains: next-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-next-js-dynamic-page, create next js dynamic page
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: next-js
 ---
 # Create Next Js Dynamic Page
 

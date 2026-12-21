@@ -1,36 +1,24 @@
 ---
-id: spring-boot.create-spring-boot-test
-name: Create Spring Boot Test
-slug: create-spring-boot-test
-version: 0.1.0
-status: experimental
-summary: Apply the create spring boot test capability in a controlled, verifiable way.
+name: create-spring-boot-test
 description: Use when the request requires create spring boot test and the task can be completed within the declared boundaries.
-domains:
-  - spring-boot
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-spring-boot-test
-  - create spring boot test
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: spring-boot
+metadata:
+  id: spring-boot.create-spring-boot-test
+  title: Create Spring Boot Test
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create spring boot test capability in a controlled, verifiable way.
+  domains: spring-boot
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-spring-boot-test, create spring boot test
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: spring-boot
 ---
 # Create Spring Boot Test
 

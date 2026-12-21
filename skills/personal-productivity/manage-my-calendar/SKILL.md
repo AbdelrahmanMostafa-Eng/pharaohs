@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.manage-my-calendar
-name: Manage My Calendar
-slug: manage-my-calendar
-version: 0.1.0
-status: experimental
-summary: Apply the manage my calendar capability in a controlled, verifiable way.
+name: manage-my-calendar
 description: Use when the request requires manage my calendar and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-my-calendar
-  - manage my calendar
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.manage-my-calendar
+  title: Manage My Calendar
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage my calendar capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-my-calendar, manage my calendar
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Manage My Calendar
 

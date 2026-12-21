@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.analyze-focus-group-data
-name: Analyze Focus Group Data
-slug: analyze-focus-group-data
-version: 0.1.0
-status: experimental
-summary: Apply the analyze focus group data capability in a controlled, verifiable way.
+name: analyze-focus-group-data
 description: Use when the request requires analyze focus group data and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-focus-group-data
-  - analyze focus group data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.analyze-focus-group-data
+  title: Analyze Focus Group Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze focus group data capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-focus-group-data, analyze focus group data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Analyze Focus Group Data
 

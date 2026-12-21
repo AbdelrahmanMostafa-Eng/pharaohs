@@ -1,36 +1,24 @@
 ---
-id: cross-domain.change-tone
-name: Change Tone
-slug: change-tone
-version: 0.1.0
-status: experimental
-summary: Apply the change tone capability in a controlled, verifiable way.
+name: change-tone
 description: Use when the request requires change tone and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - change-tone
-  - change tone
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.change-tone
+  title: Change Tone
+  version: 0.1.0
+  status: experimental
+  summary: Apply the change tone capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: change-tone, change tone
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Change Tone
 

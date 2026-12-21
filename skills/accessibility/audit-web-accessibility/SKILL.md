@@ -1,36 +1,24 @@
 ---
-id: accessibility.audit-web-accessibility
-name: Audit Web Accessibility
-slug: audit-web-accessibility
-version: 0.1.0
-status: experimental
-summary: Apply the audit web accessibility capability in a controlled, verifiable way.
+name: audit-web-accessibility
 description: Use when the request requires audit web accessibility and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - audit-web-accessibility
-  - audit web accessibility
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.audit-web-accessibility
+  title: Audit Web Accessibility
+  version: 0.1.0
+  status: experimental
+  summary: Apply the audit web accessibility capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: audit-web-accessibility, audit web accessibility
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Audit Web Accessibility
 

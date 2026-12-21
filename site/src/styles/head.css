@@ -1,0 +1,301 @@
+/* The header (version 3). A floating white pill (after Ox) that tightens as the page scrolls. Desktop: the mark,
+   a "Chambers" menu with each chamber's sign, three links behind a pill that glides to the hovered item, the
+   theme switch and the source link. Phones: the mark, the theme switch and a full-screen menu. Both menus are
+   <details> elements, so they open and close without JavaScript; common.ts adds hover, Escape and outside clicks. */
+@layer components {
+  .site-head { position: sticky; top: 0.85rem; z-index: 30; padding-top: 0.85rem; margin-top: -0.85rem; }
+  .head-bar { position: relative; isolation: isolate; display: flex; align-items: center; gap: 0.75rem; min-height: 3.9rem; padding: 0.42rem 0.45rem 0.42rem 0.5rem;
+    /* Solid by default. Where the browser can blur, it turns to frosted glass (the @supports rules below): a thin
+       tint over a strong blur that keeps the colour of what passes beneath. A sheen fades down from a lit top edge. */
+    background: var(--panel);
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--glow) 50%, transparent), transparent 75%);
+    border: var(--soft); border-radius: var(--pill); box-shadow: inset 0 1px 0 var(--glow), var(--lift);
+    backdrop-filter: blur(24px) saturate(1.8);
+    transition: width 700ms var(--ease-out), box-shadow var(--med), background-color var(--med), min-height 500ms var(--ease-out); }
+  .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), 66rem); min-height: 3.5rem; box-shadow: inset 0 1px 0 var(--glow), var(--lift-2); }
+  /* The glass. Without a blur the tint would let busy content show through the labels, so the bar stays solid
+     there. Never write `@supports not (a or b)` with both spellings: the minifier drops the prefixed one, and the
+     condition then matches Safari before 18, which blurs only with the prefix. A browser that blurs but lacks
+     color-mix() drops the tint and keeps the solid panel. */
+  @supports (backdrop-filter: blur(1px)) {
+    .head-bar { background-color: color-mix(in srgb, var(--panel) 66%, transparent); }
+    .site-head.scrolled .head-bar { background-color: color-mix(in srgb, var(--panel) 76%, transparent); }
+  }
+  /* Safari before 18 knows only the prefixed property. It sits in its own rule because the minifier, given both
+     spellings in one block, keeps only the prefixed one, which Chrome and Firefox ignore. */
+  @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
+    .head-bar { -webkit-backdrop-filter: blur(24px) saturate(1.8); background-color: color-mix(in srgb, var(--panel) 66%, transparent); }
+    .site-head.scrolled .head-bar { background-color: color-mix(in srgb, var(--panel) 76%, transparent); }
+    :root.m-open .head-bar { -webkit-backdrop-filter: none; }
+    @supports selector(:has(a)) { .head-bar:has(.m-menu[open]) { -webkit-backdrop-filter: none; } }
+  }
+  /* First visit only (theme.js sets the class): the bar drops in and its contents settle. It moves without fading,
+     so the header's text is painted with the first frame (a fade would hold back Largest Contentful Paint). */
+  @media (prefers-reduced-motion: no-preference) {
+    :root.head-intro .head-bar { animation: head-in 900ms var(--ease-out) backwards; }
+    :root.head-intro .head-bar > * { animation: head-kid 800ms var(--ease-out) backwards; animation-delay: 120ms; }
+  }
+  @keyframes head-in { from { transform: translateY(-18px) scale(0.97); box-shadow: none; } }
+  @keyframes head-kid { from { transform: translateY(8px); } }
+
+  /* The mark and the name; the version tag folds away once the bar tightens. */
+  .wordmark { display: flex; align-items: center; gap: 0.6rem; padding-right: 0.3rem; color: var(--ink); text-decoration: none; font-family: var(--text); font-weight: 650; font-size: 1.15rem; letter-spacing: -0.035em; white-space: nowrap; }
+  .mark-tile { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--ink); color: var(--ground); flex: none; overflow: hidden; transition: transform 600ms var(--ease-spring); }
+  .mark-tile .mark { width: 58%; height: auto; fill: currentColor; transition: transform 600ms var(--ease-out); }
+  .mark-tile::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%); transform: translateX(-120%); }
+  .wordmark:hover .mark-tile { transform: rotate(-10deg) scale(1.06); }
+  .wordmark:hover .mark-tile::after { transform: translateX(120%); transition: transform 800ms var(--ease-out); }
+  /* Header durations are set per element, so reduced motion turns them off here, and the mark stays still on hover. */
+  @media (prefers-reduced-motion: reduce) {
+    .head-bar, .mark-tile, .mark-tile .mark, .wm-v, .nav-i, .chev, .mg-tile, .mega-feature .mf-glyph, .theme-toggle, .tt *, .m-lines::before, .m-lines::after { transition-duration: 0ms; }
+    .wordmark:hover .mark-tile { transform: none; }
+    .wordmark:hover .mark-tile::after { transform: translateX(-120%); transition: none; }
+  }
+  .wm-v { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; color: var(--ink-2); padding: 0.12rem 0.45rem; border: var(--soft); border-radius: var(--pill); overflow: hidden; max-width: 8rem;
+    transition: max-width 600ms var(--ease-out), opacity var(--med), padding 600ms var(--ease-out), border-color var(--med); }
+  .site-head.scrolled .wm-v { max-width: 0; opacity: 0; padding-inline: 0; border-color: transparent; }
+
+  /* Main navigation */
+  .nav { display: flex; align-items: center; gap: 0.1rem; margin-left: auto; font-size: 0.875rem; font-weight: 500; }
+  .nav-i { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 0.9rem; border-radius: var(--pill); color: var(--ink); text-decoration: none; white-space: nowrap; cursor: pointer; transition: color 300ms var(--ease-out), background-color var(--fast); }
+  summary.nav-i { list-style: none; }
+  summary.nav-i::-webkit-details-marker { display: none; }
+  .nav-i:hover { background: var(--band); }
+  .nav-i[aria-current="page"], .nav-i.on { background: var(--ink); color: var(--ground); }
+  /* The arrow dips toward the panel on hover and turns over, without a bounce, as the panel opens. */
+  .chev { width: 0.75rem; height: 0.75rem; transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1), translate 260ms var(--ease-out); }
+  .nav-i:hover .chev { translate: 0 1.5px; }
+  .mega[open] .chev { transform: rotate(-180deg); translate: 0 0; }
+  .mega.closing .chev { transform: none; }
+  /* With JavaScript a single pill glides behind the hovered item and rests on the current one. */
+  /* The pill is placed in the bar (common.ts), so the chambers panel can be placed against the bar too. */
+  .nav-pill { position: absolute; z-index: 0; left: 0; top: 0; height: 2.3rem; width: 0; border-radius: var(--pill); background: var(--ink); opacity: 0; pointer-events: none;
+    transition: opacity 250ms ease; }
+  @media (prefers-reduced-motion: no-preference) {
+    .nav-pill { transition: transform 520ms var(--ease-spring), width 520ms var(--ease-spring), height 520ms var(--ease-spring), opacity 250ms ease; }
+  }
+  .nav.pill-on .nav-i, .nav.pill-on .nav-i:hover, .nav.pill-on .nav-i[aria-current="page"], .nav.pill-on .nav-i.on { background: transparent; color: var(--ink); }
+  .nav.pill-on .nav-i.lit { color: var(--ground); }
+  .nav.pill-on .nav-pill.shown { opacity: 1; }
+
+  /* The text roll: on hover the label slides up and a copy rises from below (the copy is aria-hidden markup). */
+  .roll { position: relative; display: inline-flex; overflow: hidden; line-height: 1.3; vertical-align: top; }
+  .roll > span { display: block; }
+  .roll > span + span { position: absolute; left: 0; top: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .roll > span { transition: transform 520ms var(--ease-out); }
+    .nav-i:hover .roll > span, .head-cta:hover .roll > span { transform: translateY(-100%); }
+  }
+
+  /* The chambers menu: a panel under the bar with each chamber's sign, and the live check as a dark card. */
+  .mega { position: static; }
+  .mega-panel { position: absolute; left: 0; right: 0; top: calc(100% + 0.6rem); display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 0.5rem; padding: 0.5rem;
+    background: var(--panel); border: var(--soft); border-radius: var(--r-lg); box-shadow: inset 0 1px 0 var(--glow), var(--lift-2); transform-origin: 50% 0; }
+  /* A bridge over the gap, so the pointer can cross from the button to the panel without closing it. */
+  .mega-panel::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 0.7rem; }
+  .mega-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem; padding: 0; margin: 0; list-style: none; }
+  .mega-list li { max-width: none; }
+  .mega-list a { display: grid; grid-template-columns: 3rem 1fr; grid-template-rows: auto auto auto; column-gap: 0.9rem; align-items: center; padding: 0.85rem 0.9rem; border-radius: var(--r); color: var(--ink); text-decoration: none; transition: background-color var(--fast); }
+  .mega-list a:hover, .mega-list a[aria-current="page"] { background: var(--band); }
+  .mg-tile { grid-row: 1 / 4; display: grid; place-items: center; width: 3rem; aspect-ratio: 1; border-radius: 50%; border: var(--soft); background: var(--panel); transition: background-color var(--med) var(--ease-out), color var(--med) var(--ease-out), transform 500ms var(--ease-spring); }
+  .mg-tile .glyph { height: 1.6rem; max-width: 2rem; }
+  .mg-tile .glyph use { stroke-width: 38; }
+  .mega-list a:hover .mg-tile { background: var(--ink); color: var(--panel); transform: rotate(-8deg) scale(1.06); }
+  .mg-t { font-weight: 600; font-size: 0.95rem; letter-spacing: -0.02em; }
+  .mg-d { font-size: 0.8rem; color: var(--ink-2); line-height: 1.35; }
+  .mg-c { font-size: 0.64rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin-top: 0.2rem; }
+  .mega-feature { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.3rem; min-height: 15rem; padding: 1.2rem; border-radius: var(--r); background: #0b0b0b; color: #f4f4f4; text-decoration: none; }
+  .mega-feature .mf-glyph { position: absolute; z-index: -1; right: -1.5rem; top: -1rem; height: 11rem; color: #f4f4f4; opacity: 0.12; transition: transform 900ms var(--ease-out), opacity var(--med); }
+  .mega-feature .mf-glyph use { stroke-width: 8; }
+  .mega-feature:hover .mf-glyph { transform: rotate(-8deg) scale(1.06); opacity: 0.2; }
+  .mf-k { font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: #a1a1a1; display: flex; align-items: center; gap: 0.45rem; }
+  .mf-k::before { content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: #7bd0a6; }
+  .mf-t { font-size: 1.25rem; font-weight: 650; letter-spacing: -0.035em; }
+  .mf-d { font-size: 0.8rem; color: #a1a1a1; line-height: 1.4; max-width: 24ch; }
+  .mega-feature .chip { position: absolute; top: 1rem; right: 1rem; background: #f4f4f4; color: #0b0b0b; }
+  .mega-feature:hover .chip { transform: rotate(-45deg); }
+  .mega-feature:focus-visible { outline-color: #f4f4f4; outline-offset: -4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .mega[open] .mega-panel { animation: panel-in 420ms var(--ease-out) both; }
+    .mega[open] .mega-list li, .mega[open] .mega-feature { animation: fade-up 520ms var(--ease-out) both; }
+    .mega[open] .mega-list li:nth-child(2) { animation-delay: 40ms; }
+    .mega[open] .mega-list li:nth-child(3) { animation-delay: 80ms; }
+    .mega[open] .mega-list li:nth-child(4) { animation-delay: 120ms; }
+    .mega[open] .mega-list li:nth-child(5) { animation-delay: 160ms; }
+    .mega[open] .mega-feature { animation-delay: 120ms; }
+    .mega.closing .mega-panel { animation: panel-out 200ms ease-in both; }
+  }
+  @keyframes panel-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); clip-path: inset(0 0 60% 0 round var(--r-lg)); } to { clip-path: inset(0 0 0 0 round var(--r-lg)); } }
+  @keyframes panel-out { to { opacity: 0; transform: translateY(-6px) scale(0.985); } }
+
+  /* The end of the bar: theme switch, source link, phone menu. */
+  .head-end { display: flex; align-items: center; gap: 0.4rem; }
+  .theme-toggle { position: relative; display: inline-grid; place-items: center; width: 2.6rem; height: 2.6rem; padding: 0; border: var(--soft); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; transition: background-color var(--fast), border-color var(--fast), color var(--med); }
+  .theme-toggle:hover { background: var(--band); border-color: var(--ink); color: var(--gold); }
+  .theme-toggle[hidden] { display: none; }
+  :root.js .theme-toggle[hidden] { display: inline-grid; visibility: hidden; }
+  .tt { width: 1.3rem; height: 1.3rem; overflow: visible; }
+  .tt * { transform-box: fill-box; transform-origin: center; transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms var(--ease-out), fill-opacity 500ms var(--ease-out); }
+  .tt-disk { fill: currentColor; fill-opacity: 0; stroke: currentColor; stroke-width: 1.6; }
+  .tt-dot { fill: currentColor; }
+  .tt-rays { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 0.1 4.25; opacity: 0.85; }
+  .tt-shade { transform: translate(9px, -9px); }
+  .tt-star { fill: currentColor; opacity: 0; transform: scale(0.2) rotate(-60deg); }
+  .theme-toggle:hover .tt-rays { transform: rotate(45deg); }
+  /* Dark, chosen here or by the system: the shadow crosses the disk, the rays withdraw, a star comes out. */
+  :root[data-theme="dark"] .tt-disk { fill-opacity: 1; }
+  :root[data-theme="dark"] .tt-shade { transform: none; }
+  :root[data-theme="dark"] .tt-dot, :root[data-theme="dark"] .tt-rays { opacity: 0; transform: scale(0.4); }
+  :root[data-theme="dark"] .tt-star { opacity: 1; transform: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .tt-disk { fill-opacity: 1; }
+    :root:not([data-theme="light"]) .tt-shade { transform: none; }
+    :root:not([data-theme="light"]) .tt-dot, :root:not([data-theme="light"]) .tt-rays { opacity: 0; transform: scale(0.4); }
+    :root:not([data-theme="light"]) .tt-star { opacity: 1; transform: none; }
+  }
+  .head-cta { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.3rem 0.3rem 0.3rem 1.05rem; border-radius: var(--pill); background: var(--ink); color: var(--ground); font-size: 0.875rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .head-cta:hover .chip { transform: rotate(-45deg); }
+
+  /* Search: a pill in the bar (an icon on phones) that opens the quick-search dialog (quick-search.ts). */
+  .search-btn { display: inline-flex; align-items: center; gap: 0.55rem; height: 2.6rem; padding: 0 0.42rem 0 0.95rem; border: var(--soft); border-radius: var(--pill); color: var(--ink-2); font-size: 0.85rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+    background: color-mix(in srgb, var(--band) 55%, transparent); transition: border-color var(--fast), color var(--fast), background-color var(--fast), box-shadow var(--med) var(--ease-out); }
+  .search-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--panel); box-shadow: var(--lift); }
+  .search-ic { width: 0.95rem; height: 0.95rem; flex: none; }
+  .search-btn .search-t { margin-right: 1.2rem; }
+  .search-k, .qs kbd { display: inline-grid; place-items: center; min-width: 1.45rem; height: 1.45rem; padding: 0 0.35rem; border: var(--soft); border-radius: 0.45rem; background: var(--panel); color: var(--ink-2); font-family: var(--mono); font-size: 0.68rem; box-shadow: 0 1px 0 var(--line); }
+
+  .m-menu { display: none; }
+  .m-btn { display: inline-flex; align-items: center; gap: 0.55rem; height: 2.6rem; padding: 0 1rem 0 0.85rem; border-radius: var(--pill); background: var(--ink); color: var(--ground); font-size: 0.85rem; font-weight: 600; cursor: pointer; list-style: none; position: relative; z-index: 2; }
+  .m-btn::-webkit-details-marker { display: none; }
+  .m-lines { position: relative; width: 1rem; height: 0.6rem; }
+  .m-lines::before, .m-lines::after { content: ""; position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 2px; background: currentColor; transition: transform 450ms var(--ease-spring), top 450ms var(--ease-spring); }
+  .m-lines::before { top: 0; }
+  .m-lines::after { top: calc(100% - 1.5px); }
+  .m-menu[open] .m-lines::before { top: calc(50% - 0.75px); transform: rotate(45deg); }
+  .m-menu[open] .m-lines::after { top: calc(50% - 0.75px); transform: rotate(-45deg); }
+  /* Under the bar's contents but over its background: the bar dissolves into the sheet. */
+  .m-sheet { position: fixed; inset: 0; z-index: -1; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 6.5rem var(--margin) 2rem; background: var(--ground); overflow-y: auto; }
+  .m-list { padding: 0; margin: 0; list-style: none; border-top: var(--soft); }
+  .m-list li { max-width: none; border-bottom: var(--soft); }
+  .m-list a { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 0.1rem; color: var(--ink); text-decoration: none; font-size: clamp(1.6rem, 6.5vw, 2.4rem); font-weight: 650; letter-spacing: -0.045em; line-height: 1.15; }
+  .m-list a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.18em; }
+  .m-list .m-n { display: inline-block; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.04em; color: var(--ink-2); width: 1.6rem; }
+  .m-list .glyph { height: 0.85em; margin-left: auto; color: var(--ink-2); }
+  .m-list .glyph use { stroke-width: 30; }
+  .m-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; max-width: none; }
+  .m-ver { font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); letter-spacing: 0.06em; text-transform: uppercase; }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-menu[open] .m-sheet { animation: sheet-in 520ms var(--ease-out) both; }
+    .m-menu[open] .m-list li { animation: fade-up 600ms var(--ease-out) both; }
+    .m-menu[open] .m-list li:nth-child(2) { animation-delay: 40ms; }
+    .m-menu[open] .m-list li:nth-child(3) { animation-delay: 80ms; }
+    .m-menu[open] .m-list li:nth-child(4) { animation-delay: 120ms; }
+    .m-menu[open] .m-list li:nth-child(5) { animation-delay: 160ms; }
+    .m-menu[open] .m-list li:nth-child(6) { animation-delay: 200ms; }
+    .m-menu[open] .m-list li:nth-child(7) { animation-delay: 240ms; }
+    .m-menu[open] .m-list li:nth-child(8) { animation-delay: 280ms; }
+    .m-menu[open] .m-list li:nth-child(9) { animation-delay: 320ms; }
+    .m-menu.closing .m-sheet { animation: sheet-out 260ms ease-in both; }
+  }
+  @keyframes sheet-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes sheet-out { to { clip-path: inset(0 0 100% 0); } }
+
+  @media (max-width: 64rem) {
+    .site-head { position: sticky; }
+    .nav { display: none; }
+    .head-end { margin-left: auto; }
+    .m-menu { display: block; }
+    /* Each :has() rule sits in @supports selector(:has(a)), apart from its class fallback. In one selector list a
+       browser without :has() would drop both, and the minifier merges separate rules with the same body into one
+       list (it also unwraps a lone :is(), so that does not help). */
+    :root.m-open { overflow: hidden; }
+    @supports selector(:has(a)) { :root:has(.m-menu[open]) { overflow: hidden; } }
+    /* A blur or a transform on the bar would trap the fixed sheet inside it. */
+    :root.m-open .head-bar { backdrop-filter: none; box-shadow: none; border-color: transparent; }
+    @supports selector(:has(a)) { .head-bar:has(.m-menu[open]) { backdrop-filter: none; box-shadow: none; border-color: transparent; } }
+    .head-cta { display: none; }
+    .search-btn { width: 2.6rem; padding: 0; justify-content: center; }
+    .search-btn .search-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .search-k { display: none; }
+    .site-head.scrolled .head-bar { width: min(100% - 2 * var(--margin), var(--max)); }
+  }
+  /* The version tag needs about 4rem more than the row has on a phone under 30rem (it once overflowed at 420px). */
+  @media (max-width: 30rem) { .wm-v { display: none; } }
+  /* The full row needs about 21rem of bar, so on a narrower phone (360px, 375px, 320px) the menu button keeps only
+     its lines (the word stays for screen readers), and the mark and gaps tighten; nothing scrolls sideways. */
+  @media (max-width: 25rem) {
+    .head-bar { gap: 0.5rem; }
+    .wordmark { gap: 0.5rem; padding-right: 0; font-size: 1.05rem; }
+    .mark-tile { width: 2.5rem; height: 2.5rem; }
+    .head-end { gap: 0.3rem; }
+    .m-btn { width: 2.6rem; padding: 0; justify-content: center; }
+    .m-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  }
+
+  /* The quick-search dialog: a panel over a blurred page, with each result on a small seal (finish.css tokens). */
+  .qs { width: min(42rem, 100% - 2rem); max-width: none; max-height: min(38rem, 100vh - 5rem); max-height: min(38rem, 100dvh - 5rem); margin: min(12vh, 7rem) auto auto; padding: 0; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); color: var(--ink); overflow: hidden;
+    box-shadow: inset 0 1px 0 var(--seal-hi), 0 40px 100px -30px rgb(0 0 0 / 0.55); }
+  .qs[open] { display: flex; flex-direction: column; }
+  .qs::backdrop { background: rgb(11 11 11 / 0.42); backdrop-filter: blur(10px) saturate(1.15); }
+  /* The dialog is glass too: it sits in the top layer, so its blur reaches the page under the dimmed backdrop. */
+  .qs { box-shadow: inset 0 1px 0 var(--glow), var(--lift-2); backdrop-filter: blur(28px) saturate(1.6); }
+  /* Its tint, after the rule above so it wins; solid where the browser cannot blur, as for the header. */
+  @supports (backdrop-filter: blur(1px)) { .qs { background-color: color-mix(in srgb, var(--panel) 88%, transparent); } }
+  @supports (-webkit-backdrop-filter: blur(1px)) and (not (backdrop-filter: blur(1px))) {
+    .qs { -webkit-backdrop-filter: blur(28px) saturate(1.6); background-color: color-mix(in srgb, var(--panel) 88%, transparent); }
+    .qs::backdrop { -webkit-backdrop-filter: blur(10px) saturate(1.15); }
+  }
+  .qs-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .qs-form { display: flex; align-items: center; gap: 0.8rem; padding: 0.95rem 1rem 0.95rem 1.3rem; border-bottom: var(--soft); transition: box-shadow var(--fast); }
+  .qs-form:focus-within { box-shadow: inset 0 -2px 0 var(--ink); }
+  /* Closes the dialog: the Esc key cap on wide screens, a Close pill on phones (no Escape key there). */
+  .qs-close { display: inline-flex; align-items: center; flex: none; padding: 0; border: 0; border-radius: 0.45rem; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+  .qs-close:hover .qs-close-k { border-color: var(--ink); color: var(--ink); }
+  .qs-close-t { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .qs-ic { width: 1.15rem; height: 1.15rem; color: var(--ink-2); flex: none; }
+  .qs-input { flex: 1; min-width: 0; padding: 0.35rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 1.12rem; letter-spacing: -0.01em; outline: none; }
+  .qs-input::placeholder { color: var(--ink-2); opacity: 1; }
+  .qs-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .qs-status { margin: 0; padding: 0.75rem 1.3rem 0.15rem; max-width: none; font-size: 0.78rem; color: var(--ink-2); }
+  .qs-status:empty { display: none; }
+  .qs-list { overflow-y: auto; overscroll-behavior: contain; padding: 0.2rem 0.6rem 0.8rem; }
+  .qs-list[hidden] { display: none; }
+  .qs-gh { display: flex; align-items: center; gap: 0.5rem; padding: 0.95rem 0.7rem 0.4rem; font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+  .qs-gh::before { content: ""; width: 0.36rem; height: 0.36rem; border-radius: 1px; rotate: 45deg; background: var(--gilt); flex: none; }
+  .qs-o { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; align-items: center; gap: 0.85rem; padding: 0.5rem 0.7rem; border-radius: var(--r); color: var(--ink); text-decoration: none; scroll-margin-block: 2.2rem 0.6rem; }
+  .qs-o.on { background: var(--band); }
+  .qs-tile { display: grid; place-items: center; width: 2.4rem; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--seal-rim); color: var(--ink);
+    background: radial-gradient(130% 130% at 28% 18%, var(--panel) 0 42%, color-mix(in srgb, var(--panel) 78%, var(--band)) 100%); box-shadow: inset 0 1px 0 var(--seal-hi), 0 6px 14px -10px rgb(0 0 0 / 0.4);
+    transition: background-color var(--fast), color var(--fast), transform var(--med) var(--ease-spring); }
+  .qs-g { width: 1.4rem; height: 1.2rem; fill: currentColor; }
+  .qs-o.on .qs-tile { background: radial-gradient(130% 130% at 28% 18%, #2a2723 0 30%, #0b0b0b 100%); color: var(--gilt-hi); border-color: transparent; transform: rotate(-6deg); }
+  .qs-b { display: grid; gap: 0.08rem; min-width: 0; }
+  .qs-t, .qs-d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qs-t { font-size: 0.93rem; font-weight: 550; letter-spacing: -0.01em; }
+  .qs-t mark { background: color-mix(in srgb, var(--gilt-mid) 30%, transparent); color: inherit; border-radius: 3px; }
+  .qs-d { font-size: 0.78rem; color: var(--ink-2); }
+  .qs-go { font-size: 0.85rem; color: var(--ink-2); opacity: 0; transition: opacity var(--fast); }
+  .qs-o.on .qs-go { opacity: 1; }
+  .qs-foot { display: flex; flex-wrap: wrap; gap: 0.5rem 1.3rem; margin: 0; padding: 0.7rem 1.3rem; max-width: none; border-top: var(--soft); font-size: 0.72rem; color: var(--ink-2); background: color-mix(in srgb, var(--band) 45%, var(--panel)); }
+  .qs-foot span { display: inline-flex; align-items: center; gap: 0.3rem; }
+  :root:has(.qs[open]) { overflow: hidden; }
+  @media (max-width: 40rem) {
+    .qs { margin-top: 1rem; max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); }
+    .qs-foot, .qs .qs-close-k { display: none; }
+    .qs-close-t { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; padding: 0.4rem 0.85rem; border: var(--soft); border-radius: var(--pill); font-size: 0.85rem; color: var(--ink); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .qs[open] { animation: qs-in 300ms var(--ease-out); }
+    .qs[open]::backdrop { animation: qs-fade 300ms ease-out; }
+    .qs.closing { animation: qs-out 160ms ease-in both; }
+    .qs.closing::backdrop { animation: qs-fade 160ms ease-in reverse both; }
+  }
+  @keyframes qs-in { from { opacity: 0; transform: translateY(-12px) scale(0.98); } }
+  @keyframes qs-out { to { opacity: 0; transform: translateY(-8px) scale(0.985); } }
+  @keyframes qs-fade { from { opacity: 0; } }
+}
+
+/* Switching the theme reveals the new one in a circle from the button (theme.js, View Transitions API). Unlayered,
+   like the page-change rules in site.css that it overrides. */
+:root.theme-vt::view-transition-old(root), :root.theme-vt::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+:root.theme-vt .head-bar { view-transition-name: none; }

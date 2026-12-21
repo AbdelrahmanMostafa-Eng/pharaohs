@@ -1,36 +1,24 @@
 ---
-id: mongodb.secure-mongodb-database
-name: Secure Mongodb Database
-slug: secure-mongodb-database
-version: 0.1.0
-status: experimental
-summary: Apply the secure mongodb database capability in a controlled, verifiable way.
+name: secure-mongodb-database
 description: Use when the request requires secure mongodb database and the task can be completed within the declared boundaries.
-domains:
-  - mongodb
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - secure-mongodb-database
-  - secure mongodb database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mongodb
+metadata:
+  id: mongodb.secure-mongodb-database
+  title: Secure Mongodb Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the secure mongodb database capability in a controlled, verifiable way.
+  domains: mongodb
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: secure-mongodb-database, secure mongodb database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mongodb
 ---
 # Secure Mongodb Database
 

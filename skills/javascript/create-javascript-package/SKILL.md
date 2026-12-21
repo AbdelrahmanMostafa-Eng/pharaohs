@@ -1,36 +1,24 @@
 ---
-id: javascript.create-javascript-package
-name: Create Javascript Package
-slug: create-javascript-package
-version: 0.1.0
-status: experimental
-summary: Apply the create javascript package capability in a controlled, verifiable way.
+name: create-javascript-package
 description: Use when the request requires create javascript package and the task can be completed within the declared boundaries.
-domains:
-  - javascript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-javascript-package
-  - create javascript package
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: javascript
+metadata:
+  id: javascript.create-javascript-package
+  title: Create Javascript Package
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create javascript package capability in a controlled, verifiable way.
+  domains: javascript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-javascript-package, create javascript package
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: javascript
 ---
 # Create Javascript Package
 

@@ -1,36 +1,24 @@
 ---
-id: unity.create-unity-ui
-name: Create Unity Ui
-slug: create-unity-ui
-version: 0.1.0
-status: experimental
-summary: Apply the create unity ui capability in a controlled, verifiable way.
+name: create-unity-ui
 description: Use when the request requires create unity ui and the task can be completed within the declared boundaries.
-domains:
-  - unity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-unity-ui
-  - create unity ui
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: unity
+metadata:
+  id: unity.create-unity-ui
+  title: Create Unity Ui
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create unity ui capability in a controlled, verifiable way.
+  domains: unity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-unity-ui, create unity ui
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: unity
 ---
 # Create Unity Ui
 

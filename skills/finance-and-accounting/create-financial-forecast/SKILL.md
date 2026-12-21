@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-financial-forecast
-name: Create Financial Forecast
-slug: create-financial-forecast
-version: 0.1.0
-status: experimental
-summary: Apply the create financial forecast capability in a controlled, verifiable way.
+name: create-financial-forecast
 description: Use when the request requires create financial forecast and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-financial-forecast
-  - create financial forecast
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-financial-forecast
+  title: Create Financial Forecast
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create financial forecast capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-financial-forecast, create financial forecast
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Financial Forecast
 

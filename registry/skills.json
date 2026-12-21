@@ -1,5 +1,5 @@
 {
-  "count": 2933,
+  "count": 2942,
   "schema_version": "1.2.0",
   "skills": [
     {
@@ -1643,7 +1643,10 @@
         "ambiguous",
         "unclear request",
         "problem statement",
-        "definition of done"
+        "definition of done",
+        "vague ticket",
+        "what should we build",
+        "make it better"
       ],
       "name": "Task Framing",
       "outputs": [
@@ -1655,7 +1658,7 @@
       "risk_level": "low",
       "skill_type": "procedure",
       "slug": "task-framing",
-      "status": "experimental",
+      "status": "stable",
       "summary": "Convert an ambiguous request into a precise, actionable task contract.",
       "tier": "authored",
       "version": "1.0.0"
@@ -1693,7 +1696,11 @@
         "proof",
         "done",
         "finished",
-        "definition of done"
+        "definition of done",
+        "prove it works",
+        "confirm it works",
+        "before closing",
+        "before marking done"
       ],
       "name": "Verification Before Completion",
       "outputs": [
@@ -1705,7 +1712,7 @@
       "risk_level": "low",
       "skill_type": "policy",
       "slug": "verification-before-completion",
-      "status": "experimental",
+      "status": "stable",
       "summary": "Verify observable results before claiming that a task is complete.",
       "tier": "authored",
       "version": "1.0.0"
@@ -23171,75 +23178,148 @@
     },
     {
       "capabilities": [
-        "analysis",
-        "verification"
+        "approval-request",
+        "change-control",
+        "audit-trail"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
       "confirmation": "explicit",
-      "description": "Define and enforce human confirmation gates for irreversible, destructive, privacy-sensitive, financially consequential, externally visible, or production actions. Use before an agent creates side effects outside the working tree.",
+      "description": "Use when an action needs a person's explicit yes, such as a production deploy, deletion, migration, spending, permission change or message sent on someone's behalf, to ask clearly, record the answer and act only within it.",
       "domains": [
         "core"
       ],
       "id": "core.human-approval",
       "inputs": [
-        "task-description"
+        "proposed-action",
+        "task-assessment",
+        "evidence"
       ],
       "keywords": [
-        "human-approval",
-        "core"
+        "human approval",
+        "ask for approval",
+        "get sign off",
+        "confirm before acting",
+        "approval request",
+        "permission to proceed",
+        "authorize action",
+        "explicit yes",
+        "approval gate"
       ],
-      "name": "human-approval",
+      "name": "Human Approval",
       "outputs": [
-        "completed-result"
+        "approval-record",
+        "scoped-authorization"
       ],
       "path": "skills/core/human-approval/SKILL.md",
       "risk_level": "high",
       "skill_type": "procedure",
       "slug": "human-approval",
-      "status": "experimental",
-      "summary": "Define and enforce human confirmation gates for irreversible, destructive, privacy-sensitive, financially consequential, externally visible, or production actions. Use before an agent creates side effects outside the working tree.",
+      "status": "stable",
+      "summary": "Ask for explicit approval with the exact action, target and risk stated, record who approved what, and act only within that approval.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
     },
     {
       "capabilities": [
-        "analysis",
-        "verification"
+        "risk-classification",
+        "workflow-selection",
+        "control-selection"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
       "confirmation": "explicit",
-      "description": "Classify task risk and select proportionate controls before an agent acts. Use for production changes, secrets, identity, privacy, payments, data, infrastructure, external side effects, or uncertain blast radius.",
+      "description": "Use before acting on any task to classify its risk, pick the workflow mode and name the controls it needs. Use first when a request touches production, secrets, identity, payments, data, infrastructure or anything hard to undo.",
       "domains": [
         "core"
       ],
       "id": "core.risk-assessment",
       "inputs": [
-        "task-description"
+        "task-description",
+        "repository-context"
       ],
       "keywords": [
-        "risk-assessment",
-        "core"
+        "assess",
+        "risk assessment",
+        "classify risk",
+        "blast radius",
+        "workflow mode",
+        "high assurance",
+        "before acting",
+        "assess first",
+        "risk level"
       ],
-      "name": "risk-assessment",
+      "name": "Assess First",
       "outputs": [
-        "completed-result"
+        "task-assessment",
+        "workflow-mode",
+        "required-controls"
       ],
       "path": "skills/core/risk-assessment/SKILL.md",
       "risk_level": "high",
       "skill_type": "procedure",
       "slug": "risk-assessment",
-      "status": "experimental",
-      "summary": "Classify task risk and select proportionate controls before an agent acts. Use for production changes, secrets, identity, privacy, payments, data, infrastructure, external side effects, or uncertain blast radius.",
+      "status": "stable",
+      "summary": "Classify a task's risk before acting, choose lightweight, standard or high-assurance mode, and record the controls the work must pass.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
+        "skill-authoring",
+        "documentation",
+        "evaluation-design"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "never",
+      "description": "Use when creating or upgrading a skill in this repository, to author a specialized procedure with honest risk metadata, declarations upheld, a verification section and routing scenarios, and to test it before marking it stable.",
+      "domains": [
+        "core"
+      ],
+      "id": "core.skill-authoring",
+      "inputs": [
+        "skill-idea",
+        "existing-catalog",
+        "declarations"
+      ],
+      "keywords": [
+        "author a skill",
+        "create a skill",
+        "new skill",
+        "skill authoring",
+        "SKILL.md",
+        "skill metadata",
+        "routing scenarios",
+        "upgrade a skill",
+        "skill template"
+      ],
+      "name": "Skill Authoring",
+      "outputs": [
+        "skill-file",
+        "routing-scenarios",
+        "quality-report"
+      ],
+      "path": "skills/core/skill-authoring/SKILL.md",
+      "risk_level": "low",
+      "skill_type": "procedure",
+      "slug": "skill-authoring",
+      "status": "stable",
+      "summary": "Create or upgrade a skill as a tested procedure, with honest risk, upheld declarations, verification and routing scenarios, and admit it only on evidence.",
+      "tier": "authored",
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -40484,111 +40564,246 @@
     },
     {
       "capabilities": [
-        "analysis",
-        "execution"
+        "design-review",
+        "trade-off-analysis",
+        "failure-mode-analysis"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
-      "confirmation": "explicit",
-      "description": "Design or review software architecture with explicit boundaries, trade-offs, data flows, failure modes, security boundaries, and operational constraints. Use before substantial features, integrations, migrations, or platform changes.",
+      "confirmation": "never",
+      "description": "Use when a plan introduces a new component, boundary, data flow or dependency, to review it against the existing system's constraints before implementation. Use for designs that are hard to change later.",
       "domains": [
         "engineering"
       ],
       "id": "engineering.architecture",
       "inputs": [
-        "task-description"
+        "implementation-plan",
+        "design-proposal",
+        "system-context"
       ],
       "keywords": [
-        "architecture",
-        "engineering"
+        "architecture review",
+        "design review",
+        "system design",
+        "component boundary",
+        "data flow",
+        "trade-offs",
+        "design doc review",
+        "coupling",
+        "failure modes"
       ],
-      "name": "architecture",
+      "name": "Architecture Review",
       "outputs": [
-        "completed-result"
+        "architecture-findings",
+        "decision-record",
+        "revised-design"
       ],
       "path": "skills/engineering/architecture/SKILL.md",
-      "risk_level": "high",
+      "risk_level": "moderate",
       "skill_type": "procedure",
       "slug": "architecture",
-      "status": "experimental",
-      "summary": "Design or review software architecture with explicit boundaries, trade-offs, data flows, failure modes, security boundaries, and operational constraints. Use before substantial features, integrations, migrations, or platform changes.",
+      "status": "stable",
+      "summary": "Review a proposed design's boundaries, data flows, failure modes and dependencies against the existing system before it is built.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
     },
     {
       "capabilities": [
-        "analysis",
-        "execution"
+        "migration-planning",
+        "data-verification",
+        "rollback-design"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
       "confirmation": "explicit",
-      "description": "Plan and verify database schema, data backfill, retention, or indexing changes with compatibility, backup, rollout, validation, and recovery controls. Use for any persistent-data change.",
+      "description": "Use when changing a database schema or transforming stored data, to plan, rehearse and verify the migration with a tested rollback before it reaches production. Use for column changes, backfills, splits, merges and format conversions.",
       "domains": [
         "engineering"
       ],
       "id": "engineering.data-migration",
       "inputs": [
-        "task-description"
+        "schema-change",
+        "data-volume-estimate",
+        "backup-status"
       ],
       "keywords": [
-        "data-migration",
-        "engineering"
+        "data migration",
+        "schema migration",
+        "database migration",
+        "backfill",
+        "alter table",
+        "migrate data",
+        "down migration",
+        "expand contract",
+        "migration rollback"
       ],
-      "name": "data-migration",
+      "name": "Data Migration",
       "outputs": [
-        "completed-result"
+        "migration-plan",
+        "rehearsal-evidence",
+        "rollback-procedure"
       ],
       "path": "skills/engineering/data-migration/SKILL.md",
-      "risk_level": "high",
+      "risk_level": "critical",
       "skill_type": "procedure",
       "slug": "data-migration",
-      "status": "experimental",
-      "summary": "Plan and verify database schema, data backfill, retention, or indexing changes with compatibility, backup, rollout, validation, and recovery controls. Use for any persistent-data change.",
+      "status": "stable",
+      "summary": "Plan, rehearse and verify a schema or data migration on a copy, with counts, checksums and a tested rollback, before running it where it matters.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
     },
     {
       "capabilities": [
-        "analysis",
-        "execution"
+        "planning",
+        "task-decomposition",
+        "verification-design"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
       "confirmation": "explicit",
-      "description": "Convert an approved design into small, ordered, independently verifiable implementation tasks. Use before multi-file feature work, migrations, refactors, or delegated agent execution.",
+      "description": "Use for standard and high-assurance work after scope review to write a plan with task boundaries, files, verification commands and a rollback path before any implementation code. Use when a change spans files, systems or sessions.",
       "domains": [
         "engineering"
       ],
       "id": "engineering.implementation-planning",
       "inputs": [
-        "task-description"
+        "reviewed-scope",
+        "repository-context",
+        "task-assessment"
       ],
       "keywords": [
-        "implementation-planning",
-        "engineering"
+        "implementation plan",
+        "write a plan",
+        "plan the change",
+        "task breakdown",
+        "rollback plan",
+        "verification commands",
+        "step by step plan",
+        "design before code"
       ],
-      "name": "implementation-planning",
+      "name": "Implementation Plan",
       "outputs": [
-        "completed-result"
+        "implementation-plan",
+        "decision-log",
+        "acceptance-evidence"
       ],
       "path": "skills/engineering/implementation-planning/SKILL.md",
       "risk_level": "high",
       "skill_type": "procedure",
       "slug": "implementation-planning",
-      "status": "experimental",
-      "summary": "Convert an approved design into small, ordered, independently verifiable implementation tasks. Use before multi-file feature work, migrations, refactors, or delegated agent execution.",
+      "status": "stable",
+      "summary": "Turn a reviewed scope into a written plan of small verifiable tasks, each with files, checks and a rollback path, before writing code.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
+        "scope-control",
+        "prioritization",
+        "requirements-analysis"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "never",
+      "description": "Use after framing and before planning to challenge what a change includes, cut what the outcome does not need, and record the non-goals. Use when a request has grown, bundles several changes, or invites speculative extras.",
+      "domains": [
+        "engineering"
+      ],
+      "id": "engineering.scope-review",
+      "inputs": [
+        "task-contract",
+        "acceptance-criteria"
+      ],
+      "keywords": [
+        "scope review",
+        "scope creep",
+        "non-goals",
+        "cut scope",
+        "smallest change",
+        "minimum change",
+        "out of scope",
+        "descope",
+        "bundle of changes"
+      ],
+      "name": "Scope Review",
+      "outputs": [
+        "reviewed-scope",
+        "non-goals",
+        "deferred-items"
+      ],
+      "path": "skills/engineering/scope-review/SKILL.md",
+      "risk_level": "low",
+      "skill_type": "procedure",
+      "slug": "scope-review",
+      "status": "stable",
+      "summary": "Challenge a framed task's scope against its outcome, cut unneeded work, and record non-goals before any plan is written.",
+      "tier": "authored",
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
+        "delegation",
+        "orchestration",
+        "code-review"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "never",
+      "description": "Use when a plan has independent tasks that can be handed to fresh subagents, each followed by a spec-compliance review and then a code-quality review by separate reviewers. Use to keep context small and stop an implementer from approving its own work.",
+      "domains": [
+        "engineering"
+      ],
+      "id": "engineering.subagent-execution",
+      "inputs": [
+        "implementation-plan",
+        "task-list"
+      ],
+      "keywords": [
+        "subagent",
+        "subagents",
+        "delegate tasks",
+        "dispatch agent",
+        "two stage review",
+        "spec compliance review",
+        "code quality review",
+        "implementer reviewer",
+        "parallel agents",
+        "fresh context"
+      ],
+      "name": "Subagent Execution with Two-Stage Review",
+      "outputs": [
+        "reviewed-changes",
+        "review-verdicts",
+        "evidence-ledger-entries"
+      ],
+      "path": "skills/engineering/subagent-execution/SKILL.md",
+      "risk_level": "moderate",
+      "skill_type": "procedure",
+      "slug": "subagent-execution",
+      "status": "stable",
+      "summary": "Dispatch each planned task to a fresh implementer subagent, then review it twice, first against the spec and then for code quality, with reviewers who did not write it.",
+      "tier": "authored",
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -76680,6 +76895,55 @@
     },
     {
       "capabilities": [
+        "progressive-delivery",
+        "rollback",
+        "monitoring"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "explicit",
+      "description": "Use when releasing a risky change to expose it to a small share of traffic first, define the signals that stop it, and roll back fast and safely when they fire. Use for staged rollouts, feature flags and reverts.",
+      "domains": [
+        "operations"
+      ],
+      "id": "operations.canary-and-rollback",
+      "inputs": [
+        "release-candidate",
+        "health-signals",
+        "rollback-procedure"
+      ],
+      "keywords": [
+        "canary release",
+        "canary deploy",
+        "rollback",
+        "roll back",
+        "staged rollout",
+        "feature flag",
+        "gradual rollout",
+        "revert deploy",
+        "kill switch",
+        "percentage rollout"
+      ],
+      "name": "Canary and Rollback",
+      "outputs": [
+        "rollout-record",
+        "rollback-decision"
+      ],
+      "path": "skills/operations/canary-and-rollback/SKILL.md",
+      "risk_level": "critical",
+      "skill_type": "procedure",
+      "slug": "canary-and-rollback",
+      "status": "stable",
+      "summary": "Release to a small slice first with stop signals agreed in advance, widen only on evidence, and roll back by a rehearsed path when a signal fires.",
+      "tier": "authored",
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
         "analysis",
         "execution"
       ],
@@ -76716,39 +76980,55 @@
     },
     {
       "capabilities": [
-        "analysis",
-        "execution"
+        "incident-management",
+        "diagnosis",
+        "communication"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
       "confirmation": "explicit",
-      "description": "Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.",
+      "description": "Use when a live system is failing or degraded, to stabilize it first, communicate status, find the cause from evidence, and record the timeline for the retro. Use for outages, error spikes, data problems and security events.",
       "domains": [
         "operations"
       ],
       "id": "operations.incident-response",
       "inputs": [
-        "task-description"
+        "alerts",
+        "logs",
+        "recent-changes",
+        "runbooks"
       ],
       "keywords": [
-        "incident-response",
-        "operations"
+        "incident",
+        "outage",
+        "production down",
+        "error spike",
+        "site down",
+        "on call",
+        "incident response",
+        "degraded service",
+        "sev1",
+        "firefighting",
+        "mitigate"
       ],
-      "name": "incident-response",
+      "name": "Incident Response",
       "outputs": [
-        "completed-result"
+        "mitigation",
+        "incident-timeline",
+        "status-updates"
       ],
       "path": "skills/operations/incident-response/SKILL.md",
-      "risk_level": "high",
+      "risk_level": "critical",
       "skill_type": "procedure",
       "slug": "incident-response",
-      "status": "experimental",
-      "summary": "Coordinate safe response to production incidents, regressions, security events, and failed deployments. Use when customer impact or service degradation is suspected.",
+      "status": "stable",
+      "summary": "Stabilize a failing system with the least risky action, keep people informed, diagnose from evidence, and record a timeline for the retro.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -76771,7 +77051,15 @@
       ],
       "keywords": [
         "production-readiness",
-        "operations"
+        "operations",
+        "release readiness",
+        "readiness review",
+        "go no go",
+        "runbook",
+        "rollback plan",
+        "operational readiness",
+        "pre-release check",
+        "sanity check the release"
       ],
       "name": "production-readiness",
       "outputs": [
@@ -76785,6 +77073,56 @@
       "summary": "Determine whether a change is safe to release and operate in production. Use before deployment, release, migration, rollout, or completion of a high-impact feature.",
       "tier": "authored",
       "version": "0.1.0"
+    },
+    {
+      "capabilities": [
+        "release-management",
+        "deployment",
+        "change-control"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "explicit",
+      "description": "Use when a verified change is ready to go out, to assemble release evidence, get approval, tag or deploy, and confirm the release matches what was verified. Use for releases, production deploys and published packages.",
+      "domains": [
+        "operations"
+      ],
+      "id": "operations.ship-and-release",
+      "inputs": [
+        "verified-change",
+        "release-notes",
+        "approval"
+      ],
+      "keywords": [
+        "ship",
+        "release",
+        "deploy to production",
+        "cut a release",
+        "publish package",
+        "tag release",
+        "release checklist",
+        "go live",
+        "production deploy",
+        "changelog"
+      ],
+      "name": "Ship and Release",
+      "outputs": [
+        "release-record",
+        "deployed-version",
+        "post-release-check"
+      ],
+      "path": "skills/operations/ship-and-release/SKILL.md",
+      "risk_level": "critical",
+      "skill_type": "procedure",
+      "slug": "ship-and-release",
+      "status": "stable",
+      "summary": "Assemble release evidence, get explicit approval, release only the verified artifact, and confirm the outcome against the success measure.",
+      "tier": "authored",
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -80446,39 +80784,149 @@
     },
     {
       "capabilities": [
-        "analysis",
-        "verification"
+        "browser-testing",
+        "end-to-end-testing",
+        "visual-verification"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
-      "confirmation": "explicit",
-      "description": "Review a change independently against requirements, risks, quality attributes, and evidence without modifying the working tree. Use after implementation and before merge or release.",
+      "confirmation": "never",
+      "description": "Use to check a web change in a real browser, covering the user flows it touches, console errors, layout at key sizes, keyboard use and failed network requests, and to record screenshots as evidence. Use before calling UI work done.",
+      "domains": [
+        "quality"
+      ],
+      "id": "quality.browser-qa",
+      "inputs": [
+        "running-app-url",
+        "changed-flows",
+        "acceptance-criteria"
+      ],
+      "keywords": [
+        "browser qa",
+        "test in browser",
+        "playwright",
+        "end to end test",
+        "ui testing",
+        "click through the flow",
+        "screenshot",
+        "console errors",
+        "responsive check",
+        "manual qa"
+      ],
+      "name": "Browser QA",
+      "outputs": [
+        "qa-report",
+        "screenshots",
+        "defects"
+      ],
+      "path": "skills/quality/browser-qa/SKILL.md",
+      "risk_level": "low",
+      "skill_type": "procedure",
+      "slug": "browser-qa",
+      "status": "stable",
+      "summary": "Drive the changed user flows in a real browser at key viewport sizes and record console, network, keyboard and screenshot evidence.",
+      "tier": "authored",
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
+        "design-review",
+        "copy-review",
+        "accessibility-review"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "never",
+      "description": "Use to audit a user interface or page copy against its design system and for generic machine-made filler, such as stock phrases, decorative gradients, inconsistent spacing and unearned claims. Use before shipping UI or marketing copy.",
+      "domains": [
+        "quality"
+      ],
+      "id": "quality.design-and-slop-audit",
+      "inputs": [
+        "page-or-screens",
+        "design-tokens",
+        "copy"
+      ],
+      "keywords": [
+        "design audit",
+        "slop audit",
+        "ai slop",
+        "generic copy",
+        "design system audit",
+        "design tokens",
+        "ui review",
+        "visual consistency",
+        "marketing copy review",
+        "filler text"
+      ],
+      "name": "Design System and Slop Audit",
+      "outputs": [
+        "graded-audit",
+        "fix-list"
+      ],
+      "path": "skills/quality/design-and-slop-audit/SKILL.md",
+      "risk_level": "low",
+      "skill_type": "procedure",
+      "slug": "design-and-slop-audit",
+      "status": "stable",
+      "summary": "Grade a page against its design tokens, accessibility basics and a list of generic filler patterns, and report specific fixes with evidence.",
+      "tier": "authored",
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
+        "code-review",
+        "evidence-checking",
+        "risk-review"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "never",
+      "description": "Use before merging or releasing to have someone who did not write a change examine it for correctness, scope, tests, security and missing evidence. Use for any change that others will rely on.",
       "domains": [
         "quality"
       ],
       "id": "quality.independent-review",
       "inputs": [
-        "task-description"
+        "diff",
+        "task-contract",
+        "test-results"
       ],
       "keywords": [
-        "independent-review",
-        "quality"
+        "independent review",
+        "code review",
+        "review this change",
+        "review the diff",
+        "pull request review",
+        "second pair of eyes",
+        "reviewer findings",
+        "approve or request changes"
       ],
-      "name": "independent-review",
+      "name": "Independent Review",
       "outputs": [
-        "completed-result"
+        "review-findings",
+        "review-verdict"
       ],
       "path": "skills/quality/independent-review/SKILL.md",
-      "risk_level": "high",
+      "risk_level": "moderate",
       "skill_type": "procedure",
       "slug": "independent-review",
-      "status": "experimental",
-      "summary": "Review a change independently against requirements, risks, quality attributes, and evidence without modifying the working tree. Use after implementation and before merge or release.",
+      "status": "stable",
+      "summary": "Review someone else's change against its task, its tests and its risk, and report findings with evidence and a clear verdict.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -80501,7 +80949,17 @@
       ],
       "keywords": [
         "performance-and-accessibility",
-        "quality"
+        "quality",
+        "performance budget",
+        "page load",
+        "page speed",
+        "core web vitals",
+        "lighthouse",
+        "screen reader",
+        "accessibility",
+        "wcag",
+        "keyboard navigation",
+        "color contrast"
       ],
       "name": "performance-and-accessibility",
       "outputs": [
@@ -80515,6 +80973,55 @@
       "summary": "Evaluate performance budgets and accessibility behavior for user-facing or high-volume systems. Use for frontend, mobile, APIs, services, or changes that may affect latency, throughput, resource usage, or inclusive access.",
       "tier": "authored",
       "version": "0.1.0"
+    },
+    {
+      "capabilities": [
+        "retrospective",
+        "root-cause-analysis",
+        "process-improvement"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "never",
+      "description": "Use after a release, an incident or a finished project to compare the outcome with the goal, find what helped and hurt, and turn lessons into concrete changes such as tests, checks, docs or skills.",
+      "domains": [
+        "quality"
+      ],
+      "id": "quality.retrospective",
+      "inputs": [
+        "goal",
+        "outcome-data",
+        "timeline",
+        "evidence-ledger"
+      ],
+      "keywords": [
+        "retro",
+        "retrospective",
+        "lessons learned",
+        "post mortem",
+        "postmortem",
+        "what went well",
+        "what went wrong",
+        "after action review",
+        "reflect on the project"
+      ],
+      "name": "Retro and Lessons",
+      "outputs": [
+        "retrospective-notes",
+        "follow-up-actions"
+      ],
+      "path": "skills/quality/retrospective/SKILL.md",
+      "risk_level": "low",
+      "skill_type": "procedure",
+      "slug": "retrospective",
+      "status": "stable",
+      "summary": "Compare outcome with intent, find causes without blame, and turn each lesson into a specific change with an owner.",
+      "tier": "authored",
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -92002,6 +92509,54 @@
     },
     {
       "capabilities": [
+        "security-review",
+        "permission-audit",
+        "threat-analysis"
+      ],
+      "compatible_harnesses": [
+        "generic",
+        "claude-code",
+        "codex",
+        "cursor"
+      ],
+      "confirmation": "explicit",
+      "description": "Use to audit an AI agent setup, such as its permissions, tools, hooks, MCP servers, plugins and instruction files, for prompt injection paths, excess privilege and secret exposure. Use before trusting a new agent configuration or plugin.",
+      "domains": [
+        "security"
+      ],
+      "id": "security.agent-security-audit",
+      "inputs": [
+        "agent-configuration",
+        "tool-list",
+        "instruction-files"
+      ],
+      "keywords": [
+        "agent security audit",
+        "prompt injection",
+        "mcp server security",
+        "plugin audit",
+        "agent permissions",
+        "tool permissions",
+        "hooks audit",
+        "untrusted instructions",
+        "agent configuration review"
+      ],
+      "name": "Agent Security Audit",
+      "outputs": [
+        "security-findings",
+        "permission-recommendations"
+      ],
+      "path": "skills/security/agent-security-audit/SKILL.md",
+      "risk_level": "high",
+      "skill_type": "procedure",
+      "slug": "agent-security-audit",
+      "status": "stable",
+      "summary": "Audit an agent's tools, permissions, hooks, plugins and instruction sources for injection paths, excess privilege and secret exposure, and report each finding with evidence.",
+      "tier": "authored",
+      "version": "1.0.0"
+    },
+    {
+      "capabilities": [
         "analysis",
         "execution"
       ],
@@ -92038,39 +92593,54 @@
     },
     {
       "capabilities": [
-        "analysis",
-        "execution"
+        "secret-handling",
+        "dependency-review",
+        "supply-chain-security"
       ],
       "compatible_harnesses": [
         "generic",
         "claude-code",
-        "codex"
+        "codex",
+        "cursor"
       ],
       "confirmation": "explicit",
-      "description": "Protect secrets and review dependencies, provenance, licenses, build inputs, and generated artifacts. Use when adding packages, reading credentials, changing CI, building releases, or handling proprietary data.",
+      "description": "Use when a change touches credentials, environment files, dependencies, lockfiles, CI secrets or third-party downloads, to keep secrets out of code, logs and output and to vet what enters the build.",
       "domains": [
         "security"
       ],
       "id": "security.secrets-and-supply-chain",
       "inputs": [
-        "task-description"
+        "diff",
+        "dependency-changes",
+        "ci-configuration"
       ],
       "keywords": [
-        "secrets-and-supply-chain",
-        "security"
+        "secrets",
+        "api key",
+        "credentials",
+        "leaked token",
+        "env file",
+        "dependency review",
+        "supply chain",
+        "lockfile",
+        "pin versions",
+        "vet package",
+        "secret scanning"
       ],
-      "name": "secrets-and-supply-chain",
+      "name": "Secrets and Supply Chain",
       "outputs": [
-        "completed-result"
+        "secret-scan-result",
+        "dependency-review",
+        "remediation-steps"
       ],
       "path": "skills/security/secrets-and-supply-chain/SKILL.md",
-      "risk_level": "high",
+      "risk_level": "critical",
       "skill_type": "procedure",
       "slug": "secrets-and-supply-chain",
-      "status": "experimental",
-      "summary": "Protect secrets and review dependencies, provenance, licenses, build inputs, and generated artifacts. Use when adding packages, reading credentials, changing CI, building releases, or handling proprietary data.",
+      "status": "stable",
+      "summary": "Keep secrets out of code, logs, chat and commits, and vet every new dependency, download and pinned version before it enters the build.",
       "tier": "authored",
-      "version": "0.1.0"
+      "version": "1.0.0"
     },
     {
       "capabilities": [
@@ -92663,7 +93233,10 @@
         "crash",
         "root cause",
         "investigate",
-        "error"
+        "error",
+        "fails randomly",
+        "intermittent failure",
+        "find out why"
       ],
       "name": "Systematic Debugging",
       "outputs": [

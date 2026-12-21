@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.extract-medical-diagnoses
-name: Extract Medical Diagnoses
-slug: extract-medical-diagnoses
-version: 0.1.0
-status: experimental
-summary: Apply the extract medical diagnoses capability in a controlled, verifiable way.
+name: extract-medical-diagnoses
 description: Use when the request requires extract medical diagnoses and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - extract-medical-diagnoses
-  - extract medical diagnoses
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.extract-medical-diagnoses
+  title: Extract Medical Diagnoses
+  version: 0.1.0
+  status: experimental
+  summary: Apply the extract medical diagnoses capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: extract-medical-diagnoses, extract medical diagnoses
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Extract Medical Diagnoses
 

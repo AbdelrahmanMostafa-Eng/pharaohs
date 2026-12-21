@@ -1,36 +1,24 @@
 ---
-id: mongodb.create-mongodb-schema
-name: Create Mongodb Schema
-slug: create-mongodb-schema
-version: 0.1.0
-status: experimental
-summary: Apply the create mongodb schema capability in a controlled, verifiable way.
+name: create-mongodb-schema
 description: Use when the request requires create mongodb schema and the task can be completed within the declared boundaries.
-domains:
-  - mongodb
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-mongodb-schema
-  - create mongodb schema
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mongodb
+metadata:
+  id: mongodb.create-mongodb-schema
+  title: Create Mongodb Schema
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create mongodb schema capability in a controlled, verifiable way.
+  domains: mongodb
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-mongodb-schema, create mongodb schema
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mongodb
 ---
 # Create Mongodb Schema
 

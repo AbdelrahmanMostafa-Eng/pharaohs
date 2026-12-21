@@ -1,36 +1,24 @@
 ---
-id: vercel.create-vercel-edge-function
-name: Create Vercel Edge Function
-slug: create-vercel-edge-function
-version: 0.1.0
-status: experimental
-summary: Apply the create vercel edge function capability in a controlled, verifiable way.
+name: create-vercel-edge-function
 description: Use when the request requires create vercel edge function and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-vercel-edge-function
-  - create vercel edge function
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.create-vercel-edge-function
+  title: Create Vercel Edge Function
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create vercel edge function capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-vercel-edge-function, create vercel edge function
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Create Vercel Edge Function
 

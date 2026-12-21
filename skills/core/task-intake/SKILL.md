@@ -1,35 +1,24 @@
 ---
-id: core.task-intake
 name: task-intake
-slug: task-intake
-version: 0.1.0
-status: experimental
-summary: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate Pharaohs workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
 description: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate Pharaohs workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
-domains:
-  - core
-capabilities:
-  - analysis
-  - verification
-skill_type: procedure
-keywords:
-  - task-intake
-  - core
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: core.task-intake
+  title: task-intake
+  version: 0.1.0
+  status: experimental
+  summary: Convert a natural-language request into an explicit outcome, constraints, non-goals, acceptance criteria, and an appropriate Pharaohs workflow. Use before implementation whenever the request is ambiguous, multi-step, or user-facing.
+  domains: core
+  capabilities: analysis, verification
+  skill_type: procedure
+  keywords: task-intake, core
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Task intake
 

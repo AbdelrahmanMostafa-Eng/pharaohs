@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-refugee-support-plan
-name: Create Refugee Support Plan
-slug: create-refugee-support-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create refugee support plan capability in a controlled, verifiable way.
+name: create-refugee-support-plan
 description: Use when the request requires create refugee support plan and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-refugee-support-plan
-  - create refugee support plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-refugee-support-plan
+  title: Create Refugee Support Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create refugee support plan capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-refugee-support-plan, create refugee support plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Refugee Support Plan
 

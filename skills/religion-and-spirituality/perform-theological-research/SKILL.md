@@ -1,36 +1,24 @@
 ---
-id: religion-and-spirituality.perform-theological-research
-name: Perform Theological Research
-slug: perform-theological-research
-version: 0.1.0
-status: experimental
-summary: Apply the perform theological research capability in a controlled, verifiable way.
+name: perform-theological-research
 description: Use when the request requires perform theological research and the task can be completed within the declared boundaries.
-domains:
-  - religion-and-spirituality
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-theological-research
-  - perform theological research
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: religion-and-spirituality
+metadata:
+  id: religion-and-spirituality.perform-theological-research
+  title: Perform Theological Research
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform theological research capability in a controlled, verifiable way.
+  domains: religion-and-spirituality
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-theological-research, perform theological research
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: religion-and-spirituality
 ---
 # Perform Theological Research
 

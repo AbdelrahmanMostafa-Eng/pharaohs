@@ -1,36 +1,24 @@
 ---
-id: mongodb.backup-mongodb-database
-name: Backup Mongodb Database
-slug: backup-mongodb-database
-version: 0.1.0
-status: experimental
-summary: Apply the backup mongodb database capability in a controlled, verifiable way.
+name: backup-mongodb-database
 description: Use when the request requires backup mongodb database and the task can be completed within the declared boundaries.
-domains:
-  - mongodb
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - backup-mongodb-database
-  - backup mongodb database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mongodb
+metadata:
+  id: mongodb.backup-mongodb-database
+  title: Backup Mongodb Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the backup mongodb database capability in a controlled, verifiable way.
+  domains: mongodb
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: backup-mongodb-database, backup mongodb database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mongodb
 ---
 # Backup Mongodb Database
 

@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-academic-advising-plan
-name: Create Academic Advising Plan
-slug: create-academic-advising-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create academic advising plan capability in a controlled, verifiable way.
+name: create-academic-advising-plan
 description: Use when the request requires create academic advising plan and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-academic-advising-plan
-  - create academic advising plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-academic-advising-plan
+  title: Create Academic Advising Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create academic advising plan capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-academic-advising-plan, create academic advising plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Academic Advising Plan
 

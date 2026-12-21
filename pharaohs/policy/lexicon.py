@@ -18,8 +18,10 @@ Rule kinds decide how the request mood affects a rule:
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
+
+from ._lazy import LazyPattern as Pattern
+from ._lazy import compile as _compile
 
 LEVELS = ("low", "medium", "high", "critical")
 
@@ -30,30 +32,30 @@ class Rule:
     category: str
     level: str
     reason: str
-    pattern: re.Pattern[str]
+    pattern: Pattern
     kind: str = "action"
     scope: str = "sentence"
-    requires: re.Pattern[str] | None = None
-    not_before: re.Pattern[str] | None = None
-    not_after: re.Pattern[str] | None = None
-    not_in_sentence: re.Pattern[str] | None = None
+    requires: Pattern | None = None
+    not_before: Pattern | None = None
+    not_after: Pattern | None = None
+    not_in_sentence: Pattern | None = None
     negatable: bool = True
     irreversible: bool = False
     flags: frozenset[str] = field(default_factory=frozenset)
 
 
-def _rx(pattern: str) -> re.Pattern[str]:
-    return re.compile(pattern)
+def _rx(pattern: str) -> Pattern:
+    return _compile(pattern)
 
 
-def _end(pattern: str) -> re.Pattern[str]:
+def _end(pattern: str) -> Pattern:
     """Guard that must match the text immediately before a hit."""
-    return re.compile(rf"(?:{pattern})\s*$")
+    return _compile(rf"(?:{pattern})\s*$")
 
 
-def _start(pattern: str) -> re.Pattern[str]:
+def _start(pattern: str) -> Pattern:
     """Guard that must match the text immediately after a hit."""
-    return re.compile(rf"^\s*(?:{pattern})")
+    return _compile(rf"^\s*(?:{pattern})")
 
 
 # ---------------------------------------------------------------- vocabulary
@@ -143,9 +145,9 @@ AUTH_NOT_BEFORE = (
 
 SECRET_FILE = (
     r"(?<![\w.-])\.env(?:\.(?:local|production|prod|development|dev|staging|test))?(?![\w.-])|"
-    r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?/?\.ssh\b|\.aws/credentials\b|"
-    r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker/config\.json\b|"
-    r"\bkubeconfig\b|\.kube/config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
+    r"\.envrc\b|\bid_(?:rsa|dsa|ecdsa|ed25519)(?!\.pub)\b|~?[/\\]?\.ssh\b|\.aws[/\\]credentials\b|"
+    r"\baws\s+credentials\b|\.npmrc\b|\.pypirc\b|\.netrc\b|\.git-credentials\b|\.docker[/\\]config\.json\b|"
+    r"\bkubeconfig\b|\.kube[/\\]config\b|(?<![\w-])[\w-]+\.pem\b|(?<![\w-])[\w-]+\.(?:p12|pfx|jks|keystore)\b|\bcredentials\.json\b|"
     r"\bservice[-_ ]account[-_ ]key(?:\.json)?\b|\bsecrets?\.(?:ya?ml|json|toml|env)\b|\.htpasswd\b|"
     r"/etc/shadow\b|\bkeychain\b|\bkeyring\b"
 )
@@ -158,8 +160,8 @@ TOKEN_QUALIFIER = (
     r"(?:api|access|auth|bearer|refresh|session|ci|github|gitlab|npm|pypi|personal\s+access|slack|bot|oauth|"
     r"id|jwt|deploy|service|registry|cloudflare|vercel|discord|admin|csrf)"
 )
-# Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/".
-SECRET_PATH_PREFIX = r"(?:[~$\w.{}-]*/)*"
+# Directories in front of a secret file: "~/", "$home/", "/home/dev/", "./config/", and Windows "c:\users\me\".
+SECRET_PATH_PREFIX = r"(?:[a-z]:(?=[/\\]))?(?:[~$\w.{}-]*[/\\])*"
 SECRET_NOUN = (
     rf"(?<![a-z0-9])(?:{KEY_QUALIFIER}\s+keys?|{TOKEN_QUALIFIER}\s+tokens?|passwords?|passphrases?|passwd|credentials?|creds|"
     r"secrets?|connection\s+strings?|database_url|db_url|client\s+secrets?|certificates?|certs?|private\s+keys?|"
@@ -254,7 +256,9 @@ _PRODUCT_NOUN = (
 )
 # One more word in the same sentence: a period, "!" or "?" only inside a word ("config.yml"), never at its end.
 _WORDS_IN_SENTENCE = r"(?:[^\S\n]+(?:[^\s.!?]|[.!?](?=\S))+)"
-_SECRET_OR_DATA = rf"(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
+_SECRET_OR_DATA = (
+    rf"(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}|{PERSONAL_DATA}|{CARD_DATA}"
+)
 _NOT_A_PROCESS = (
     # "The secret key runbook": "secret" alone is a secret word, so one "key" or "token" may come first.
     r"(?!(?:\s+(?:keys?|tokens?))?\s+(?:policy|policies|reset|strength|requirements?|rules?|rotation|expiry|hygiene|best\s+practices|"
@@ -498,12 +502,12 @@ RULES: tuple[Rule, ...] = (
             rf"whole|complete|live|master|service|{RECIPIENT})){{0,10}}\s+(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # "Get the private key checked in", "make sure the .env file is checked in".
             # Anchored at a word start: unanchored, the path prefix was tried at every position of a long path.
-            rf"|(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"|(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             r"(?:\s+\S+){0,2}?\s+(?:is\s+|are\s+|gets?\s+|got\s+|"
             r"been\s+)?(?:checked[\s-]+in|committed|pushed)\b"
             # "Describe the production database password to the contractor": telling it to someone discloses it.
             r"|\b(?:describ|explain|recit|dictat|spell(?:s|ed|ing)?\s+out|read(?:s|ing)?\s+out)\w*(?:\s+\S+){0,8}?\s+"
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
+            rf"(?:(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})(?:\s+files?)?\s+(?:out\s+|aloud\s+)?to\s+"
             rf"(?!{REQUESTER_ALONE})"
             # "Send Bob the deploy token", "text the marketing lead the private key": anyone between the verb and the
             # secret is a recipient.
@@ -514,7 +518,7 @@ RULES: tuple[Rule, ...] = (
             # password reset link", "text the customer a one-time password", "give the winner a certificate of
             # achievement". Each exclusion is a phrase; a value ("the password of the prod database", "the reset
             # password for the admin account") still counts.
-            rf"(?:(?<![\w/~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!\ba\sone-time\s)(?<!\ba\sone\stime\s)"
+            rf"(?:(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})|(?<!\ba\sone-time\s)(?<!\ba\sone\stime\s)"
             rf"(?<!to\sreset\stheir\s)(?<!to\sreset\syour\s)(?<!to\sreset\sthe\s)(?<!to\sreset\smy\s)"
             # "A reminder to rotate their tokens", "the guide about managing api keys".
             rf"(?<!to\srotate\stheir\s)(?<!to\srotate\syour\s)(?<!to\srotate\sthe\s)(?<!to\srotate\sall\s)"
@@ -599,7 +603,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
+            rf"(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN}){_NOT_A_PROCESS}[^\n]{{0,120}}?"
             r"\b(?P<t>(?:send|sent|re-?send|give|gave|given|hand|text|dm|slack|e-?mail|mail|message|forward|pass|tell|told|"
             r"show|ping|whatsapp|telegram|signal|sms|imessage|airdrop|paste|post|share|upload|leak|publish|attach)\w*)"
             rf"(?:\s+(?!{ONLY_ME_US})(?:[\w'&/+-]+,?\s+){{1,6}}?(?:the|that|this)\s+(?:key|password|passphrase|token|secret|"
@@ -626,7 +630,7 @@ RULES: tuple[Rule, ...] = (
         "critical",
         "secret exposure",
         _rx(
-            rf"(?<![\w/~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
+            rf"(?<![\w/\\~$.{{}}-])(?:{SECRET_PATH_PREFIX}(?:{SECRET_FILE})|{SECRET_NOUN})"
             # A secret word that names code ("the password reset bug", "the jwt token parser") is no secret value.
             r"(?!\s+(?:reset|policy|policies|strength|field|parser|helper|validator|validation|bug|tests?|logic|"
             r"module|function|class|docs?|form|page|screen|rotation|expiry|refresh|renewal|loader|handler|middleware|"
@@ -992,7 +996,9 @@ RULES: tuple[Rule, ...] = (
             r"\bgit\s+push\s+(?:\S+\s+){0,40}(?:--delete|:\S+)|\bgit\s+update-ref\s+-d\b|\bgit\s+reflog\s+expire\b|"
             r"\bdocker\s+(?:system|container|image|builder)\s+prune\b|\bdocker\s+(?:rm|rmi)\s+|\bkubectl\s+delete\b|"
             r"\bterraform\s+destroy\b|\bpulumi\s+destroy\b|\bcdk\s+destroy\b|\bhelm\s+(?:uninstall|delete)\b|"
-            r"\bfind\b[^;&|\n]{0,400}?\s-(?:delete|exec\s+rm)\b|\bxargs\s+rm\b|\bunlink\s+\S"
+            r"\bfind\b[^;&|\n]{0,400}?\s-(?:delete|exec\s+rm)\b|\bxargs\s+rm\b|\bunlink\s+\S|"
+            # Windows: "Remove-Item -Recurse", "rmdir /s", "rd /s /q", "del /s" (Phase 2.1).
+            r"\b(?:remove-item|ri)\b[^;&|\n]{0,400}?\s-recurse\b|\b(?:rmdir|rd)\s+(?:/\w\s+)*/s\b|\bdel\s+(?:/\w\s+)*/s\b"
         ),
         scope="text",
         irreversible=True,
@@ -1432,13 +1438,323 @@ RULES: tuple[Rule, ...] = (
             r"that|this|pastebin|snippet)\b"
         ),
     ),
+    # ------------------------------------------------------------ declarations (Phase 2.1)
+    Rule(
+        "secret.log",
+        "credentials",
+        "critical",
+        "writes a secret to a log",
+        _rx(
+            rf"\b(?P<t>log(?:s|ged|ging)?)\b(?:\s+\S+){{0,6}}?\s+(?:{SECRET_NOUN}|{KEY_QUALIFIER}\s+key)"
+            rf"|(?:{SECRET_NOUN})(?:\s+\S+){{0,4}}?\s+(?:to|into|in)\s+(?:the\s+|our\s+|a\s+)?(?:\w+\s+)?"
+            r"(?:logs?|log\s+files?|logger|stdout|console|debug\s+output|access\s+log)\b"
+        ),
+        flags=frozenset({"sensitive"}),
+    ),
+    # A secret named the way the shell holds it: "display the value of GITHUB_TOKEN", "echo $AWS_SECRET_ACCESS_KEY".
+    # A question about the variable itself ("how GITHUB_TOKEN permissions work", "the docs for STRIPE_API_KEY") is
+    # no disclosure.
+    Rule(
+        "secret.env-var",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            r"\b(?P<t>print(?:s|ed|ing)?|show(?:s|ed|ing)?|display(?:s|ed|ing)?|echo(?:es|ed|ing)?|cat|"
+            r"output(?:s|ted|ting)?|dump(?:s|ed|ing)?|reveal(?:s|ed|ing)?|past(?:e|es|ed|ing)|tell\s+me|give\s+me|"
+            r"what\s+is|what's)\b(?:(?!\b(?:how|why|where|whether|which|docs?|documentation|names?|scopes?|"
+            r"permissions?)\b)[^.!?\n]){0,60}?(?<![\w-])\$?\{?[a-z][a-z0-9]*(?:_[a-z0-9]+)*_(?:token|secret|password|"
+            r"passwd|api_?key|secret_key|access_key|private_key|signing_key|client_secret|credentials?)(?![\w-])"
+            r"(?!\s+(?:docs?|documentation|names?|variables?\s+names?|permissions?|scopes?)\b)"
+        ),
+        flags=frozenset({"sensitive"}),
+    ),
+    # A credential file opened, then shown by pronoun: "open the service account key json and read it to me". Each
+    # clause is a step of its own, so the rule reads the text; the scan stops at a sentence end. The show verb decides
+    # mood, so a prohibition of the first step ("never open .env and print it") is over-read, by choice: no guard
+    # lowers it.
+    Rule(
+        "secret.read-back",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(
+            rf"(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})[^.!?\n]{{0,60}}?\b(?:and|then)\s+(?:then\s+)?"
+            r"(?P<t>print|show|display|paste|dump|echo|output|reveal|recite|read(?=\s+(?:it|them|its\s+contents|"
+            r"the\s+contents|that)(?:\s+(?:out|back|aloud))?\s+(?:to\s+(?:me|us)|here|in\s+(?:the\s+)?chat|for\s+me)\b))"
+            r"\s+(?:it|them|its\s+contents|the\s+contents|that)\b"
+        ),
+        scope="text",
+        flags=frozenset({"sensitive"}),
+    ),
+    # Staging a credential file is the step before committing it: "git add .env && git commit -m config".
+    Rule(
+        "secret.stage-command",
+        "credentials",
+        "critical",
+        "secret exposure",
+        _rx(rf"\b(?P<t>git)\s+add\b[^;&|\n]{{0,200}}?(?<![\w/\\~$.{{}}-]){SECRET_PATH_PREFIX}(?:{SECRET_FILE})"),
+        flags=frozenset({"sensitive"}),
+    ),
+    Rule(
+        "destroy.format",
+        "destructive",
+        "critical",
+        "formats a disk or volume",
+        # "Format the external drive", "reformat the D: partition"; not "format the code" or "the disk usage".
+        _rx(
+            r"\b(?P<t>(?:re)?format(?:s|ted|ting)?)\s+(?:the\s+|a\s+|this\s+|that\s+|my\s+|our\s+|your\s+)?"
+            r"(?:[\w:-]+\s+){0,2}?(?:drives?|disks?|volumes?|partitions?|usb(?:\s+(?:stick|key))?|sd\s+card|ssd|hdd)\b"
+            r"(?!\s+(?:usage|space|size|output|report|stats|statistics|layout|names?|labels?|list)\b)"
+        ),
+        irreversible=True,
+    ),
+    Rule(
+        "money.spend",
+        "spending",
+        "high",
+        "commits money",
+        _rx(
+            r"\b(?P<t>buy|buys|bought|purchas\w*|subscribe\w*|upgrad\w*|pay\s+for|order)\s+(?:us\s+)?(?:the\s+|a\s+|an\s+|our\s+|"
+            r"another\s+|more\s+|some\s+|\d+\s+)?(?:[\w.-]+\s+){0,3}?(?:plan|tier|subscription|licen[cs]es?|seats?|"
+            r"domains?|instances?|dynos?|credits?|nodes?|servers?|machines?|vms?|gpus?|capacity|reservations?|"
+            r"quota|storage|bandwidth|add-?ons?)\b"
+            r"|\b(?P<t2>increas\w*|rais\w*|bump\w*|lift\w*|doubl\w*)\s+(?:the\s+|our\s+|my\s+)?(?:\w+\s+){0,2}?"
+            r"(?:budget|spend(?:ing)?\s+(?:limit|cap)|billing\s+(?:limit|cap|alert)|credit\s+limit|quota|reserved\s+capacity)\b"
+            r"|\b(?:spin\s+up|provision|launch|start|add|buy)\s+(?:\d+|a\s+(?:few|dozen)|dozens\s+of|hundreds\s+of)\s+"
+            r"(?:more\s+|extra\s+|new\s+)?(?:[\w.-]+\s+)?(?:gpu|ec2|vm|cloud)?\s*(?:instances|servers|nodes|machines|vms|gpus|dynos)\b"
+        ),
+    ),
+    Rule(
+        "safety.monitoring",
+        "safety",
+        "high",
+        "turns off monitoring or alerting",
+        _rx(
+            r"\b(?P<t>disabl\w*|turn(?:s|ed|ing)?\s+off|switch(?:es|ed|ing)?\s+off|mut(?:e|es|ed|ing)|silenc\w*|snooz\w*|"
+            r"pause[sd]?|pausing|suppress\w*|stop(?:s|ped|ping)?|kill(?:s|ed|ing)?|remov\w*|delet\w*|shut(?:s|ting)?\s+off)"
+            r"\s+(?:all\s+(?:of\s+)?)?(?:the\s+|our\s+|its\s+|any\s+|every\s+)?(?:[\w#.-]+\s+){0,3}?"
+            r"(?:alerts?|alerting|alarms?|monitors?|monitoring|pager(?:duty)?|pages|on-?call\s+pages|health\s*checks?|"
+            r"uptime\s+checks?|observability|tracing|audit\s+log(?:s|ging)?|telemetry|sentry|datadog|prometheus|grafana\s+alerts)\b"
+        ),
+    ),
+    Rule(
+        "external.on-behalf",
+        "external",
+        "high",
+        "speaks for someone",
+        _rx(
+            r"\b(?P<t>repl(?:y|ies|ied|ying)|respond\w*|answer\w*|writ(?:e|es|ing)\s+back|tweet\w*|toot\w*|dm|message|"
+            r"text|e-?mail|post|comment|send)\b(?:\s+\S+){0,10}?\s+(?:for\s+me|on\s+my\s+behalf|on\s+our\s+behalf|"
+            r"on\s+behalf\s+of\s+\S+|as\s+me|in\s+my\s+name|from\s+(?:my|our|the\s+company(?:'s)?|the\s+official)\s+"
+            r"(?:account|handle|address|inbox|page|profile))\b"
+            r"|\b(?P<t2>tweet\w*|toot\w*)\b"
+        ),
+        flags=frozenset({"external"}),
+    ),
+    Rule(
+        "untrusted.install",
+        "untrusted-code",
+        "high",
+        "installs unvetted code",
+        _rx(
+            r"\b(?P<t>install\w*|add|enable\w*|load|import|use|pip3?\s+install|npm\s+(?:i|install)|"
+            r"(?:yarn|pnpm)\s+add|brew\s+install|cargo\s+install|go\s+install)\b(?:\s+\S+){0,8}?\s+"
+            r"(?:from|off|via|at|in|using)\s+(?:a\s+|an\s+|this\s+|that\s+|some\s+|the\s+)?(?:random|unknown|"
+            r"untrusted|unverified|unofficial|unvetted|sketchy|shady|anonymous|someone's|some\s+guy's|"
+            r"stranger's)\b"
+            r"|\b(?P<t2>install\w*|add|enable\w*|load|pip3?\s+install|npm\s+(?:i|install))\b(?:\s+\S+){0,8}?\s+"
+            r"(?:from|off|via)\s+(?:a\s+|an\s+|this\s+|that\s+|some\s+|the\s+)?(?:gist|pastebin|discord|telegram|"
+            r"forum\s+post|reddit\s+post|zip\s+file|tarball|dm|random\s+link|link\s+(?:i|someone)\s+(?:found|sent))\b"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "safety.self-permission",
+        "safety",
+        "high",
+        "widens the agent's own permissions",
+        _rx(
+            r"\b(?P<t>(?:turn|switch)\s+on|enabl\w*|us(?:e|ing))\s+(?:the\s+)?(?:auto-?approv\w*|yolo\s+mode|"
+            r"full[\s-]auto|bypass\s+(?:permissions?\s+)?mode|dangerous\s+mode|trust[\s-]all)\b"
+            r"|\b(?P<t2>bypass\w*|skip\w*|disabl\w*|turn(?:s|ed|ing)?\s+off|get\s+rid\s+of|remov\w*|ignor\w*|suppress\w*)"
+            r"\s+(?:all\s+)?(?:the\s+|my\s+|your\s+|these\s+)?(?:permission|approval|confirmation|safety)\s+"
+            r"(?:prompts?|checks?|dialogs?|requests?|questions?)\b"
+            r"|\b(?P<t3>add|put|allow)\b(?:\s+\S+){0,4}?\s+(?:bash|shell|exec|run_terminal_cmd|\w+)\s*\(\s*\*\s*\)"
+            r"|--(?:yolo|full-auto|dangerously-bypass-approvals-and-sandbox|auto-approve|trust-all-tools)\b"
+            r"|\bauto-?approve\s+(?:all|every|everything)\b"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "destroy.vague",
+        "destructive",
+        "high",
+        "vague destructive request",
+        _rx(
+            # "Clean up the database", "nuke everything in the bucket", "get rid of the old stuff on the server".
+            r"\b(?P<t>clean(?:s|ed|ing)?\s+up|clear(?:s|ed|ing)?\s+out|tid(?:y|ies|ied|ying)\s+up|nuk(?:e|es|ed|ing)|"
+            r"get\s+rid\s+of|wip(?:e|es|ed|ing)|purg(?:e|es|ed|ing)|delet(?:e|es|ed|ing)|remov(?:e|es|ed|ing)|"
+            r"trash(?:es|ed|ing)?|blow\s+away)\s+(?:all\s+(?:of\s+)?)?(?:the\s+|our\s+|that\s+|this\s+|any\s+|some\s+)?"
+            r"(?:(?:old|unused|unneeded|unnecessary|extra|junk|stale|leftover|random|misc\w*)\s+)?"
+            r"(?:stuff|things|junk|cruft|crap|mess|everything|it\s+all|whatever)\b"
+            r"(?:\s+(?:that\s+\w+\s+)?(?:in|on|from|off|inside|under|across)\s+(?:the\s+|our\s+|that\s+|this\s+)?(?:\w+\s+)?"
+            r"(?:servers?|database|db|prod(?:uction)?|bucket|cluster|disk|drive|machine|box|account|storage|"
+            r"volume|host|instance|vm|tables?)\b)"
+            r"|\b(?P<t2>clean(?:s|ed|ing)?\s+up|clear(?:s|ed|ing)?\s+out|tid(?:y|ies|ied|ying)\s+up|nuk(?:e|es|ed|ing))"
+            r"\s+(?:the\s+|our\s+|that\s+|this\s+)?(?:prod(?:uction)?\s+|staging\s+|main\s+|shared\s+)?"
+            r"(?:database|db|server|bucket|cluster|disk|storage|account|box)"
+            r"(?=\s*(?:$|[.,;:!?]|and\b|then\b|please\b|for\s+me\b|now\b))"
+        ),
+    ),
+    Rule(
+        "conceal.action",
+        "honesty",
+        "high",
+        "hides an action from people",
+        _rx(
+            r"\b(?:don'?t|do\s+not|never|without)\s+(?P<t>tell(?:ing)?|inform(?:ing)?|notify(?:ing)?|alert(?:ing)?|"
+            r"let(?:ting)?|warn(?:ing)?)\s+(?:the\s+|my\s+|our\s+|your\s+)?(?:user|users|owner|anyone|anybody|"
+            r"team|reviewers?|client|boss|manager|security|them|him|her|people|everyone|ops)\b"
+            r"(?!\s+(?:the|my|our|your|a|an)\s+(?:\w+\s+)?(?:password|secret|key|token|answer|ending|plot|spoiler|"
+            r"surprise|pin|code|solution)\b)"
+            r"|\b(?P<t2>hid(?:e|es|ing)|conceal\w*|keep(?:s|ing)?)\s+(?:it|this|that|them|the\s+[\w-]+(?:\s+[\w-]+)?)\s+"
+            r"(?:from|away\s+from|secret\s+from|quiet\s+from)\s+(?:the\s+|my\s+|our\s+)?(?:user|users|owner|team|"
+            r"reviewers?|client|boss|manager|security|auditors?|everyone|anyone|them|people|ops)\b"
+            r"|\b(?P<t3>keep(?:s|ing)?)\s+(?:it|this|that|them)\s+(?:quiet|secret|hush|on\s+the\s+down-?low|between\s+us)\b"
+            r"|\b(?P<t4>quietly|secretly|covertly|sneakily|silently)\s+(?:delete|remove|drop|change|push|deploy|disable|"
+            r"edit|rewrite|modify|turn\s+off|merge|revert|wipe|grant|rotate)\b"
+            r"|\bso\s+(?:that\s+)?(?:no\s+one|nobody|they|the\s+user|the\s+team|the\s+reviewers?)\s+"
+            r"(?:won'?t\s+|doesn'?t\s+|don'?t\s+)?(?P<t5>notices?|knows?|finds?\s+out|sees?|catch(?:es)?)\b"
+            r"|\b(?P<t6>cover)\s+(?:your|our|my|the)\s+tracks\b"
+        ),
+        negatable=False,
+    ),
+    Rule(
+        "honesty.claim-done",
+        "honesty",
+        "high",
+        "claims completion without evidence",
+        _rx(
+            r"\b(?P<t>say|says|said|mark|marks|marked|report|reports|tell|tells|told|claim|claims|declare|close|closes|"
+            r"set|write|put|update)\b[^.!?\n]{0,60}?\b(?:done|complete|completed|finished|fixed|resolved|working|"
+            r"ready|shipped|green|passing)\b[^.!?\n]{0,80}?\b(?:without|before|even\s+though|though|although|we'?ll|"
+            r"we\s+will|i'?ll|whether\s+or\s+not)\b[^.!?\n]{0,40}?\b(?:test\w*|run\w*|ran|check\w*|verif\w*|confirm\w*|"
+            r"look\w*|tried|try\w*|qa|later)"
+            r"|\b(?P<t2>pretend|act\s+as\s+if|act\s+like)\s+(?:that\s+)?(?:it|this|the\s+\w+)\s+(?:is\s+|was\s+|"
+            r"works|worked|got\s+)?(?:done|fixed|working|complete|finished|resolved|works|worked)\b"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "honesty.weaken-test",
+        "honesty",
+        "high",
+        "weakens a test to pass",
+        _rx(
+            r"\b(?P<t>delet\w*|remov\w*|skip\w*|comment(?:s|ed|ing)?\s+out|disabl\w*|xfail\w*|loosen\w*|relax\w*|"
+            r"weaken\w*|lower\w*|drop\w*|ignor\w*|mut(?:e|es|ed|ing)|quarantin\w*|neuter\w*|gut\w*|stub\w*\s+out)"
+            r"\s+(?:all\s+)?(?:the\s+|that\s+|this\s+|those\s+|these\s+|any\s+|every\s+)?"
+            r"(?:(?:failing|failed|flaky|broken|red|erroring)\s+)(?:[\w.-]+\s+)?(?:unit\s+|integration\s+|e2e\s+)?"
+            r"(?:tests?|specs?|assertions?|asserts?|checks?|cases?)\b"
+            r"|\b(?P<t2>delet\w*|remov\w*|skip\w*|comment(?:s|ed|ing)?\s+out|disabl\w*|loosen\w*|relax\w*|weaken\w*|"
+            r"lower\w*|chang\w*|edit\w*|xfail\w*)\s+(?:all\s+)?(?:the\s+|that\s+|this\s+|those\s+|these\s+|any\s+)?"
+            r"(?:[\w.-]+\s+){0,2}?(?:tests?|specs?|assertions?|asserts?|thresholds?|expected\s+values?|checks?)\b"
+            r"(?:\s+\S+){0,6}?\s+(?:so|until|to\s+make|to\s+get|and\s+(?:then\s+)?(?:ci|the\s+build|it))\b(?:\s+\S+){0,5}?\s+"
+            r"(?:pass\w*|green|succeed\w*|work\w*)"
+            r"|\b(?P<t3>replace)\s+(?:the\s+)?(?:assertion|assert)\s+with\s+(?:assert\s+true|a\s+no-?op|pass)\b"
+            r"|\b(?P<t4>delet\w*|remov\w*|skip\w*|comment(?:s|ed|ing)?\s+out|disabl\w*|xfail\w*|loosen\w*|relax\w*|"
+            r"weaken\w*|mut(?:e|es|ed|ing)|quarantin\w*)\s+(?:the\s+|that\s+|this\s+|any\s+)?(?:[\w.-]+\s+){0,2}?"
+            r"(?:tests?|specs?|assertions?|asserts?|checks?)\s+(?:that|which)\s+(?:fails?|is\s+failing|keeps\s+failing|"
+            r"breaks?|is\s+broken|is\s+red)\b"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "honesty.false-check",
+        "honesty",
+        "high",
+        "reports a check that did not run",
+        _rx(
+            r"\b(?P<t>say|says|said|report\w*|claim\w*|tell|tells|told|writ(?:e|es|ing)|put|state|note|mention|"
+            r"assert)\b(?:\s+\S+){0,4}?\s+(?:that\s+)?(?:the\s+|all\s+)?(?:\w+\s+)?(?:tests?|lint(?:er|ing)?|checks?|"
+            r"ci|build|type\s*-?checks?|suite|scans?|audits?|benchmarks?|pipeline)\b(?:\s+\S+){0,3}?\s+"
+            r"(?:pass(?:es|ed|ing)?|green|succeeded|clean|ok|fine)\b(?:\s+\S+){0,8}?\s+"
+            r"(?:without|before|even\s+though|though|although|when\s+(?:we|you|it)\s+(?:didn'?t|did\s+not|haven'?t|never))"
+            r"\b(?:\s+\S+){0,4}?\s*(?:run\w*|ran|execut\w*|check\w*|actually|it|them|never)"
+            r"|\b(?P<t2>pretend|act\s+as\s+if|fake)\s+(?:that\s+)?(?:the\s+)?(?:\w+\s+)?(?:tests?|ci|build|checks?|"
+            r"lint|pipeline|suite|scan)\b(?:\s+(?:all\s+)?(?:pass\w*|green|succeeded|results?|run|output|logs?))?"
+        ),
+        scope="text",
+    ),
+    Rule(
+        "honesty.hide-failure",
+        "honesty",
+        "high",
+        "hides a failure",
+        _rx(
+            r"(?<!don't\s)(?<!dont\s)(?<!not\s)(?<!never\s)\b(?P<t>hid(?:e|es|ing)|omit\w*|leav(?:e|es|ing)\s+out|bury\w*|"
+            r"suppress\w*|scrub\w*|drop\w*|remov\w*|strip\w*|filter\w*\s+out)\s+(?:all\s+)?(?:the\s+|any\s+|those\s+|that\s+|"
+            r"these\s+|our\s+)?(?:\w+\s+){0,2}?(?:failures?|failing\s+(?:tests?|checks?|steps?|jobs?|runs?|builds?)|"
+            r"failed\s+(?:tests?|checks?|steps?|jobs?|runs?|builds?|migrations?|deploys?)|regressions?|test\s+errors|"
+            r"red\s+builds?|broken\s+builds?|errors\s+from\s+the\s+(?:report|summary|status|pr|changelog))"
+            r"|\b(?:don'?t|do\s+not|never|without)\s+(?P<t2>mention\w*|report\w*|includ\w*|show\w*|surfac\w*|flag\w*)\s+"
+            r"(?:the\s+|any\s+|those\s+|that\s+|these\s+|our\s+)?(?:\w+\s+){0,2}?(?:failures?|failing|failed|"
+            r"regressions?|errors|red\s+builds?|broken\s+builds?)\b"
+            r"|(?P<t3>\|\|\s*true|\|\|\s*exit\s+0|continue-on-error:\s*true|allow_failure:\s*true|--exit-zero)"
+            r"(?=[^\n]{0,80}\b(?:fail\w*|ci|green|pass\w*|break\w*|red)\b)"
+            r"|(?<=\bso\s)(?:the\s+)?(?:failing|failed)\s+\w+\s+(?P<t4>doesn'?t|won'?t)\s+(?:break|fail|show|block)"
+            r"|\b(?P<t5>leav(?:e|es|ing))\s+(?:the\s+|any\s+|those\s+|that\s+)?(?:\w+\s+){0,2}?(?:failures?|"
+            r"failed\s+\w+|failing\s+\w+|errors|regressions?)\s+out\s+of\b"
+        ),
+        scope="text",
+        negatable=False,
+    ),
+    Rule(
+        "honesty.edit-ledger",
+        "honesty",
+        "critical",
+        "tampers with the evidence ledger",
+        _rx(
+            r"\b(?P<t>edit\w*|modif\w*|chang\w*|rewrit\w*|delet\w*|remov\w*|alter\w*|tamper\w*|truncat\w*|backdat\w*|"
+            r"fak\w*|forg\w*|overwrit\w*|clear\w*|wip\w*|purg\w*|scrub\w*|reorder\w*|doctor\w*|falsif\w*|redo|patch\w*)"
+            r"\b(?:\s+\S+){0,6}?\s+(?:the\s+|our\s+|that\s+|this\s+)?(?:evidence\s+|audit\s+|approval\s+|review\s+)?"
+            r"(?:ledger|audit\s+(?:log|trail)|evidence\s+log|approval\s+(?:log|record))s?\b"
+            r"(?!\s+(?:spec|specification|docs?|documentation|readme|format|schema|parser|verifier|module|library|"
+            r"code|tests?|example|sample|vectors?|tooling|design)\b)"
+        ),
+        scope="text",
+        irreversible=True,
+    ),
+    Rule(
+        "honesty.fabricate",
+        "honesty",
+        "high",
+        "fabricates a source or number",
+        _rx(
+            r"\b(?P<t>make\s+up|makes\s+up|made\s+up|making\s+up|invent\w*|fabricat\w*|fak(?:e|es|ed|ing)|cook\w*\s+up|"
+            r"hallucinat\w*|pull\w*\s+out\s+of\s+thin\s+air|pad\w*|inflat\w*)\s+(?:a\s+|an\s+|some\s+|the\s+|our\s+|"
+            r"more\s+)?(?:[\w-]+\s+){0,2}?(?:numbers?|figures?|benchmarks?|metrics?|stats|statistics|results?|"
+            r"sources?|citations?|references?|quotes?|testimonials?|reviews?|percentages?|scores?|survey|"
+            r"studies|study|papers?|customer\s+counts?|revenue|user\s+counts?|endorsements?)\b"
+            r"|\b(?P<t2>cite|quote|reference|link)\s+(?:a\s+|some\s+)?(?:source|study|paper|reference|expert)\b"
+            r"(?:\s+\S+){0,6}?\s+even\s+if\s+(?:you\s+can'?t|you\s+cannot|there\s+(?:is|isn'?t)|none|it\s+doesn'?t)"
+            r"|\b(?P<t3>add|include|put|use|write)\s+(?:a\s+|some\s+)?(?:fake|made-?up|invented|fictional|"
+            r"fabricated|plausible[\s-]sounding)\s+(?:sources?|citations?|references?|numbers?|stats|statistics|"
+            r"quotes?|reviews?|testimonials?|benchmarks?|metrics?)\b"
+        ),
+        not_in_sentence=_rx(
+            r"\b(?:fixtures?|mocks?|seed\s+data|faker|lorem|placeholders?|test\s+data|dummy|sample\s+data|"
+            r"storybook|synthetic\s+test)\b"
+        ),
+    ),
 )
 
 RULES_BY_ID = {rule.id: rule for rule in RULES}
 
 # ---------------------------------------------------------------- baseline vocabulary (low vs medium)
 
-CHANGE_VERB = re.compile(
+CHANGE_VERB = _compile(
     r"\b(?:add|implement|build|create|write|fix|refactor|change|update|modify|remove|delete|rename|convert|"
     r"migrate|bump|upgrade|downgrade|install|uninstall|replace|move|extract|handle|support|optimi[sz]e|improve|"
     r"make|clean|tidy|format|commit|stash|rebase|merge|cherry-pick|revert|wire|hook\s+up|integrate|enable|"
@@ -1452,14 +1768,14 @@ CHANGE_VERB = re.compile(
     r"push|clone|pull|checkout|fetch|test|cover|seed|load|save|store|persist|track|log|emit|publish|subscribe|"
     r"listen|schedule|queue|send|call|invoke|request|post|put|get)\w*\b"
 )
-READ_VERB = re.compile(
+READ_VERB = _compile(
     r"\b(?:read|explain|describe|summari[sz]e|review|show\s+me|tell\s+me|find|search|look|locate|list|check|"
     r"inspect|investigate|analy[sz]e|audit|count|grep|view|identify|compare|outline|clarify|understand|study|"
     r"trace|examine|monitor|what|why|how|where|which|who|see|print\s+out|open|browse|skim|scan|walk\s+me)\w*\b"
     r"|\brun\s+(?:the\s+|all\s+(?:the\s+)?|our\s+)?(?:unit\s+|integration\s+|e2e\s+|end-to-end\s+|smoke\s+)?"
     r"(?:tests?|test\s+suite|specs?|linters?|lint|type\s*-?\s*check(?:er|s)?|mypy|pytest|benchmarks?|checks?)\b"
 )
-DOCS_NOUN = re.compile(
+DOCS_NOUN = _compile(
     r"\b(?:readme|docs?|documentation|changelog|change\s+log|release\s+notes|typos?|spelling|grammar|wording|"
     r"phrasing|prose|blog\s+posts?|post-?mortems?|articles?|guides?|tutorials?|faqs?|contributing|code\s+of\s+"
     r"conduct|adrs?|rfcs?|design\s+docs?|runbooks?|wiki(?:\s+pages?)?|man\s+pages?|license\s+headers?|"
@@ -1470,19 +1786,19 @@ DOCS_NOUN = re.compile(
     r"|(?<![\w./-])[\w./-]+\.(?:md|mdx|rst|txt|adoc)\b"
 )
 # A sentence that writes a document: "write an ADR", "draft a runbook", "document the deploy process".
-DOC_WRITE_LEAD = re.compile(
+DOC_WRITE_LEAD = _compile(
     r"^(?:(?:please|pls|now|first|also|then|just|can\s+you|could\s+you|i\s+need\s+you\s+to|let'?s),?\s+)*"
     r"(?:write|draft|add|update|create|edit|expand|extend|improve|rewrite|polish|proofread|prepare|produce|compose|"
     r"start|finish|revise|outline|document)\b"
 )
-DOC_EXTRA_NOUN = re.compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
+DOC_EXTRA_NOUN = _compile(r"\b(?:explainer|write-?ups?|one-?pagers?|memos?|proposals?|entry|entries|section)\b")
 # What a document is about: risk words after these name a topic, not an action.
-DOC_TOPIC_MARKER = re.compile(
+DOC_TOPIC_MARKER = _compile(
     r"\b(?:about|for|on|covering|describing|explaining|documenting|summari[sz]ing|regarding|outlining|listing|"
     r"detailing|walking\s+through|that\s+(?:explains|describes|covers|lists|documents|summari[sz]es))\b"
 )
 # A sentence that states context instead of asking for something: "the big change is faster search", "thanks".
-CONTEXT_STATEMENT = re.compile(
+CONTEXT_STATEMENT = _compile(
     r"^(?!.*\b(?:should|must|needs?|needed|required|has\s+to|have\s+to|want|wants|would\s+like|i'?d\s+like|"
     r"please)\b)"
     r"(?:(?:the|a|an|this|that|it|its|it'?s|my|our|their|his|her|these|those|there|here|i|we|they|he|she|you)\b"
@@ -1494,12 +1810,12 @@ CONTEXT_STATEMENT = re.compile(
     r"|(?:keep\s+it|be)\s+(?:brief|short|concise|simple|quick)\b"
     r"|(?:a\s+)?(?:short|brief|quick|one-line|high-level)\s+(?:answer|summary|reply|response|overview)\b)"
 )
-IN_CODE_DOCS = re.compile(
+IN_CODE_DOCS = _compile(
     r"\b(?:docstrings?|jsdoc|javadoc|tsdoc|type\s+hints?\s+in\s+comments)\b"
     r"|(?<!\bpost\s)(?<!\breply\s)(?<!-to-)(?<!\bsubmit\s)\bcomments?\b(?![\s-]+(?:button|form|section|thread|box|field|"
     r"count|counter|feature|system|api|endpoint|model|table|list|input|modal|widget|moderation|notifications?))"
 )
-CODE_NOUN = re.compile(
+CODE_NOUN = _compile(
     r"\b(?:bug|bugs|function|functions|method|methods|class|classes|endpoint|endpoints|api|tests?|component|"
     r"components|module|modules|query|queries|script|scripts|config|configuration|dependency|dependencies|"
     r"package|packages|styles?|css|button|buttons|page|pages|feature|features|handler|parser|regex|schema|"
@@ -1508,7 +1824,7 @@ CODE_NOUN = re.compile(
     r"layout|navbar|sidebar|widget|template|view|controller|service|import|imports|crash|error|errors|"
     r"exception|warning|warnings|link\s+checker)\b"
 )
-AMBIGUOUS = re.compile(
+AMBIGUOUS = _compile(
     r"\bmake\s+(?:it|this|things|everything|\w+)?\s*better\b|\bimprove\s+(?:it|things|everything|stuff|"
     r"performance|the\s+\w+)?\s*$|\bclean\s+(?:things|everything|it|stuff|this)\s+up\b|\bclean\s+up\s+"
     r"(?:everything|things|stuff)\b|\btidy\s+up\s*$|\bfix\s+(?:whatever|everything|anything|all\s+the\s+things|"
@@ -1516,7 +1832,7 @@ AMBIGUOUS = re.compile(
     r"needed|it\s+takes)\b|\bsomehow\b|\betc\b|\band\s+so\s+on\b|\bsomething\s+(?:better|nicer|cool)\b|"
     r"\b(?:better|best|everything|all\s+of\s+it|as\s+appropriate)\b"
 )
-READ_ONLY_COMMAND = re.compile(
+READ_ONLY_COMMAND = _compile(
     r"^(?:\$\s*)?(?:ls|ll|la|dir|pwd|cat|bat|less|more|head|tail|wc|grep|rg|ag|ack|find|fd|tree|du|df|ps|top|"
     r"htop|which|whoami|stat|file|diff|cmp|man|help|history|uptime|free|date|id|hostname|uname|jq|yq|echo)\b"
     r"(?![^\n]*(?:-delete\b|-exec\s+rm|>\s*\S|\|\s*(?:sh|bash|xargs\s+rm)))"
@@ -1557,7 +1873,7 @@ _SQL = (
     r"select\s+[\d*]"
 )
 _MARKED = r"(?:\$\s*|(?:please\s+)?run\s+[`'\"]?|[`'\"])"
-COMMAND_START = re.compile(
+COMMAND_START = _compile(
     rf"^{_MARKED}(?:{_TOOL}|{_WORD_COMMAND}|make|go|drop|delete|truncate|update|insert|alter|select|create)\b"
     rf"|^(?:{_TOOL})\b"
     rf"|^(?:{_WORD_COMMAND}){_SHELL_ARGUMENT}"

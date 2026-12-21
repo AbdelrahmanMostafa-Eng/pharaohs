@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.create-radiology-draft
-name: Create Radiology Draft
-slug: create-radiology-draft
-version: 0.1.0
-status: experimental
-summary: Apply the create radiology draft capability in a controlled, verifiable way.
+name: create-radiology-draft
 description: Use when the request requires create radiology draft and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-radiology-draft
-  - create radiology draft
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.create-radiology-draft
+  title: Create Radiology Draft
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create radiology draft capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-radiology-draft, create radiology draft
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Create Radiology Draft
 

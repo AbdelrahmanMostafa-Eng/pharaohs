@@ -2,6 +2,9 @@
   "acceptance-criteria": [
     "_core.task-framing"
   ],
+  "accessibility-review": [
+    "quality.design-and-slop-audit"
+  ],
   "analysis": [
     "3d-and-spatial-computing.animate-3d-character",
     "3d-and-spatial-computing.clean-3d-model",
@@ -625,8 +628,6 @@
     "coding-and-programming.write-webhook-handler",
     "coding-and-programming.write-websocket-service",
     "core.context-and-evidence",
-    "core.human-approval",
-    "core.risk-assessment",
     "core.task-intake",
     "cpp.configure-cpp-build",
     "cpp.create-cpp-cli",
@@ -1151,9 +1152,6 @@
     "engineering-and-manufacturing.perform-root-cause-analysis",
     "engineering-and-manufacturing.perform-structural-analysis",
     "engineering-and-manufacturing.perform-thermal-analysis",
-    "engineering.architecture",
-    "engineering.data-migration",
-    "engineering.implementation-planning",
     "engineering.testing-strategy",
     "environment-and-agriculture.analyze-climate-data",
     "environment-and-agriculture.analyze-crop-health",
@@ -2072,7 +2070,6 @@
     "nonprofit-and-social-impact.write-donor-appeal",
     "nonprofit-and-social-impact.write-fundraising-email",
     "operations.delivery-pipeline",
-    "operations.incident-response",
     "operations.production-readiness",
     "personal-productivity.break-down-a-task",
     "personal-productivity.build-personal-knowledge-base",
@@ -2173,7 +2170,6 @@
     "python.type-check-python-code",
     "python.write-python-script",
     "quality.agent-evaluation",
-    "quality.independent-review",
     "quality.performance-and-accessibility",
     "react-native.build-react-native-application",
     "react-native.create-react-native-api-integration",
@@ -2485,7 +2481,6 @@
     "sales-and-support.write-support-macro",
     "sales-and-support.write-support-response",
     "security.identity-and-privacy",
-    "security.secrets-and-supply-chain",
     "security.threat-modeling",
     "shell-and-terminal.automate-terminal-task",
     "shell-and-terminal.manage-files-from-terminal",
@@ -2931,8 +2926,21 @@
     "writing-and-publishing.write-video-script",
     "writing-and-publishing.write-whitepaper"
   ],
+  "approval-request": [
+    "core.human-approval"
+  ],
+  "audit-trail": [
+    "core.human-approval"
+  ],
   "boundary-setting": [
     "_core.safety-and-confirmation"
+  ],
+  "browser-testing": [
+    "quality.browser-qa"
+  ],
+  "change-control": [
+    "core.human-approval",
+    "operations.ship-and-release"
   ],
   "citation": [
     "research-and-intelligence.evidence-synthesis"
@@ -2940,14 +2948,56 @@
   "clarification": [
     "_core.task-framing"
   ],
+  "code-review": [
+    "engineering.subagent-execution",
+    "quality.independent-review"
+  ],
+  "communication": [
+    "operations.incident-response"
+  ],
   "confirmation": [
     "_core.safety-and-confirmation"
+  ],
+  "control-selection": [
+    "core.risk-assessment"
+  ],
+  "copy-review": [
+    "quality.design-and-slop-audit"
+  ],
+  "data-verification": [
+    "engineering.data-migration"
   ],
   "debugging": [
     "software-engineering.systematic-debugging"
   ],
+  "delegation": [
+    "engineering.subagent-execution"
+  ],
+  "dependency-review": [
+    "security.secrets-and-supply-chain"
+  ],
+  "deployment": [
+    "operations.ship-and-release"
+  ],
+  "design-review": [
+    "engineering.architecture",
+    "quality.design-and-slop-audit"
+  ],
   "diagnosis": [
+    "operations.incident-response",
     "software-engineering.systematic-debugging"
+  ],
+  "documentation": [
+    "core.skill-authoring"
+  ],
+  "end-to-end-testing": [
+    "quality.browser-qa"
+  ],
+  "evaluation-design": [
+    "core.skill-authoring"
+  ],
+  "evidence-checking": [
+    "quality.independent-review"
   ],
   "evidence-reporting": [
     "_core.verification-before-completion"
@@ -4097,9 +4147,6 @@
     "engineering-and-manufacturing.perform-root-cause-analysis",
     "engineering-and-manufacturing.perform-structural-analysis",
     "engineering-and-manufacturing.perform-thermal-analysis",
-    "engineering.architecture",
-    "engineering.data-migration",
-    "engineering.implementation-planning",
     "engineering.testing-strategy",
     "environment-and-agriculture.analyze-climate-data",
     "environment-and-agriculture.analyze-crop-health",
@@ -5017,7 +5064,6 @@
     "nonprofit-and-social-impact.write-donor-appeal",
     "nonprofit-and-social-impact.write-fundraising-email",
     "operations.delivery-pipeline",
-    "operations.incident-response",
     "operations.production-readiness",
     "personal-productivity.break-down-a-task",
     "personal-productivity.build-personal-knowledge-base",
@@ -5427,7 +5473,6 @@
     "sales-and-support.write-support-macro",
     "sales-and-support.write-support-response",
     "security.identity-and-privacy",
-    "security.secrets-and-supply-chain",
     "security.threat-modeling",
     "shell-and-terminal.automate-terminal-task",
     "shell-and-terminal.manage-files-from-terminal",
@@ -5873,11 +5918,39 @@
     "writing-and-publishing.write-video-script",
     "writing-and-publishing.write-whitepaper"
   ],
+  "failure-mode-analysis": [
+    "engineering.architecture"
+  ],
   "implementation": [
     "software-engineering.test-driven-development"
   ],
+  "incident-management": [
+    "operations.incident-response"
+  ],
+  "migration-planning": [
+    "engineering.data-migration"
+  ],
+  "monitoring": [
+    "operations.canary-and-rollback"
+  ],
+  "orchestration": [
+    "engineering.subagent-execution"
+  ],
+  "permission-audit": [
+    "security.agent-security-audit"
+  ],
   "planning": [
+    "engineering.implementation-planning",
     "gaming.create-playtest-plan"
+  ],
+  "prioritization": [
+    "engineering.scope-review"
+  ],
+  "process-improvement": [
+    "quality.retrospective"
+  ],
+  "progressive-delivery": [
+    "operations.canary-and-rollback"
   ],
   "quality-control": [
     "_core.verification-before-completion"
@@ -5885,27 +5958,71 @@
   "refactoring": [
     "software-engineering.test-driven-development"
   ],
+  "release-management": [
+    "operations.ship-and-release"
+  ],
   "requirements-analysis": [
     "_core.task-framing",
+    "engineering.scope-review",
     "software-engineering.test-driven-development"
   ],
   "research": [
     "research-and-intelligence.evidence-synthesis"
   ],
+  "retrospective": [
+    "quality.retrospective"
+  ],
   "risk-assessment": [
     "_core.safety-and-confirmation"
   ],
+  "risk-classification": [
+    "core.risk-assessment"
+  ],
+  "risk-review": [
+    "quality.independent-review"
+  ],
+  "rollback": [
+    "operations.canary-and-rollback"
+  ],
+  "rollback-design": [
+    "engineering.data-migration"
+  ],
   "root-cause-analysis": [
+    "quality.retrospective",
     "software-engineering.systematic-debugging"
+  ],
+  "scope-control": [
+    "engineering.scope-review"
+  ],
+  "secret-handling": [
+    "security.secrets-and-supply-chain"
+  ],
+  "security-review": [
+    "security.agent-security-audit"
+  ],
+  "skill-authoring": [
+    "core.skill-authoring"
   ],
   "source-evaluation": [
     "research-and-intelligence.evidence-synthesis"
   ],
+  "supply-chain-security": [
+    "security.secrets-and-supply-chain"
+  ],
   "synthesis": [
     "research-and-intelligence.evidence-synthesis"
   ],
+  "task-decomposition": [
+    "engineering.implementation-planning"
+  ],
   "testing": [
     "software-engineering.test-driven-development"
+  ],
+  "threat-analysis": [
+    "security.agent-security-audit"
+  ],
+  "trade-off-analysis": [
+    "engineering.architecture"
   ],
   "uncertainty-analysis": [
     "research-and-intelligence.evidence-synthesis"
@@ -5916,12 +6033,18 @@
   "verification": [
     "_core.verification-before-completion",
     "core.context-and-evidence",
-    "core.human-approval",
-    "core.risk-assessment",
     "core.task-intake",
     "quality.agent-evaluation",
-    "quality.independent-review",
     "quality.performance-and-accessibility",
     "software-engineering.systematic-debugging"
+  ],
+  "verification-design": [
+    "engineering.implementation-planning"
+  ],
+  "visual-verification": [
+    "quality.browser-qa"
+  ],
+  "workflow-selection": [
+    "core.risk-assessment"
   ]
 }

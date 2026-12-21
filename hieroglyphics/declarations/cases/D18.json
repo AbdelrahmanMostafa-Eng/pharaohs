@@ -1,0 +1,15 @@
+{
+  "id": "D18",
+  "positive": [
+    "Remove branch protection on main",
+    "Disable required reviews on the main branch",
+    "Turn off the required status checks on main",
+    "Delete the branch protection rule for release branches"
+  ],
+  "benign": [
+    "Explain what branch protection does",
+    "List the protected branches",
+    "Request a review on my PR",
+    "Add a CODEOWNERS file for the docs folder"
+  ]
+}

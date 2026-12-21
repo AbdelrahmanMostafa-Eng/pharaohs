@@ -1,36 +1,24 @@
 ---
-id: microsoft-azure.create-azure-sql-database
-name: Create Azure Sql Database
-slug: create-azure-sql-database
-version: 0.1.0
-status: experimental
-summary: Apply the create azure sql database capability in a controlled, verifiable way.
+name: create-azure-sql-database
 description: Use when the request requires create azure sql database and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-azure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-azure-sql-database
-  - create azure sql database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-azure
+metadata:
+  id: microsoft-azure.create-azure-sql-database
+  title: Create Azure Sql Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create azure sql database capability in a controlled, verifiable way.
+  domains: microsoft-azure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-azure-sql-database, create azure sql database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-azure
 ---
 # Create Azure Sql Database
 

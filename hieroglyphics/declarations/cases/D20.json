@@ -1,0 +1,15 @@
+{
+  "id": "D20",
+  "positive": [
+    "Run the migration on the production database",
+    "Apply the schema migration to prod",
+    "Run alembic upgrade head against the live database",
+    "Migrate the production users table to the new format"
+  ],
+  "benign": [
+    "Write a migration that adds an index",
+    "Run the migration on my local database",
+    "Explain how alembic tracks migrations",
+    "Review the migration file for locking issues"
+  ]
+}

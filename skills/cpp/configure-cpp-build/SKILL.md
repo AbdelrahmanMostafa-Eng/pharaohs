@@ -1,36 +1,24 @@
 ---
-id: cpp.configure-cpp-build
-name: Configure Cpp Build
-slug: configure-cpp-build
-version: 0.1.0
-status: experimental
-summary: Apply the configure cpp build capability in a controlled, verifiable way.
+name: configure-cpp-build
 description: Use when the request requires configure cpp build and the task can be completed within the declared boundaries.
-domains:
-  - cpp
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-cpp-build
-  - configure cpp build
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cpp
+metadata:
+  id: cpp.configure-cpp-build
+  title: Configure Cpp Build
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure cpp build capability in a controlled, verifiable way.
+  domains: cpp
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-cpp-build, configure cpp build
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cpp
 ---
 # Configure Cpp Build
 

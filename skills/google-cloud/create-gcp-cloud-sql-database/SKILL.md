@@ -1,36 +1,24 @@
 ---
-id: google-cloud.create-gcp-cloud-sql-database
-name: Create Gcp Cloud Sql Database
-slug: create-gcp-cloud-sql-database
-version: 0.1.0
-status: experimental
-summary: Apply the create gcp cloud sql database capability in a controlled, verifiable way.
+name: create-gcp-cloud-sql-database
 description: Use when the request requires create gcp cloud sql database and the task can be completed within the declared boundaries.
-domains:
-  - google-cloud
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-gcp-cloud-sql-database
-  - create gcp cloud sql database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-cloud
+metadata:
+  id: google-cloud.create-gcp-cloud-sql-database
+  title: Create Gcp Cloud Sql Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create gcp cloud sql database capability in a controlled, verifiable way.
+  domains: google-cloud
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-gcp-cloud-sql-database, create gcp cloud sql database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-cloud
 ---
 # Create Gcp Cloud Sql Database
 

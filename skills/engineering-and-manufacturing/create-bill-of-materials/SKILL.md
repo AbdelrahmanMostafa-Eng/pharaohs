@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.create-bill-of-materials
-name: Create Bill Of Materials
-slug: create-bill-of-materials
-version: 0.1.0
-status: experimental
-summary: Apply the create bill of materials capability in a controlled, verifiable way.
+name: create-bill-of-materials
 description: Use when the request requires create bill of materials and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-bill-of-materials
-  - create bill of materials
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.create-bill-of-materials
+  title: Create Bill Of Materials
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create bill of materials capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-bill-of-materials, create bill of materials
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Create Bill Of Materials
 

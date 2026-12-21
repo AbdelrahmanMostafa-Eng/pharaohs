@@ -1,36 +1,24 @@
 ---
-id: video-and-film.perform-green-screen-compositing
-name: Perform Green Screen Compositing
-slug: perform-green-screen-compositing
-version: 0.1.0
-status: experimental
-summary: Apply the perform green screen compositing capability in a controlled, verifiable way.
+name: perform-green-screen-compositing
 description: Use when the request requires perform green screen compositing and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-green-screen-compositing
-  - perform green screen compositing
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.perform-green-screen-compositing
+  title: Perform Green Screen Compositing
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform green screen compositing capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-green-screen-compositing, perform green screen compositing
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Perform Green Screen Compositing
 

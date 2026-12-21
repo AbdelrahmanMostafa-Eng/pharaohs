@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.create-election-information
-name: Create Election Information
-slug: create-election-information
-version: 0.1.0
-status: experimental
-summary: Apply the create election information capability in a controlled, verifiable way.
+name: create-election-information
 description: Use when the request requires create election information and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-election-information
-  - create election information
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.create-election-information
+  title: Create Election Information
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create election information capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-election-information, create election information
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Create Election Information
 

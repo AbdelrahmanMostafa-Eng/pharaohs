@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.research-account
-name: Research Account
-slug: research-account
-version: 0.1.0
-status: experimental
-summary: Apply the research account capability in a controlled, verifiable way.
+name: research-account
 description: Use when the request requires research account and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - research-account
-  - research account
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.research-account
+  title: Research Account
+  version: 0.1.0
+  status: experimental
+  summary: Apply the research account capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: research-account, research account
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Research Account
 

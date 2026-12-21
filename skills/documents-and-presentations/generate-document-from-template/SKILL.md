@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.generate-document-from-template
-name: Generate Document From Template
-slug: generate-document-from-template
-version: 0.1.0
-status: experimental
-summary: Apply the generate document from template capability in a controlled, verifiable way.
+name: generate-document-from-template
 description: Use when the request requires generate document from template and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - generate-document-from-template
-  - generate document from template
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.generate-document-from-template
+  title: Generate Document From Template
+  version: 0.1.0
+  status: experimental
+  summary: Apply the generate document from template capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: generate-document-from-template, generate document from template
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Generate Document From Template
 

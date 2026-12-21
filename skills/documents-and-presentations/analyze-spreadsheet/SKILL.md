@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.analyze-spreadsheet
-name: Analyze Spreadsheet
-slug: analyze-spreadsheet
-version: 0.1.0
-status: experimental
-summary: Apply the analyze spreadsheet capability in a controlled, verifiable way.
+name: analyze-spreadsheet
 description: Use when the request requires analyze spreadsheet and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-spreadsheet
-  - analyze spreadsheet
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.analyze-spreadsheet
+  title: Analyze Spreadsheet
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze spreadsheet capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-spreadsheet, analyze spreadsheet
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Analyze Spreadsheet
 

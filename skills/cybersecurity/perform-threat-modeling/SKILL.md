@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.perform-threat-modeling
-name: Perform Threat Modeling
-slug: perform-threat-modeling
-version: 0.1.0
-status: experimental
-summary: Apply the perform threat modeling capability in a controlled, verifiable way.
+name: perform-threat-modeling
 description: Use when the request requires perform threat modeling and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-threat-modeling
-  - perform threat modeling
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.perform-threat-modeling
+  title: Perform Threat Modeling
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform threat modeling capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-threat-modeling, perform threat modeling
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Perform Threat Modeling
 

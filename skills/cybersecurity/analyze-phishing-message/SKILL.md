@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.analyze-phishing-message
-name: Analyze Phishing Message
-slug: analyze-phishing-message
-version: 0.1.0
-status: experimental
-summary: Apply the analyze phishing message capability in a controlled, verifiable way.
+name: analyze-phishing-message
 description: Use when the request requires analyze phishing message and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-phishing-message
-  - analyze phishing message
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.analyze-phishing-message
+  title: Analyze Phishing Message
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze phishing message capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-phishing-message, analyze phishing message
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Analyze Phishing Message
 

@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.prepare-sales-presentation
-name: Prepare Sales Presentation
-slug: prepare-sales-presentation
-version: 0.1.0
-status: experimental
-summary: Apply the prepare sales presentation capability in a controlled, verifiable way.
+name: prepare-sales-presentation
 description: Use when the request requires prepare sales presentation and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - prepare-sales-presentation
-  - prepare sales presentation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.prepare-sales-presentation
+  title: Prepare Sales Presentation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the prepare sales presentation capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: prepare-sales-presentation, prepare sales presentation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Prepare Sales Presentation
 

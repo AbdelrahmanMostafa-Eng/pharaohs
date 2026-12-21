@@ -1,36 +1,24 @@
 ---
-id: gaming.analyze-game-retention
-name: Analyze Game Retention
-slug: analyze-game-retention
-version: 0.1.0
-status: experimental
-summary: Apply the analyze game retention capability in a controlled, verifiable way.
+name: analyze-game-retention
 description: Use when the request requires analyze game retention and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-game-retention
-  - analyze game retention
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.analyze-game-retention
+  title: Analyze Game Retention
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze game retention capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-game-retention, analyze game retention
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Analyze Game Retention
 

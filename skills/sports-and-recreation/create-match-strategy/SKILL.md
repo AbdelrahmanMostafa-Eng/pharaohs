@@ -1,36 +1,24 @@
 ---
-id: sports-and-recreation.create-match-strategy
-name: Create Match Strategy
-slug: create-match-strategy
-version: 0.1.0
-status: experimental
-summary: Apply the create match strategy capability in a controlled, verifiable way.
+name: create-match-strategy
 description: Use when the request requires create match strategy and the task can be completed within the declared boundaries.
-domains:
-  - sports-and-recreation
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-match-strategy
-  - create match strategy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sports-and-recreation
+metadata:
+  id: sports-and-recreation.create-match-strategy
+  title: Create Match Strategy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create match strategy capability in a controlled, verifiable way.
+  domains: sports-and-recreation
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-match-strategy, create match strategy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sports-and-recreation
 ---
 # Create Match Strategy
 

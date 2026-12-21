@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-logic-model
-name: Create Logic Model
-slug: create-logic-model
-version: 0.1.0
-status: experimental
-summary: Apply the create logic model capability in a controlled, verifiable way.
+name: create-logic-model
 description: Use when the request requires create logic model and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-logic-model
-  - create logic model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-logic-model
+  title: Create Logic Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create logic model capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-logic-model, create logic model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Logic Model
 

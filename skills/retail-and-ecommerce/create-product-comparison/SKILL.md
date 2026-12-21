@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-product-comparison
-name: Create Product Comparison
-slug: create-product-comparison
-version: 0.1.0
-status: experimental
-summary: Apply the create product comparison capability in a controlled, verifiable way.
+name: create-product-comparison
 description: Use when the request requires create product comparison and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-product-comparison
-  - create product comparison
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-product-comparison
+  title: Create Product Comparison
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create product comparison capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-product-comparison, create product comparison
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Product Comparison
 

@@ -1,36 +1,24 @@
 ---
-id: media-and-entertainment.create-esports-analysis
-name: Create Esports Analysis
-slug: create-esports-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the create esports analysis capability in a controlled, verifiable way.
+name: create-esports-analysis
 description: Use when the request requires create esports analysis and the task can be completed within the declared boundaries.
-domains:
-  - media-and-entertainment
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-esports-analysis
-  - create esports analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: media-and-entertainment
+metadata:
+  id: media-and-entertainment.create-esports-analysis
+  title: Create Esports Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create esports analysis capability in a controlled, verifiable way.
+  domains: media-and-entertainment
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-esports-analysis, create esports analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: media-and-entertainment
 ---
 # Create Esports Analysis
 

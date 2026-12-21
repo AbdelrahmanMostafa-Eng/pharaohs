@@ -1,36 +1,24 @@
 ---
-id: adobe-creative-tools.create-motion-graphic-in-after-effects
-name: Create Motion Graphic In After Effects
-slug: create-motion-graphic-in-after-effects
-version: 0.1.0
-status: experimental
-summary: Apply the create motion graphic in after effects capability in a controlled, verifiable way.
+name: create-motion-graphic-in-after-effects
 description: Use when the request requires create motion graphic in after effects and the task can be completed within the declared boundaries.
-domains:
-  - adobe-creative-tools
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-motion-graphic-in-after-effects
-  - create motion graphic in after effects
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: adobe-creative-tools
+metadata:
+  id: adobe-creative-tools.create-motion-graphic-in-after-effects
+  title: Create Motion Graphic In After Effects
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create motion graphic in after effects capability in a controlled, verifiable way.
+  domains: adobe-creative-tools
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-motion-graphic-in-after-effects, create motion graphic in after effects
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: adobe-creative-tools
 ---
 # Create Motion Graphic In After Effects
 

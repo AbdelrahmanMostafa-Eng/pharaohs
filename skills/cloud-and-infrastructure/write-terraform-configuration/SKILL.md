@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.write-terraform-configuration
-name: Write Terraform Configuration
-slug: write-terraform-configuration
-version: 0.1.0
-status: experimental
-summary: Apply the write terraform configuration capability in a controlled, verifiable way.
+name: write-terraform-configuration
 description: Use when the request requires write terraform configuration and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-terraform-configuration
-  - write terraform configuration
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.write-terraform-configuration
+  title: Write Terraform Configuration
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write terraform configuration capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-terraform-configuration, write terraform configuration
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Write Terraform Configuration
 

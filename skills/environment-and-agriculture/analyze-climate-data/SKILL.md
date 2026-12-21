@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.analyze-climate-data
-name: Analyze Climate Data
-slug: analyze-climate-data
-version: 0.1.0
-status: experimental
-summary: Apply the analyze climate data capability in a controlled, verifiable way.
+name: analyze-climate-data
 description: Use when the request requires analyze climate data and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-climate-data
-  - analyze climate data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.analyze-climate-data
+  title: Analyze Climate Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze climate data capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-climate-data, analyze climate data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Analyze Climate Data
 

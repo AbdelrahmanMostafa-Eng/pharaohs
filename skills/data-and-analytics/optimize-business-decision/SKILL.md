@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.optimize-business-decision
-name: Optimize Business Decision
-slug: optimize-business-decision
-version: 0.1.0
-status: experimental
-summary: Apply the optimize business decision capability in a controlled, verifiable way.
+name: optimize-business-decision
 description: Use when the request requires optimize business decision and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-business-decision
-  - optimize business decision
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.optimize-business-decision
+  title: Optimize Business Decision
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize business decision capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-business-decision, optimize business decision
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Optimize Business Decision
 

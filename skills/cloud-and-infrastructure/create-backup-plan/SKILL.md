@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.create-backup-plan
-name: Create Backup Plan
-slug: create-backup-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create backup plan capability in a controlled, verifiable way.
+name: create-backup-plan
 description: Use when the request requires create backup plan and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-backup-plan
-  - create backup plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.create-backup-plan
+  title: Create Backup Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create backup plan capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-backup-plan, create backup plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Create Backup Plan
 

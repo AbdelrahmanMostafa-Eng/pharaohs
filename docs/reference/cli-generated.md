@@ -6,13 +6,13 @@ Generated from the Pharaohs command parser.
 
 ```text
 usage: pharaohs [-h] [--version]
-                {assess,explain,audit-skill,init,selftest,completions,skill,catalog,validate,skills,search,route,inspect,evaluate,doctor,index,evidence,scan,quality,duplicates,coverage,relationships,packs,export,create-skill,pack,policy} ...
+                {assess,explain,audit-skill,init,selftest,completions,skill,catalog,validate,skills,search,route,inspect,evaluate,doctor,index,evidence,declarations,ledger,weighing,canon,scan,quality,duplicates,coverage,relationships,packs,export,mcp,plugin,hook,install,uninstall,hook-config,mcp-config,create-skill,pack,policy} ...
 
 Risk-aware workflow assessment and searchable skill operations for software
 agents.
 
 positional arguments:
-  {assess,explain,audit-skill,init,selftest,completions,skill,catalog,validate,skills,search,route,inspect,evaluate,doctor,index,evidence,scan,quality,duplicates,coverage,relationships,packs,export,create-skill,pack,policy}
+  {assess,explain,audit-skill,init,selftest,completions,skill,catalog,validate,skills,search,route,inspect,evaluate,doctor,index,evidence,declarations,ledger,weighing,canon,scan,quality,duplicates,coverage,relationships,packs,export,mcp,plugin,hook,install,uninstall,hook-config,mcp-config,create-skill,pack,policy}
     assess              classify a task and select a workflow
     explain             look up a signal, declaration or skill
     audit-skill         scan local agent instructions and hook files
@@ -31,6 +31,11 @@ positional arguments:
                         readiness
     index               write generated registry indexes
     evidence            validate a structured evidence ledger
+    declarations        check the declarations, or rebuild their generated
+                        files
+    ledger              append to, verify or seal an evidence ledger
+    weighing            score a classifier on the weighing benchmark
+    canon               check the curated canon of skills
     scan                find credentials in files, ledgers or a git diff;
                         output is redacted
     quality             score skills with explainable quality dimensions
@@ -39,6 +44,17 @@ positional arguments:
     relationships       validate and inspect skill relationships
     packs               list or validate curated skill packs
     export              export canonical skills for an agent harness
+    mcp                 serve the read-only MCP tools over stdio
+    plugin              build a harness plugin as a local marketplace
+    hook                judge one tool call from a harness hook (JSON on
+                        stdin)
+    install             install the canon into a project for an agent harness
+                        (reversible)
+    uninstall           remove what install wrote; edited files are kept
+    hook-config         print a harness's pre-tool hook registration, for
+                        files Pharaohs does not write
+    mcp-config          print a harness's MCP server registration, for files
+                        Pharaohs does not write
     create-skill        scaffold a standards-compliant skill
     pack                manage local pack configuration
     policy              manage local policy configuration
@@ -344,14 +360,22 @@ options:
 ## `pharaohs doctor`
 
 ```text
-usage: pharaohs doctor [-h] [--json] [path]
+usage: pharaohs doctor [-h] [--json]
+                       [--agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}]
+                       [--harnesses]
+                       [path]
 
 positional arguments:
-  path        repository path
+  path                  repository path
 
 options:
-  -h, --help  show this help message and exit
-  --json      emit machine-readable JSON
+  -h, --help            show this help message and exit
+  --json                emit machine-readable JSON
+  --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+                        check this harness's install in the project at PATH
+                        instead
+  --harnesses           survey the project at PATH: harnesses, installs,
+                        duplicated skills, overlapping Pharaohs hooks
 ```
 
 ## `pharaohs index`
@@ -379,6 +403,184 @@ options:
   -h, --help          show this help message and exit
   --require-approval
   --json              emit machine-readable JSON
+```
+
+## `pharaohs declarations`
+
+```text
+usage: pharaohs declarations [-h] [--json] {check,build} [path]
+
+positional arguments:
+  {check,build}
+  path           repository path
+
+options:
+  -h, --help     show this help message and exit
+  --json         emit machine-readable JSON
+```
+
+## `pharaohs ledger`
+
+```text
+usage: pharaohs ledger [-h] {verify,seal,status,append} ...
+
+positional arguments:
+  {verify,seal,status,append}
+    verify              check the hash chain, the format and every step
+    seal                print the anchor for the ledger's head
+    status              is the last entry CURRENT, STALE or UNVERIFIED?
+    append              append one entry, with secrets redacted
+
+options:
+  -h, --help            show this help message and exit
+```
+
+## `pharaohs ledger verify`
+
+```text
+usage: pharaohs ledger verify [-h] [--anchor ANCHOR] [--json] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help       show this help message and exit
+  --anchor ANCHOR  SEQ:HASH, or a file holding the JSON that `ledger seal`
+                   printed
+  --json           emit machine-readable JSON
+```
+
+## `pharaohs ledger seal`
+
+```text
+usage: pharaohs ledger seal [-h] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## `pharaohs ledger status`
+
+```text
+usage: pharaohs ledger status [-h] [--root ROOT] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  repository the ledger describes
+```
+
+## `pharaohs ledger append`
+
+```text
+usage: pharaohs ledger append [-h] --task TASK
+                              --action {approve,assess,authorize,execute,note,plan,release,verify}
+                              --actor ACTOR
+                              [--risk {low,medium,high,critical}]
+                              [--decision DECISION] [--assess TEXT]
+                              [--declaration DECLARATION] [--command RAN]
+                              [--exit EXIT] [--touched TOUCHED] [--note NOTE]
+                              [--root ROOT] [--json]
+                              file
+
+positional arguments:
+  file
+
+options:
+  -h, --help            show this help message and exit
+  --task TASK
+  --action {approve,assess,authorize,execute,note,plan,release,verify}
+  --actor ACTOR         KIND:ID, for example human:ana or agent:claude
+  --risk {low,medium,high,critical}
+  --decision DECISION   default: record, or the assessment's verdict for
+                        assess
+  --assess TEXT         take risk and declaration ids from assessing TEXT
+  --declaration DECLARATION
+                        a declaration id; repeatable
+  --command RAN         the command that produced the evidence
+  --exit EXIT           its exit status
+  --touched TOUCHED     a file the step changed; repeatable
+  --note NOTE
+  --root ROOT           repository whose git tree the entry records
+  --json                emit the entry as JSON
+```
+
+## `pharaohs weighing`
+
+```text
+usage: pharaohs weighing [-h] {score,board} ...
+
+positional arguments:
+  {score,board}
+    score        score predictions, or the engine, on a split
+    board        write the scoreboard, or check that it is fresh
+
+options:
+  -h, --help     show this help message and exit
+```
+
+## `pharaohs weighing score`
+
+```text
+usage: pharaohs weighing score [-h] [--split {dev,test}]
+                               [--predictions PREDICTIONS] [--key KEY]
+                               [--record] [--json]
+                               [path]
+
+positional arguments:
+  path                  repository path
+
+options:
+  -h, --help            show this help message and exit
+  --split {dev,test}
+  --predictions PREDICTIONS
+                        JSONL of {"id": ..., "level": ...}; default: the
+                        engine
+  --key KEY             key file (salt and labels) that unlocks the test split
+  --record              store the engine's test result for the board
+  --json                emit machine-readable JSON
+```
+
+## `pharaohs weighing board`
+
+```text
+usage: pharaohs weighing board [-h] [--check] [path]
+
+positional arguments:
+  path        repository path
+
+options:
+  -h, --help  show this help message and exit
+  --check     fail if the scoreboard is stale
+```
+
+## `pharaohs canon`
+
+```text
+usage: pharaohs canon [-h] {check} ...
+
+positional arguments:
+  {check}
+    check     fail if any canon skill breaks an admission rule
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## `pharaohs canon check`
+
+```text
+usage: pharaohs canon check [-h] [--root ROOT] [--json]
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT
+  --json
 ```
 
 ## `pharaohs scan`
@@ -478,15 +680,110 @@ options:
 
 ```text
 usage: pharaohs export [-h] [--json]
-                       --agent {claude-code,cursor,codex,generic}
+                       --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
                        [--root ROOT] --output OUTPUT
 
 options:
   -h, --help            show this help message and exit
   --json                emit versioned JSON
-  --agent {claude-code,cursor,codex,generic}
+  --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
   --root ROOT
   --output OUTPUT
+```
+
+## `pharaohs mcp`
+
+```text
+usage: pharaohs mcp [-h] [--root ROOT]
+
+options:
+  -h, --help   show this help message and exit
+  --root ROOT  the Pharaohs checkout for route, and the root for ledgers
+```
+
+## `pharaohs plugin`
+
+```text
+usage: pharaohs plugin [-h] --agent {claude-code} [--root ROOT]
+                       --output OUTPUT
+
+options:
+  -h, --help            show this help message and exit
+  --agent {claude-code}
+  --root ROOT           the Pharaohs checkout whose canon the plugin carries
+  --output OUTPUT       a missing or empty directory
+```
+
+## `pharaohs hook`
+
+```text
+usage: pharaohs hook [-h] harness event
+
+positional arguments:
+  harness     the harness whose hook contract to speak, e.g. claude-code
+  event       the hook event, e.g. pre-tool-use
+
+options:
+  -h, --help  show this help message and exit
+```
+
+## `pharaohs install`
+
+```text
+usage: pharaohs install [-h]
+                        --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+                        [--project PROJECT] [--root ROOT] [--hooks] [--mcp]
+
+options:
+  -h, --help            show this help message and exit
+  --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+  --project PROJECT     the project to change (default: .)
+  --root ROOT           the Pharaohs repository holding the canon
+  --hooks               also create the harness's own hook file, where it has
+                        one
+  --mcp                 also register the MCP server, where the harness has
+                        its own file
+```
+
+## `pharaohs uninstall`
+
+```text
+usage: pharaohs uninstall [-h]
+                          --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+                          [--project PROJECT]
+
+options:
+  -h, --help            show this help message and exit
+  --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+  --project PROJECT     the project to change (default: .)
+```
+
+## `pharaohs hook-config`
+
+```text
+usage: pharaohs hook-config [-h]
+                            --agent {codex,copilot,gemini-cli,goose,junie,kiro,qwen-code,windsurf}
+                            [--python PYTHON]
+
+options:
+  -h, --help            show this help message and exit
+  --agent {codex,copilot,gemini-cli,goose,junie,kiro,qwen-code,windsurf}
+  --python PYTHON       the interpreter the hook runs (default: the
+                        interpreter running Pharaohs)
+```
+
+## `pharaohs mcp-config`
+
+```text
+usage: pharaohs mcp-config [-h]
+                           --agent {amp,cline,codex,continue,copilot,gemini-cli,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+                           [--python PYTHON]
+
+options:
+  -h, --help            show this help message and exit
+  --agent {amp,cline,codex,continue,copilot,gemini-cli,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
+  --python PYTHON       the interpreter the server runs (default: the
+                        interpreter running Pharaohs)
 ```
 
 ## `pharaohs create-skill`

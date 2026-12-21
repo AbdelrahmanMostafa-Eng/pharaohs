@@ -1,36 +1,24 @@
 ---
-id: sports-and-recreation.create-speed-program
-name: Create Speed Program
-slug: create-speed-program
-version: 0.1.0
-status: experimental
-summary: Apply the create speed program capability in a controlled, verifiable way.
+name: create-speed-program
 description: Use when the request requires create speed program and the task can be completed within the declared boundaries.
-domains:
-  - sports-and-recreation
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-speed-program
-  - create speed program
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sports-and-recreation
+metadata:
+  id: sports-and-recreation.create-speed-program
+  title: Create Speed Program
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create speed program capability in a controlled, verifiable way.
+  domains: sports-and-recreation
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-speed-program, create speed program
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sports-and-recreation
 ---
 # Create Speed Program
 

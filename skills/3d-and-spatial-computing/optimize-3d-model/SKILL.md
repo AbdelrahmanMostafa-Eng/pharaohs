@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.optimize-3d-model
-name: Optimize 3D Model
-slug: optimize-3d-model
-version: 0.1.0
-status: experimental
-summary: Apply the optimize 3d model capability in a controlled, verifiable way.
+name: optimize-3d-model
 description: Use when the request requires optimize 3d model and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-3d-model
-  - optimize 3d model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.optimize-3d-model
+  title: Optimize 3D Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize 3d model capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-3d-model, optimize 3d model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Optimize 3D Model
 

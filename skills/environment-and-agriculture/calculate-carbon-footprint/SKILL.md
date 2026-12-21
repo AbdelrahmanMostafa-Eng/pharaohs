@@ -1,36 +1,24 @@
 ---
-id: environment-and-agriculture.calculate-carbon-footprint
-name: Calculate Carbon Footprint
-slug: calculate-carbon-footprint
-version: 0.1.0
-status: experimental
-summary: Apply the calculate carbon footprint capability in a controlled, verifiable way.
+name: calculate-carbon-footprint
 description: Use when the request requires calculate carbon footprint and the task can be completed within the declared boundaries.
-domains:
-  - environment-and-agriculture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - calculate-carbon-footprint
-  - calculate carbon footprint
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: environment-and-agriculture
+metadata:
+  id: environment-and-agriculture.calculate-carbon-footprint
+  title: Calculate Carbon Footprint
+  version: 0.1.0
+  status: experimental
+  summary: Apply the calculate carbon footprint capability in a controlled, verifiable way.
+  domains: environment-and-agriculture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: calculate-carbon-footprint, calculate carbon footprint
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: environment-and-agriculture
 ---
 # Calculate Carbon Footprint
 

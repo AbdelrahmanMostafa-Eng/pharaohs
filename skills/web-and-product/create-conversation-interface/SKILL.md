@@ -1,36 +1,24 @@
 ---
-id: web-and-product.create-conversation-interface
-name: Create Conversation Interface
-slug: create-conversation-interface
-version: 0.1.0
-status: experimental
-summary: Apply the create conversation interface capability in a controlled, verifiable way.
+name: create-conversation-interface
 description: Use when the request requires create conversation interface and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-conversation-interface
-  - create conversation interface
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.create-conversation-interface
+  title: Create Conversation Interface
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create conversation interface capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-conversation-interface, create conversation interface
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Create Conversation Interface
 

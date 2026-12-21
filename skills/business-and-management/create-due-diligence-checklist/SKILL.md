@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-due-diligence-checklist
-name: Create Due Diligence Checklist
-slug: create-due-diligence-checklist
-version: 0.1.0
-status: experimental
-summary: Apply the create due diligence checklist capability in a controlled, verifiable way.
+name: create-due-diligence-checklist
 description: Use when the request requires create due diligence checklist and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-due-diligence-checklist
-  - create due diligence checklist
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-due-diligence-checklist
+  title: Create Due Diligence Checklist
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create due diligence checklist capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-due-diligence-checklist, create due diligence checklist
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Due Diligence Checklist
 

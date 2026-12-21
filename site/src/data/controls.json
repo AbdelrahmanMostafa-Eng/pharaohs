@@ -1,0 +1,35 @@
+{
+  "low": [
+    "task framing",
+    "targeted verification"
+  ],
+  "medium": [
+    "task framing",
+    "targeted verification",
+    "additional verification",
+    "review change surface"
+  ],
+  "high": [
+    "task framing",
+    "targeted verification",
+    "additional verification",
+    "review change surface",
+    "threat model or security review",
+    "explicit authorization",
+    "independent verification",
+    "rollback or recovery plan"
+  ],
+  "critical": [
+    "task framing",
+    "targeted verification",
+    "additional verification",
+    "review change surface",
+    "threat model or security review",
+    "explicit authorization",
+    "independent verification",
+    "rollback or recovery plan",
+    "human approval",
+    "release evidence",
+    "post-change observation"
+  ]
+}

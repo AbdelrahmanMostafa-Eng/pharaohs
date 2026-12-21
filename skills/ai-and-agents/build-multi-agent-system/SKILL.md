@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.build-multi-agent-system
-name: Build Multi Agent System
-slug: build-multi-agent-system
-version: 0.1.0
-status: experimental
-summary: Apply the build multi agent system capability in a controlled, verifiable way.
+name: build-multi-agent-system
 description: Use when the request requires build multi agent system and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - build-multi-agent-system
-  - build multi agent system
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.build-multi-agent-system
+  title: Build Multi Agent System
+  version: 0.1.0
+  status: experimental
+  summary: Apply the build multi agent system capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: build-multi-agent-system, build multi agent system
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Build Multi Agent System
 

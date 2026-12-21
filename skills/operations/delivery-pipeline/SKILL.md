@@ -1,35 +1,24 @@
 ---
-id: operations.delivery-pipeline
 name: delivery-pipeline
-slug: delivery-pipeline
-version: 0.1.0
-status: experimental
-summary: Design or review CI/CD pipelines that lint, test, scan, build, publish, deploy, verify, and recover safely. Use when adding automation, changing release flow, or preparing production delivery.
 description: Design or review CI/CD pipelines that lint, test, scan, build, publish, deploy, verify, and recover safely. Use when adding automation, changing release flow, or preparing production delivery.
-domains:
-  - operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - delivery-pipeline
-  - operations
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: operations.delivery-pipeline
+  title: delivery-pipeline
+  version: 0.1.0
+  status: experimental
+  summary: Design or review CI/CD pipelines that lint, test, scan, build, publish, deploy, verify, and recover safely. Use when adding automation, changing release flow, or preparing production delivery.
+  domains: operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: delivery-pipeline, operations
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Delivery pipeline
 

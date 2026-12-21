@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.color-correct-image
-name: Color Correct Image
-slug: color-correct-image
-version: 0.1.0
-status: experimental
-summary: Apply the color correct image capability in a controlled, verifiable way.
+name: color-correct-image
 description: Use when the request requires color correct image and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - color-correct-image
-  - color correct image
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.color-correct-image
+  title: Color Correct Image
+  version: 0.1.0
+  status: experimental
+  summary: Apply the color correct image capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: color-correct-image, color correct image
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Color Correct Image
 

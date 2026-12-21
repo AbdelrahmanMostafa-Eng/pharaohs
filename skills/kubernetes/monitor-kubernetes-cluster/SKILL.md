@@ -1,36 +1,24 @@
 ---
-id: kubernetes.monitor-kubernetes-cluster
-name: Monitor Kubernetes Cluster
-slug: monitor-kubernetes-cluster
-version: 0.1.0
-status: experimental
-summary: Apply the monitor kubernetes cluster capability in a controlled, verifiable way.
+name: monitor-kubernetes-cluster
 description: Use when the request requires monitor kubernetes cluster and the task can be completed within the declared boundaries.
-domains:
-  - kubernetes
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - monitor-kubernetes-cluster
-  - monitor kubernetes cluster
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kubernetes
+metadata:
+  id: kubernetes.monitor-kubernetes-cluster
+  title: Monitor Kubernetes Cluster
+  version: 0.1.0
+  status: experimental
+  summary: Apply the monitor kubernetes cluster capability in a controlled, verifiable way.
+  domains: kubernetes
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: monitor-kubernetes-cluster, monitor kubernetes cluster
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kubernetes
 ---
 # Monitor Kubernetes Cluster
 

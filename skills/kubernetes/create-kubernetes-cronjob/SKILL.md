@@ -1,36 +1,24 @@
 ---
-id: kubernetes.create-kubernetes-cronjob
-name: Create Kubernetes Cronjob
-slug: create-kubernetes-cronjob
-version: 0.1.0
-status: experimental
-summary: Apply the create kubernetes cronjob capability in a controlled, verifiable way.
+name: create-kubernetes-cronjob
 description: Use when the request requires create kubernetes cronjob and the task can be completed within the declared boundaries.
-domains:
-  - kubernetes
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kubernetes-cronjob
-  - create kubernetes cronjob
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kubernetes
+metadata:
+  id: kubernetes.create-kubernetes-cronjob
+  title: Create Kubernetes Cronjob
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kubernetes cronjob capability in a controlled, verifiable way.
+  domains: kubernetes
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kubernetes-cronjob, create kubernetes cronjob
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kubernetes
 ---
 # Create Kubernetes Cronjob
 

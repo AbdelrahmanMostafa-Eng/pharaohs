@@ -1,36 +1,24 @@
 ---
-id: java.create-java-api
-name: Create Java Api
-slug: create-java-api
-version: 0.1.0
-status: experimental
-summary: Apply the create java api capability in a controlled, verifiable way.
+name: create-java-api
 description: Use when the request requires create java api and the task can be completed within the declared boundaries.
-domains:
-  - java
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-java-api
-  - create java api
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: java
+metadata:
+  id: java.create-java-api
+  title: Create Java Api
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create java api capability in a controlled, verifiable way.
+  domains: java
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-java-api, create java api
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: java
 ---
 # Create Java Api
 

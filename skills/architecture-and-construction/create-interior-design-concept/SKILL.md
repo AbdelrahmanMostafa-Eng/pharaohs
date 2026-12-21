@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-interior-design-concept
-name: Create Interior Design Concept
-slug: create-interior-design-concept
-version: 0.1.0
-status: experimental
-summary: Apply the create interior design concept capability in a controlled, verifiable way.
+name: create-interior-design-concept
 description: Use when the request requires create interior design concept and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-interior-design-concept
-  - create interior design concept
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-interior-design-concept
+  title: Create Interior Design Concept
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create interior design concept capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-interior-design-concept, create interior design concept
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Interior Design Concept
 

@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.coordinate-agent-handoffs
-name: Coordinate Agent Handoffs
-slug: coordinate-agent-handoffs
-version: 0.1.0
-status: experimental
-summary: Apply the coordinate agent handoffs capability in a controlled, verifiable way.
+name: coordinate-agent-handoffs
 description: Use when the request requires coordinate agent handoffs and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - coordinate-agent-handoffs
-  - coordinate agent handoffs
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.coordinate-agent-handoffs
+  title: Coordinate Agent Handoffs
+  version: 0.1.0
+  status: experimental
+  summary: Apply the coordinate agent handoffs capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: coordinate-agent-handoffs, coordinate agent handoffs
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Coordinate Agent Handoffs
 

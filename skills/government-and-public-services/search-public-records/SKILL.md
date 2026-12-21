@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.search-public-records
-name: Search Public Records
-slug: search-public-records
-version: 0.1.0
-status: experimental
-summary: Apply the search public records capability in a controlled, verifiable way.
+name: search-public-records
 description: Use when the request requires search public records and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - search-public-records
-  - search public records
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.search-public-records
+  title: Search Public Records
+  version: 0.1.0
+  status: experimental
+  summary: Apply the search public records capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: search-public-records, search public records
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Search Public Records
 

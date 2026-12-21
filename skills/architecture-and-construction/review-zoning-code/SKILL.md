@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.review-zoning-code
-name: Review Zoning Code
-slug: review-zoning-code
-version: 0.1.0
-status: experimental
-summary: Apply the review zoning code capability in a controlled, verifiable way.
+name: review-zoning-code
 description: Use when the request requires review zoning code and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - review-zoning-code
-  - review zoning code
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.review-zoning-code
+  title: Review Zoning Code
+  version: 0.1.0
+  status: experimental
+  summary: Apply the review zoning code capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: review-zoning-code, review zoning code
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Review Zoning Code
 

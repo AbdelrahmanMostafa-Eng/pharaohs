@@ -1,36 +1,24 @@
 ---
-id: shell-and-terminal.manage-files-from-terminal
-name: Manage Files From Terminal
-slug: manage-files-from-terminal
-version: 0.1.0
-status: experimental
-summary: Apply the manage files from terminal capability in a controlled, verifiable way.
+name: manage-files-from-terminal
 description: Use when the request requires manage files from terminal and the task can be completed within the declared boundaries.
-domains:
-  - shell-and-terminal
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-files-from-terminal
-  - manage files from terminal
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: shell-and-terminal
+metadata:
+  id: shell-and-terminal.manage-files-from-terminal
+  title: Manage Files From Terminal
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage files from terminal capability in a controlled, verifiable way.
+  domains: shell-and-terminal
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-files-from-terminal, manage files from terminal
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: shell-and-terminal
 ---
 # Manage Files From Terminal
 

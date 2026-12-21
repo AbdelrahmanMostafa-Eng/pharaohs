@@ -1,36 +1,24 @@
 ---
-id: django.create-django-view
-name: Create Django View
-slug: create-django-view
-version: 0.1.0
-status: experimental
-summary: Apply the create django view capability in a controlled, verifiable way.
+name: create-django-view
 description: Use when the request requires create django view and the task can be completed within the declared boundaries.
-domains:
-  - django
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-django-view
-  - create django view
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: django
+metadata:
+  id: django.create-django-view
+  title: Create Django View
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create django view capability in a controlled, verifiable way.
+  domains: django
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-django-view, create django view
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: django
 ---
 # Create Django View
 

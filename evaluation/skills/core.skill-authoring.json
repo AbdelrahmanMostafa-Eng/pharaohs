@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "core.skill-authoring",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "write a new skill for this repository",
+    "upgrade this scaffold skill into a tested skill with routing scenarios",
+    "create a SKILL.md with verification and upholds"
+  ],
+  "negative": [
+    "book a flight",
+    "write a resignation letter",
+    "make a budget spreadsheet"
+  ]
+}

@@ -1,0 +1,8 @@
+---
+interface Props { n: number | string; title: string; source?: string }
+const { n, title, source } = Astro.props;
+---
+<figure class="plate">
+  <slot />
+  <figcaption><b>Pl. {n}.</b>{title}{source && <> Source: <code>{source}</code>.</>}</figcaption>
+</figure>

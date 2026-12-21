@@ -1,36 +1,24 @@
 ---
-id: github.create-github-pull-request
-name: Create Github Pull Request
-slug: create-github-pull-request
-version: 0.1.0
-status: experimental
-summary: Apply the create github pull request capability in a controlled, verifiable way.
+name: create-github-pull-request
 description: Use when the request requires create github pull request and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-github-pull-request
-  - create github pull request
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.create-github-pull-request
+  title: Create Github Pull Request
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create github pull request capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-github-pull-request, create github pull request
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Create Github Pull Request
 

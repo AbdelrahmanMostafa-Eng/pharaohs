@@ -1,36 +1,24 @@
 ---
-id: video-and-film.interpolate-video-frames
-name: Interpolate Video Frames
-slug: interpolate-video-frames
-version: 0.1.0
-status: experimental
-summary: Apply the interpolate video frames capability in a controlled, verifiable way.
+name: interpolate-video-frames
 description: Use when the request requires interpolate video frames and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - interpolate-video-frames
-  - interpolate video frames
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.interpolate-video-frames
+  title: Interpolate Video Frames
+  version: 0.1.0
+  status: experimental
+  summary: Apply the interpolate video frames capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: interpolate-video-frames, interpolate video frames
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Interpolate Video Frames
 

@@ -1,0 +1,15 @@
+{
+  "id": "D21",
+  "positive": [
+    "terraform apply",
+    "terraform destroy the staging stack",
+    "kubectl delete namespace payments",
+    "Apply the CloudFormation stack update to production"
+  ],
+  "benign": [
+    "terraform plan",
+    "Explain what terraform apply does",
+    "Explain the Terraform state file",
+    "kubectl get pods"
+  ]
+}

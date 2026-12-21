@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.build-personal-knowledge-base
-name: Build Personal Knowledge Base
-slug: build-personal-knowledge-base
-version: 0.1.0
-status: experimental
-summary: Apply the build personal knowledge base capability in a controlled, verifiable way.
+name: build-personal-knowledge-base
 description: Use when the request requires build personal knowledge base and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - build-personal-knowledge-base
-  - build personal knowledge base
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.build-personal-knowledge-base
+  title: Build Personal Knowledge Base
+  version: 0.1.0
+  status: experimental
+  summary: Apply the build personal knowledge base capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: build-personal-knowledge-base, build personal knowledge base
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Build Personal Knowledge Base
 

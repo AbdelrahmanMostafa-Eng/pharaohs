@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.convert-document-format
-name: Convert Document Format
-slug: convert-document-format
-version: 0.1.0
-status: experimental
-summary: Apply the convert document format capability in a controlled, verifiable way.
+name: convert-document-format
 description: Use when the request requires convert document format and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - convert-document-format
-  - convert document format
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.convert-document-format
+  title: Convert Document Format
+  version: 0.1.0
+  status: experimental
+  summary: Apply the convert document format capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: convert-document-format, convert document format
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Convert Document Format
 

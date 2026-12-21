@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.optimize-page-for-seo
-name: Optimize Page For Seo
-slug: optimize-page-for-seo
-version: 0.1.0
-status: experimental
-summary: Apply the optimize page for seo capability in a controlled, verifiable way.
+name: optimize-page-for-seo
 description: Use when the request requires optimize page for seo and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-page-for-seo
-  - optimize page for seo
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.optimize-page-for-seo
+  title: Optimize Page For Seo
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize page for seo capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-page-for-seo, optimize page for seo
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Optimize Page For Seo
 

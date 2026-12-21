@@ -1,36 +1,24 @@
 ---
-id: c-sharp.debug-csharp-application
-name: Debug Csharp Application
-slug: debug-csharp-application
-version: 0.1.0
-status: experimental
-summary: Apply the debug csharp application capability in a controlled, verifiable way.
+name: debug-csharp-application
 description: Use when the request requires debug csharp application and the task can be completed within the declared boundaries.
-domains:
-  - c-sharp
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - debug-csharp-application
-  - debug csharp application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: c-sharp
+metadata:
+  id: c-sharp.debug-csharp-application
+  title: Debug Csharp Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the debug csharp application capability in a controlled, verifiable way.
+  domains: c-sharp
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: debug-csharp-application, debug csharp application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: c-sharp
 ---
 # Debug Csharp Application
 

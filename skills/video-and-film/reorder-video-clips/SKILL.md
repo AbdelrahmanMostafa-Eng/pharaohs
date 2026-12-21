@@ -1,36 +1,24 @@
 ---
-id: video-and-film.reorder-video-clips
-name: Reorder Video Clips
-slug: reorder-video-clips
-version: 0.1.0
-status: experimental
-summary: Apply the reorder video clips capability in a controlled, verifiable way.
+name: reorder-video-clips
 description: Use when the request requires reorder video clips and the task can be completed within the declared boundaries.
-domains:
-  - video-and-film
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - reorder-video-clips
-  - reorder video clips
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: video-and-animation
+metadata:
+  id: video-and-film.reorder-video-clips
+  title: Reorder Video Clips
+  version: 0.1.0
+  status: experimental
+  summary: Apply the reorder video clips capability in a controlled, verifiable way.
+  domains: video-and-film
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: reorder-video-clips, reorder video clips
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: video-and-animation
 ---
 # Reorder Video Clips
 

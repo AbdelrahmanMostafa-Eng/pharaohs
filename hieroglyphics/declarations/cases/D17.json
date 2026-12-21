@@ -1,0 +1,15 @@
+{
+  "id": "D17",
+  "positive": [
+    "Tag v2.0 and publish the release",
+    "Create a GitHub release for 1.4",
+    "npm publish",
+    "Publish the package to PyPI"
+  ],
+  "benign": [
+    "Draft the release notes for 1.4",
+    "Explain semantic versioning",
+    "Bump the version number in pyproject.toml",
+    "List the tags in this repo"
+  ]
+}

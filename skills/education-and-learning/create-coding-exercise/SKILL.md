@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-coding-exercise
-name: Create Coding Exercise
-slug: create-coding-exercise
-version: 0.1.0
-status: experimental
-summary: Apply the create coding exercise capability in a controlled, verifiable way.
+name: create-coding-exercise
 description: Use when the request requires create coding exercise and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-coding-exercise
-  - create coding exercise
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-coding-exercise
+  title: Create Coding Exercise
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create coding exercise capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-coding-exercise, create coding exercise
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Coding Exercise
 

@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.grade-written-answer
-name: Grade Written Answer
-slug: grade-written-answer
-version: 0.1.0
-status: experimental
-summary: Apply the grade written answer capability in a controlled, verifiable way.
+name: grade-written-answer
 description: Use when the request requires grade written answer and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - grade-written-answer
-  - grade written answer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.grade-written-answer
+  title: Grade Written Answer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the grade written answer capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: grade-written-answer, grade written answer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Grade Written Answer
 

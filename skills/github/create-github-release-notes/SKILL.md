@@ -1,36 +1,24 @@
 ---
-id: github.create-github-release-notes
-name: Create Github Release Notes
-slug: create-github-release-notes
-version: 0.1.0
-status: experimental
-summary: Apply the create github release notes capability in a controlled, verifiable way.
+name: create-github-release-notes
 description: Use when the request requires create github release notes and the task can be completed within the declared boundaries.
-domains:
-  - github
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-github-release-notes
-  - create github release notes
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: github
+metadata:
+  id: github.create-github-release-notes
+  title: Create Github Release Notes
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create github release notes capability in a controlled, verifiable way.
+  domains: github
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-github-release-notes, create github release notes
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: github
 ---
 # Create Github Release Notes
 

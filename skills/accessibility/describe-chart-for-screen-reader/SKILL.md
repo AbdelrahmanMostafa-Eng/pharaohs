@@ -1,36 +1,24 @@
 ---
-id: accessibility.describe-chart-for-screen-reader
-name: Describe Chart For Screen Reader
-slug: describe-chart-for-screen-reader
-version: 0.1.0
-status: experimental
-summary: Apply the describe chart for screen reader capability in a controlled, verifiable way.
+name: describe-chart-for-screen-reader
 description: Use when the request requires describe chart for screen reader and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - describe-chart-for-screen-reader
-  - describe chart for screen reader
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.describe-chart-for-screen-reader
+  title: Describe Chart For Screen Reader
+  version: 0.1.0
+  status: experimental
+  summary: Apply the describe chart for screen reader capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: describe-chart-for-screen-reader, describe chart for screen reader
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Describe Chart For Screen Reader
 

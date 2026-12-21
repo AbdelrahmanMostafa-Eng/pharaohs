@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.perform-causal-analysis
-name: Perform Causal Analysis
-slug: perform-causal-analysis
-version: 0.1.0
-status: experimental
-summary: Apply the perform causal analysis capability in a controlled, verifiable way.
+name: perform-causal-analysis
 description: Use when the request requires perform causal analysis and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-causal-analysis
-  - perform causal analysis
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.perform-causal-analysis
+  title: Perform Causal Analysis
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform causal analysis capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-causal-analysis, perform causal analysis
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Perform Causal Analysis
 

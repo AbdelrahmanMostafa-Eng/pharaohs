@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.build-knowledge-base
-name: Build Knowledge Base
-slug: build-knowledge-base
-version: 0.1.0
-status: experimental
-summary: Apply the build knowledge base capability in a controlled, verifiable way.
+name: build-knowledge-base
 description: Use when the request requires build knowledge base and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - build-knowledge-base
-  - build knowledge base
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.build-knowledge-base
+  title: Build Knowledge Base
+  version: 0.1.0
+  status: experimental
+  summary: Apply the build knowledge base capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: build-knowledge-base, build knowledge base
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Build Knowledge Base
 

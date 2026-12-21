@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-microservice
-name: Write Microservice
-slug: write-microservice
-version: 0.1.0
-status: experimental
-summary: Apply the write microservice capability in a controlled, verifiable way.
+name: write-microservice
 description: Use when the request requires write microservice and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-microservice
-  - write microservice
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-microservice
+  title: Write Microservice
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write microservice capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-microservice, write microservice
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Microservice
 

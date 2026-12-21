@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-retail-customer-service-response
-name: Create Retail Customer Service Response
-slug: create-retail-customer-service-response
-version: 0.1.0
-status: experimental
-summary: Apply the create retail customer service response capability in a controlled, verifiable way.
+name: create-retail-customer-service-response
 description: Use when the request requires create retail customer service response and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-retail-customer-service-response
-  - create retail customer service response
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-retail-customer-service-response
+  title: Create Retail Customer Service Response
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create retail customer service response capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-retail-customer-service-response, create retail customer service response
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Retail Customer Service Response
 

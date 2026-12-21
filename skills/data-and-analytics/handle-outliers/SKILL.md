@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.handle-outliers
-name: Handle Outliers
-slug: handle-outliers
-version: 0.1.0
-status: experimental
-summary: Apply the handle outliers capability in a controlled, verifiable way.
+name: handle-outliers
 description: Use when the request requires handle outliers and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - handle-outliers
-  - handle outliers
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.handle-outliers
+  title: Handle Outliers
+  version: 0.1.0
+  status: experimental
+  summary: Apply the handle outliers capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: handle-outliers, handle outliers
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Handle Outliers
 

@@ -1,0 +1,65 @@
+name: Site
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }} / build and typecheck
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Site data is fresh and the vendored engine matches the repository
+        run: python ../tools/site_data.py --check
+      - name: Function parity with the CLI on the dev split, and its refusals
+        working-directory: .
+        run: python -m unittest tests.test_site_parity -v
+      - name: Rerun the test suite under coverage and compare with claims C-002 and C-003
+        if: runner.os == 'Linux'
+        working-directory: .
+        run: |
+          python -m pip install --require-hashes -r requirements/dev.txt
+          python tools/check_claims.py --coverage
+      - name: Install (lockfile)
+        run: npm ci
+      - name: Audit (high and critical fail; the moderate build-time svgo chain is documented in THIRD_PARTY_NOTICES.md)
+        run: npm audit --audit-level=high
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build (claims cross-check, contrast, dist checks)
+        run: npm run build
+        env:
+          ASTRO_TELEMETRY_DISABLED: "1"
+      - name: Install Chromium for the end-to-end gate
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: End to end (axe in both themes, keyboard, no-JS, failing function, ledger vectors, links, headers)
+        if: runner.os == 'Linux'
+        run: node tests/e2e.mjs

@@ -1,36 +1,24 @@
 ---
-id: web-and-product.create-data-table-interface
-name: Create Data Table Interface
-slug: create-data-table-interface
-version: 0.1.0
-status: experimental
-summary: Apply the create data table interface capability in a controlled, verifiable way.
+name: create-data-table-interface
 description: Use when the request requires create data table interface and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-data-table-interface
-  - create data table interface
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.create-data-table-interface
+  title: Create Data Table Interface
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create data table interface capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-data-table-interface, create data table interface
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Create Data Table Interface
 

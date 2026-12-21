@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.identify-threat-indicator
-name: Identify Threat Indicator
-slug: identify-threat-indicator
-version: 0.1.0
-status: experimental
-summary: Apply the identify threat indicator capability in a controlled, verifiable way.
+name: identify-threat-indicator
 description: Use when the request requires identify threat indicator and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - identify-threat-indicator
-  - identify threat indicator
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.identify-threat-indicator
+  title: Identify Threat Indicator
+  version: 0.1.0
+  status: experimental
+  summary: Apply the identify threat indicator capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: identify-threat-indicator, identify threat indicator
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Identify Threat Indicator
 

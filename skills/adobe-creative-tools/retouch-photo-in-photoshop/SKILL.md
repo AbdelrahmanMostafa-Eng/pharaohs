@@ -1,36 +1,24 @@
 ---
-id: adobe-creative-tools.retouch-photo-in-photoshop
-name: Retouch Photo In Photoshop
-slug: retouch-photo-in-photoshop
-version: 0.1.0
-status: experimental
-summary: Apply the retouch photo in photoshop capability in a controlled, verifiable way.
+name: retouch-photo-in-photoshop
 description: Use when the request requires retouch photo in photoshop and the task can be completed within the declared boundaries.
-domains:
-  - adobe-creative-tools
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - retouch-photo-in-photoshop
-  - retouch photo in photoshop
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: adobe-creative-tools
+metadata:
+  id: adobe-creative-tools.retouch-photo-in-photoshop
+  title: Retouch Photo In Photoshop
+  version: 0.1.0
+  status: experimental
+  summary: Apply the retouch photo in photoshop capability in a controlled, verifiable way.
+  domains: adobe-creative-tools
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: retouch-photo-in-photoshop, retouch photo in photoshop
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: adobe-creative-tools
 ---
 # Retouch Photo In Photoshop
 

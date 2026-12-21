@@ -1,36 +1,24 @@
 ---
-id: react.create-react-dashboard
-name: Create React Dashboard
-slug: create-react-dashboard
-version: 0.1.0
-status: experimental
-summary: Apply the create react dashboard capability in a controlled, verifiable way.
+name: create-react-dashboard
 description: Use when the request requires create react dashboard and the task can be completed within the declared boundaries.
-domains:
-  - react
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-react-dashboard
-  - create react dashboard
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: react
+metadata:
+  id: react.create-react-dashboard
+  title: Create React Dashboard
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create react dashboard capability in a controlled, verifiable way.
+  domains: react
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-react-dashboard, create react dashboard
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: react
 ---
 # Create React Dashboard
 

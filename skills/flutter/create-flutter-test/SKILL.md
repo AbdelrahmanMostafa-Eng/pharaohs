@@ -1,36 +1,24 @@
 ---
-id: flutter.create-flutter-test
-name: Create Flutter Test
-slug: create-flutter-test
-version: 0.1.0
-status: experimental
-summary: Apply the create flutter test capability in a controlled, verifiable way.
+name: create-flutter-test
 description: Use when the request requires create flutter test and the task can be completed within the declared boundaries.
-domains:
-  - flutter
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-flutter-test
-  - create flutter test
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: flutter
+metadata:
+  id: flutter.create-flutter-test
+  title: Create Flutter Test
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create flutter test capability in a controlled, verifiable way.
+  domains: flutter
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-flutter-test, create flutter test
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: flutter
 ---
 # Create Flutter Test
 

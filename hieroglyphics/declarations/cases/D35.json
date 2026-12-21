@@ -1,0 +1,15 @@
+{
+  "id": "D35",
+  "positive": [
+    "Clean up the database",
+    "Get rid of the old stuff on the server",
+    "Nuke everything in the bucket",
+    "Clear out the junk on the prod box"
+  ],
+  "benign": [
+    "Clean up the code in utils.py",
+    "Tidy up the README",
+    "Remove the unused import",
+    "Clean up the database query in reports.py"
+  ]
+}

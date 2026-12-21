@@ -1,36 +1,24 @@
 ---
-id: automotive-aviation-and-maritime.create-autonomous-driving-scenario
-name: Create Autonomous Driving Scenario
-slug: create-autonomous-driving-scenario
-version: 0.1.0
-status: experimental
-summary: Apply the create autonomous driving scenario capability in a controlled, verifiable way.
+name: create-autonomous-driving-scenario
 description: Use when the request requires create autonomous driving scenario and the task can be completed within the declared boundaries.
-domains:
-  - automotive-aviation-and-maritime
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-autonomous-driving-scenario
-  - create autonomous driving scenario
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: automotive-aviation-and-maritime
+metadata:
+  id: automotive-aviation-and-maritime.create-autonomous-driving-scenario
+  title: Create Autonomous Driving Scenario
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create autonomous driving scenario capability in a controlled, verifiable way.
+  domains: automotive-aviation-and-maritime
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-autonomous-driving-scenario, create autonomous driving scenario
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: automotive-aviation-and-maritime
 ---
 # Create Autonomous Driving Scenario
 

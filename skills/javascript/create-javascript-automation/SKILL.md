@@ -1,36 +1,24 @@
 ---
-id: javascript.create-javascript-automation
-name: Create Javascript Automation
-slug: create-javascript-automation
-version: 0.1.0
-status: experimental
-summary: Apply the create javascript automation capability in a controlled, verifiable way.
+name: create-javascript-automation
 description: Use when the request requires create javascript automation and the task can be completed within the declared boundaries.
-domains:
-  - javascript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-javascript-automation
-  - create javascript automation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: javascript
+metadata:
+  id: javascript.create-javascript-automation
+  title: Create Javascript Automation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create javascript automation capability in a controlled, verifiable way.
+  domains: javascript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-javascript-automation, create javascript automation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: javascript
 ---
 # Create Javascript Automation
 

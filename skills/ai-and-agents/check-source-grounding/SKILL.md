@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.check-source-grounding
-name: Check Source Grounding
-slug: check-source-grounding
-version: 0.1.0
-status: experimental
-summary: Apply the check source grounding capability in a controlled, verifiable way.
+name: check-source-grounding
 description: Use when the request requires check source grounding and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - check-source-grounding
-  - check source grounding
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.check-source-grounding
+  title: Check Source Grounding
+  version: 0.1.0
+  status: experimental
+  summary: Apply the check source grounding capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: check-source-grounding, check source grounding
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Check Source Grounding
 

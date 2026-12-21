@@ -1,36 +1,24 @@
 ---
-id: vercel.configure-vercel-cron
-name: Configure Vercel Cron
-slug: configure-vercel-cron
-version: 0.1.0
-status: experimental
-summary: Apply the configure vercel cron capability in a controlled, verifiable way.
+name: configure-vercel-cron
 description: Use when the request requires configure vercel cron and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-vercel-cron
-  - configure vercel cron
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.configure-vercel-cron
+  title: Configure Vercel Cron
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure vercel cron capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-vercel-cron, configure vercel cron
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Configure Vercel Cron
 

@@ -1,36 +1,24 @@
 ---
-id: go.write-go-tests
-name: Write Go Tests
-slug: write-go-tests
-version: 0.1.0
-status: experimental
-summary: Apply the write go tests capability in a controlled, verifiable way.
+name: write-go-tests
 description: Use when the request requires write go tests and the task can be completed within the declared boundaries.
-domains:
-  - go
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-go-tests
-  - write go tests
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: go
+metadata:
+  id: go.write-go-tests
+  title: Write Go Tests
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write go tests capability in a controlled, verifiable way.
+  domains: go
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-go-tests, write go tests
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: go
 ---
 # Write Go Tests
 

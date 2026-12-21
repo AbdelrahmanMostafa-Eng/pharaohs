@@ -1,36 +1,24 @@
 ---
-id: mongodb.create-mongodb-collection
-name: Create Mongodb Collection
-slug: create-mongodb-collection
-version: 0.1.0
-status: experimental
-summary: Apply the create mongodb collection capability in a controlled, verifiable way.
+name: create-mongodb-collection
 description: Use when the request requires create mongodb collection and the task can be completed within the declared boundaries.
-domains:
-  - mongodb
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-mongodb-collection
-  - create mongodb collection
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: mongodb
+metadata:
+  id: mongodb.create-mongodb-collection
+  title: Create Mongodb Collection
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create mongodb collection capability in a controlled, verifiable way.
+  domains: mongodb
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-mongodb-collection, create mongodb collection
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: mongodb
 ---
 # Create Mongodb Collection
 

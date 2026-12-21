@@ -1,36 +1,24 @@
 ---
-id: google-workspace.write-gmail-email
-name: Write Gmail Email
-slug: write-gmail-email
-version: 0.1.0
-status: experimental
-summary: Apply the write gmail email capability in a controlled, verifiable way.
+name: write-gmail-email
 description: Use when the request requires write gmail email and the task can be completed within the declared boundaries.
-domains:
-  - google-workspace
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-gmail-email
-  - write gmail email
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-workspace
+metadata:
+  id: google-workspace.write-gmail-email
+  title: Write Gmail Email
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write gmail email capability in a controlled, verifiable way.
+  domains: google-workspace
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-gmail-email, write gmail email
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-workspace
 ---
 # Write Gmail Email
 

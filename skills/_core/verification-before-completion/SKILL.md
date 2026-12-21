@@ -1,48 +1,24 @@
 ---
-id: _core.verification-before-completion
-name: Verification Before Completion
-slug: verification-before-completion
-version: 1.0.0
-status: experimental
-summary: Verify observable results before claiming that a task is complete.
+name: verification-before-completion
 description: Use before reporting completion of any task that produces files, code, data, analysis, media, external changes, or other inspectable results.
-domains:
-  - _core
-capabilities:
-  - verification
-  - quality-control
-  - evidence-reporting
-skill_type: policy
-keywords:
-  - verify
-  - check
-  - test
-  - validate
-  - complete
-  - evidence
-  - proof
-  - done
-  - finished
-  - definition of done
-inputs:
-  - task-contract
-  - produced-artifacts
-  - acceptance-criteria
-outputs:
-  - verification-result
-  - limitations
-  - completion-report
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: production
-  test_status: pending
+metadata:
+  id: _core.verification-before-completion
+  title: Verification Before Completion
+  version: 1.0.0
+  status: stable
+  summary: Verify observable results before claiming that a task is complete.
+  domains: _core
+  capabilities: verification, quality-control, evidence-reporting
+  skill_type: policy
+  keywords: verify, check, test, validate, complete, evidence, proof, done, finished, definition of done, prove it works, confirm it works, before closing, before marking done
+  inputs: task-contract, produced-artifacts, acceptance-criteria
+  outputs: verification-result, limitations, completion-report
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  upholds: D37, D38, D39, D40
+  quality.maturity: production
+  quality.test_status: pending
 ---
 # Verification Before Completion
 

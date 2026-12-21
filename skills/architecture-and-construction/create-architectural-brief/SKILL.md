@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-architectural-brief
-name: Create Architectural Brief
-slug: create-architectural-brief
-version: 0.1.0
-status: experimental
-summary: Apply the create architectural brief capability in a controlled, verifiable way.
+name: create-architectural-brief
 description: Use when the request requires create architectural brief and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-architectural-brief
-  - create architectural brief
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-architectural-brief
+  title: Create Architectural Brief
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create architectural brief capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-architectural-brief, create architectural brief
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Architectural Brief
 

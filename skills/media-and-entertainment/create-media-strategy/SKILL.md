@@ -1,36 +1,24 @@
 ---
-id: media-and-entertainment.create-media-strategy
-name: Create Media Strategy
-slug: create-media-strategy
-version: 0.1.0
-status: experimental
-summary: Apply the create media strategy capability in a controlled, verifiable way.
+name: create-media-strategy
 description: Use when the request requires create media strategy and the task can be completed within the declared boundaries.
-domains:
-  - media-and-entertainment
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-media-strategy
-  - create media strategy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: media-and-entertainment
+metadata:
+  id: media-and-entertainment.create-media-strategy
+  title: Create Media Strategy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create media strategy capability in a controlled, verifiable way.
+  domains: media-and-entertainment
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-media-strategy, create media strategy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: media-and-entertainment
 ---
 # Create Media Strategy
 

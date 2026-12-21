@@ -1,0 +1,10 @@
+Phase 5.1: read-only identity check through the Vercel connector attached to this session (2026-12-18).
+No token was printed, typed or stored; the connector holds its own credentials.
+
+list_teams            -> 1 team: "<owner>'s projects" (slug and id redacted)
+get_auth_user         -> 404 "User not found" (the connector cannot read the user endpoint)
+list_projects pharaohs -> 0 projects
+create_project pharaohs (root site, framework astro) -> 403 "You don't have permission to create the project."
+
+Result: the connector can read the team but cannot create a project, so no preview was deployed.
+The Vercel CLI in this session is not signed in, and vercel.com is not on this environment's network allowlist.

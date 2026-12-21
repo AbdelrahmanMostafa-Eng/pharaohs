@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.write-product-description
-name: Write Product Description
-slug: write-product-description
-version: 0.1.0
-status: experimental
-summary: Apply the write product description capability in a controlled, verifiable way.
+name: write-product-description
 description: Use when the request requires write product description and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-product-description
-  - write product description
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.write-product-description
+  title: Write Product Description
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write product description capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-product-description, write product description
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Write Product Description
 

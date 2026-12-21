@@ -1,36 +1,24 @@
 ---
-id: crm-and-business-platforms.create-intercom-help-article
-name: Create Intercom Help Article
-slug: create-intercom-help-article
-version: 0.1.0
-status: experimental
-summary: Apply the create intercom help article capability in a controlled, verifiable way.
+name: create-intercom-help-article
 description: Use when the request requires create intercom help article and the task can be completed within the declared boundaries.
-domains:
-  - crm-and-business-platforms
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-intercom-help-article
-  - create intercom help article
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: crm-and-business-platforms
+metadata:
+  id: crm-and-business-platforms.create-intercom-help-article
+  title: Create Intercom Help Article
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create intercom help article capability in a controlled, verifiable way.
+  domains: crm-and-business-platforms
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-intercom-help-article, create intercom help article
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: crm-and-business-platforms
 ---
 # Create Intercom Help Article
 

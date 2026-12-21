@@ -1,36 +1,24 @@
 ---
-id: media-and-entertainment.create-character-bible
-name: Create Character Bible
-slug: create-character-bible
-version: 0.1.0
-status: experimental
-summary: Apply the create character bible capability in a controlled, verifiable way.
+name: create-character-bible
 description: Use when the request requires create character bible and the task can be completed within the declared boundaries.
-domains:
-  - media-and-entertainment
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-character-bible
-  - create character bible
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: media-and-entertainment
+metadata:
+  id: media-and-entertainment.create-character-bible
+  title: Create Character Bible
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create character bible capability in a controlled, verifiable way.
+  domains: media-and-entertainment
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-character-bible, create character bible
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: media-and-entertainment
 ---
 # Create Character Bible
 

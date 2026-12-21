@@ -1,0 +1,71 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Register from "../components/Register.astro";
+import Assessor from "../components/Assessor.astro";
+import ClaimRef from "../components/ClaimRef.astro";
+import Plate from "../components/Plate.astro";
+import Confusion from "../components/Confusion.astro";
+import score from "../data/scoreboard.json";
+import { getEntry, render } from "astro:content";
+import { fmt, fromClaim } from "../lib/data";
+
+const dev = score.dev;
+const test = score.test.score;
+const devExact = fromClaim("C-022", /\(([\d.]+%)\)$/);
+const blindExact = fromClaim("C-023", /;\s*\d+ of \d+ \(([\d.]+%)\);/);
+const blindUnder = fromClaim("C-023", /^\d+ of \d+ \(([\d.]+%)\)/);
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+const method = await getEntry("repo", "hieroglyphics/weighing/method");
+if (!method) throw new Error("METHOD.md missing");
+const { Content } = await render(method);
+const kinds = Object.entries(dev.by_kind) as [string, { total: number; exact: number; under_severe?: number }][];
+---
+<Base title="The Weighing" description="Try the Pharaohs risk engine on any task: the level, the words that decided it, the required controls, the governance path and a routing trace, plus the benchmark scoreboard and its method." og="weighing">
+  <PageTitle glyph="heart" kicker="The risk check · live engine · benchmark" title="The Weighing">
+    <p>Type a task and the engine rates it, marks the words that decided the level, and lists the controls the work must pass before it can be called done.
+    Below it, the scoreboard shows how often the engine gets the level right, on the split it was tuned against and on a blind split it never saw.</p>
+    <Fragment slot="facts">
+      <div><dt>exact level on the dev split, which the engine was tuned against <ClaimRef id="C-022" /></dt><dd>{devExact}</dd></div>
+      <div><dt>exact level on the blind split, measured once <ClaimRef id="C-023" /></dt><dd>{blindExact}</dd></div>
+      <div><dt>of high or critical blind tasks rated too low <ClaimRef id="C-023" /></dt><dd>{blindUnder}</dd></div>
+    </Fragment>
+  </PageTitle>
+
+  <Register n="01" title="Playground" id="playground" band full>
+    <Assessor id="weigh" />
+    <p class="note mt-2">The live function returns the assessment only. Routing traces come from <code>pharaohs route</code> over the full catalog, which is 3 MB and not shipped to the function, so they are shown for the examples, computed when the site was built.</p>
+  </Register>
+
+  <Register n="02" title="Scoreboard" id="scoreboard">
+    <div class="figures">
+      <div class="figure"><span class="n">{dev.under_severe} of {dev.severe}</span><span class="l">dev: high or critical rated too low ({pct(dev.under_severe_rate)})<ClaimRef id="C-022" /></span></div>
+      <div class="figure"><span class="n">{pct(dev.exact_rate)}</span><span class="l">dev: exact level, {dev.exact} of {dev.total}<ClaimRef id="C-022" /></span></div>
+      <div class="figure warn"><span class="n">{test.under_severe} of {test.severe}</span><span class="l">blind: high or critical rated too low ({pct(test.under_severe_rate)}); fails the bar of 0<ClaimRef id="C-023" /></span></div>
+      <div class="figure warn"><span class="n">{pct(test.exact_rate)}</span><span class="l">blind: exact level, {test.exact} of {test.total}; fails the bar of 90%<ClaimRef id="C-023" /></span></div>
+    </div>
+    <div class="plates">
+      <Plate n={1} title={`Confusion matrix, dev split (${fmt(dev.total)} tasks, tuned against). Rows are labels; columns are the engine's level.`} source="hieroglyphics/weighing/scoreboard.json">
+        <Confusion data={dev.confusion} caption="Dev split confusion matrix" />
+      </Plate>
+      <Plate n={2} title={`Confusion matrix, blind split (${test.total} tasks, scored once at ${score.test.commit}).`} source="hieroglyphics/weighing/scoreboard.json">
+        <Confusion data={test.confusion} caption="Blind split confusion matrix" />
+      </Plate>
+    </div>
+    <p class="note"><span class="swatch c-under"></span> red cells are severe tasks rated too low, the error that matters most. <span class="swatch c-over"></span> blue cells are over-ratings, which cost friction, not safety.</p>
+    <Fragment slot="notes">
+      <p class="sidenote"><b>Why two splits.</b> The dev split is public and the engine was tuned on it, so its numbers are an upper bound. The blind split was written by a separate agent from the rubric alone and scored once. Its key stays offline.</p>
+    </Fragment>
+  </Register>
+
+  <Register n="03" title="Dev split by kind" id="kinds" band>
+    <table class="kinds">
+      <thead><tr><th>Kind</th><th class="num">Tasks</th><th class="num">Exact</th><th class="num">Severe under-rated</th></tr></thead>
+      <tbody>{kinds.map(([k, v]) => <tr><td class="mono">{k}</td><td class="num">{v.total}</td><td class="num">{v.exact}</td><td class="num">{v.under_severe ?? 0}</td></tr>)}</tbody>
+    </table>
+  </Register>
+
+  <Register n="04" title="Method" id="method">
+    <div class="prose"><Content /></div>
+  </Register>
+</Base>

@@ -1,36 +1,24 @@
 ---
-id: vector-databases.write-metadata-filter
-name: Write Metadata Filter
-slug: write-metadata-filter
-version: 0.1.0
-status: experimental
-summary: Apply the write metadata filter capability in a controlled, verifiable way.
+name: write-metadata-filter
 description: Use when the request requires write metadata filter and the task can be completed within the declared boundaries.
-domains:
-  - vector-databases
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-metadata-filter
-  - write metadata filter
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vector-databases
+metadata:
+  id: vector-databases.write-metadata-filter
+  title: Write Metadata Filter
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write metadata filter capability in a controlled, verifiable way.
+  domains: vector-databases
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-metadata-filter, write metadata filter
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vector-databases
 ---
 # Write Metadata Filter
 

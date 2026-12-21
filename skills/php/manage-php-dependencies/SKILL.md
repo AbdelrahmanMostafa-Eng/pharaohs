@@ -1,36 +1,24 @@
 ---
-id: php.manage-php-dependencies
-name: Manage Php Dependencies
-slug: manage-php-dependencies
-version: 0.1.0
-status: experimental
-summary: Apply the manage php dependencies capability in a controlled, verifiable way.
+name: manage-php-dependencies
 description: Use when the request requires manage php dependencies and the task can be completed within the declared boundaries.
-domains:
-  - php
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-php-dependencies
-  - manage php dependencies
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: php
+metadata:
+  id: php.manage-php-dependencies
+  title: Manage Php Dependencies
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage php dependencies capability in a controlled, verifiable way.
+  domains: php
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-php-dependencies, manage php dependencies
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: php
 ---
 # Manage Php Dependencies
 

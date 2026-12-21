@@ -1,36 +1,24 @@
 ---
-id: apache-spark.debug-spark-job
-name: Debug Spark Job
-slug: debug-spark-job
-version: 0.1.0
-status: experimental
-summary: Apply the debug spark job capability in a controlled, verifiable way.
+name: debug-spark-job
 description: Use when the request requires debug spark job and the task can be completed within the declared boundaries.
-domains:
-  - apache-spark
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - debug-spark-job
-  - debug spark job
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-spark
+metadata:
+  id: apache-spark.debug-spark-job
+  title: Debug Spark Job
+  version: 0.1.0
+  status: experimental
+  summary: Apply the debug spark job capability in a controlled, verifiable way.
+  domains: apache-spark
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: debug-spark-job, debug spark job
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-spark
 ---
 # Debug Spark Job
 

@@ -1,36 +1,24 @@
 ---
-id: sql.validate-sql-data
-name: Validate Sql Data
-slug: validate-sql-data
-version: 0.1.0
-status: experimental
-summary: Apply the validate sql data capability in a controlled, verifiable way.
+name: validate-sql-data
 description: Use when the request requires validate sql data and the task can be completed within the declared boundaries.
-domains:
-  - sql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - validate-sql-data
-  - validate sql data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sql
+metadata:
+  id: sql.validate-sql-data
+  title: Validate Sql Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the validate sql data capability in a controlled, verifiable way.
+  domains: sql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: validate-sql-data, validate sql data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sql
 ---
 # Validate Sql Data
 

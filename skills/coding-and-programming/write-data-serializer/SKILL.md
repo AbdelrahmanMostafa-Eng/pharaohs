@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.write-data-serializer
-name: Write Data Serializer
-slug: write-data-serializer
-version: 0.1.0
-status: experimental
-summary: Apply the write data serializer capability in a controlled, verifiable way.
+name: write-data-serializer
 description: Use when the request requires write data serializer and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-data-serializer
-  - write data serializer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.write-data-serializer
+  title: Write Data Serializer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write data serializer capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-data-serializer, write data serializer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Write Data Serializer
 

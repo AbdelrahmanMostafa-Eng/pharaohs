@@ -1,0 +1,73 @@
+---
+import Base from "../../layouts/Base.astro";
+import PageTitle from "../../components/PageTitle.astro";
+import Register from "../../components/Register.astro";
+import ClaimRef from "../../components/ClaimRef.astro";
+import catalog from "../../data/catalog.json";
+import { chambers, fmt, STAGES } from "../../lib/data";
+
+const canon = chambers.canon.skills;
+const stages = STAGES.map((s) => s.name.toLowerCase());
+const byStage = stages.map((st) => ({ stage: st, skills: canon.filter((s) => s.stage === st) })).filter((g) => g.skills.length);
+const other = canon.filter((s) => !stages.includes(s.stage));
+type Row = [string, string, string, string, string, string];
+const rows = catalog.skills as Row[];
+const domains = [...new Set(rows.map((r) => r[2]))].sort();
+const groups = domains.map((d) => {
+  const list = rows.filter((r) => r[2] === d);
+  return { domain: d, list, authored: list.filter((r) => r[3] === "authored").length, stable: list.filter((r) => r[4] === "stable").length };
+});
+const authored = rows.filter((r) => r[3] === "authored").length;
+const scaffolds = rows.length - authored;
+const share = ((scaffolds / rows.length) * 100).toFixed(1);
+---
+<Base title="Canon" description={`The ${canon.length} curated Pharaohs skills, and the whole catalog of ${fmt(rows.length)} entries drawn so that its maturity is visible: ${share}% are generated scaffolds.`} og="canon">
+  <PageTitle glyph="djed" kicker={`${canon.length} curated · ${fmt(rows.length)} in the catalog · ${share}% scaffolds`} title="A small canon and a large, honest catalog">
+    <p>The canon is the {canon.length} skills the sprint actually uses. Each one passed every admission rule<ClaimRef id="C-024" /> and routes correctly on its own scenarios.
+    The catalog around it is large because it was generated: {fmt(scaffolds)} of its {fmt(rows.length)} entries are scaffolds with a name and a template, not a reviewed procedure<ClaimRef id="C-007" />. They are kept so the router can say "nothing confident" instead of inventing a skill, and they are labelled as what they are.</p>
+  </PageTitle>
+
+  <Register n="01" title="The canon" id="canon" band>
+    {[...byStage, ...(other.length ? [{ stage: "other", skills: other }] : [])].map((g) => (
+      <div class="canon-stage">
+        <h3 class="canon-h">{g.stage}</h3>
+        <ul class="ruled canon-list" role="list">
+          {g.skills.map((s) => (
+            <li>
+              <a class="canon-title" href={`/canon/${s.id}/`}>{s.title}</a>
+              <span class="mono note">{s.id}</span>
+              <p class="note">{s.summary}</p>
+              <p class="canon-meta"><span class={`lvl lvl-${s.risk === "moderate" ? "medium" : s.risk}`}>{s.risk}</span> <span class="mono note">upholds {s.upholds.join(" ")}</span></p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </Register>
+
+  <Register n="02" title="Search the catalog" id="search">
+    <form class="search" data-search role="search" hidden>
+      <label for="q">Skill name or id</label>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. migration, release notes, threat model" data-q />
+      <p class="note" data-count aria-live="polite"></p>
+      <ol class="ruled search-results" role="list" data-results></ol>
+    </form>
+    <noscript><p class="note">Search needs JavaScript. The full catalog is listed below by domain, and <code>pharaohs search "…" --root .</code> searches it offline.</p></noscript>
+  </Register>
+
+  <Register n="03" title="The whole catalog" id="matrix" band full>
+    <p class="matrix-key note"><b class="mx-a" aria-hidden="true">■</b> authored and stable · <b class="mx-u" aria-hidden="true">□</b> authored · <i class="mx-s" aria-hidden="true">·</i> generated scaffold. One mark per skill, {fmt(rows.length)} in all, by domain.</p>
+    <div class="matrix" role="list">
+      {groups.map((g) => (
+        <div class="mx-row" role="listitem">
+          <span class="mx-d mono">{g.domain}</span>
+          <span class="mx-n mono" aria-label={`${g.list.length} skills, ${g.authored} authored, ${g.stable} stable`}>{g.authored}/{g.list.length}</span>
+          <span class="mx-marks mono" aria-hidden="true">{g.list.map((r) => r[4] === "stable" ? <b class="mx-a">■</b> : r[3] === "authored" ? <b class="mx-u">□</b> : <i class="mx-s">·</i>)}</span>
+        </div>
+      ))}
+    </div>
+  </Register>
+</Base>
+<script>
+  import "../../scripts/search";
+</script>

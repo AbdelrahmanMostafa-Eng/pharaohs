@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.optimize-production-line
-name: Optimize Production Line
-slug: optimize-production-line
-version: 0.1.0
-status: experimental
-summary: Apply the optimize production line capability in a controlled, verifiable way.
+name: optimize-production-line
 description: Use when the request requires optimize production line and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-production-line
-  - optimize production line
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.optimize-production-line
+  title: Optimize Production Line
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize production line capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-production-line, optimize production line
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Optimize Production Line
 

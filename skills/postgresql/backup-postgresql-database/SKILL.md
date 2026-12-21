@@ -1,36 +1,24 @@
 ---
-id: postgresql.backup-postgresql-database
-name: Backup Postgresql Database
-slug: backup-postgresql-database
-version: 0.1.0
-status: experimental
-summary: Apply the backup postgresql database capability in a controlled, verifiable way.
+name: backup-postgresql-database
 description: Use when the request requires backup postgresql database and the task can be completed within the declared boundaries.
-domains:
-  - postgresql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - backup-postgresql-database
-  - backup postgresql database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: postgresql
+metadata:
+  id: postgresql.backup-postgresql-database
+  title: Backup Postgresql Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the backup postgresql database capability in a controlled, verifiable way.
+  domains: postgresql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: backup-postgresql-database, backup postgresql database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: postgresql
 ---
 # Backup Postgresql Database
 

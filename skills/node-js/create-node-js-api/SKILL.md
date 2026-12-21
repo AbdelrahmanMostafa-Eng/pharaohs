@@ -1,36 +1,24 @@
 ---
-id: node-js.create-node-js-api
-name: Create Node Js Api
-slug: create-node-js-api
-version: 0.1.0
-status: experimental
-summary: Apply the create node js api capability in a controlled, verifiable way.
+name: create-node-js-api
 description: Use when the request requires create node js api and the task can be completed within the declared boundaries.
-domains:
-  - node-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-node-js-api
-  - create node js api
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: node-js
+metadata:
+  id: node-js.create-node-js-api
+  title: Create Node Js Api
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create node js api capability in a controlled, verifiable way.
+  domains: node-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-node-js-api, create node js api
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: node-js
 ---
 # Create Node Js Api
 

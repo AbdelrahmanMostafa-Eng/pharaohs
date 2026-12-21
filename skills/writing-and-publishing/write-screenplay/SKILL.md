@@ -1,36 +1,24 @@
 ---
-id: writing-and-publishing.write-screenplay
-name: Write Screenplay
-slug: write-screenplay
-version: 0.1.0
-status: experimental
-summary: Apply the write screenplay capability in a controlled, verifiable way.
+name: write-screenplay
 description: Use when the request requires write screenplay and the task can be completed within the declared boundaries.
-domains:
-  - writing-and-publishing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-screenplay
-  - write screenplay
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: writing-and-communication
+metadata:
+  id: writing-and-publishing.write-screenplay
+  title: Write Screenplay
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write screenplay capability in a controlled, verifiable way.
+  domains: writing-and-publishing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-screenplay, write screenplay
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: writing-and-communication
 ---
 # Write Screenplay
 

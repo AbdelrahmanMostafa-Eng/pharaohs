@@ -1,36 +1,24 @@
 ---
-id: html-and-css.create-responsive-css
-name: Create Responsive Css
-slug: create-responsive-css
-version: 0.1.0
-status: experimental
-summary: Apply the create responsive css capability in a controlled, verifiable way.
+name: create-responsive-css
 description: Use when the request requires create responsive css and the task can be completed within the declared boundaries.
-domains:
-  - html-and-css
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-responsive-css
-  - create responsive css
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: html-and-css
+metadata:
+  id: html-and-css.create-responsive-css
+  title: Create Responsive Css
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create responsive css capability in a controlled, verifiable way.
+  domains: html-and-css
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-responsive-css, create responsive css
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: html-and-css
 ---
 # Create Responsive Css
 

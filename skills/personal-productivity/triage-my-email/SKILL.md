@@ -1,36 +1,24 @@
 ---
-id: personal-productivity.triage-my-email
-name: Triage My Email
-slug: triage-my-email
-version: 0.1.0
-status: experimental
-summary: Apply the triage my email capability in a controlled, verifiable way.
+name: triage-my-email
 description: Use when the request requires triage my email and the task can be completed within the declared boundaries.
-domains:
-  - personal-productivity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - triage-my-email
-  - triage my email
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: productivity-and-personal-life
+metadata:
+  id: personal-productivity.triage-my-email
+  title: Triage My Email
+  version: 0.1.0
+  status: experimental
+  summary: Apply the triage my email capability in a controlled, verifiable way.
+  domains: personal-productivity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: triage-my-email, triage my email
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: productivity-and-personal-life
 ---
 # Triage My Email
 

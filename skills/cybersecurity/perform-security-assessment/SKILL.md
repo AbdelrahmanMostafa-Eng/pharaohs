@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.perform-security-assessment
-name: Perform Security Assessment
-slug: perform-security-assessment
-version: 0.1.0
-status: experimental
-summary: Apply the perform security assessment capability in a controlled, verifiable way.
+name: perform-security-assessment
 description: Use when the request requires perform security assessment and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-security-assessment
-  - perform security assessment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.perform-security-assessment
+  title: Perform Security Assessment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform security assessment capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-security-assessment, perform security assessment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Perform Security Assessment
 

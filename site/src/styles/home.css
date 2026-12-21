@@ -1,0 +1,120 @@
+/* Home only. Version 3, after the three references: Tessera (hero, terminal card, code), Ox (meta strip, marquee,
+   statement, stat cards, process) and Icessia (the dark closing band, card footers). */
+@layer components {
+  /* ------------------------------------------------------------------ hero */
+  .hero { position: relative; }
+  .hero > .wrap { display: block; padding-top: clamp(1.5rem, 3vw, 2.25rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .hero-strip { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; max-width: none; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
+    padding-bottom: 1.1rem; margin-bottom: clamp(2.5rem, 6vw, 4.75rem); border-bottom: var(--soft); }
+  .hero-strip span:last-child { justify-self: end; }
+  .hero-strip .live { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .hero-strip .live::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 20%, transparent); }
+  @media (max-width: 52rem) { .hero-strip { grid-template-columns: 1fr auto; } .hero-strip span:nth-child(2) { display: none; } }
+
+  /* The command pill above the headline (after Tessera): the safest first command, with a copy button. */
+  /* Its height is fixed so the copy button, which appears only with JavaScript, moves nothing (no layout shift). */
+  .cmd.cmd-pill { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; min-height: 2.65rem; padding: 0.3rem 0.3rem 0.3rem 0.95rem; margin-bottom: 1.75rem; background: var(--panel); border: var(--soft); border-radius: var(--pill); box-shadow: var(--lift); overflow: visible; }
+  .cmd.cmd-pill pre { padding: 0; border: 0; background: none; overflow: hidden; font-size: 0.8rem; line-height: 1.5; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+  .cmd.cmd-pill pre::before { content: "$ "; color: var(--ink-2); }
+  .cmd.cmd-pill .copy { flex: none; }
+  .cmd.cmd-pill .cmd-head { display: contents; }
+
+  .hero h1 { font-size: clamp(3rem, 1.4rem + 5.4vw, 6.6rem); line-height: 0.96; letter-spacing: -0.045em; max-width: 11ch; }
+  .hero h1 em { color: var(--ink-2); }
+  .hero .lede { font-size: var(--step-1); line-height: 1.5; margin-top: 1.6rem; max-width: 44ch; color: var(--ink-2); }
+  .hero .lede em { color: var(--ink); font-style: normal; font-weight: 500; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2.1rem; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-top: 1.9rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  .hero-meta span + span::before { content: "/"; margin-right: 1.4rem; }
+
+  /* -------------------------------------------------------------- marquee */
+  /* Agent names on a slow loop separated by N14 stars (after Ox). It pauses on hover, speeds up with the scroll
+     (common.ts), and is a still, wrapped list for readers who prefer reduced motion. */
+  .marquee { border-block: var(--soft); background: var(--panel); overflow: hidden; }
+  .marquee-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; padding-block: 1.1rem 0.4rem; }
+  .marquee-head p { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); max-width: none; }
+  .marquee-head a { color: var(--ink); }
+  .mq-track { display: flex; width: max-content; padding-block: 0.6rem 1.4rem; }
+  .mq-list { display: flex; align-items: center; flex: none; padding: 0; margin: 0; list-style: none; }
+  .mq-list li { display: flex; align-items: center; gap: clamp(1.25rem, 3vw, 2.75rem); padding-right: clamp(1.25rem, 3vw, 2.75rem); max-width: none; font-family: var(--text); font-weight: 650; font-size: clamp(2rem, 1.1rem + 3.4vw, 4.5rem); letter-spacing: -0.055em; line-height: 1.05; white-space: nowrap; color: var(--ink); transition: color var(--fast); }
+  .mq-list .glyph { height: 0.55em; color: var(--ink-2); flex: none; transition: transform var(--slow) var(--ease-out); }
+  .mq-track:hover .mq-list li { color: var(--ink-2); }
+  .mq-track:hover .mq-list li:hover { color: var(--ink); }
+  .mq-track:hover .mq-list li:hover .glyph { transform: rotate(72deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    .mq-track { animation: marquee 60s linear infinite; }
+    .mq-track:hover { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mq-track { width: auto; flex-wrap: wrap; padding-inline: var(--margin); }
+    .mq-list { flex-wrap: wrap; }
+    .mq-list[aria-hidden="true"] { display: none; }
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  /* ------------------------------------------------------------ statement */
+  /* A dotted label on the left and one large statement on the right (after Ox). Its words darken as it scrolls
+     through the screen (common.ts); without that, the first clause is dark and the rest grey. */
+  .about > .wrap { align-items: start; }
+  .about-label { grid-column: 1 / span 3; display: grid; gap: 1.25rem; align-content: start; }
+  .about-label .sec { margin: 0; }
+  .statement { grid-column: 4 / span 9; font-family: var(--text); font-weight: 600; font-size: clamp(1.9rem, 1.1rem + 2.7vw, 3.9rem); line-height: 1.08; letter-spacing: -0.045em; color: var(--ink); max-width: 24ch; text-wrap: pretty; }
+  .statement .rest { color: var(--ink-2); }
+  :root.motion .statement .w { color: var(--ink-2); transition: color 260ms ease-out; }
+  :root.motion .statement .w.on { color: var(--ink); }
+  .statement .glyph { display: inline-block; height: 0.78em; vertical-align: -0.06em; margin-inline: 0.06em; color: var(--ink); }
+  .statement .glyph use { stroke-width: 26; }
+  .about-foot { grid-column: 4 / span 9; display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+  @media (max-width: 64rem) { .about-label, .statement, .about-foot { grid-column: 1 / -1; } }
+
+  /* ------------------------------------------------------------- chambers */
+  /* Each part of Pharaohs as a card with its sign (after Icessia's feature cards, on Ox's white): a spotlight
+     follows the pointer, the sign tile inverts, and a mono footer gives the figures. */
+  .chambers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; padding: 0; margin: 0; list-style: none; }
+  .chambers > li { max-width: none; display: flex; }
+  .card { position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; min-height: 21rem; padding: 1.4rem 1.45rem 0; background: var(--panel); border: var(--soft); border-radius: var(--r-lg); color: var(--ink); text-decoration: none; overflow: hidden; box-shadow: var(--lift);
+    transition: transform var(--med) var(--ease-out), box-shadow var(--med) var(--ease-out), border-color var(--med); }
+  .card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(380px circle at var(--sx, 50%) var(--sy, 0%), color-mix(in srgb, var(--ink) 7%, transparent), transparent 65%); opacity: 0; transition: opacity var(--med); }
+  .card:hover { transform: translateY(-6px); box-shadow: var(--lift-2); border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
+  .card:hover::before { opacity: 1; }
+  .card:hover .sign-tile { background: var(--ink); color: var(--panel); transform: rotate(-6deg) scale(1.06); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .card .go { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; border: var(--soft); color: var(--ink); transition: transform var(--med) var(--ease-spring), background-color var(--med), color var(--med); }
+  .card .go svg { width: 0.9rem; height: 0.9rem; }
+  .card:hover .go { transform: rotate(-45deg); background: var(--ink); color: var(--panel); }
+  .card h3 { font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.9rem); margin-top: auto; padding-top: 2.5rem; }
+  .card p { color: var(--ink-2); font-size: 0.95rem; margin-top: 0.6rem; line-height: 1.5; }
+  .card-foot { display: flex; align-items: center; gap: 0.55rem; margin: 1.4rem -1.45rem 0; padding: 0.85rem 1.45rem; border-top: var(--soft); font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.04em; color: var(--ink-2); }
+  .card-foot::before { content: ""; width: 0.42rem; height: 0.42rem; border-radius: 50%; background: var(--ink); flex: none; }
+  @media (max-width: 64rem) { .chambers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 40rem) { .chambers { grid-template-columns: minmax(0, 1fr); } .card { min-height: 0; } }
+
+  /* --------------------------------------------------------------- install */
+  .install-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: start; }
+  .install-steps { counter-reset: step; padding: 0; margin: 1.75rem 0 0; list-style: none; border-top: var(--soft); }
+  .install-steps li { counter-increment: step; display: grid; grid-template-columns: 2.2rem 1fr; gap: 0.75rem; padding-block: 1rem; border-bottom: var(--soft); font-size: 0.95rem; max-width: none; }
+  .install-steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); padding-top: 0.2rem; }
+  .install-cards { display: grid; gap: 0.75rem; position: relative; }
+  @media (max-width: 60rem) { .install-grid { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ----------------------------------------------------------- closing band */
+  /* A dark rounded band with a centred headline and two pills (after Icessia), in both themes. */
+  .closing { padding-block: clamp(1rem, 3vw, 2rem) clamp(3rem, 6vw, 5rem); }
+  .closing-card { position: relative; isolation: isolate; overflow: hidden; display: grid; justify-items: center; text-align: center; gap: 1.5rem; padding: clamp(3.5rem, 9vw, 7.5rem) clamp(1.25rem, 5vw, 4rem); border-radius: clamp(24px, 3vw, 40px);
+    background: #0b0b0b; color: #f4f4f4; border: 1px solid #262626; }
+  .closing-card::before { content: ""; position: absolute; inset: auto -20% -60% -20%; height: 120%; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.14), transparent 70%); }
+  .closing-card .watermark { position: absolute; z-index: -1; right: -6%; bottom: -14%; height: 80%; color: #f4f4f4; opacity: 0.05; }
+  .closing-card .watermark use { stroke-width: 4; }
+  .closing-card .sec { color: #a1a1a1; margin: 0; }
+  .closing-card .sec::before { background: #f4f4f4; box-shadow: 0 0 0 3px rgb(244 244 244 / 0.15); }
+  .closing-card h2 { font-size: clamp(2.4rem, 1.2rem + 4.6vw, 5.6rem); letter-spacing: -0.055em; line-height: 0.98; max-width: 14ch; }
+  .closing-card h2 em { color: #a1a1a1; }
+  .closing-card p { color: #a1a1a1; max-width: 46ch; }
+  .closing-card .hero-actions { justify-content: center; margin-top: 0.5rem; }
+  .closing-card .btn { border-color: #3d3d3d; color: #f4f4f4; }
+  .closing-card .btn:hover { background: #161616; }
+  .closing-card .btn-glow { background: #f4f4f4; color: #0b0b0b; border-color: #f4f4f4; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.08), 0 10px 40px -6px rgb(255 255 255 / 0.35); }
+  .closing-card .btn-glow:hover { background: #ffffff; color: #0b0b0b; box-shadow: 0 0 0 8px rgb(255 255 255 / 0.1), 0 14px 50px -6px rgb(255 255 255 / 0.5); }
+  .closing-card .btn-glow .chip { background: #0b0b0b; color: #f4f4f4; }
+  .closing-card :focus-visible { outline-color: #f4f4f4; }
+}

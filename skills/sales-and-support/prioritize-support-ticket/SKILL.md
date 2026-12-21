@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.prioritize-support-ticket
-name: Prioritize Support Ticket
-slug: prioritize-support-ticket
-version: 0.1.0
-status: experimental
-summary: Apply the prioritize support ticket capability in a controlled, verifiable way.
+name: prioritize-support-ticket
 description: Use when the request requires prioritize support ticket and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - prioritize-support-ticket
-  - prioritize support ticket
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.prioritize-support-ticket
+  title: Prioritize Support Ticket
+  version: 0.1.0
+  status: experimental
+  summary: Apply the prioritize support ticket capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: prioritize-support-ticket, prioritize support ticket
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Prioritize Support Ticket
 

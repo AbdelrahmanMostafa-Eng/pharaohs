@@ -1,36 +1,24 @@
 ---
-id: dotnet.publish-dotnet-application
-name: Publish Dotnet Application
-slug: publish-dotnet-application
-version: 0.1.0
-status: experimental
-summary: Apply the publish dotnet application capability in a controlled, verifiable way.
+name: publish-dotnet-application
 description: Use when the request requires publish dotnet application and the task can be completed within the declared boundaries.
-domains:
-  - dotnet
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - publish-dotnet-application
-  - publish dotnet application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: dotnet
+metadata:
+  id: dotnet.publish-dotnet-application
+  title: Publish Dotnet Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the publish dotnet application capability in a controlled, verifiable way.
+  domains: dotnet
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: publish-dotnet-application, publish dotnet application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: dotnet
 ---
 # Publish Dotnet Application
 

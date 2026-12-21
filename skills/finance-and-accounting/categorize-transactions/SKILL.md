@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.categorize-transactions
-name: Categorize Transactions
-slug: categorize-transactions
-version: 0.1.0
-status: experimental
-summary: Apply the categorize transactions capability in a controlled, verifiable way.
+name: categorize-transactions
 description: Use when the request requires categorize transactions and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - categorize-transactions
-  - categorize transactions
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.categorize-transactions
+  title: Categorize Transactions
+  version: 0.1.0
+  status: experimental
+  summary: Apply the categorize transactions capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: categorize-transactions, categorize transactions
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Categorize Transactions
 

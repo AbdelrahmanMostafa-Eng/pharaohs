@@ -1,36 +1,24 @@
 ---
-id: repository-and-community-operations.label-repository-issue
-name: Label Repository Issue
-slug: label-repository-issue
-version: 0.1.0
-status: experimental
-summary: Apply the label repository issue capability in a controlled, verifiable way.
+name: label-repository-issue
 description: Use when the request requires label repository issue and the task can be completed within the declared boundaries.
-domains:
-  - repository-and-community-operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - label-repository-issue
-  - label repository issue
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: repository-and-community-operations
+metadata:
+  id: repository-and-community-operations.label-repository-issue
+  title: Label Repository Issue
+  version: 0.1.0
+  status: experimental
+  summary: Apply the label repository issue capability in a controlled, verifiable way.
+  domains: repository-and-community-operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: label-repository-issue, label repository issue
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: repository-and-community-operations
 ---
 # Label Repository Issue
 

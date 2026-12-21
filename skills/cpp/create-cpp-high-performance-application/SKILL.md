@@ -1,36 +1,24 @@
 ---
-id: cpp.create-cpp-high-performance-application
-name: Create Cpp High Performance Application
-slug: create-cpp-high-performance-application
-version: 0.1.0
-status: experimental
-summary: Apply the create cpp high performance application capability in a controlled, verifiable way.
+name: create-cpp-high-performance-application
 description: Use when the request requires create cpp high performance application and the task can be completed within the declared boundaries.
-domains:
-  - cpp
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-cpp-high-performance-application
-  - create cpp high performance application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cpp
+metadata:
+  id: cpp.create-cpp-high-performance-application
+  title: Create Cpp High Performance Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create cpp high performance application capability in a controlled, verifiable way.
+  domains: cpp
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-cpp-high-performance-application, create cpp high performance application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cpp
 ---
 # Create Cpp High Performance Application
 

@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.extract-lab-results
-name: Extract Lab Results
-slug: extract-lab-results
-version: 0.1.0
-status: experimental
-summary: Apply the extract lab results capability in a controlled, verifiable way.
+name: extract-lab-results
 description: Use when the request requires extract lab results and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - extract-lab-results
-  - extract lab results
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.extract-lab-results
+  title: Extract Lab Results
+  version: 0.1.0
+  status: experimental
+  summary: Apply the extract lab results capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: extract-lab-results, extract lab results
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Extract Lab Results
 

@@ -1,36 +1,24 @@
 ---
-id: engineering-and-manufacturing.optimize-manufacturing-process
-name: Optimize Manufacturing Process
-slug: optimize-manufacturing-process
-version: 0.1.0
-status: experimental
-summary: Apply the optimize manufacturing process capability in a controlled, verifiable way.
+name: optimize-manufacturing-process
 description: Use when the request requires optimize manufacturing process and the task can be completed within the declared boundaries.
-domains:
-  - engineering-and-manufacturing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-manufacturing-process
-  - optimize manufacturing process
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: engineering-and-manufacturing
+metadata:
+  id: engineering-and-manufacturing.optimize-manufacturing-process
+  title: Optimize Manufacturing Process
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize manufacturing process capability in a controlled, verifiable way.
+  domains: engineering-and-manufacturing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-manufacturing-process, optimize manufacturing process
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: engineering-and-manufacturing
 ---
 # Optimize Manufacturing Process
 

@@ -1,36 +1,24 @@
 ---
-id: google-cloud.create-gcp-compute-instance
-name: Create Gcp Compute Instance
-slug: create-gcp-compute-instance
-version: 0.1.0
-status: experimental
-summary: Apply the create gcp compute instance capability in a controlled, verifiable way.
+name: create-gcp-compute-instance
 description: Use when the request requires create gcp compute instance and the task can be completed within the declared boundaries.
-domains:
-  - google-cloud
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-gcp-compute-instance
-  - create gcp compute instance
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-cloud
+metadata:
+  id: google-cloud.create-gcp-compute-instance
+  title: Create Gcp Compute Instance
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create gcp compute instance capability in a controlled, verifiable way.
+  domains: google-cloud
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-gcp-compute-instance, create gcp compute instance
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-cloud
 ---
 # Create Gcp Compute Instance
 

@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.review-privacy-compliance
-name: Review Privacy Compliance
-slug: review-privacy-compliance
-version: 0.1.0
-status: experimental
-summary: Apply the review privacy compliance capability in a controlled, verifiable way.
+name: review-privacy-compliance
 description: Use when the request requires review privacy compliance and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - review-privacy-compliance
-  - review privacy compliance
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.review-privacy-compliance
+  title: Review Privacy Compliance
+  version: 0.1.0
+  status: experimental
+  summary: Apply the review privacy compliance capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: review-privacy-compliance, review privacy compliance
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Review Privacy Compliance
 

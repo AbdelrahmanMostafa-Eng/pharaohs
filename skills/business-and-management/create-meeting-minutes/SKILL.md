@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-meeting-minutes
-name: Create Meeting Minutes
-slug: create-meeting-minutes
-version: 0.1.0
-status: experimental
-summary: Apply the create meeting minutes capability in a controlled, verifiable way.
+name: create-meeting-minutes
 description: Use when the request requires create meeting minutes and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-meeting-minutes
-  - create meeting minutes
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-meeting-minutes
+  title: Create Meeting Minutes
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create meeting minutes capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-meeting-minutes, create meeting minutes
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Meeting Minutes
 

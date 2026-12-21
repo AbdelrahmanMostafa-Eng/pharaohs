@@ -1,36 +1,24 @@
 ---
-id: apache-kafka.configure-kafka-retention
-name: Configure Kafka Retention
-slug: configure-kafka-retention
-version: 0.1.0
-status: experimental
-summary: Apply the configure kafka retention capability in a controlled, verifiable way.
+name: configure-kafka-retention
 description: Use when the request requires configure kafka retention and the task can be completed within the declared boundaries.
-domains:
-  - apache-kafka
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-kafka-retention
-  - configure kafka retention
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-kafka
+metadata:
+  id: apache-kafka.configure-kafka-retention
+  title: Configure Kafka Retention
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure kafka retention capability in a controlled, verifiable way.
+  domains: apache-kafka
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-kafka-retention, configure kafka retention
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-kafka
 ---
 # Configure Kafka Retention
 

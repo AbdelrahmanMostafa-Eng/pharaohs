@@ -1,36 +1,24 @@
 ---
-id: cloudflare.create-cloudflare-access-policy
-name: Create Cloudflare Access Policy
-slug: create-cloudflare-access-policy
-version: 0.1.0
-status: experimental
-summary: Apply the create cloudflare access policy capability in a controlled, verifiable way.
+name: create-cloudflare-access-policy
 description: Use when the request requires create cloudflare access policy and the task can be completed within the declared boundaries.
-domains:
-  - cloudflare
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-cloudflare-access-policy
-  - create cloudflare access policy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloudflare
+metadata:
+  id: cloudflare.create-cloudflare-access-policy
+  title: Create Cloudflare Access Policy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create cloudflare access policy capability in a controlled, verifiable way.
+  domains: cloudflare
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-cloudflare-access-policy, create cloudflare access policy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloudflare
 ---
 # Create Cloudflare Access Policy
 

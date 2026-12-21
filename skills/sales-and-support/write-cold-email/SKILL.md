@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.write-cold-email
-name: Write Cold Email
-slug: write-cold-email
-version: 0.1.0
-status: experimental
-summary: Apply the write cold email capability in a controlled, verifiable way.
+name: write-cold-email
 description: Use when the request requires write cold email and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-cold-email
-  - write cold email
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.write-cold-email
+  title: Write Cold Email
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write cold email capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-cold-email, write cold email
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Write Cold Email
 

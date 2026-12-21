@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.optimize-aws-cost
-name: Optimize Aws Cost
-slug: optimize-aws-cost
-version: 0.1.0
-status: experimental
-summary: Apply the optimize aws cost capability in a controlled, verifiable way.
+name: optimize-aws-cost
 description: Use when the request requires optimize aws cost and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-aws-cost
-  - optimize aws cost
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.optimize-aws-cost
+  title: Optimize Aws Cost
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize aws cost capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-aws-cost, optimize aws cost
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Optimize Aws Cost
 

@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-textile-pattern
-name: Create Textile Pattern
-slug: create-textile-pattern
-version: 0.1.0
-status: experimental
-summary: Apply the create textile pattern capability in a controlled, verifiable way.
+name: create-textile-pattern
 description: Use when the request requires create textile pattern and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-textile-pattern
-  - create textile pattern
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-textile-pattern
+  title: Create Textile Pattern
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create textile pattern capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-textile-pattern, create textile pattern
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Textile Pattern
 

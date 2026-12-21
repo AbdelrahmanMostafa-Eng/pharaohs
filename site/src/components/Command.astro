@@ -1,0 +1,17 @@
+---
+// A code card: a header bar with the label and a copy button, then the commands. The figure is named by its
+// visible label; the id is a hash of the content, so it is stable across builds.
+interface Props { lines: string[]; label?: string }
+const { lines, label = "Shell commands" } = Astro.props;
+const text = lines.join("\n");
+let h = 5381;
+for (const ch of label + text) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+const id = `cmd-${h.toString(36)}`;
+---
+<figure class="cmd" aria-labelledby={id}>
+  <div class="cmd-head">
+    <span class="cmd-label" id={id}>{label}</span>
+    <button type="button" class="copy" data-copy aria-label={`Copy: ${label}`} hidden>Copy</button>
+  </div>
+  <pre tabindex="0"><code>{text}</code></pre>
+</figure>

@@ -1,0 +1,24 @@
+# Lighthouse 13.9.0, mobile, performance only, 2026-12-18. One line per run, printed by the run.
+# v2 = commit 90a4c40 (production before version 3), v3 = this branch with the glyph sprite.
+# gz = a scratch static server that gzips text (as Vercel does); raw = no compression (as tests/serve.py).
+v2gz-home 100 FCP 0.9 s LCP 1.8 s CLS 0 TBT 0 ms
+v2gz-home 99 FCP 0.9 s LCP 2.0 s CLS 0 TBT 0 ms
+v2gz-home 100 FCP 1.0 s LCP 1.0 s CLS 0 TBT 0 ms
+v3gz-home 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 70 ms
+v3gz-home 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 0 ms
+v3gz-home 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 30 ms
+v2raw-home 100 FCP 1.2 s LCP 1.2 s CLS 0 TBT 0 ms
+v2raw-home 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 0 ms
+v3raw-home 99 FCP 1.7 s LCP 1.7 s CLS 0 TBT 10 ms
+v3raw-home 99 FCP 1.7 s LCP 1.7 s CLS 0 TBT 60 ms
+v2gz-canon 100 FCP 0.9 s LCP 0.9 s CLS 0 TBT 0 ms
+v2gz-canon 100 FCP 0.9 s LCP 0.9 s CLS 0 TBT 0 ms
+v3gz-canon 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 70 ms
+v3gz-canon 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 20 ms
+v2gz-weigh 100 FCP 1.0 s LCP 1.0 s CLS 0 TBT 0 ms
+v2gz-weigh 100 FCP 1.0 s LCP 1.0 s CLS 0 TBT 0 ms
+v3gz-weigh 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 0 ms
+v3gz-weigh 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 0 ms
+v2gz-rosetta 100 FCP 0.9 s LCP 0.9 s CLS 0 TBT 0 ms
+v3gz-rosetta 100 FCP 1.1 s LCP 1.1 s CLS 0 TBT 20 ms
+done

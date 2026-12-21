@@ -1,36 +1,24 @@
 ---
-id: cloudflare.create-cloudflare-durable-object
-name: Create Cloudflare Durable Object
-slug: create-cloudflare-durable-object
-version: 0.1.0
-status: experimental
-summary: Apply the create cloudflare durable object capability in a controlled, verifiable way.
+name: create-cloudflare-durable-object
 description: Use when the request requires create cloudflare durable object and the task can be completed within the declared boundaries.
-domains:
-  - cloudflare
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-cloudflare-durable-object
-  - create cloudflare durable object
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloudflare
+metadata:
+  id: cloudflare.create-cloudflare-durable-object
+  title: Create Cloudflare Durable Object
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create cloudflare durable object capability in a controlled, verifiable way.
+  domains: cloudflare
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-cloudflare-durable-object, create cloudflare durable object
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloudflare
 ---
 # Create Cloudflare Durable Object
 

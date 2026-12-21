@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-sustainability-impact-report
-name: Create Sustainability Impact Report
-slug: create-sustainability-impact-report
-version: 0.1.0
-status: experimental
-summary: Apply the create sustainability impact report capability in a controlled, verifiable way.
+name: create-sustainability-impact-report
 description: Use when the request requires create sustainability impact report and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-sustainability-impact-report
-  - create sustainability impact report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-sustainability-impact-report
+  title: Create Sustainability Impact Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create sustainability impact report capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-sustainability-impact-report, create sustainability impact report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Sustainability Impact Report
 

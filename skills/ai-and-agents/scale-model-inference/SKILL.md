@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.scale-model-inference
-name: Scale Model Inference
-slug: scale-model-inference
-version: 0.1.0
-status: experimental
-summary: Apply the scale model inference capability in a controlled, verifiable way.
+name: scale-model-inference
 description: Use when the request requires scale model inference and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - scale-model-inference
-  - scale model inference
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.scale-model-inference
+  title: Scale Model Inference
+  version: 0.1.0
+  status: experimental
+  summary: Apply the scale model inference capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: scale-model-inference, scale model inference
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Scale Model Inference
 

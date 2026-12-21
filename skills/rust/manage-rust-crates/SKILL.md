@@ -1,36 +1,24 @@
 ---
-id: rust.manage-rust-crates
-name: Manage Rust Crates
-slug: manage-rust-crates
-version: 0.1.0
-status: experimental
-summary: Apply the manage rust crates capability in a controlled, verifiable way.
+name: manage-rust-crates
 description: Use when the request requires manage rust crates and the task can be completed within the declared boundaries.
-domains:
-  - rust
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-rust-crates
-  - manage rust crates
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: rust
+metadata:
+  id: rust.manage-rust-crates
+  title: Manage Rust Crates
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage rust crates capability in a controlled, verifiable way.
+  domains: rust
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-rust-crates, manage rust crates
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: rust
 ---
 # Manage Rust Crates
 

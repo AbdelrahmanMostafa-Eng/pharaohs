@@ -1,36 +1,24 @@
 ---
-id: religion-and-spirituality.analyze-religious-text
-name: Analyze Religious Text
-slug: analyze-religious-text
-version: 0.1.0
-status: experimental
-summary: Apply the analyze religious text capability in a controlled, verifiable way.
+name: analyze-religious-text
 description: Use when the request requires analyze religious text and the task can be completed within the declared boundaries.
-domains:
-  - religion-and-spirituality
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-religious-text
-  - analyze religious text
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: religion-and-spirituality
+metadata:
+  id: religion-and-spirituality.analyze-religious-text
+  title: Analyze Religious Text
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze religious text capability in a controlled, verifiable way.
+  domains: religion-and-spirituality
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-religious-text, analyze religious text
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: religion-and-spirituality
 ---
 # Analyze Religious Text
 

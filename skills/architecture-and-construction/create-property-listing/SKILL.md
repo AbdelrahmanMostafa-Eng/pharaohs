@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-property-listing
-name: Create Property Listing
-slug: create-property-listing
-version: 0.1.0
-status: experimental
-summary: Apply the create property listing capability in a controlled, verifiable way.
+name: create-property-listing
 description: Use when the request requires create property listing and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-property-listing
-  - create property listing
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-property-listing
+  title: Create Property Listing
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create property listing capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-property-listing, create property listing
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Property Listing
 

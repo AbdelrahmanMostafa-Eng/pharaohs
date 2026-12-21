@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.create-customs-document
-name: Create Customs Document
-slug: create-customs-document
-version: 0.1.0
-status: experimental
-summary: Apply the create customs document capability in a controlled, verifiable way.
+name: create-customs-document
 description: Use when the request requires create customs document and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-customs-document
-  - create customs document
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.create-customs-document
+  title: Create Customs Document
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create customs document capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-customs-document, create customs document
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Create Customs Document
 

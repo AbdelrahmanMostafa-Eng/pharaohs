@@ -1,36 +1,24 @@
 ---
-id: sales-and-support.create-knowledge-base-article
-name: Create Knowledge Base Article
-slug: create-knowledge-base-article
-version: 0.1.0
-status: experimental
-summary: Apply the create knowledge base article capability in a controlled, verifiable way.
+name: create-knowledge-base-article
 description: Use when the request requires create knowledge base article and the task can be completed within the declared boundaries.
-domains:
-  - sales-and-support
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-knowledge-base-article
-  - create knowledge base article
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sales-and-support
+metadata:
+  id: sales-and-support.create-knowledge-base-article
+  title: Create Knowledge Base Article
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create knowledge base article capability in a controlled, verifiable way.
+  domains: sales-and-support
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-knowledge-base-article, create knowledge base article
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sales-and-support
 ---
 # Create Knowledge Base Article
 

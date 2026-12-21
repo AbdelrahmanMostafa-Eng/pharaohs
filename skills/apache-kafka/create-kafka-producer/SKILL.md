@@ -1,36 +1,24 @@
 ---
-id: apache-kafka.create-kafka-producer
-name: Create Kafka Producer
-slug: create-kafka-producer
-version: 0.1.0
-status: experimental
-summary: Apply the create kafka producer capability in a controlled, verifiable way.
+name: create-kafka-producer
 description: Use when the request requires create kafka producer and the task can be completed within the declared boundaries.
-domains:
-  - apache-kafka
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kafka-producer
-  - create kafka producer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: apache-kafka
+metadata:
+  id: apache-kafka.create-kafka-producer
+  title: Create Kafka Producer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kafka producer capability in a controlled, verifiable way.
+  domains: apache-kafka
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kafka-producer, create kafka producer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: apache-kafka
 ---
 # Create Kafka Producer
 

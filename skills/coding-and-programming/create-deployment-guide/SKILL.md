@@ -1,36 +1,24 @@
 ---
-id: coding-and-programming.create-deployment-guide
-name: Create Deployment Guide
-slug: create-deployment-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create deployment guide capability in a controlled, verifiable way.
+name: create-deployment-guide
 description: Use when the request requires create deployment guide and the task can be completed within the declared boundaries.
-domains:
-  - coding-and-programming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-deployment-guide
-  - create deployment guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: coding-and-programming
+metadata:
+  id: coding-and-programming.create-deployment-guide
+  title: Create Deployment Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create deployment guide capability in a controlled, verifiable way.
+  domains: coding-and-programming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-deployment-guide, create deployment guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: coding-and-programming
 ---
 # Create Deployment Guide
 

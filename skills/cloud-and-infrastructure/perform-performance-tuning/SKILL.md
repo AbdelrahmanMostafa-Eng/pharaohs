@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.perform-performance-tuning
-name: Perform Performance Tuning
-slug: perform-performance-tuning
-version: 0.1.0
-status: experimental
-summary: Apply the perform performance tuning capability in a controlled, verifiable way.
+name: perform-performance-tuning
 description: Use when the request requires perform performance tuning and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-performance-tuning
-  - perform performance tuning
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.perform-performance-tuning
+  title: Perform Performance Tuning
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform performance tuning capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-performance-tuning, perform performance tuning
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Perform Performance Tuning
 

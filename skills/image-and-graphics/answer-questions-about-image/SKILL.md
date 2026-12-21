@@ -1,36 +1,24 @@
 ---
-id: image-and-graphics.answer-questions-about-image
-name: Answer Questions About Image
-slug: answer-questions-about-image
-version: 0.1.0
-status: experimental
-summary: Apply the answer questions about image capability in a controlled, verifiable way.
+name: answer-questions-about-image
 description: Use when the request requires answer questions about image and the task can be completed within the declared boundaries.
-domains:
-  - image-and-graphics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - answer-questions-about-image
-  - answer questions about image
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: image-creation-and-vision
+metadata:
+  id: image-and-graphics.answer-questions-about-image
+  title: Answer Questions About Image
+  version: 0.1.0
+  status: experimental
+  summary: Apply the answer questions about image capability in a controlled, verifiable way.
+  domains: image-and-graphics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: answer-questions-about-image, answer questions about image
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: image-creation-and-vision
 ---
 # Answer Questions About Image
 

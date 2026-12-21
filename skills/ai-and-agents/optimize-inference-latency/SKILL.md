@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.optimize-inference-latency
-name: Optimize Inference Latency
-slug: optimize-inference-latency
-version: 0.1.0
-status: experimental
-summary: Apply the optimize inference latency capability in a controlled, verifiable way.
+name: optimize-inference-latency
 description: Use when the request requires optimize inference latency and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-inference-latency
-  - optimize inference latency
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.optimize-inference-latency
+  title: Optimize Inference Latency
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize inference latency capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-inference-latency, optimize inference latency
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Optimize Inference Latency
 

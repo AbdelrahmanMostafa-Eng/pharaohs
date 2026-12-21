@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "operations.ship-and-release",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "ship this release to production with the release checklist",
+    "cut a release and tag it after approval",
+    "prepare the release record and deploy to production"
+  ],
+  "negative": [
+    "brainstorm product names",
+    "fix a css alignment bug",
+    "write a unit test for the parser"
+  ]
+}

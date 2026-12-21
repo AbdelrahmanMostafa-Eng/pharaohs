@@ -1,36 +1,24 @@
 ---
-id: humanities-and-culture.create-exhibition-text
-name: Create Exhibition Text
-slug: create-exhibition-text
-version: 0.1.0
-status: experimental
-summary: Apply the create exhibition text capability in a controlled, verifiable way.
+name: create-exhibition-text
 description: Use when the request requires create exhibition text and the task can be completed within the declared boundaries.
-domains:
-  - humanities-and-culture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-exhibition-text
-  - create exhibition text
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: humanities-and-culture
+metadata:
+  id: humanities-and-culture.create-exhibition-text
+  title: Create Exhibition Text
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create exhibition text capability in a controlled, verifiable way.
+  domains: humanities-and-culture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-exhibition-text, create exhibition text
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: humanities-and-culture
 ---
 # Create Exhibition Text
 

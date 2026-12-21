@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-social-enterprise-model
-name: Create Social Enterprise Model
-slug: create-social-enterprise-model
-version: 0.1.0
-status: experimental
-summary: Apply the create social enterprise model capability in a controlled, verifiable way.
+name: create-social-enterprise-model
 description: Use when the request requires create social enterprise model and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-social-enterprise-model
-  - create social enterprise model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-social-enterprise-model
+  title: Create Social Enterprise Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create social enterprise model capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-social-enterprise-model, create social enterprise model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Social Enterprise Model
 

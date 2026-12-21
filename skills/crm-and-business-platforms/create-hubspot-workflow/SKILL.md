@@ -1,36 +1,24 @@
 ---
-id: crm-and-business-platforms.create-hubspot-workflow
-name: Create Hubspot Workflow
-slug: create-hubspot-workflow
-version: 0.1.0
-status: experimental
-summary: Apply the create hubspot workflow capability in a controlled, verifiable way.
+name: create-hubspot-workflow
 description: Use when the request requires create hubspot workflow and the task can be completed within the declared boundaries.
-domains:
-  - crm-and-business-platforms
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-hubspot-workflow
-  - create hubspot workflow
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: crm-and-business-platforms
+metadata:
+  id: crm-and-business-platforms.create-hubspot-workflow
+  title: Create Hubspot Workflow
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create hubspot workflow capability in a controlled, verifiable way.
+  domains: crm-and-business-platforms
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-hubspot-workflow, create hubspot workflow
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: crm-and-business-platforms
 ---
 # Create Hubspot Workflow
 

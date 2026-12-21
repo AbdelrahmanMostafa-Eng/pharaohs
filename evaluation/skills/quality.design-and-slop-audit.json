@@ -1,0 +1,15 @@
+{
+  "format": "pharaohs.skill-scenarios/v1",
+  "skill": "quality.design-and-slop-audit",
+  "note": "Positive: route puts the skill in its top 3. Negative: it does not. Written before measuring.",
+  "positive": [
+    "audit this landing page copy for ai slop",
+    "check the ui against our design tokens",
+    "review the marketing page for generic filler text and design consistency"
+  ],
+  "negative": [
+    "set up a postgres replica",
+    "write a bash loop",
+    "configure the firewall rules"
+  ]
+}

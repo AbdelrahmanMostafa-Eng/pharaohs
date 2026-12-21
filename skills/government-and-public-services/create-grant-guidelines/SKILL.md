@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.create-grant-guidelines
-name: Create Grant Guidelines
-slug: create-grant-guidelines
-version: 0.1.0
-status: experimental
-summary: Apply the create grant guidelines capability in a controlled, verifiable way.
+name: create-grant-guidelines
 description: Use when the request requires create grant guidelines and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-grant-guidelines
-  - create grant guidelines
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.create-grant-guidelines
+  title: Create Grant Guidelines
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create grant guidelines capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-grant-guidelines, create grant guidelines
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Create Grant Guidelines
 

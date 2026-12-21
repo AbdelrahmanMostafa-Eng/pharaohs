@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-cloudformation-stack
-name: Create Aws Cloudformation Stack
-slug: create-aws-cloudformation-stack
-version: 0.1.0
-status: experimental
-summary: Apply the create aws cloudformation stack capability in a controlled, verifiable way.
+name: create-aws-cloudformation-stack
 description: Use when the request requires create aws cloudformation stack and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-cloudformation-stack
-  - create aws cloudformation stack
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-cloudformation-stack
+  title: Create Aws Cloudformation Stack
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws cloudformation stack capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-cloudformation-stack, create aws cloudformation stack
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Cloudformation Stack
 

@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.create-technical-report
-name: Create Technical Report
-slug: create-technical-report
-version: 0.1.0
-status: experimental
-summary: Apply the create technical report capability in a controlled, verifiable way.
+name: create-technical-report
 description: Use when the request requires create technical report and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-technical-report
-  - create technical report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.create-technical-report
+  title: Create Technical Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create technical report capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-technical-report, create technical report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Create Technical Report
 

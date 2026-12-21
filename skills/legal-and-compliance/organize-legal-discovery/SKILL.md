@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.organize-legal-discovery
-name: Organize Legal Discovery
-slug: organize-legal-discovery
-version: 0.1.0
-status: experimental
-summary: Apply the organize legal discovery capability in a controlled, verifiable way.
+name: organize-legal-discovery
 description: Use when the request requires organize legal discovery and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - organize-legal-discovery
-  - organize legal discovery
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.organize-legal-discovery
+  title: Organize Legal Discovery
+  version: 0.1.0
+  status: experimental
+  summary: Apply the organize legal discovery capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: organize-legal-discovery, organize legal discovery
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Organize Legal Discovery
 

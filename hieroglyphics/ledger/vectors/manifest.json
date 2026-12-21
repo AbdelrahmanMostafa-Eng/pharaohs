@@ -1,0 +1,430 @@
+{
+ "format": "pharaohs.ledger-vectors/v1",
+ "vectors": [
+  {
+   "name": "valid",
+   "about": "A full lifecycle: assess, plan, authorize, execute, verify, approve, release, note.",
+   "file": "valid.jsonl",
+   "anchor": {
+    "seq": 7,
+    "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+   },
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "valid-crlf",
+   "about": "The same ledger with Windows line endings.",
+   "file": "valid-crlf.jsonl",
+   "anchor": {
+    "seq": 7,
+    "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+   },
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "empty",
+   "about": "No entries.",
+   "file": "empty.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "edited",
+   "about": "Line 3 names another approver; its hash was not recomputed.",
+   "file": "edited.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "hash",
+    "line": 3
+   }
+  },
+  {
+   "name": "edited-rehashed",
+   "about": "Line 4's exit status changed and its hash was recomputed; line 5 still links the old one.",
+   "file": "edited-rehashed.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "link",
+    "line": 5
+   }
+  },
+  {
+   "name": "reordered",
+   "about": "Lines 4 and 5 swapped.",
+   "file": "reordered.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "seq",
+    "line": 4
+   }
+  },
+  {
+   "name": "reordered-renumbered",
+   "about": "Lines 4 and 5 swapped and renumbered.",
+   "file": "reordered-renumbered.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "link",
+    "line": 4
+   }
+  },
+  {
+   "name": "truncated",
+   "about": "The last two lines removed; the anchor names the original head.",
+   "file": "truncated.jsonl",
+   "anchor": {
+    "seq": 7,
+    "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+   },
+   "expect": {
+    "valid": false,
+    "code": "anchor",
+    "line": null
+   }
+  },
+  {
+   "name": "truncated-unanchored",
+   "about": "The last two lines removed and no anchor given: a hash chain alone cannot see this.",
+   "file": "truncated-unanchored.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "inserted",
+   "about": "A well-formed entry inserted after line 3.",
+   "file": "inserted.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "seq",
+    "line": 5
+   }
+  },
+  {
+   "name": "rechained",
+   "about": "An entry inserted and every later hash recomputed; only the anchor exposes it.",
+   "file": "rechained.jsonl",
+   "anchor": {
+    "seq": 7,
+    "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+   },
+   "expect": {
+    "valid": false,
+    "code": "anchor",
+    "line": 8
+   }
+  },
+  {
+   "name": "deleted",
+   "about": "Line 4 removed.",
+   "file": "deleted.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "seq",
+    "line": 4
+   }
+  },
+  {
+   "name": "broken-link",
+   "about": "Line 5 points at a previous hash that does not exist.",
+   "file": "broken-link.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "link",
+    "line": 5
+   }
+  },
+  {
+   "name": "not-json",
+   "about": "Line 2 is not JSON.",
+   "file": "not-json.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 2
+   }
+  },
+  {
+   "name": "duplicate-key",
+   "about": "Line 2 has two risk members.",
+   "file": "duplicate-key.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 2
+   }
+  },
+  {
+   "name": "lone-surrogate",
+   "about": "Line 8 holds an unpaired UTF-16 surrogate.",
+   "file": "lone-surrogate.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 8
+   }
+  },
+  {
+   "name": "blank-line",
+   "about": "An empty line between entries.",
+   "file": "blank-line.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 3
+   }
+  },
+  {
+   "name": "not-an-object",
+   "about": "Line 1 is a JSON array.",
+   "file": "not-an-object.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 1
+   }
+  },
+  {
+   "name": "extra-field",
+   "about": "Line 2 has a member the format does not define.",
+   "file": "extra-field.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 2
+   }
+  },
+  {
+   "name": "bad-declaration-id",
+   "about": "Line 1 cites D1 instead of D01.",
+   "file": "bad-declaration-id.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 1
+   }
+  },
+  {
+   "name": "unsorted-declarations",
+   "about": "Line 1's declaration ids are out of order.",
+   "file": "unsorted-declarations.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 1
+   }
+  },
+  {
+   "name": "unsafe-integer",
+   "about": "Line 4's exit status is beyond 2^53.",
+   "file": "unsafe-integer.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 4
+   }
+  },
+  {
+   "name": "bad-time",
+   "about": "Line 1's time is not UTC RFC 3339.",
+   "file": "bad-time.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 1
+   }
+  },
+  {
+   "name": "bad-decision",
+   "about": "An execute step that claims to allow.",
+   "file": "bad-decision.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 4
+   }
+  },
+  {
+   "name": "integral-float",
+   "about": "Line 2 writes seq as 1.0, which is the number 1 in JSON.",
+   "file": "integral-float.jsonl",
+   "anchor": {
+    "seq": 7,
+    "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+   },
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "bom",
+   "about": "The valid ledger with one leading byte order mark, which readers ignore.",
+   "file": "bom.jsonl",
+   "anchor": {
+    "seq": 7,
+    "hash": "5823b55e2206ef5836c89f9dee1e53a94282119572bb9845bdb99e6354e0780b"
+   },
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "two-boms",
+   "about": "Two leading byte order marks: readers ignore only the first, so line 1 starts with U+FEFF.",
+   "file": "two-boms.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 1
+   }
+  },
+  {
+   "name": "non-ascii-digits",
+   "about": "Line 1's time uses Arabic-Indic digits; only ASCII digits are allowed.",
+   "file": "non-ascii-digits.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 1
+   }
+  },
+  {
+   "name": "too-deep",
+   "about": "Line 1 nests 66 levels; more than 64 is a parse problem.",
+   "file": "too-deep.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "parse",
+    "line": 1
+   }
+  },
+  {
+   "name": "huge-integer",
+   "about": "Line 1's seq has 5,000 digits: outside the double range, so not an integer.",
+   "file": "huge-integer.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "schema",
+    "line": 1
+   }
+  },
+  {
+   "name": "skipped-authorization",
+   "about": "Execute straight after plan.",
+   "file": "skipped-authorization.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "transition",
+    "line": 3
+   }
+  },
+  {
+   "name": "agent-approves",
+   "about": "An agent approves.",
+   "file": "agent-approves.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "actor",
+    "line": 6
+   }
+  },
+  {
+   "name": "self-verified",
+   "about": "The executor verifies its own work.",
+   "file": "self-verified.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "actor",
+    "line": 5
+   }
+  },
+  {
+   "name": "released-twice",
+   "about": "A second release of a released task.",
+   "file": "released-twice.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "transition",
+    "line": 8
+   }
+  },
+  {
+   "name": "denied-then-allowed",
+   "about": "A refused authorization, then a granted one.",
+   "file": "denied-then-allowed.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  },
+  {
+   "name": "run-after-denial",
+   "about": "Execution after a refused authorization.",
+   "file": "run-after-denial.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": false,
+    "code": "transition",
+    "line": 4
+   }
+  },
+  {
+   "name": "two-tasks",
+   "about": "Two tasks interleaved; each follows its own steps.",
+   "file": "two-tasks.jsonl",
+   "anchor": null,
+   "expect": {
+    "valid": true,
+    "code": null,
+    "line": null
+   }
+  }
+ ]
+}

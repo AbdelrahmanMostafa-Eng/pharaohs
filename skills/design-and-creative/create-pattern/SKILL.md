@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-pattern
-name: Create Pattern
-slug: create-pattern
-version: 0.1.0
-status: experimental
-summary: Apply the create pattern capability in a controlled, verifiable way.
+name: create-pattern
 description: Use when the request requires create pattern and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-pattern
-  - create pattern
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-pattern
+  title: Create Pattern
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create pattern capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-pattern, create pattern
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Pattern
 

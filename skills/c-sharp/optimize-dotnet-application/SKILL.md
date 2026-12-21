@@ -1,36 +1,24 @@
 ---
-id: c-sharp.optimize-dotnet-application
-name: Optimize Dotnet Application
-slug: optimize-dotnet-application
-version: 0.1.0
-status: experimental
-summary: Apply the optimize dotnet application capability in a controlled, verifiable way.
+name: optimize-dotnet-application
 description: Use when the request requires optimize dotnet application and the task can be completed within the declared boundaries.
-domains:
-  - c-sharp
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - optimize-dotnet-application
-  - optimize dotnet application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: c-sharp
+metadata:
+  id: c-sharp.optimize-dotnet-application
+  title: Optimize Dotnet Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the optimize dotnet application capability in a controlled, verifiable way.
+  domains: c-sharp
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: optimize-dotnet-application, optimize dotnet application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: c-sharp
 ---
 # Optimize Dotnet Application
 

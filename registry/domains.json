@@ -669,6 +669,7 @@
     "core.context-and-evidence",
     "core.human-approval",
     "core.risk-assessment",
+    "core.skill-authoring",
     "core.task-intake"
   ],
   "cpp": [
@@ -1164,6 +1165,8 @@
     "engineering.architecture",
     "engineering.data-migration",
     "engineering.implementation-planning",
+    "engineering.scope-review",
+    "engineering.subagent-execution",
     "engineering.testing-strategy"
   ],
   "engineering-and-manufacturing": [
@@ -2209,9 +2212,11 @@
     "nonprofit-and-social-impact.write-fundraising-email"
   ],
   "operations": [
+    "operations.canary-and-rollback",
     "operations.delivery-pipeline",
     "operations.incident-response",
-    "operations.production-readiness"
+    "operations.production-readiness",
+    "operations.ship-and-release"
   ],
   "personal-productivity": [
     "personal-productivity.break-down-a-task",
@@ -2325,8 +2330,11 @@
   ],
   "quality": [
     "quality.agent-evaluation",
+    "quality.browser-qa",
+    "quality.design-and-slop-audit",
     "quality.independent-review",
-    "quality.performance-and-accessibility"
+    "quality.performance-and-accessibility",
+    "quality.retrospective"
   ],
   "react": [
     "react.create-react-api-integration",
@@ -2661,6 +2669,7 @@
     "sales-and-support.write-support-response"
   ],
   "security": [
+    "security.agent-security-audit",
     "security.identity-and-privacy",
     "security.secrets-and-supply-chain",
     "security.threat-modeling"

@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.forecast-product-demand
-name: Forecast Product Demand
-slug: forecast-product-demand
-version: 0.1.0
-status: experimental
-summary: Apply the forecast product demand capability in a controlled, verifiable way.
+name: forecast-product-demand
 description: Use when the request requires forecast product demand and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - forecast-product-demand
-  - forecast product demand
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.forecast-product-demand
+  title: Forecast Product Demand
+  version: 0.1.0
+  status: experimental
+  summary: Apply the forecast product demand capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: forecast-product-demand, forecast product demand
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Forecast Product Demand
 

@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-lbo-model
-name: Create Lbo Model
-slug: create-lbo-model
-version: 0.1.0
-status: experimental
-summary: Apply the create lbo model capability in a controlled, verifiable way.
+name: create-lbo-model
 description: Use when the request requires create lbo model and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-lbo-model
-  - create lbo model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-lbo-model
+  title: Create Lbo Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create lbo model capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-lbo-model, create lbo model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Lbo Model
 

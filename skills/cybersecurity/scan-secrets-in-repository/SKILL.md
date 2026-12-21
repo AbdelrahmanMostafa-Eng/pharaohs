@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.scan-secrets-in-repository
-name: Scan Secrets In Repository
-slug: scan-secrets-in-repository
-version: 0.1.0
-status: experimental
-summary: Apply the scan secrets in repository capability in a controlled, verifiable way.
+name: scan-secrets-in-repository
 description: Use when the request requires scan secrets in repository and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - scan-secrets-in-repository
-  - scan secrets in repository
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.scan-secrets-in-repository
+  title: Scan Secrets In Repository
+  version: 0.1.0
+  status: experimental
+  summary: Apply the scan secrets in repository capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: scan-secrets-in-repository, scan secrets in repository
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Scan Secrets In Repository
 

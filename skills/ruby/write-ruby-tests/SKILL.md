@@ -1,36 +1,24 @@
 ---
-id: ruby.write-ruby-tests
-name: Write Ruby Tests
-slug: write-ruby-tests
-version: 0.1.0
-status: experimental
-summary: Apply the write ruby tests capability in a controlled, verifiable way.
+name: write-ruby-tests
 description: Use when the request requires write ruby tests and the task can be completed within the declared boundaries.
-domains:
-  - ruby
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-ruby-tests
-  - write ruby tests
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ruby
+metadata:
+  id: ruby.write-ruby-tests
+  title: Write Ruby Tests
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write ruby tests capability in a controlled, verifiable way.
+  domains: ruby
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-ruby-tests, write ruby tests
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ruby
 ---
 # Write Ruby Tests
 

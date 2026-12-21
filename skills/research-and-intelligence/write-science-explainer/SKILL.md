@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.write-science-explainer
-name: Write Science Explainer
-slug: write-science-explainer
-version: 0.1.0
-status: experimental
-summary: Apply the write science explainer capability in a controlled, verifiable way.
+name: write-science-explainer
 description: Use when the request requires write science explainer and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-science-explainer
-  - write science explainer
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.write-science-explainer
+  title: Write Science Explainer
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write science explainer capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-science-explainer, write science explainer
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Write Science Explainer
 

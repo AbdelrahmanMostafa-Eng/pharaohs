@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-exam-study-plan
-name: Create Exam Study Plan
-slug: create-exam-study-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create exam study plan capability in a controlled, verifiable way.
+name: create-exam-study-plan
 description: Use when the request requires create exam study plan and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-exam-study-plan
-  - create exam study plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-exam-study-plan
+  title: Create Exam Study Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create exam study plan capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-exam-study-plan, create exam study plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Exam Study Plan
 

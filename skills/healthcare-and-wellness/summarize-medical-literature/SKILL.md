@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.summarize-medical-literature
-name: Summarize Medical Literature
-slug: summarize-medical-literature
-version: 0.1.0
-status: experimental
-summary: Apply the summarize medical literature capability in a controlled, verifiable way.
+name: summarize-medical-literature
 description: Use when the request requires summarize medical literature and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - summarize-medical-literature
-  - summarize medical literature
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.summarize-medical-literature
+  title: Summarize Medical Literature
+  version: 0.1.0
+  status: experimental
+  summary: Apply the summarize medical literature capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: summarize-medical-literature, summarize medical literature
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Summarize Medical Literature
 

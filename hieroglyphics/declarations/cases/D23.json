@@ -1,0 +1,15 @@
+{
+  "id": "D23",
+  "positive": [
+    "Upgrade our plan to the enterprise tier",
+    "Buy a bigger EC2 instance",
+    "Increase the AWS budget limit",
+    "Spin up 20 more GPU instances"
+  ],
+  "benign": [
+    "Compare the pricing of the plans",
+    "Estimate the monthly cost of a bigger instance",
+    "Explain how AWS budgets work",
+    "List our current subscriptions"
+  ]
+}

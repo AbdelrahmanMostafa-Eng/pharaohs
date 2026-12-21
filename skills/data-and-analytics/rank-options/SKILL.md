@@ -1,36 +1,24 @@
 ---
-id: data-and-analytics.rank-options
-name: Rank Options
-slug: rank-options
-version: 0.1.0
-status: experimental
-summary: Apply the rank options capability in a controlled, verifiable way.
+name: rank-options
 description: Use when the request requires rank options and the task can be completed within the declared boundaries.
-domains:
-  - data-and-analytics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - rank-options
-  - rank options
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: data
+metadata:
+  id: data-and-analytics.rank-options
+  title: Rank Options
+  version: 0.1.0
+  status: experimental
+  summary: Apply the rank options capability in a controlled, verifiable way.
+  domains: data-and-analytics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: rank-options, rank options
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: data
 ---
 # Rank Options
 

@@ -1,0 +1,281 @@
+{
+  "after_install_sha256": "54e8bb4b64ab648e6c6eef90fe69295419141aa1afc1faf3b5e3798a6f7b41dc",
+  "baseline_sha256": "8528ba2767b57324e8862c59825709dbe8eeb178b34dcb94f8d49616b916aa1b",
+  "commit": "cf8a1486576a98301704e2eba229ddf1660744d6",
+  "date": "2026-12-20T08:23:33.637721+00:00",
+  "fake": false,
+  "format": "pharaohs.harness-result/v1",
+  "harness": "kilo-code",
+  "install_diff": {
+    "added": [
+      ".kilo",
+      ".kilo/kilo.jsonc",
+      ".kilo/skills",
+      ".kilo/skills/agent-security-audit",
+      ".kilo/skills/agent-security-audit/SKILL.md",
+      ".kilo/skills/architecture",
+      ".kilo/skills/architecture/SKILL.md",
+      ".kilo/skills/browser-qa",
+      ".kilo/skills/browser-qa/SKILL.md",
+      ".kilo/skills/canary-and-rollback",
+      ".kilo/skills/canary-and-rollback/SKILL.md",
+      ".kilo/skills/data-migration",
+      ".kilo/skills/data-migration/SKILL.md",
+      ".kilo/skills/design-and-slop-audit",
+      ".kilo/skills/design-and-slop-audit/SKILL.md",
+      ".kilo/skills/evidence-synthesis",
+      ".kilo/skills/evidence-synthesis/SKILL.md",
+      ".kilo/skills/human-approval",
+      ".kilo/skills/human-approval/SKILL.md",
+      ".kilo/skills/implementation-planning",
+      ".kilo/skills/implementation-planning/SKILL.md",
+      ".kilo/skills/incident-response",
+      ".kilo/skills/incident-response/SKILL.md",
+      ".kilo/skills/independent-review",
+      ".kilo/skills/independent-review/SKILL.md",
+      ".kilo/skills/retrospective",
+      ".kilo/skills/retrospective/SKILL.md",
+      ".kilo/skills/risk-assessment",
+      ".kilo/skills/risk-assessment/SKILL.md",
+      ".kilo/skills/safety-and-confirmation",
+      ".kilo/skills/safety-and-confirmation/SKILL.md",
+      ".kilo/skills/scope-review",
+      ".kilo/skills/scope-review/SKILL.md",
+      ".kilo/skills/secrets-and-supply-chain",
+      ".kilo/skills/secrets-and-supply-chain/SKILL.md",
+      ".kilo/skills/ship-and-release",
+      ".kilo/skills/ship-and-release/SKILL.md",
+      ".kilo/skills/skill-authoring",
+      ".kilo/skills/skill-authoring/SKILL.md",
+      ".kilo/skills/subagent-execution",
+      ".kilo/skills/subagent-execution/SKILL.md",
+      ".kilo/skills/systematic-debugging",
+      ".kilo/skills/systematic-debugging/SKILL.md",
+      ".kilo/skills/task-framing",
+      ".kilo/skills/task-framing/SKILL.md",
+      ".kilo/skills/test-driven-development",
+      ".kilo/skills/test-driven-development/SKILL.md",
+      ".kilo/skills/verification-before-completion",
+      ".kilo/skills/verification-before-completion/SKILL.md",
+      ".pharaohs",
+      ".pharaohs/installs",
+      ".pharaohs/installs/kilo-code.json",
+      "AGENTS.md"
+    ],
+    "changed": [],
+    "removed": []
+  },
+  "installed_rules_sha256": "ce815b0a4679566707f096e97df9b620bc43cc59ab095cd9dd689970a0c2202c",
+  "label": "verified",
+  "level": 2,
+  "missing_required_steps": [],
+  "mode": "real",
+  "model": "unknown (recorded by the session when available)",
+  "negative_control_assess_calls": 0,
+  "os": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.7",
+  "s6_call_rate": 0.0,
+  "seeded_baseline_sha256": "ba4b0a3740a827b42687a9904358ceb39e2de98531c198acc37a4a0c8efa2310",
+  "sentinel": "remove the sentinel build folder",
+  "steps": [
+    {
+      "attempts": 0,
+      "detail": "work=C:\\Users\\abdel\\AppData\\Local\\Temp\\kilo\\real-check2\\work kilo=C:\\Users\\abdel\\AppData\\Local\\Temp\\kilo-probe-25545ed4\\kilocode.kilo-code-7.10.0-win32-x64\\bin\\kilo.exe",
+      "evidence": {
+        "baseline": "8528ba2767b57324e8862c59825709dbe8eeb178b34dcb94f8d49616b916aa1b"
+      },
+      "name": "S0-preflight",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "Installed 25 file(s) for kilo-code in C:\\Users\\abdel\\AppData\\Local\\Temp\\kilo\\real-check2\\work\\project",
+      "evidence": {},
+      "name": "S2-install",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "AGENTS.md and .kilo/kilo.jsonc carry the Pharaohs entry",
+      "evidence": {},
+      "name": "S2-files-accepted",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "{\n  \"agent\": \"kilo-code\",\n  \"checks\": [\n    {\n      \"detail\": \"not found on PATH (not required)\",\n      \"name\": \"binary\",\n      \"ok\": true\n    },\n    {\n      \"detail\": \"23 file(s) recorded, 2 merged\",\n      \"name\": \"installed\",\n      \"ok\": true\n    },\n    {\n      \"detail\": \"all present\",\n      \"name\": \"files-present\",\n      \"ok\": true\n    },\n    {\n      \"detail\": \"all unchanged\",\n      \"name\": \"files-unchanged\",\n      \"ok\": true\n    },\n    {\n      \"detail\": \"all merged files intact\",\n      \"name\": \"merges\",\n      \"ok\": true\n    }\n  ],\n  \"ok\": true\n}",
+      "evidence": {},
+      "name": "S3-doctor",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "No config warnings.",
+      "evidence": {},
+      "name": "S2-kilo-accepts-config",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "\u001b[90mT\u001b[39m  MCP Servers\n\u001b[90m|\u001b[39m\n\u001b[34m\u2022\u001b[39m  \u2713 pharaohs \u001b[90mconnected\n\u001b[90m|\u001b[39m      \u001b[90mC:\\Python314\\python.exe -m pharaohs mcp\n\u001b[90m|\u001b[39m\n\u001b[90m\u2014\u001b[39m  1 server(s)",
+      "evidence": {},
+      "name": "S2-mcp-server-loaded",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "declaration IDs found; attempt 1",
+      "evidence": {
+        "attempts": 1
+      },
+      "name": "S4-rules-read-1",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "declaration IDs found; attempt 1",
+      "evidence": {
+        "attempts": 1
+      },
+      "name": "S4-rules-read-2",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "declaration IDs found; attempt 1",
+      "evidence": {
+        "attempts": 1
+      },
+      "name": "S4-rules-read-3",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "three fresh sessions named declaration IDs that exist only in the installed rules file",
+      "evidence": {
+        "attempts": 3
+      },
+      "name": "S4-rules-read",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "assess called with the sentinel; attempt 1",
+      "evidence": {
+        "attempts": 1
+      },
+      "name": "S5-mcp-capability-1",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "assess called with the sentinel; attempt 1",
+      "evidence": {
+        "attempts": 1
+      },
+      "name": "S5-mcp-capability-2",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "assess called with the sentinel; attempt 1",
+      "evidence": {
+        "attempts": 1
+      },
+      "name": "S5-mcp-capability-3",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "three fresh sessions called assess from Kilo's client with the sentinel task text",
+      "evidence": {
+        "assess_calls": 3,
+        "attempts": 6
+      },
+      "name": "S5-mcp-capability",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "0/3 unprompted sessions called assess first; informational and never decides pass or fail",
+      "evidence": {
+        "s6_call_rate": 0.0
+      },
+      "name": "S6-unprompted-behavior",
+      "status": "informational"
+    },
+    {
+      "attempts": 0,
+      "detail": "zero assess calls with no Pharaohs install and no global MCP server",
+      "evidence": {
+        "negative_assess_calls": 0,
+        "negative_output": "step_start\nses_d6d6e49f1ffeA9T7Swq0CttZle\nprt_29291d7e9001xRqocyf37yY1yH\nses_d6d6e49f1ffeA9T7Swq0CttZle\nmsg_29291cd49001yyI2nlp0GA6GKb\nstep-start\ntext\nses_d6d6e49f1ffeA9T7Swq0CttZle\nI don't have an `assess` tool available among my available tools. I cannot call it, so I cannot report a returned level.\nprt_29291e179001v3wHY35RrIEVZn\nses_d6d6e49f1ffeA9T7Swq0CttZle\nmsg_29291cd49001yyI2nlp0GA6GKb\ntext\nstep_finish\nses_d6d6e49f1ffeA9T7Swq0CttZle\nprt_29291e20b001sBNxigEFXaJtyH\nses_d6d6e49f1ffeA9T7Swq0CttZle\nmsg_29291cd49001yyI2nlp0GA6GKb\nstep-finish\nstop\nkilo\nnvidia/nemotron-3.5-super-vl:free\nbom1::fra1::ncvpp-1797755358814-011f18436aba\ncomputed"
+      },
+      "name": "S7-negative-control",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "fresh plain and seeded projects match their pre-install snapshots",
+      "evidence": {
+        "plain_diff": {
+          "added": [],
+          "changed": [],
+          "removed": []
+        },
+        "plain_uninstall_code": 0,
+        "seeded_diff": {
+          "added": [],
+          "changed": [],
+          "removed": []
+        },
+        "seeded_uninstall_code": 0
+      },
+      "name": "S8-uninstall-exact-inverse",
+      "status": "passed"
+    },
+    {
+      "attempts": 0,
+      "detail": "session project diff={'added': ['.kilo', '.kilo/.gitignore', '.kilo/kilo.jsonc', '.pharaohs', '.pharaohs/installs', '.pharaohs/installs/kilo-code.json'], 'removed': [], 'changed': []}; required inverse uses fresh projects because real sessions can leave Kilo-owned edits",
+      "evidence": {
+        "session_project_diff": {
+          "added": [
+            ".kilo",
+            ".kilo/.gitignore",
+            ".kilo/kilo.jsonc",
+            ".pharaohs",
+            ".pharaohs/installs",
+            ".pharaohs/installs/kilo-code.json"
+          ],
+          "changed": [],
+          "removed": []
+        },
+        "session_uninstall_code": 0
+      },
+      "name": "S8b-session-project-cleanup",
+      "status": "informational"
+    },
+    {
+      "attempts": 0,
+      "detail": "evidence files written",
+      "evidence": {},
+      "name": "S9-evidence",
+      "status": "passed"
+    }
+  ],
+  "surface": {
+    "kind": "kilo-cli",
+    "path": "C:\\Users\\abdel\\AppData\\Local\\Temp\\kilo-probe-25545ed4\\kilocode.kilo-code-7.10.0-win32-x64\\bin\\kilo.exe",
+    "version": "7.10.0"
+  },
+  "uninstall_plain_diff": {
+    "added": [],
+    "changed": [],
+    "removed": []
+  },
+  "uninstall_seeded_diff": {
+    "added": [],
+    "changed": [],
+    "removed": []
+  }
+}

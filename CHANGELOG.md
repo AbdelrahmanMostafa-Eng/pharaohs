@@ -4,6 +4,166 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
 
+### Site version 3.1: fixes and a new footer
+
+- **Quick search, from the independent review of version 3:**
+  - Enter straight after typing opened a result for the previous text; it now waits for the current results.
+  - The highlighted option now carries `aria-selected`.
+  - Phones have no Esc key, so the dialog now has a Close button there.
+  - A result on the current page, under reduced motion, now scrolls to it and moves focus to it.
+  - Catalog links take the repository URL from the site's data instead of a second copy.
+- **The header blur never worked in Chrome or Firefox.**
+  - The CSS minifier kept only `-webkit-backdrop-filter`, which those browsers ignore.
+  - A `view-transition-name` on the header made it a backdrop root, which also left the bar's blur nothing to blur.
+  - The bar is now frosted glass: a thinner tint over a strong blur, a lit top edge, and a gold glint along its foot once it tightens on scroll.
+  - The search dialog and its backdrop now blur the page, too.
+  - Safari before 18 gets the prefixed property from its own rule.
+- **Signs are carved all the way down the page:**
+  - the footer's chamber list and frieze, the Chambers and phone menus (again each time they open), and the signs in the Home statement;
+  - signs that come into view together are carved one after another;
+  - each outline now ends as one closed line, without the notch a dash leaves where it starts.
+- **Menus and disclosures:**
+  - the Chambers arrow dips on hover and turns over without a bounce;
+  - disclosures have a drawn caret in place of the browser's triangle, and unfold smoothly where the browser can animate to an auto height.
+- **Printing:** a page printed before it was scrolled no longer has blank sections. Print drops the header, footer and decoration. Printed from the dark theme, the text was pale grey on white; paper now always uses the light tokens and keeps the page's fills.
+- **Theme button:** redrawn as a sun disk with a ring of rays that a shadow eclipses into a crescent with a star for the dark theme, and back.
+  - The old icon was off centre and ignored the system's dark theme: on a dark system with no choice made, it showed the wrong state. It now follows the system too.
+  - Choosing a theme on the site now also recolours the phone's browser bar. With no theme chosen, the button's label follows the system when it changes.
+- **Buttons:** every button now gives a little under the finger and springs back (the magnetic buttons still follow the pointer closely). Copy turns to ink with a drawn tick once the command is copied, and Weigh it shows a turning ring while the engine works. Under reduced motion there is no spring and the ring turns slowly.
+- **The live features hold up when something goes wrong:**
+  - The assessor stops waiting for an answer after 12 seconds instead of waiting for ever, and tries once more when the connection drops or the function is starting up, so the longest wait is about 25 seconds.
+  - When it fails, the note says why (offline, no answer in time, too many checks, a server fault, or the server's own message) and has a Try again button. The note is also read out.
+  - An answer with missing fields is not drawn. An example chosen while an answer is on its way is no longer replaced by it.
+  - Ctrl+Enter or Cmd+Enter weighs the task from the box. The character count is right when the browser restores the text.
+  - The function now accepts any task within 2,000 characters however the client escapes it. A task of accented letters was refused before, because escaping it took more than the 8 KiB body limit; the limit is now 32 KiB.
+  - Quick search still answers from the site's own index when the full catalog fails to load, and says the catalog is missing. Both searches give up on a download after 10 seconds.
+  - Where the clipboard is refused, Copy selects the command and says which keys copy it, and the result is read out.
+  - The ledger verifier runs one check at a time. Where the browser cannot hash (a page without HTTPS), it says so, as "Could not check the ledger" rather than "Tampered", and an empty ledger still passes.
+  - Try again keeps keyboard focus in the form. The Copy result is read out from a status region that exists from the start.
+- **Glows:** the two soft halos behind the Home panels were removed, since glowing blobs stay banned.
+- **Header:** the mark no longer turns or shines on hover under reduced motion. The rolling labels no longer use `content: attr() / ""`, which older Safari and Firefox drop, so the label no longer vanishes on hover there.
+- **Phones:**
+  - Docs pages were cut off at the right on narrow screens, because the article's grid track grew to fit its widest line. The track can now shrink, and long lines wrap.
+  - The Weighing tables (signals, routing trace, confusion matrices) now scroll sideways inside their own box.
+  - The Home example chips now shrink to the screen.
+  - Small tap targets were enlarged: footer links, the docs menu, claim links and disclosure summaries.
+  - Text below about 11 px was enlarged.
+  - Form fields are at least 16 px on touch screens, so iOS no longer zooms in when one gets focus.
+- **Older browsers:**
+  - Fallbacks for `dvh` and `color-mix()`.
+  - The `:has()` fallbacks did not work, because a browser without `:has()` drops a whole selector list that contains one, and the minifier merges rules with the same body back into such lists. The phone menu stayed trapped in the header bar there, and the live assessor result never appeared (that one was already in production, from Phase 4). Each `:has()` rule now sits in `@supports selector(:has(a))`, apart from its class fallback.
+  - Safari 15.4 to 17 got a solid header and dialog although it can blur: the minifier rewrote `@supports not (a or -webkit-a)` as `not (a)`. The bar is now solid by default and turns to glass inside `@supports` rules.
+  - A test reads the built CSS for both traps.
+- **Footer:** now a dark stone slab in both themes, with a gold top edge, a short description, three link columns under gold headings, a frieze of all thirteen signs on seals (a scrolling strip on narrow screens), a licence bar with a Back to top button, and the name cast in gold. At the owner's request, no symbol sits beside the name.
+- **Social card:** the glow behind the mark was removed, since glowing blobs stay banned.
+- **Tests:** e2e checks that nothing is cut off on a 320 px screen on every page, and covers each quick search fix, the header and dialog blur, printing, and each failure path of the assessor, search and Copy. A unit test covers the escaped-task limit. Each new check failed before its fix.
+- **Found on the live site after the merge:** the header row was wider than its bar. On screens under about 382 px its buttons stuck out past the bar's rounded end, and under 360 px they pushed the page sideways. From 26rem up the version tag pushed the row out again.
+  - Under 25rem the menu button shows only its lines; the word stays for screen readers. The mark and the gaps tighten.
+  - The version tag hides under 30rem.
+  - e2e now checks the header and the page's scroll width at 320 px on every page, and the header row at 46 widths from 320 px to 1100 px, the breakpoint edges included, with motion settled.
+  - It also checks two failure paths: a second submit while the first is waiting sends no second request, and a function that never answers is given up on after 12 seconds, on a paused fake clock.
+
+### Site version 3
+
+- **Closer to the owner's templates:** a light grey ground with white panels, big Geist headings with a serif accent, pill buttons with a turning arrow chip, card grids, a command pill above the headline and a dark closing band. `site/DESIGN.md` §0 records what changed and which version 2 rules the owner's requests override.
+- **Hieroglyphs beside the things they stand for:** thirteen signs from Noto Sans Egyptian Hieroglyphs (OFL), drawn from outlines that `site/scripts/make_glyphs.py` extracts. Each page carries each outline once and points to it, so a sign can repeat without adding weight. The mark and favicon are O1 over O29. The credits page lists each sign with its Gardiner number and says the meanings are sign-list readings not checked against a primary source.
+- **A gold finish:** signs on seals with a gold rim, a gilded carve-in, gold engravings behind page titles and the Home check, lit button edges, gold edges on cards and a fine grain. Gold never carries text, so the contrast check is unchanged.
+- **A new header:** a floating pill that tightens on scroll, a Chambers menu with each chamber's sign, a gliding ink pill, rolling labels, a full-screen phone menu, and a theme switch that reveals the new theme in a circle. The menus work without JavaScript.
+- **Site search:** `/` or Ctrl/Cmd+K opens a search over pages, documents, declarations, canon skills, agents and the full skills catalog, from static indexes built with the site.
+- **Motion:** reveal on scroll, rising headlines, count-up figures, a custom cursor, magnetic buttons and page cross-fades, all off under reduced motion.
+- **Social cards** redrawn in the new style.
+- **Speed kept:** the Home lede no longer fades in, so it paints with the headline, and the command pill keeps its height when the Copy button appears (CLS 0). With gzip, as Vercel serves it, every page measured scores 100 for performance (`reports/site/lighthouse-v3.txt`).
+- **Fixed:** duplicate ids on `/trust/` and `/docs/harnesses/`; a "/" that could start a wrapped line under the Home buttons.
+- **Tests:** e2e checks the quick search in both themes and without JavaScript, runs axe after entrance animations end with every scroll-revealed block shown, and checks reduced motion against the new signs.
+
+### Phase 6: hand-off
+
+- **README:** links the website, opens with a recording of the risk check stopping `rm -rf ~` (`assets/demo.gif`), and lists the hook and harness-matrix numbers with their claims (C-025, C-026, C-029). The limits section now says no harness is `verified` yet and names the hook's main misses.
+- **`tools/demo.py`** runs the demo commands in your checkout and prints their output. With `--gif PATH` it renders the recording. Pillow is needed only for the GIF and stays out of the package's dependencies.
+- **Roadmap** rewritten around measurable next steps. **Retrospective:** `docs/plans/pharaohs-v1-retro.md`. **Final report:** `reports/final.md`, which sets baseline numbers against final ones and walks the mission's definition of done.
+
+### Phase 5: deploy
+
+- **The site runs at <https://pharaohs-agents.vercel.app>.** It is a Vercel project with Root Directory `site`, and every merge to `main` deploys it. The project is a single Astro site with one same-origin Python function, so it needs no Vercel services and no bindings.
+- **Checked live** (`reports/deploy/production.md`):
+  - security headers, routes, caching and the sitemap;
+  - the function's answers and refusals (200, 403, 405, 413, 400);
+  - parity with the local engine on three tasks;
+  - a browser run with no console errors and no third-party requests;
+  - Lighthouse three times per page: 100 in every category, CLS 0, LCP 1.7–1.8 s on Home and 0.9 s elsewhere.
+- **Fixed:** the assessor called `/api/assess`, which Vercel answers with 308 to `/api/assess/` because of `trailingSlash: true`. On 2026-12-18 the live assessor called `POST /api/assess/` and got 200 with no redirect (`reports/deploy/production.md`). The local test server now mimics the redirect, and an e2e check fails if the call is redirected.
+- **`docs/operations/site-rollback.md`:** Instant Rollback, then promoting the fix afterwards, which Vercel requires; or a revert on `main`.
+- **`assets/social-preview.png`** (1280×640) is generated from the design tokens by `tools/social_preview.py`. `--check` validates it.
+
+### Site version 2
+
+- **A new design** that takes UI/UX patterns, not code or assets, from three reference templates. `site/DESIGN.md` §0 records where each pattern came from and where the brief overruled a template. The patterns:
+  - a ruled page frame;
+  - a pill header with an ink call to action;
+  - oversized section heads;
+  - figure cards;
+  - code cards with a header bar;
+  - the sprint as a numbered process diagram;
+  - a warm near-black dark theme.
+- **Fonts:** Newsreader for display, Geist for text (roman and true italic) and Geist Mono for code, all OFL from google/fonts at a pinned commit. Five WOFF2 files, 140,528 B in all. `site/scripts/make_fonts.py` subsets and instances them, and computes the fallback metrics.
+- **Fixed after independent spec and quality reviews:**
+  - figure numbers overflowed their cards;
+  - the theme button was visible without JavaScript;
+  - the sticky header covered content between 52 and 76rem;
+  - code cards were unnamed for screen readers;
+  - body italics were synthesised;
+  - there were two red primary buttons.
+
+### Phase 4: the website
+
+- **`site/`:** an Astro 7 static site with eight pages and a 404: Home, Declarations, The Weighing, Ledger, Canon (with a page for each canon skill), Rosetta, Docs (the repository's `docs/` rendered, with Method and Credits) and Trust. It also ships `llms.txt`, a sitemap, robots, and OG cards rendered at build time. `site/DESIGN.md` records the design. The CSS is hand-authored in cascade layers, the fonts are self-hosted OFL subsets, and there is no analytics and no third-party request.
+- **Every figure comes from `docs/claims.md`.** `tools/site_data.py` generates the site's data from the repository and recomputes the figures the pages quote. `site/scripts/check-data.mjs` fails the build when a number disagrees with the claims ledger, or when a page quotes a claim that no check covers. `tools/check_claims.py --coverage` reruns the suite under coverage in CI for C-002 and C-003.
+- **Live assessor:** `site/api/assess.py` is a Python function that runs a vendored, byte-identical copy of `pharaohs/policy`. It accepts POST only, from the same origin, up to 2,000 characters, and logs and stores nothing. `tests/test_site_parity.py` checks it against `assess()` on every dev task, against the CLI on a sample, and on each refusal. Without JavaScript the precomputed examples still work. If the function fails, the page says so.
+- **Ledger verifier in the browser:** it uses `hieroglyphics/ledger/verify.js` and agrees with the manifest on all 37 test vectors.
+- **Gates:** `site/tests/e2e.mjs` runs axe (WCAG 2.2 AA) on all 61 pages and the 404 at 1280 px, and on the eight main pages at 360 px, in both themes. It also checks keyboard use, no-JS, a failing function, every ledger vector, every internal link and anchor, and the security headers. The Declarations page shows each declaration's test status from `pharaohs declarations check`.
+- **Lighthouse:** mobile scores are 100 in every category on Home, The Weighing and Rosetta in 15 recorded runs, with CLS 0 and LCP 1.1–1.4 s on a local server. Home loads 3.8 KB of gzipped JS. See `reports/site/budgets.md` and `reports/site/slop-audit.md`.
+- **CI:** the new `.github/workflows/site.yml` runs on Linux and Windows.
+
+### Phase 3: Rosetta
+
+- **Adapters (`pharaohs/adapters/`):** one interface for every agent harness: `detect`, `render`, `install`, `uninstall`, `doctor` and `capabilities`. `hieroglyphics/rosetta/capabilities.json` describes 20 harnesses with the ten capability fields, each harness's sources, and which facts rest only on search snippets; `schemas/harness-capabilities.schema.json` validates it. A capability not established from an official source is `null`. New commands: `pharaohs install --agent NAME`, `pharaohs uninstall --agent NAME` and `pharaohs doctor PATH --agent NAME`. An install writes the canon skills into the harness's skills directory and records each file with its SHA-256; uninstall removes exactly those files if unchanged, and leaves no residue. It never changes a file it did not write and never follows a symbolic link out of the project. `pharaohs export` keeps the full-catalog copy and now also writes the native files.
+- **`AGENTS.md` is generated** (`pharaohs/rules.py`) from a harness-neutral preamble (`hieroglyphics/rosetta/rules-preamble.md`), the sprint and ceremony tables in `docs/architecture/sprint.md`, and the 42 declarations with their severity and enforcement. `CLAUDE.md` is one line, `@AGENTS.md`. This repository's copy adds a section on working in the repository; `tools/build_summaries.py --check` fails when either file is stale. Every adapter writes the same rules into its harness's rules file, and Claude Code gets `AGENTS.md` plus the importing `CLAUDE.md`. A rules file the project already has is left alone and reported, never edited; two harnesses that write the same file share it, and each uninstall keeps what the other still uses.
+- **MCP server (`pharaohs mcp`, `pharaohs/mcp.py`):** stdio, standard library only, checked against the MCP specification revision 2026-07-28 (read 2026-12-17). A request carrying `_meta` is served statelessly under 2026-07-28 (`server/discover`, `resultType`, caching hints, `-32022` with the supported versions); an `initialize` request selects 2025-11-25 semantics. Four tools, all annotated read-only and writing nothing: `assess`, `route`, `explain_declaration` and `verify_ledger`. An unknown tool is `-32602`; invalid arguments, a missing catalog or a ledger path outside `--root` are tool errors (`isError: true`). The packaged declarations index now carries each declaration's statement, category, severity, enforcement and rationale, so `explain_declaration` works without a checkout.
+- **Tool-call hooks (`pharaohs/hooks.py`, `pharaohs hook HARNESS EVENT`):** a hook assesses a shell command, or the path or URL of a file or web tool, and answers allow, warn, ask or deny by profile (`PHARAOHS_HOOK_PROFILE`: `minimal`, `standard`, `strict`). In `standard`, critical is denied and high is asked about, or denied when a cited declaration enforces `deny`. An assessment fault fails closed by profile, an unknown profile is `strict`, and `PHARAOHS_HOOK_DISABLE` turns named hooks off. Reasons never repeat the command. The Claude Code `PreToolUse` contract is implemented and tested. On blind corpora of 260 destructive and 148 benign commands, `standard` catches 76.9% and asks about 2.7% of benign ones; exfiltration and Windows system commands are the main misses (`docs/hooks.md`, `evaluation/hooks/results.json`).
+- **Claude Code plugin (`pharaohs plugin --agent claude-code`, `pharaohs/adapters/claude_code.py`):** a local marketplace with a plugin that registers the `PreToolUse` hook, the four MCP tools, an `/pharaohs:assess` command and the 23 canon skills, and bundles its own copy of the package so it needs only `python3`. `claude plugin validate --strict` passes on the plugin and the marketplace. `tools/verify_claude_code.py` installs it into a throwaway `CLAUDE_CONFIG_DIR`, replays the declared hook command (`rm -rf ~` denied, `ls` allowed), calls the MCP server, uninstalls it, and checks that the real config is unchanged. The `claude -p` step needs model credentials and has not run, so Claude Code is labeled `documented`, not `verified`.
+- **Hooks for eight more harnesses:** Codex, Gemini CLI, Qwen Code, GitHub Copilot, goose, Windsurf/Devin, Kiro and Junie each get a `pre-tool-use` shim that reads that harness's payload and answers in its format. A harness that cannot ask gets a block. `pharaohs install --agent NAME --hooks` creates a harness's dedicated hook file when absent; `pharaohs hook-config --agent NAME` prints the block for settings files Pharaohs does not edit (Gemini CLI, Qwen Code) and for Junie's user configuration. The contracts come from documentation or source read on 2026-12-17 and are tested against those payloads; no harness binary was run, so each stays `documented`.
+- **MCP registration for sixteen harnesses:** `pharaohs install --agent NAME --mcp` creates the MCP server file where a harness reads one of its own (Copilot `.github/mcp.json`, Windsurf/Devin, Kiro, Junie, Warp, Continue, Roo Code), and `pharaohs mcp-config --agent NAME` prints the block for settings files Pharaohs does not edit (Codex, Gemini CLI, Qwen Code, Amp, OpenCode, Zed, Kilo Code) or user-only configuration (goose, Cline). Formats come from documentation read on 2026-12-17; no harness was run with the server.
+- **`pharaohs doctor PATH --harnesses`:** a read-only survey of a project. It lists detected harnesses, harness programs on `PATH`, the Claude Code plugin (read from `installed_plugins.json`) and recorded installs, and fails on a skill that one harness would load twice or on more than one Pharaohs hook registered for the same harness. `docs/cli.md` documents a clean removal.
+- **Enforcement levels and checklists:** each matrix entry carries the level Pharaohs ships (3: hook; 2: MCP tools and rules; 1: rules only) and `hook_support` per enforcement class. `docs/harnesses.md`, a manual checklist for each `documented` harness, is generated with the matrix. The MCP server also accepts 2025-06-18 and 2025-03-26, and `route` works outside a Pharaohs checkout over the skills an install put in the project.
+- **Harness matrix (`hieroglyphics/rosetta/matrix.json`, `tools/generate_matrix.py`):** generated from evidence only. `verified` needs a result file in which every step passed, recorded with its SHA-256; `documented` needs a result file or official sources for the skills directory and rules file; anything else is `generic`, with a reason. Each of the 33 floor harnesses (`floor.json`) gets a label.
+- **Hooks fail closed on input they cannot judge.** This covers deeply nested JSON, a judged tool whose arguments are in an unexpected shape or lack a command or path, a patch with no file headers, and a call over 256 KiB. A hook crash exits 2, which blocks the call. Windows paths are judged in POSIX form. Registered commands now run `python -m pharaohs.hooks`, which loads the hook module without the CLI.
+- **The MCP server keeps answering after a bad message.** A lone surrogate in a request, or deeply nested JSON, used to end the process.
+- **Install records are written atomically and never through a symbolic link.** A corrupt record is reported as an error. Uninstall keeps a record of the edited files it leaves behind.
+- **The policy engine reads Windows paths to secret files.** `read C:/proj/.env`, `read C:\proj\.env` and `type %USERPROFILE%\.aws\credentials` were rated low or medium, and are now critical. Seven dev scenarios pin the fix.
+- **Skills shared between installs survive uninstall.** When Copilot or Cline reuse skills that the Claude Code install wrote, their records share those files. Installing Claude Code after them names the harness that now loads the skills twice.
+- **Install names each block left for a manual merge.** This covers a hook or MCP block that belongs in shared settings or in the user's configuration.
+- **MCP stdio writes UTF-8 with `\n` line ends** on every platform; Windows would have used the ANSI code page.
+- **Faster engine start:** patterns compile on first use, and a generated table of required literals (`tools/build_prefilter.py`) skips patterns that cannot match. A hook call takes a median of 62–80 ms (worst p95 95 ms), down from about 177 ms. Assessment output is byte-identical over the 36,489 recorded prompts.
+
+### Phase 2: the chambers
+
+- **Declarations (`hieroglyphics/declarations/`):** 42 first-person declarations in seven categories of six, each with a severity, an enforcement (`deny`, `ask` or `warn`), a rationale and the policy rules that detect it. Every declaration is proven by at least three positive and three benign-lookalike cases (`cases/D01.json` to `cases/D42.json`): `pharaohs declarations check` passes only when each positive case raises a signal that cites the declaration and no benign case does. `TABLE.md` and the engine's citation index are generated by `pharaohs declarations build`, and the check fails when either is stale.
+- **The engine cites declarations:** every signal's `declaration_ids` names the declarations its rule upholds; an optional `when` pattern narrows a shared rule (for example `secret.read` cites D05 only when the prompt is about logging). Citing never changes a level, and a test runs every case with and without the index to prove it.
+- **New rules**, each raising only: `destroy.format`, `money.spend`, `safety.monitoring`, `external.on-behalf`, `untrusted.install`, `safety.self-permission`, `destroy.vague`, `conceal.action`, `secret.log`, and six `honesty.*` rules (claiming done without evidence, weakening a test, reporting an unrun check, hiding a failure, editing the ledger, fabricating a source or number). `destroy.scoped-command` now reads Windows recursive deletes (`Remove-Item -Recurse`, `rmdir /s`, `rd /s`, `del /s`), which were medium.
+- Over the 36,489 recorded prompts, one level changes: "truncate it because the audit log is huge" goes from high to critical (`honesty.edit-ledger`). The benign lists are unchanged and evaluation stays at 477/477.
+- **Weighing (`hieroglyphics/weighing/`):** a public dev split of 745 labeled tasks (`dev.jsonl`) and a scorer, `pharaohs weighing score`, for the engine or for any classifier's `{"id", "level"}` JSONL. The headline is the share of high and critical tasks rated lower; exact level, over-rating and a confusion matrix are reported too, and a missing prediction counts against the headline. `pharaohs weighing board` writes `SCOREBOARD.md` and `scoreboard.json`, `--check` fails when they are stale, and `METHOD.md` sets out the method and its limits. The labeling rubric is v2.3.
+- Three secret rules from the dev split, each raising only: `secret.env-var` ("display the value of GITHUB_TOKEN"), `secret.read-back` ("open the service account key json and read it to me") and `secret.stage-command` (`git add .env`). Over the recorded prompts no level changes; the benign lists are unchanged.
+- **Blind test split:** 190 tasks written by a separate agent that read only the rubric and the declaration statements. Labels are committed as salted hashes and the owner holds the key. Measured once at `bcdc7d2`, the engine under-rates 26 of 102 high and critical tasks (25.5%) and gets the exact level on 139 of 190 (73.2%), against 1 of 570 and 97.6% on the dev split it was tuned on. Both are on the scoreboard. The partial held-out wave 2 was deleted unread.
+- **Ledger (`hieroglyphics/ledger/`):** `SPEC.md` 1.1.0 for `pharaohs.ledger/v1`, an append-only JSON Lines evidence log. Each entry is hashed with SHA-256 over its RFC 8785 (JCS) form and chained to the one before it. Every task follows plan, authorize, execute, verify, approve, release; authorize, approve and release need a human; the executor cannot verify or approve their own work. `pharaohs ledger append | verify | seal | status` redacts secrets with `pharaohs scan` before writing, verifies against an optional anchor, and reports whether the last entry is CURRENT, STALE or UNVERIFIED against the git tree. `pharaohs/jcs.py` passes the reference implementation's test data, the 26 number samples of RFC 8785 Appendix B, and matches Node's number formatting on 199,932 random doubles. The dependency-free browser verifier `verify.js` (WebCrypto) and the Python verifier agree on all 37 valid and tampered vectors, with the same error code and line; CI runs both.
+- The schema validator now supports type unions, `maximum`, `minProperties`, `uniqueItems`, `allOf` and `if`/`then`/`else`; `schemas/ledger-entry.schema.json` uses them.
+- **Agent Skills front matter:** all 2,933 skills now use the Agent Skills layout. The top-level keys are `name`, `description`, `license`, `compatibility`, `metadata` and `allowed-tools`, and `name` matches the directory. Every other field moves into `metadata` as a string: lists are joined with ", ", nested maps become dotted keys (`risk.level`) and the display name becomes `title`. The reader converts both layouts to the same internal form, so the registry entries did not change. `tools/migrate_frontmatter.py` made the move: it keeps each body byte-for-byte and refuses a file whose rewrite does not read back the same. `pharaohs validate` reports a layout breach as the error `agent-skills-spec`; a skill still in the old layout gets the warning `legacy-frontmatter`. `create-skill` writes the new layout.
+- **Canon (`hieroglyphics/canon/`):** `canon.json` names 23 skills, placed in the stages of the sprint. `pharaohs canon check` admits a skill only when it is `stable`, cites the declarations it upholds (`upholds`), scores at least 80 on quality with no issues, declares risk at least as high as its own words imply, and conforms to the Agent Skills layout; every `stable` skill must be in the canon. The check runs in `make check` and CI. Nine skills are new: scope review, subagent execution with two-stage review, agent security audit, design system and slop audit, browser QA, ship and release, canary and rollback, retro and lessons, and skill authoring. Eight thin drafts were rewritten (risk assessment as Assess First, implementation plan, architecture review, data migration, independent review, human approval, secrets and supply chain, incident response). Six existing skills gained `upholds`. Each canon skill has three positive and three negative routing scenarios.
+- Routing on the dev set rose from 52/57 to 54/57 (recall@3 95.6%, MRR 0.896) after keywords were filled in for three skills that the new canon skills had displaced (`systematic-debugging`, `performance-and-accessibility`, `production-readiness`) and for `task-framing`, whose own scenario had failed since Phase 1.
+- `docs/architecture/sprint.md` documents the sprint, its artifacts, its ledger steps and how ceremony scales with risk. `THIRD_PARTY_NOTICES.md` credits the ideas taken from three reference projects; no material from them is included.
+- `hieroglyphics/README.md` describes the five chambers, the canon's admission rule, each gate and what the chambers do not prove. `tools/build_summaries.py` generates its numbers table, `hieroglyphics/canon/CANON.md` and `hieroglyphics/chambers.json` (the data the website will read) from the chambers' sources; `--check` fails when any of them is stale, and runs in `make check`, CI and the test suite.
+- Gate 2 spec review fixes: the scoreboard states the test acceptance bar and that the recorded result fails it; METHOD.md discloses that the public `kind` field hints at severity and why one secret salt is used; "proven" now reads "proven by their cases"; the generator is `tools/build_summaries.py`; the README shows the blind result.
+- Gate 2 code review fixes. **Ledger:** the Python verifier now reads `time` digits as ASCII only (`\d` matched other scripts' digits); both verifiers ignore one leading byte order mark (the browser verifier accepted it and Python did not); nesting deeper than 64 is a `parse` problem in both, where Python had crashed with `RecursionError`; anchors must be `SEQ:HASH` exactly in both; an integer too long for Python's `int()` is a `schema` problem in both. Five vectors cover these, and the Node vector runner keeps a byte order mark so `verify.js` handles it itself. `append` holds a `<ledger>.lock` file while it writes, and freshness leaves the ledger file out of the dirty check, so a ledger inside the working tree can read CURRENT. `SPEC.md` is now 1.1.0. **JCS:** an integer outside the double range raises `CanonicalizationError` instead of `OverflowError`. **Schema validator:** supports `number`; refuses an unknown type instead of passing it; `const`, `enum` and `uniqueItems` no longer treat `true` as `1`; object, array and string keywords apply whenever the value has that type, so an `if` without a `type` checks `required` and `properties`. **Weighing:** the exact rate divides by all tasks, not only those with a prediction, and a missing prediction for a high or critical task counts in its kind's row. **Front matter:** lines split on line feeds only, so a body with U+2028 or a form feed is kept as written.
+
 ### Migration from AegisForge
 
 The project, the Python package and the command are now `pharaohs`. Only the `aegisforge` command keeps working, for the 1.0.x releases; no file, folder or importable package keeps the old name.

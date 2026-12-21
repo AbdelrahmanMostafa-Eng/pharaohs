@@ -1,36 +1,24 @@
 ---
-id: cybersecurity.create-data-retention-policy
-name: Create Data Retention Policy
-slug: create-data-retention-policy
-version: 0.1.0
-status: experimental
-summary: Apply the create data retention policy capability in a controlled, verifiable way.
+name: create-data-retention-policy
 description: Use when the request requires create data retention policy and the task can be completed within the declared boundaries.
-domains:
-  - cybersecurity
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-data-retention-policy
-  - create data retention policy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cybersecurity
+metadata:
+  id: cybersecurity.create-data-retention-policy
+  title: Create Data Retention Policy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create data retention policy capability in a controlled, verifiable way.
+  domains: cybersecurity
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-data-retention-policy, create data retention policy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cybersecurity
 ---
 # Create Data Retention Policy
 

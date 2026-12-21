@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.create-career-learning-plan
-name: Create Career Learning Plan
-slug: create-career-learning-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create career learning plan capability in a controlled, verifiable way.
+name: create-career-learning-plan
 description: Use when the request requires create career learning plan and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-career-learning-plan
-  - create career learning plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.create-career-learning-plan
+  title: Create Career Learning Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create career learning plan capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-career-learning-plan, create career learning plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Create Career Learning Plan
 

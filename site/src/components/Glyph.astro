@@ -1,0 +1,12 @@
+---
+// One Egyptian hieroglyph: a <use> of its outline in GlyphSprite.astro, taken from Noto Sans Egyptian Hieroglyphs (OFL) by
+// scripts/make_glyphs.py. Decorative unless given a label. With `inscribe`, the outline is drawn in and then filled
+// when the sign scrolls into view (motion only; the filled sign is the default without JavaScript).
+import glyphs from "../data/glyphs.json";
+
+export type GlyphName = keyof typeof glyphs;
+interface Props { name: GlyphName; label?: string; class?: string; inscribe?: boolean }
+const { name, label, class: cls, inscribe = false } = Astro.props;
+const g = glyphs[name];
+---
+<svg class:list={["glyph", cls, { inscribe }]} viewBox={`0 0 ${g.width} ${g.height}`} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"} focusable="false"><use href={`#gl-${name}`} /></svg>

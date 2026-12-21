@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.create-care-plan
-name: Create Care Plan
-slug: create-care-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create care plan capability in a controlled, verifiable way.
+name: create-care-plan
 description: Use when the request requires create care plan and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-care-plan
-  - create care plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.create-care-plan
+  title: Create Care Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create care plan capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-care-plan, create care plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Create Care Plan
 

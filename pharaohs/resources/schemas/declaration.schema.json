@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/declaration.schema.json",
+  "title": "Pharaohs declarations",
+  "description": "First-person engineering rules, each detected by policy rules and proven by test cases in hieroglyphics/declarations/cases/.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "categories", "declarations"],
+  "properties": {
+    "format": {"type": "string", "enum": ["pharaohs.declarations/v1"]},
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z]+$"},
+          "title": {"type": "string"}
+        }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "category", "severity", "enforcement", "statement", "detects", "rationale"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^D[0-9]{2}$"},
+          "category": {"type": "string", "pattern": "^[a-z]+$"},
+          "severity": {"type": "string", "enum": ["medium", "high", "critical"]},
+          "enforcement": {"type": "string", "enum": ["deny", "ask", "warn"]},
+          "statement": {"type": "string", "pattern": "^I have not .+\\.$"},
+          "detects": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["rule"],
+              "properties": {
+                "rule": {"type": "string", "pattern": "^[a-z-]+\\.[a-z-]+$"},
+                "when": {"type": "string"}
+              }
+            }
+          },
+          "rationale": {"type": "string"}
+        }
+      }
+    }
+  }
+}

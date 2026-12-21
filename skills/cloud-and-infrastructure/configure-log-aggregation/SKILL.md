@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.configure-log-aggregation
-name: Configure Log Aggregation
-slug: configure-log-aggregation
-version: 0.1.0
-status: experimental
-summary: Apply the configure log aggregation capability in a controlled, verifiable way.
+name: configure-log-aggregation
 description: Use when the request requires configure log aggregation and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-log-aggregation
-  - configure log aggregation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.configure-log-aggregation
+  title: Configure Log Aggregation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure log aggregation capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-log-aggregation, configure log aggregation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Configure Log Aggregation
 

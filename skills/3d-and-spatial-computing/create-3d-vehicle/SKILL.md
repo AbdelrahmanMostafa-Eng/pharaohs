@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.create-3d-vehicle
-name: Create 3D Vehicle
-slug: create-3d-vehicle
-version: 0.1.0
-status: experimental
-summary: Apply the create 3d vehicle capability in a controlled, verifiable way.
+name: create-3d-vehicle
 description: Use when the request requires create 3d vehicle and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-3d-vehicle
-  - create 3d vehicle
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.create-3d-vehicle
+  title: Create 3D Vehicle
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create 3d vehicle capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-3d-vehicle, create 3d vehicle
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Create 3D Vehicle
 

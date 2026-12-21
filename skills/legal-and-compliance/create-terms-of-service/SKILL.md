@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.create-terms-of-service
-name: Create Terms Of Service
-slug: create-terms-of-service
-version: 0.1.0
-status: experimental
-summary: Apply the create terms of service capability in a controlled, verifiable way.
+name: create-terms-of-service
 description: Use when the request requires create terms of service and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-terms-of-service
-  - create terms of service
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.create-terms-of-service
+  title: Create Terms Of Service
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create terms of service capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-terms-of-service, create terms of service
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Create Terms Of Service
 

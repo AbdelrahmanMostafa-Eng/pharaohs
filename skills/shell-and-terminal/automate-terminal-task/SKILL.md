@@ -1,36 +1,24 @@
 ---
-id: shell-and-terminal.automate-terminal-task
-name: Automate Terminal Task
-slug: automate-terminal-task
-version: 0.1.0
-status: experimental
-summary: Apply the automate terminal task capability in a controlled, verifiable way.
+name: automate-terminal-task
 description: Use when the request requires automate terminal task and the task can be completed within the declared boundaries.
-domains:
-  - shell-and-terminal
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - automate-terminal-task
-  - automate terminal task
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: shell-and-terminal
+metadata:
+  id: shell-and-terminal.automate-terminal-task
+  title: Automate Terminal Task
+  version: 0.1.0
+  status: experimental
+  summary: Apply the automate terminal task capability in a controlled, verifiable way.
+  domains: shell-and-terminal
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: automate-terminal-task, automate terminal task
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: shell-and-terminal
 ---
 # Automate Terminal Task
 

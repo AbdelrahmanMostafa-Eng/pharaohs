@@ -1,36 +1,24 @@
 ---
-id: fashion-and-lifestyle.create-jewelry-making-project
-name: Create Jewelry Making Project
-slug: create-jewelry-making-project
-version: 0.1.0
-status: experimental
-summary: Apply the create jewelry making project capability in a controlled, verifiable way.
+name: create-jewelry-making-project
 description: Use when the request requires create jewelry making project and the task can be completed within the declared boundaries.
-domains:
-  - fashion-and-lifestyle
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-jewelry-making-project
-  - create jewelry making project
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: fashion-and-lifestyle
+metadata:
+  id: fashion-and-lifestyle.create-jewelry-making-project
+  title: Create Jewelry Making Project
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create jewelry making project capability in a controlled, verifiable way.
+  domains: fashion-and-lifestyle
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-jewelry-making-project, create jewelry making project
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: fashion-and-lifestyle
 ---
 # Create Jewelry Making Project
 

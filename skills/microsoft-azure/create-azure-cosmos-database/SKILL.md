@@ -1,36 +1,24 @@
 ---
-id: microsoft-azure.create-azure-cosmos-database
-name: Create Azure Cosmos Database
-slug: create-azure-cosmos-database
-version: 0.1.0
-status: experimental
-summary: Apply the create azure cosmos database capability in a controlled, verifiable way.
+name: create-azure-cosmos-database
 description: Use when the request requires create azure cosmos database and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-azure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-azure-cosmos-database
-  - create azure cosmos database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-azure
+metadata:
+  id: microsoft-azure.create-azure-cosmos-database
+  title: Create Azure Cosmos Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create azure cosmos database capability in a controlled, verifiable way.
+  domains: microsoft-azure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-azure-cosmos-database, create azure cosmos database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-azure
 ---
 # Create Azure Cosmos Database
 

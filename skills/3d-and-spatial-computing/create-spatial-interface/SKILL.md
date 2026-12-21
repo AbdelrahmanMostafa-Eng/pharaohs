@@ -1,36 +1,24 @@
 ---
-id: 3d-and-spatial-computing.create-spatial-interface
-name: Create Spatial Interface
-slug: create-spatial-interface
-version: 0.1.0
-status: experimental
-summary: Apply the create spatial interface capability in a controlled, verifiable way.
+name: create-spatial-interface
 description: Use when the request requires create spatial interface and the task can be completed within the declared boundaries.
-domains:
-  - 3d-and-spatial-computing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-spatial-interface
-  - create spatial interface
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: 3d-and-spatial-computing
+metadata:
+  id: 3d-and-spatial-computing.create-spatial-interface
+  title: Create Spatial Interface
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create spatial interface capability in a controlled, verifiable way.
+  domains: 3d-and-spatial-computing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-spatial-interface, create spatial interface
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: 3d-and-spatial-computing
 ---
 # Create Spatial Interface
 

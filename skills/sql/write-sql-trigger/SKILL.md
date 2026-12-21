@@ -1,36 +1,24 @@
 ---
-id: sql.write-sql-trigger
-name: Write Sql Trigger
-slug: write-sql-trigger
-version: 0.1.0
-status: experimental
-summary: Apply the write sql trigger capability in a controlled, verifiable way.
+name: write-sql-trigger
 description: Use when the request requires write sql trigger and the task can be completed within the declared boundaries.
-domains:
-  - sql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-sql-trigger
-  - write sql trigger
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: sql
+metadata:
+  id: sql.write-sql-trigger
+  title: Write Sql Trigger
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write sql trigger capability in a controlled, verifiable way.
+  domains: sql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-sql-trigger, write sql trigger
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: sql
 ---
 # Write Sql Trigger
 

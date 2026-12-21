@@ -1,36 +1,24 @@
 ---
-id: legal-and-compliance.create-risk-and-control-matrix
-name: Create Risk And Control Matrix
-slug: create-risk-and-control-matrix
-version: 0.1.0
-status: experimental
-summary: Apply the create risk and control matrix capability in a controlled, verifiable way.
+name: create-risk-and-control-matrix
 description: Use when the request requires create risk and control matrix and the task can be completed within the declared boundaries.
-domains:
-  - legal-and-compliance
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-risk-and-control-matrix
-  - create risk and control matrix
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: legal-and-compliance
+metadata:
+  id: legal-and-compliance.create-risk-and-control-matrix
+  title: Create Risk And Control Matrix
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create risk and control matrix capability in a controlled, verifiable way.
+  domains: legal-and-compliance
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-risk-and-control-matrix, create risk and control matrix
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: legal-and-compliance
 ---
 # Create Risk And Control Matrix
 

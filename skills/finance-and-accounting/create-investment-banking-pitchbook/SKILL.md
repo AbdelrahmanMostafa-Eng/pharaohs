@@ -1,36 +1,24 @@
 ---
-id: finance-and-accounting.create-investment-banking-pitchbook
-name: Create Investment Banking Pitchbook
-slug: create-investment-banking-pitchbook
-version: 0.1.0
-status: experimental
-summary: Apply the create investment banking pitchbook capability in a controlled, verifiable way.
+name: create-investment-banking-pitchbook
 description: Use when the request requires create investment banking pitchbook and the task can be completed within the declared boundaries.
-domains:
-  - finance-and-accounting
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-investment-banking-pitchbook
-  - create investment banking pitchbook
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: finance-and-accounting
+metadata:
+  id: finance-and-accounting.create-investment-banking-pitchbook
+  title: Create Investment Banking Pitchbook
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create investment banking pitchbook capability in a controlled, verifiable way.
+  domains: finance-and-accounting
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-investment-banking-pitchbook, create investment banking pitchbook
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: finance-and-accounting
 ---
 # Create Investment Banking Pitchbook
 

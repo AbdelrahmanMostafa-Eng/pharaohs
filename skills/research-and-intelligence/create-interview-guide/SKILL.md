@@ -1,36 +1,24 @@
 ---
-id: research-and-intelligence.create-interview-guide
-name: Create Interview Guide
-slug: create-interview-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create interview guide capability in a controlled, verifiable way.
+name: create-interview-guide
 description: Use when the request requires create interview guide and the task can be completed within the declared boundaries.
-domains:
-  - research-and-intelligence
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-interview-guide
-  - create interview guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: research-and-science
+metadata:
+  id: research-and-intelligence.create-interview-guide
+  title: Create Interview Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create interview guide capability in a controlled, verifiable way.
+  domains: research-and-intelligence
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-interview-guide, create interview guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: research-and-science
 ---
 # Create Interview Guide
 

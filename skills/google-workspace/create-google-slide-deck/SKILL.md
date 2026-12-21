@@ -1,36 +1,24 @@
 ---
-id: google-workspace.create-google-slide-deck
-name: Create Google Slide Deck
-slug: create-google-slide-deck
-version: 0.1.0
-status: experimental
-summary: Apply the create google slide deck capability in a controlled, verifiable way.
+name: create-google-slide-deck
 description: Use when the request requires create google slide deck and the task can be completed within the declared boundaries.
-domains:
-  - google-workspace
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-google-slide-deck
-  - create google slide deck
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-workspace
+metadata:
+  id: google-workspace.create-google-slide-deck
+  title: Create Google Slide Deck
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create google slide deck capability in a controlled, verifiable way.
+  domains: google-workspace
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-google-slide-deck, create google slide deck
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-workspace
 ---
 # Create Google Slide Deck
 

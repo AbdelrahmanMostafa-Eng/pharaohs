@@ -1,36 +1,24 @@
 ---
-id: cloud-and-infrastructure.manage-kubernetes-cluster
-name: Manage Kubernetes Cluster
-slug: manage-kubernetes-cluster
-version: 0.1.0
-status: experimental
-summary: Apply the manage kubernetes cluster capability in a controlled, verifiable way.
+name: manage-kubernetes-cluster
 description: Use when the request requires manage kubernetes cluster and the task can be completed within the declared boundaries.
-domains:
-  - cloud-and-infrastructure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-kubernetes-cluster
-  - manage kubernetes cluster
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cloud-and-devops
+metadata:
+  id: cloud-and-infrastructure.manage-kubernetes-cluster
+  title: Manage Kubernetes Cluster
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage kubernetes cluster capability in a controlled, verifiable way.
+  domains: cloud-and-infrastructure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-kubernetes-cluster, manage kubernetes cluster
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cloud-and-devops
 ---
 # Manage Kubernetes Cluster
 

@@ -1,36 +1,24 @@
 ---
-id: documents-and-presentations.create-policy-document
-name: Create Policy Document
-slug: create-policy-document
-version: 0.1.0
-status: experimental
-summary: Apply the create policy document capability in a controlled, verifiable way.
+name: create-policy-document
 description: Use when the request requires create policy document and the task can be completed within the declared boundaries.
-domains:
-  - documents-and-presentations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-policy-document
-  - create policy document
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: documents-and-knowledge
+metadata:
+  id: documents-and-presentations.create-policy-document
+  title: Create Policy Document
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create policy document capability in a controlled, verifiable way.
+  domains: documents-and-presentations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-policy-document, create policy document
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: documents-and-knowledge
 ---
 # Create Policy Document
 

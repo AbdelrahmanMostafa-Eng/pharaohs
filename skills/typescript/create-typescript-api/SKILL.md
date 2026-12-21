@@ -1,36 +1,24 @@
 ---
-id: typescript.create-typescript-api
-name: Create Typescript Api
-slug: create-typescript-api
-version: 0.1.0
-status: experimental
-summary: Apply the create typescript api capability in a controlled, verifiable way.
+name: create-typescript-api
 description: Use when the request requires create typescript api and the task can be completed within the declared boundaries.
-domains:
-  - typescript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-typescript-api
-  - create typescript api
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: typescript
+metadata:
+  id: typescript.create-typescript-api
+  title: Create Typescript Api
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create typescript api capability in a controlled, verifiable way.
+  domains: typescript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-typescript-api, create typescript api
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: typescript
 ---
 # Create Typescript Api
 

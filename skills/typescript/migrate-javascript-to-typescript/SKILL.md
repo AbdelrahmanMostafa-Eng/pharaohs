@@ -1,36 +1,24 @@
 ---
-id: typescript.migrate-javascript-to-typescript
-name: Migrate Javascript To Typescript
-slug: migrate-javascript-to-typescript
-version: 0.1.0
-status: experimental
-summary: Apply the migrate javascript to typescript capability in a controlled, verifiable way.
+name: migrate-javascript-to-typescript
 description: Use when the request requires migrate javascript to typescript and the task can be completed within the declared boundaries.
-domains:
-  - typescript
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - migrate-javascript-to-typescript
-  - migrate javascript to typescript
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: typescript
+metadata:
+  id: typescript.migrate-javascript-to-typescript
+  title: Migrate Javascript To Typescript
+  version: 0.1.0
+  status: experimental
+  summary: Apply the migrate javascript to typescript capability in a controlled, verifiable way.
+  domains: typescript
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: migrate-javascript-to-typescript, migrate javascript to typescript
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: typescript
 ---
 # Migrate Javascript To Typescript
 

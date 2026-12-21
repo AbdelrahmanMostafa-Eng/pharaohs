@@ -1,35 +1,24 @@
 ---
-id: product.product-discovery
 name: product-discovery
-slug: product-discovery
-version: 0.1.0
-status: experimental
-summary: Validate the user problem, desired outcome, assumptions, success metrics, and non-goals before building a feature. Use when a request describes a solution but not the underlying need or measurable outcome.
 description: Validate the user problem, desired outcome, assumptions, success metrics, and non-goals before building a feature. Use when a request describes a solution but not the underlying need or measurable outcome.
-domains:
-  - product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - product-discovery
-  - product
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-quality:
-  maturity: authored
-  test_status: pending
-  migration_source: aegisforge-v0.1
+metadata:
+  id: product.product-discovery
+  title: product-discovery
+  version: 0.1.0
+  status: experimental
+  summary: Validate the user problem, desired outcome, assumptions, success metrics, and non-goals before building a feature. Use when a request describes a solution but not the underlying need or measurable outcome.
+  domains: product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: product-discovery, product
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex
+  quality.maturity: authored
+  quality.test_status: pending
+  quality.migration_source: aegisforge-v0.1
 ---
 # Product discovery
 

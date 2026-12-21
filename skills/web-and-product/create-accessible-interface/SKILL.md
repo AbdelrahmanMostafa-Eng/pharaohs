@@ -1,36 +1,24 @@
 ---
-id: web-and-product.create-accessible-interface
-name: Create Accessible Interface
-slug: create-accessible-interface
-version: 0.1.0
-status: experimental
-summary: Apply the create accessible interface capability in a controlled, verifiable way.
+name: create-accessible-interface
 description: Use when the request requires create accessible interface and the task can be completed within the declared boundaries.
-domains:
-  - web-and-product
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-accessible-interface
-  - create accessible interface
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: web-and-product
+metadata:
+  id: web-and-product.create-accessible-interface
+  title: Create Accessible Interface
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create accessible interface capability in a controlled, verifiable way.
+  domains: web-and-product
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-accessible-interface, create accessible interface
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: web-and-product
 ---
 # Create Accessible Interface
 

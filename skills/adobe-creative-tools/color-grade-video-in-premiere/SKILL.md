@@ -1,36 +1,24 @@
 ---
-id: adobe-creative-tools.color-grade-video-in-premiere
-name: Color Grade Video In Premiere
-slug: color-grade-video-in-premiere
-version: 0.1.0
-status: experimental
-summary: Apply the color grade video in premiere capability in a controlled, verifiable way.
+name: color-grade-video-in-premiere
 description: Use when the request requires color grade video in premiere and the task can be completed within the declared boundaries.
-domains:
-  - adobe-creative-tools
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - color-grade-video-in-premiere
-  - color grade video in premiere
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: adobe-creative-tools
+metadata:
+  id: adobe-creative-tools.color-grade-video-in-premiere
+  title: Color Grade Video In Premiere
+  version: 0.1.0
+  status: experimental
+  summary: Apply the color grade video in premiere capability in a controlled, verifiable way.
+  domains: adobe-creative-tools
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: color-grade-video-in-premiere, color grade video in premiere
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: adobe-creative-tools
 ---
 # Color Grade Video In Premiere
 

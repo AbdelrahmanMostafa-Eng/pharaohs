@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-quantity-takeoff
-name: Create Quantity Takeoff
-slug: create-quantity-takeoff
-version: 0.1.0
-status: experimental
-summary: Apply the create quantity takeoff capability in a controlled, verifiable way.
+name: create-quantity-takeoff
 description: Use when the request requires create quantity takeoff and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-quantity-takeoff
-  - create quantity takeoff
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-quantity-takeoff
+  title: Create Quantity Takeoff
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create quantity takeoff capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-quantity-takeoff, create quantity takeoff
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Quantity Takeoff
 

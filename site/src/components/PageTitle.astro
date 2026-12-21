@@ -1,0 +1,25 @@
+---
+// Page heading: the page's sign on a tile beside the kicker, the serif title rising into place, and the same sign
+// drawn in large and faint on the right. The optional "facts" slot fills the right-hand columns on wide screens
+// with a short list of figures, each taken from the claims ledger by the page (never typed here).
+import Sign from "./Sign.astro";
+import Glyph, { type GlyphName } from "./Glyph.astro";
+
+interface Props { kicker: string; title: string; glyph?: GlyphName }
+const { kicker, title, glyph } = Astro.props;
+const hasFacts = Astro.slots.has("facts");
+---
+<section class:list={["register page-title", { "has-facts": hasFacts }]}>
+  <div class="wrap">
+    {glyph && !hasFacts && <Glyph name={glyph} class="pt-watermark" inscribe />}
+    <div class="pt-main">
+      <div class="pt-sign fade-up">
+        {glyph && <Sign name={glyph} size="s" caption={false} />}
+        <span class="kicker">{kicker}</span>
+      </div>
+      <h1 class="rise"><span class="ln"><span>{title}</span></span></h1>
+      <div class="lede fade-up d2"><slot /></div>
+    </div>
+    {hasFacts && <dl class="title-facts fade-up d3"><slot name="facts" /></dl>}
+  </div>
+</section>

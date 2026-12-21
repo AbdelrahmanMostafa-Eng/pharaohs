@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.monitor-ai-model
-name: Monitor Ai Model
-slug: monitor-ai-model
-version: 0.1.0
-status: experimental
-summary: Apply the monitor ai model capability in a controlled, verifiable way.
+name: monitor-ai-model
 description: Use when the request requires monitor ai model and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - monitor-ai-model
-  - monitor ai model
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.monitor-ai-model
+  title: Monitor Ai Model
+  version: 0.1.0
+  status: experimental
+  summary: Apply the monitor ai model capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: monitor-ai-model, monitor ai model
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Monitor Ai Model
 

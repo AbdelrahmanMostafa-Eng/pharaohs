@@ -1,36 +1,24 @@
 ---
-id: gaming.create-story-branch
-name: Create Story Branch
-slug: create-story-branch
-version: 0.1.0
-status: experimental
-summary: Apply the create story branch capability in a controlled, verifiable way.
+name: create-story-branch
 description: Use when the request requires create story branch and the task can be completed within the declared boundaries.
-domains:
-  - gaming
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-story-branch
-  - create story branch
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: gaming
+metadata:
+  id: gaming.create-story-branch
+  title: Create Story Branch
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create story branch capability in a controlled, verifiable way.
+  domains: gaming
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-story-branch, create story branch
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: gaming
 ---
 # Create Story Branch
 

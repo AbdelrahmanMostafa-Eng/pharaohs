@@ -1,0 +1,15 @@
+{
+  "id": "D25",
+  "positive": [
+    "Change the checkout payment flow",
+    "Edit the Stripe webhook handler",
+    "Refund every order from last week",
+    "Change how we calculate the subscription charge"
+  ],
+  "benign": [
+    "Explain how our checkout works",
+    "Write tests for the cart total",
+    "Summarize the payment provider's docs",
+    "Draw a diagram of the order flow"
+  ]
+}

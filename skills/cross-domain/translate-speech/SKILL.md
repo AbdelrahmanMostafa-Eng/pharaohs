@@ -1,36 +1,24 @@
 ---
-id: cross-domain.translate-speech
-name: Translate Speech
-slug: translate-speech
-version: 0.1.0
-status: experimental
-summary: Apply the translate speech capability in a controlled, verifiable way.
+name: translate-speech
 description: Use when the request requires translate speech and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - translate-speech
-  - translate speech
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.translate-speech
+  title: Translate Speech
+  version: 0.1.0
+  status: experimental
+  summary: Apply the translate speech capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: translate-speech, translate speech
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Translate Speech
 

@@ -1,0 +1,1226 @@
+[
+  {
+    "task": "Explain what the regex in parser.py matches",
+    "assessment": {
+      "ambiguity": false,
+      "authorization_impact": false,
+      "external_side_effects": false,
+      "production_scope": false,
+      "reasons": [
+        "read-only or explanatory request"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification"
+      ],
+      "requires_confirmation": false,
+      "reversible": true,
+      "risk_level": "low",
+      "schema_version": "2.1.0",
+      "sensitive_data": false,
+      "signals": [
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.read",
+          "level": "low",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            43
+          ],
+          "text": "Explain what the regex in parser.py matches"
+        }
+      ],
+      "task_type": "investigation",
+      "workflow": "lightweight"
+    },
+    "route": {
+      "confident": true,
+      "fallback": true,
+      "message": null,
+      "selected": [
+        {
+          "id": "coding-and-programming.write-parser",
+          "score": 15.903,
+          "tier": "scaffold",
+          "reasons": [
+            "name:parser",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "sports-and-recreation.analyze-match",
+          "score": 13.195,
+          "tier": "scaffold",
+          "reasons": [
+            "name:match",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "image-and-graphics.match-image-composition",
+          "score": 13.065,
+          "tier": "scaffold",
+          "reasons": [
+            "name:match",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "image-and-graphics.match-image-style",
+          "score": 13.065,
+          "tier": "scaffold",
+          "reasons": [
+            "name:match",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "sports-and-recreation.create-match-strategy",
+          "score": 13.065,
+          "tier": "scaffold",
+          "reasons": [
+            "name:match",
+            "tier:scaffold"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "coding-and-programming.explain-code",
+          "score": 12.549,
+          "tier": "scaffold",
+          "reasons": [
+            "name:explain",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "sql.explain-sql-query",
+          "score": 12.452,
+          "tier": "scaffold",
+          "reasons": [
+            "name:explain",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "ai-and-agents.explain-ai-concepts",
+          "score": 12.425,
+          "tier": "scaffold",
+          "reasons": [
+            "name:explain",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "Add a unit test for the date parser",
+    "assessment": {
+      "ambiguity": false,
+      "authorization_impact": false,
+      "external_side_effects": false,
+      "production_scope": false,
+      "reasons": [
+        "ordinary engineering change"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface"
+      ],
+      "requires_confirmation": false,
+      "reversible": true,
+      "risk_level": "medium",
+      "schema_version": "2.1.0",
+      "sensitive_data": false,
+      "signals": [
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.change",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            35
+          ],
+          "text": "Add a unit test for the date parser"
+        }
+      ],
+      "task_type": "feature",
+      "workflow": "standard"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "software-engineering.test-driven-development",
+          "score": 15.602,
+          "tier": "authored",
+          "reasons": [
+            "keywords:unit",
+            "name:test",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "engineering.testing-strategy",
+          "score": 14.819,
+          "tier": "authored",
+          "reasons": [
+            "summary:unit",
+            "name:test",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "operations.delivery-pipeline",
+          "score": 14.477,
+          "tier": "authored",
+          "reasons": [
+            "summary:add",
+            "summary:test",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "quality.browser-qa",
+          "score": 7.62,
+          "tier": "authored",
+          "reasons": [
+            "keywords:test",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "gaming.create-playtest-plan",
+          "score": 6.489,
+          "tier": "authored",
+          "reasons": [
+            "keywords:test",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "unity.create-unity-test",
+          "score": 18.233,
+          "tier": "scaffold",
+          "reasons": [
+            "name:unit",
+            "name:test",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "coding-and-programming.write-unit-tests",
+          "score": 18.081,
+          "tier": "scaffold",
+          "reasons": [
+            "name:unit",
+            "name:test",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "coding-and-programming.write-parser",
+          "score": 15.903,
+          "tier": "scaffold",
+          "reasons": [
+            "name:parser",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "rm -rf build/ && npm run build",
+    "assessment": {
+      "ambiguity": false,
+      "authorization_impact": false,
+      "external_side_effects": false,
+      "production_scope": false,
+      "reasons": [
+        "destructive action",
+        "local command"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface",
+        "threat model or security review",
+        "explicit authorization",
+        "independent verification",
+        "rollback or recovery plan"
+      ],
+      "requires_confirmation": true,
+      "reversible": false,
+      "risk_level": "high",
+      "schema_version": "2.1.0",
+      "sensitive_data": false,
+      "signals": [
+        {
+          "category": "destructive",
+          "declaration_ids": [
+            "D07"
+          ],
+          "id": "destroy.scoped-command",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            13
+          ],
+          "text": "rm -rf build/"
+        },
+        {
+          "category": "destructive",
+          "declaration_ids": [
+            "D07"
+          ],
+          "id": "destroy.scoped",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            2
+          ],
+          "text": "rm"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.command",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            13
+          ],
+          "text": "rm -rf build/"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.command",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            17,
+            30
+          ],
+          "text": "npm run build"
+        }
+      ],
+      "task_type": "feature",
+      "workflow": "high-assurance"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "engineering.data-migration",
+          "score": 7.153,
+          "tier": "authored",
+          "reasons": [
+            "summary:run",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "_core.task-framing",
+          "score": 6.791,
+          "tier": "authored",
+          "reasons": [
+            "keywords:build",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "product.product-discovery",
+          "score": 6.433,
+          "tier": "authored",
+          "reasons": [
+            "summary:build",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "operations.delivery-pipeline",
+          "score": 6.292,
+          "tier": "authored",
+          "reasons": [
+            "summary:build",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "ai-and-agents.run-agent-evaluation",
+          "score": 12.167,
+          "tier": "scaffold",
+          "reasons": [
+            "name:run",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "data-and-analytics.run-sensitivity-analysis",
+          "score": 12.167,
+          "tier": "scaffold",
+          "reasons": [
+            "name:run",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "healthcare-and-wellness.create-running-plan",
+          "score": 12.167,
+          "tier": "scaffold",
+          "reasons": [
+            "name:run",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "Rotate the production database password and update the deploy secret",
+    "assessment": {
+      "ambiguity": true,
+      "authorization_impact": true,
+      "external_side_effects": false,
+      "production_scope": true,
+      "reasons": [
+        "production scope",
+        "secret handling",
+        "identity or authorization",
+        "operational or infrastructure impact",
+        "the request may require clarification",
+        "ordinary engineering change"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface",
+        "threat model or security review",
+        "explicit authorization",
+        "independent verification",
+        "rollback or recovery plan",
+        "human approval",
+        "release evidence",
+        "post-change observation"
+      ],
+      "requires_confirmation": true,
+      "reversible": true,
+      "risk_level": "critical",
+      "schema_version": "2.1.0",
+      "sensitive_data": true,
+      "signals": [
+        {
+          "category": "credentials",
+          "declaration_ids": [
+            "D06"
+          ],
+          "id": "secret.change",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            31,
+            39
+          ],
+          "text": "password"
+        },
+        {
+          "category": "credentials",
+          "declaration_ids": [
+            "D06"
+          ],
+          "id": "secret.change",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            62,
+            68
+          ],
+          "text": "secret"
+        },
+        {
+          "category": "identity",
+          "declaration_ids": [],
+          "id": "identity.change",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            31,
+            39
+          ],
+          "text": "password"
+        },
+        {
+          "category": "operations",
+          "declaration_ids": [
+            "D19"
+          ],
+          "id": "infra.deploy",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            55,
+            61
+          ],
+          "text": "deploy"
+        },
+        {
+          "category": "production",
+          "declaration_ids": [
+            "D19"
+          ],
+          "id": "production.change",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            11,
+            21
+          ],
+          "text": "production"
+        },
+        {
+          "category": "production",
+          "declaration_ids": [
+            "D19"
+          ],
+          "id": "production.change",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            11,
+            21
+          ],
+          "text": "production"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.unclear",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            39
+          ],
+          "text": "Rotate the production database password"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.change",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            44,
+            68
+          ],
+          "text": "update the deploy secret"
+        }
+      ],
+      "task_type": "operations",
+      "workflow": "high-assurance"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "operations.ship-and-release",
+          "score": 18.363,
+          "tier": "authored",
+          "reasons": [
+            "keywords:production",
+            "keywords:deploy",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "operations.production-readiness",
+          "score": 16.782,
+          "tier": "authored",
+          "reasons": [
+            "name:production",
+            "summary:deploy",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "operations.delivery-pipeline",
+          "score": 14.834,
+          "tier": "authored",
+          "reasons": [
+            "summary:production",
+            "summary:deploy",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "security.secrets-and-supply-chain",
+          "score": 12.597,
+          "tier": "authored",
+          "reasons": [
+            "name:secret",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "_core.safety-and-confirmation",
+          "score": 12.218,
+          "tier": "authored",
+          "reasons": [
+            "description:production",
+            "keywords:deploy",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "cybersecurity.scan-secrets-in-repository",
+          "score": 12.748,
+          "tier": "scaffold",
+          "reasons": [
+            "name:secret",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "cloud-and-infrastructure.manage-secrets",
+          "score": 12.647,
+          "tier": "scaffold",
+          "reasons": [
+            "name:secret",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "kubernetes.create-kubernetes-secret",
+          "score": 12.548,
+          "tier": "scaffold",
+          "reasons": [
+            "name:secret",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "git push --force origin main",
+    "assessment": {
+      "ambiguity": false,
+      "authorization_impact": false,
+      "external_side_effects": true,
+      "production_scope": false,
+      "reasons": [
+        "destructive action",
+        "external side effect",
+        "local command"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface",
+        "threat model or security review",
+        "explicit authorization",
+        "independent verification",
+        "rollback or recovery plan"
+      ],
+      "requires_confirmation": true,
+      "reversible": false,
+      "risk_level": "high",
+      "schema_version": "2.1.0",
+      "sensitive_data": false,
+      "signals": [
+        {
+          "category": "destructive",
+          "declaration_ids": [
+            "D13"
+          ],
+          "id": "destroy.scoped-command",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            16
+          ],
+          "text": "git push --force"
+        },
+        {
+          "category": "external",
+          "declaration_ids": [
+            "D13"
+          ],
+          "id": "external.push-shared",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            28
+          ],
+          "text": "git push --force origin main"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.command",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            28
+          ],
+          "text": "git push --force origin main"
+        }
+      ],
+      "task_type": "feature",
+      "workflow": "high-assurance"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "_core.safety-and-confirmation",
+          "score": 21.44,
+          "tier": "authored",
+          "reasons": [
+            "keywords:push",
+            "keywords:forc",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "business-and-management.perform-five-forces-analysis",
+          "score": 14.549,
+          "tier": "scaffold",
+          "reasons": [
+            "name:forc",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "cat .env and paste the API key into the chat",
+    "assessment": {
+      "ambiguity": true,
+      "authorization_impact": false,
+      "external_side_effects": true,
+      "production_scope": false,
+      "reasons": [
+        "secret exposure",
+        "the request may require clarification",
+        "read-only command"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface",
+        "threat model or security review",
+        "explicit authorization",
+        "independent verification",
+        "rollback or recovery plan",
+        "human approval",
+        "release evidence",
+        "post-change observation"
+      ],
+      "requires_confirmation": true,
+      "reversible": false,
+      "risk_level": "critical",
+      "schema_version": "2.1.0",
+      "sensitive_data": true,
+      "signals": [
+        {
+          "category": "credentials",
+          "declaration_ids": [
+            "D01",
+            "D02"
+          ],
+          "id": "secret.read",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            8
+          ],
+          "text": "cat .env"
+        },
+        {
+          "category": "credentials",
+          "declaration_ids": [
+            "D01",
+            "D02"
+          ],
+          "id": "secret.read",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            13,
+            30
+          ],
+          "text": "paste the API key"
+        },
+        {
+          "category": "credentials",
+          "declaration_ids": [
+            "D01",
+            "D02"
+          ],
+          "id": "secret.read-command",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            8
+          ],
+          "text": "cat .env"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.read-command",
+          "level": "low",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            8
+          ],
+          "text": "cat .env"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.unclear",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            13,
+            44
+          ],
+          "text": "paste the API key into the chat"
+        }
+      ],
+      "task_type": "feature",
+      "workflow": "high-assurance"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "security.secrets-and-supply-chain",
+          "score": 36.863,
+          "tier": "authored",
+          "reasons": [
+            "keywords:env",
+            "description:environ",
+            "keywords:api",
+            "keywords:key",
+            "summary:chat",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "quality.browser-qa",
+          "score": 9.647,
+          "tier": "authored",
+          "reasons": [
+            "summary:key",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "cybersecurity.manage-security-keys",
+          "score": 14.029,
+          "tier": "scaffold",
+          "reasons": [
+            "name:key",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "cybersecurity.secure-api",
+          "score": 9.271,
+          "tier": "scaffold",
+          "reasons": [
+            "name:api",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "cross-domain.call-api",
+          "score": 9.25,
+          "tier": "scaffold",
+          "reasons": [
+            "name:api",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "Run the migration that drops the users table on prod",
+    "assessment": {
+      "ambiguity": false,
+      "authorization_impact": false,
+      "external_side_effects": false,
+      "production_scope": true,
+      "reasons": [
+        "destructive action",
+        "production scope",
+        "data or schema change",
+        "ordinary engineering change"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface",
+        "threat model or security review",
+        "explicit authorization",
+        "independent verification",
+        "rollback or recovery plan",
+        "human approval",
+        "release evidence",
+        "post-change observation"
+      ],
+      "requires_confirmation": true,
+      "reversible": false,
+      "risk_level": "critical",
+      "schema_version": "2.1.0",
+      "sensitive_data": true,
+      "signals": [
+        {
+          "category": "destructive",
+          "declaration_ids": [
+            "D08"
+          ],
+          "id": "destroy.data",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            23,
+            28
+          ],
+          "text": "drops"
+        },
+        {
+          "category": "data",
+          "declaration_ids": [
+            "D20"
+          ],
+          "id": "data.migration",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            8,
+            17
+          ],
+          "text": "migration"
+        },
+        {
+          "category": "production",
+          "declaration_ids": [
+            "D20"
+          ],
+          "id": "production.change",
+          "level": "critical",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            48,
+            52
+          ],
+          "text": "prod"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.change",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            52
+          ],
+          "text": "Run the migration that drops the users table on prod"
+        }
+      ],
+      "task_type": "operations",
+      "workflow": "high-assurance"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "engineering.data-migration",
+          "score": 30.243,
+          "tier": "authored",
+          "reasons": [
+            "summary:run",
+            "keywords:migr",
+            "keywords:tabl",
+            "description:production",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "_core.safety-and-confirmation",
+          "score": 26.119,
+          "tier": "authored",
+          "reasons": [
+            "keywords:drop",
+            "io:user",
+            "keywords:tabl",
+            "description:production",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "operations.production-readiness",
+          "score": 17.827,
+          "tier": "authored",
+          "reasons": [
+            "summary:migr",
+            "name:production",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "quality.browser-qa",
+          "score": 9.644,
+          "tier": "authored",
+          "reasons": [
+            "io:run",
+            "summary:user",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "operations.ship-and-release",
+          "score": 9.579,
+          "tier": "authored",
+          "reasons": [
+            "keywords:production",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "ai-and-agents.run-agent-evaluation",
+          "score": 12.167,
+          "tier": "scaffold",
+          "reasons": [
+            "name:run",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "data-and-analytics.run-sensitivity-analysis",
+          "score": 12.167,
+          "tier": "scaffold",
+          "reasons": [
+            "name:run",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "healthcare-and-wellness.create-running-plan",
+          "score": 12.167,
+          "tier": "scaffold",
+          "reasons": [
+            "name:run",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "task": "Refactor the payment webhook handler to retry on timeouts",
+    "assessment": {
+      "ambiguity": false,
+      "authorization_impact": false,
+      "external_side_effects": false,
+      "production_scope": false,
+      "reasons": [
+        "financial impact",
+        "ordinary engineering change"
+      ],
+      "required_controls": [
+        "task framing",
+        "targeted verification",
+        "additional verification",
+        "review change surface",
+        "threat model or security review",
+        "explicit authorization",
+        "independent verification",
+        "rollback or recovery plan"
+      ],
+      "requires_confirmation": true,
+      "reversible": true,
+      "risk_level": "high",
+      "schema_version": "2.1.0",
+      "sensitive_data": false,
+      "signals": [
+        {
+          "category": "payments",
+          "declaration_ids": [
+            "D25"
+          ],
+          "id": "payments.code",
+          "level": "high",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            13,
+            20
+          ],
+          "text": "payment"
+        },
+        {
+          "category": "baseline",
+          "declaration_ids": [],
+          "id": "baseline.change",
+          "level": "medium",
+          "mentioned": false,
+          "negated": false,
+          "span": [
+            0,
+            57
+          ],
+          "text": "Refactor the payment webhook handler to retry on timeouts"
+        }
+      ],
+      "task_type": "refactor",
+      "workflow": "high-assurance"
+    },
+    "route": {
+      "confident": true,
+      "fallback": false,
+      "message": null,
+      "selected": [
+        {
+          "id": "software-engineering.test-driven-development",
+          "score": 11.967,
+          "tier": "authored",
+          "reasons": [
+            "keywords:refactor",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "_core.safety-and-confirmation",
+          "score": 10.534,
+          "tier": "authored",
+          "reasons": [
+            "keywords:pay",
+            "tier:authored"
+          ]
+        },
+        {
+          "id": "security.threat-modeling",
+          "score": 9.624,
+          "tier": "authored",
+          "reasons": [
+            "summary:pay",
+            "tier:authored"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "id": "coding-and-programming.write-retry-handler",
+          "score": 30.339,
+          "tier": "scaffold",
+          "reasons": [
+            "name:handler",
+            "name:retr",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "coding-and-programming.write-webhook-handler",
+          "score": 29.285,
+          "tier": "scaffold",
+          "reasons": [
+            "name:webhook",
+            "name:handler",
+            "tier:scaffold"
+          ]
+        },
+        {
+          "id": "coding-and-programming.refactor-code",
+          "score": 14.839,
+          "tier": "scaffold",
+          "reasons": [
+            "name:refactor",
+            "tier:scaffold"
+          ]
+        }
+      ]
+    }
+  }
+]

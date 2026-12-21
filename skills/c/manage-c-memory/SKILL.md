@@ -1,36 +1,24 @@
 ---
-id: c.manage-c-memory
-name: Manage C Memory
-slug: manage-c-memory
-version: 0.1.0
-status: experimental
-summary: Apply the manage c memory capability in a controlled, verifiable way.
+name: manage-c-memory
 description: Use when the request requires manage c memory and the task can be completed within the declared boundaries.
-domains:
-  - c
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-c-memory
-  - manage c memory
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: c
+metadata:
+  id: c.manage-c-memory
+  title: Manage C Memory
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage c memory capability in a controlled, verifiable way.
+  domains: c
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-c-memory, manage c memory
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: c
 ---
 # Manage C Memory
 

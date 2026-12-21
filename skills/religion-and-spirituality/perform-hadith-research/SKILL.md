@@ -1,36 +1,24 @@
 ---
-id: religion-and-spirituality.perform-hadith-research
-name: Perform Hadith Research
-slug: perform-hadith-research
-version: 0.1.0
-status: experimental
-summary: Apply the perform hadith research capability in a controlled, verifiable way.
+name: perform-hadith-research
 description: Use when the request requires perform hadith research and the task can be completed within the declared boundaries.
-domains:
-  - religion-and-spirituality
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - perform-hadith-research
-  - perform hadith research
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: religion-and-spirituality
+metadata:
+  id: religion-and-spirituality.perform-hadith-research
+  title: Perform Hadith Research
+  version: 0.1.0
+  status: experimental
+  summary: Apply the perform hadith research capability in a controlled, verifiable way.
+  domains: religion-and-spirituality
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: perform-hadith-research, perform hadith research
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: religion-and-spirituality
 ---
 # Perform Hadith Research
 

@@ -1,36 +1,24 @@
 ---
-id: government-and-public-services.review-grant-application
-name: Review Grant Application
-slug: review-grant-application
-version: 0.1.0
-status: experimental
-summary: Apply the review grant application capability in a controlled, verifiable way.
+name: review-grant-application
 description: Use when the request requires review grant application and the task can be completed within the declared boundaries.
-domains:
-  - government-and-public-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - review-grant-application
-  - review grant application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: government-and-public-services
+metadata:
+  id: government-and-public-services.review-grant-application
+  title: Review Grant Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the review grant application capability in a controlled, verifiable way.
+  domains: government-and-public-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: review-grant-application, review grant application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: government-and-public-services
 ---
 # Review Grant Application
 

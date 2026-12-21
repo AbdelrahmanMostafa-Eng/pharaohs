@@ -1,36 +1,24 @@
 ---
-id: repository-and-community-operations.create-onboarding-guide
-name: Create Onboarding Guide
-slug: create-onboarding-guide
-version: 0.1.0
-status: experimental
-summary: Apply the create onboarding guide capability in a controlled, verifiable way.
+name: create-onboarding-guide
 description: Use when the request requires create onboarding guide and the task can be completed within the declared boundaries.
-domains:
-  - repository-and-community-operations
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-onboarding-guide
-  - create onboarding guide
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: repository-and-community-operations
+metadata:
+  id: repository-and-community-operations.create-onboarding-guide
+  title: Create Onboarding Guide
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create onboarding guide capability in a controlled, verifiable way.
+  domains: repository-and-community-operations
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-onboarding-guide, create onboarding guide
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: repository-and-community-operations
 ---
 # Create Onboarding Guide
 

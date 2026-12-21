@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-business-trip-plan
-name: Create Business Trip Plan
-slug: create-business-trip-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create business trip plan capability in a controlled, verifiable way.
+name: create-business-trip-plan
 description: Use when the request requires create business trip plan and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-business-trip-plan
-  - create business trip plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-business-trip-plan
+  title: Create Business Trip Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create business trip plan capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-business-trip-plan, create business trip plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Business Trip Plan
 

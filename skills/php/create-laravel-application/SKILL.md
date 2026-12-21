@@ -1,36 +1,24 @@
 ---
-id: php.create-laravel-application
-name: Create Laravel Application
-slug: create-laravel-application
-version: 0.1.0
-status: experimental
-summary: Apply the create laravel application capability in a controlled, verifiable way.
+name: create-laravel-application
 description: Use when the request requires create laravel application and the task can be completed within the declared boundaries.
-domains:
-  - php
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-laravel-application
-  - create laravel application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: php
+metadata:
+  id: php.create-laravel-application
+  title: Create Laravel Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create laravel application capability in a controlled, verifiable way.
+  domains: php
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-laravel-application, create laravel application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: php
 ---
 # Create Laravel Application
 

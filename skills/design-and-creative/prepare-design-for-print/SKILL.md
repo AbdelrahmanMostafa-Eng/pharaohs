@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.prepare-design-for-print
-name: Prepare Design For Print
-slug: prepare-design-for-print
-version: 0.1.0
-status: experimental
-summary: Apply the prepare design for print capability in a controlled, verifiable way.
+name: prepare-design-for-print
 description: Use when the request requires prepare design for print and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - prepare-design-for-print
-  - prepare design for print
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.prepare-design-for-print
+  title: Prepare Design For Print
+  version: 0.1.0
+  status: experimental
+  summary: Apply the prepare design for print capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: prepare-design-for-print, prepare design for print
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Prepare Design For Print
 

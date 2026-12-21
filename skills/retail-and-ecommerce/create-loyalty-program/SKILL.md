@@ -1,36 +1,24 @@
 ---
-id: retail-and-ecommerce.create-loyalty-program
-name: Create Loyalty Program
-slug: create-loyalty-program
-version: 0.1.0
-status: experimental
-summary: Apply the create loyalty program capability in a controlled, verifiable way.
+name: create-loyalty-program
 description: Use when the request requires create loyalty program and the task can be completed within the declared boundaries.
-domains:
-  - retail-and-ecommerce
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-loyalty-program
-  - create loyalty program
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: retail-and-ecommerce
+metadata:
+  id: retail-and-ecommerce.create-loyalty-program
+  title: Create Loyalty Program
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create loyalty program capability in a controlled, verifiable way.
+  domains: retail-and-ecommerce
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-loyalty-program, create loyalty program
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: retail-and-ecommerce
 ---
 # Create Loyalty Program
 

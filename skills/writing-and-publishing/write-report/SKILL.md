@@ -1,36 +1,24 @@
 ---
-id: writing-and-publishing.write-report
-name: Write Report
-slug: write-report
-version: 0.1.0
-status: experimental
-summary: Apply the write report capability in a controlled, verifiable way.
+name: write-report
 description: Use when the request requires write report and the task can be completed within the declared boundaries.
-domains:
-  - writing-and-publishing
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - write-report
-  - write report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: writing-and-communication
+metadata:
+  id: writing-and-publishing.write-report
+  title: Write Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the write report capability in a controlled, verifiable way.
+  domains: writing-and-publishing
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: write-report, write report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: writing-and-communication
 ---
 # Write Report
 

@@ -1,0 +1,10 @@
+---
+// Every sign's outline, once per page. Glyph.astro and Mark.astro draw a sign with <use> pointing here, so a page
+// that shows a sign twelve times carries its outline once (the Home page was 113 KB of HTML when each sign was
+// inlined). Styles set on a <use> (stroke, stroke-width, the inscribe animation) are inherited by the outline.
+import glyphs from "../data/glyphs.json";
+import type { GlyphName } from "./Glyph.astro";
+
+const names = Object.keys(glyphs) as GlyphName[];
+---
+<svg class="glyph-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>{names.map((n) => <path id={`gl-${n}`} d={glyphs[n].d} pathLength="1" />)}</defs></svg>

@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-project-budget
-name: Create Project Budget
-slug: create-project-budget
-version: 0.1.0
-status: experimental
-summary: Apply the create project budget capability in a controlled, verifiable way.
+name: create-project-budget
 description: Use when the request requires create project budget and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-project-budget
-  - create project budget
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-project-budget
+  title: Create Project Budget
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create project budget capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-project-budget, create project budget
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Project Budget
 

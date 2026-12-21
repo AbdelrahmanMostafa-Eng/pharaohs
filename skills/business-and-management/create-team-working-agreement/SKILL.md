@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-team-working-agreement
-name: Create Team Working Agreement
-slug: create-team-working-agreement
-version: 0.1.0
-status: experimental
-summary: Apply the create team working agreement capability in a controlled, verifiable way.
+name: create-team-working-agreement
 description: Use when the request requires create team working agreement and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-team-working-agreement
-  - create team working agreement
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-team-working-agreement
+  title: Create Team Working Agreement
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create team working agreement capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-team-working-agreement, create team working agreement
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Team Working Agreement
 

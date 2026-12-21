@@ -1,36 +1,24 @@
 ---
-id: vercel.configure-vercel-environment
-name: Configure Vercel Environment
-slug: configure-vercel-environment
-version: 0.1.0
-status: experimental
-summary: Apply the configure vercel environment capability in a controlled, verifiable way.
+name: configure-vercel-environment
 description: Use when the request requires configure vercel environment and the task can be completed within the declared boundaries.
-domains:
-  - vercel
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - configure-vercel-environment
-  - configure vercel environment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: vercel
+metadata:
+  id: vercel.configure-vercel-environment
+  title: Configure Vercel Environment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the configure vercel environment capability in a controlled, verifiable way.
+  domains: vercel
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: configure-vercel-environment, configure vercel environment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: vercel
 ---
 # Configure Vercel Environment
 

@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-disaster-relief-plan
-name: Create Disaster Relief Plan
-slug: create-disaster-relief-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create disaster relief plan capability in a controlled, verifiable way.
+name: create-disaster-relief-plan
 description: Use when the request requires create disaster relief plan and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-disaster-relief-plan
-  - create disaster relief plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-disaster-relief-plan
+  title: Create Disaster Relief Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create disaster relief plan capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-disaster-relief-plan, create disaster relief plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Disaster Relief Plan
 

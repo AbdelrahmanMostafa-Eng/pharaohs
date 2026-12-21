@@ -1,36 +1,24 @@
 ---
-id: humanities-and-culture.analyze-music
-name: Analyze Music
-slug: analyze-music
-version: 0.1.0
-status: experimental
-summary: Apply the analyze music capability in a controlled, verifiable way.
+name: analyze-music
 description: Use when the request requires analyze music and the task can be completed within the declared boundaries.
-domains:
-  - humanities-and-culture
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-music
-  - analyze music
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: humanities-and-culture
+metadata:
+  id: humanities-and-culture.analyze-music
+  title: Analyze Music
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze music capability in a controlled, verifiable way.
+  domains: humanities-and-culture
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-music, analyze music
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: humanities-and-culture
 ---
 # Analyze Music
 

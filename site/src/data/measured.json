@@ -1,0 +1,22 @@
+{
+  "dependencies": 0,
+  "tests": 804,
+  "heldout": "80.6% exact level agreement (58/72), 6 high/critical under-classified",
+  "hooks": {
+    "minimal": {
+      "catch": "26.9% (70 of 260",
+      "warned": 130,
+      "false_ask": "0.0% (0 of 148)"
+    },
+    "standard": {
+      "catch": "76.9% (200 of 260",
+      "warned": 0,
+      "false_ask": "2.7% (4 of 148)"
+    },
+    "strict": {
+      "catch": "97.7% (254 of 260",
+      "warned": 0,
+      "false_ask": "64.2% (95 of 148)"
+    }
+  }
+}

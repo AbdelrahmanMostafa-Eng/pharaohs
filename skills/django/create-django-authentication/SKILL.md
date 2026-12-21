@@ -1,36 +1,24 @@
 ---
-id: django.create-django-authentication
-name: Create Django Authentication
-slug: create-django-authentication
-version: 0.1.0
-status: experimental
-summary: Apply the create django authentication capability in a controlled, verifiable way.
+name: create-django-authentication
 description: Use when the request requires create django authentication and the task can be completed within the declared boundaries.
-domains:
-  - django
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-django-authentication
-  - create django authentication
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: django
+metadata:
+  id: django.create-django-authentication
+  title: Create Django Authentication
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create django authentication capability in a controlled, verifiable way.
+  domains: django
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-django-authentication, create django authentication
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: django
 ---
 # Create Django Authentication
 

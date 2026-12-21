@@ -1,36 +1,24 @@
 ---
-id: amazon-web-services.create-aws-eks-cluster
-name: Create Aws Eks Cluster
-slug: create-aws-eks-cluster
-version: 0.1.0
-status: experimental
-summary: Apply the create aws eks cluster capability in a controlled, verifiable way.
+name: create-aws-eks-cluster
 description: Use when the request requires create aws eks cluster and the task can be completed within the declared boundaries.
-domains:
-  - amazon-web-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-aws-eks-cluster
-  - create aws eks cluster
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: amazon-web-services
+metadata:
+  id: amazon-web-services.create-aws-eks-cluster
+  title: Create Aws Eks Cluster
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create aws eks cluster capability in a controlled, verifiable way.
+  domains: amazon-web-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-aws-eks-cluster, create aws eks cluster
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: amazon-web-services
 ---
 # Create Aws Eks Cluster
 

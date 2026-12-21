@@ -1,36 +1,24 @@
 ---
-id: accessibility.describe-image-for-screen-reader
-name: Describe Image For Screen Reader
-slug: describe-image-for-screen-reader
-version: 0.1.0
-status: experimental
-summary: Apply the describe image for screen reader capability in a controlled, verifiable way.
+name: describe-image-for-screen-reader
 description: Use when the request requires describe image for screen reader and the task can be completed within the declared boundaries.
-domains:
-  - accessibility
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - describe-image-for-screen-reader
-  - describe image for screen reader
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: accessibility
+metadata:
+  id: accessibility.describe-image-for-screen-reader
+  title: Describe Image For Screen Reader
+  version: 0.1.0
+  status: experimental
+  summary: Apply the describe image for screen reader capability in a controlled, verifiable way.
+  domains: accessibility
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: describe-image-for-screen-reader, describe image for screen reader
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: accessibility
 ---
 # Describe Image For Screen Reader
 

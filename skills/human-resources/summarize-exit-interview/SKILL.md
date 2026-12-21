@@ -1,36 +1,24 @@
 ---
-id: human-resources.summarize-exit-interview
-name: Summarize Exit Interview
-slug: summarize-exit-interview
-version: 0.1.0
-status: experimental
-summary: Apply the summarize exit interview capability in a controlled, verifiable way.
+name: summarize-exit-interview
 description: Use when the request requires summarize exit interview and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - summarize-exit-interview
-  - summarize exit interview
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.summarize-exit-interview
+  title: Summarize Exit Interview
+  version: 0.1.0
+  status: experimental
+  summary: Apply the summarize exit interview capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: summarize-exit-interview, summarize exit interview
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Summarize Exit Interview
 

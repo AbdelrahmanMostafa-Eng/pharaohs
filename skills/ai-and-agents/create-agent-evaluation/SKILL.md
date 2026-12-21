@@ -1,36 +1,24 @@
 ---
-id: ai-and-agents.create-agent-evaluation
-name: Create Agent Evaluation
-slug: create-agent-evaluation
-version: 0.1.0
-status: experimental
-summary: Apply the create agent evaluation capability in a controlled, verifiable way.
+name: create-agent-evaluation
 description: Use when the request requires create agent evaluation and the task can be completed within the declared boundaries.
-domains:
-  - ai-and-agents
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-agent-evaluation
-  - create agent evaluation
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: ai
+metadata:
+  id: ai-and-agents.create-agent-evaluation
+  title: Create Agent Evaluation
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create agent evaluation capability in a controlled, verifiable way.
+  domains: ai-and-agents
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-agent-evaluation, create agent evaluation
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: ai
 ---
 # Create Agent Evaluation
 

@@ -1,36 +1,24 @@
 ---
-id: cross-domain.convert-text-to-json
-name: Convert Text To Json
-slug: convert-text-to-json
-version: 0.1.0
-status: experimental
-summary: Apply the convert text to json capability in a controlled, verifiable way.
+name: convert-text-to-json
 description: Use when the request requires convert text to json and the task can be completed within the declared boundaries.
-domains:
-  - cross-domain
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - convert-text-to-json
-  - convert text to json
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: cross-domain
+metadata:
+  id: cross-domain.convert-text-to-json
+  title: Convert Text To Json
+  version: 0.1.0
+  status: experimental
+  summary: Apply the convert text to json capability in a controlled, verifiable way.
+  domains: cross-domain
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: convert-text-to-json, convert text to json
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: cross-domain
 ---
 # Convert Text To Json
 

@@ -1,36 +1,24 @@
 ---
-id: education-and-learning.provide-teacher-feedback
-name: Provide Teacher Feedback
-slug: provide-teacher-feedback
-version: 0.1.0
-status: experimental
-summary: Apply the provide teacher feedback capability in a controlled, verifiable way.
+name: provide-teacher-feedback
 description: Use when the request requires provide teacher feedback and the task can be completed within the declared boundaries.
-domains:
-  - education-and-learning
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - provide-teacher-feedback
-  - provide teacher feedback
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: education-and-training
+metadata:
+  id: education-and-learning.provide-teacher-feedback
+  title: Provide Teacher Feedback
+  version: 0.1.0
+  status: experimental
+  summary: Apply the provide teacher feedback capability in a controlled, verifiable way.
+  domains: education-and-learning
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: provide-teacher-feedback, provide teacher feedback
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: education-and-training
 ---
 # Provide Teacher Feedback
 

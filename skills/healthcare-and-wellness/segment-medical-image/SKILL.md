@@ -1,36 +1,24 @@
 ---
-id: healthcare-and-wellness.segment-medical-image
-name: Segment Medical Image
-slug: segment-medical-image
-version: 0.1.0
-status: experimental
-summary: Apply the segment medical image capability in a controlled, verifiable way.
+name: segment-medical-image
 description: Use when the request requires segment medical image and the task can be completed within the declared boundaries.
-domains:
-  - healthcare-and-wellness
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - segment-medical-image
-  - segment medical image
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: healthcare-and-wellness
+metadata:
+  id: healthcare-and-wellness.segment-medical-image
+  title: Segment Medical Image
+  version: 0.1.0
+  status: experimental
+  summary: Apply the segment medical image capability in a controlled, verifiable way.
+  domains: healthcare-and-wellness
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: segment-medical-image, segment medical image
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: healthcare-and-wellness
 ---
 # Segment Medical Image
 

@@ -1,36 +1,24 @@
 ---
-id: supply-chain-and-logistics.track-shipment
-name: Track Shipment
-slug: track-shipment
-version: 0.1.0
-status: experimental
-summary: Apply the track shipment capability in a controlled, verifiable way.
+name: track-shipment
 description: Use when the request requires track shipment and the task can be completed within the declared boundaries.
-domains:
-  - supply-chain-and-logistics
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - track-shipment
-  - track shipment
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: supply-chain-and-logistics
+metadata:
+  id: supply-chain-and-logistics.track-shipment
+  title: Track Shipment
+  version: 0.1.0
+  status: experimental
+  summary: Apply the track shipment capability in a controlled, verifiable way.
+  domains: supply-chain-and-logistics
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: track-shipment, track shipment
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: supply-chain-and-logistics
 ---
 # Track Shipment
 

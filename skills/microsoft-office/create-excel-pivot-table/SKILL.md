@@ -1,36 +1,24 @@
 ---
-id: microsoft-office.create-excel-pivot-table
-name: Create Excel Pivot Table
-slug: create-excel-pivot-table
-version: 0.1.0
-status: experimental
-summary: Apply the create excel pivot table capability in a controlled, verifiable way.
+name: create-excel-pivot-table
 description: Use when the request requires create excel pivot table and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-office
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-excel-pivot-table
-  - create excel pivot table
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-office
+metadata:
+  id: microsoft-office.create-excel-pivot-table
+  title: Create Excel Pivot Table
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create excel pivot table capability in a controlled, verifiable way.
+  domains: microsoft-office
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-excel-pivot-table, create excel pivot table
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-office
 ---
 # Create Excel Pivot Table
 

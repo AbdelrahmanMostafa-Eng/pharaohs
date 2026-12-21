@@ -1,36 +1,24 @@
 ---
-id: safety-and-emergency-services.create-elder-safety-plan
-name: Create Elder Safety Plan
-slug: create-elder-safety-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create elder safety plan capability in a controlled, verifiable way.
+name: create-elder-safety-plan
 description: Use when the request requires create elder safety plan and the task can be completed within the declared boundaries.
-domains:
-  - safety-and-emergency-services
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-elder-safety-plan
-  - create elder safety plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: safety-and-emergency-services
+metadata:
+  id: safety-and-emergency-services.create-elder-safety-plan
+  title: Create Elder Safety Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create elder safety plan capability in a controlled, verifiable way.
+  domains: safety-and-emergency-services
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-elder-safety-plan, create elder safety plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: safety-and-emergency-services
 ---
 # Create Elder Safety Plan
 

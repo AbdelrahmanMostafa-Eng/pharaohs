@@ -1,36 +1,24 @@
 ---
-id: kotlin.create-kotlin-library
-name: Create Kotlin Library
-slug: create-kotlin-library
-version: 0.1.0
-status: experimental
-summary: Apply the create kotlin library capability in a controlled, verifiable way.
+name: create-kotlin-library
 description: Use when the request requires create kotlin library and the task can be completed within the declared boundaries.
-domains:
-  - kotlin
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kotlin-library
-  - create kotlin library
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kotlin
+metadata:
+  id: kotlin.create-kotlin-library
+  title: Create Kotlin Library
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kotlin library capability in a controlled, verifiable way.
+  domains: kotlin
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kotlin-library, create kotlin library
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kotlin
 ---
 # Create Kotlin Library
 

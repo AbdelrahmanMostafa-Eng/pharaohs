@@ -1,36 +1,24 @@
 ---
-id: marketing-and-growth.create-google-ads-copy
-name: Create Google Ads Copy
-slug: create-google-ads-copy
-version: 0.1.0
-status: experimental
-summary: Apply the create google ads copy capability in a controlled, verifiable way.
+name: create-google-ads-copy
 description: Use when the request requires create google ads copy and the task can be completed within the declared boundaries.
-domains:
-  - marketing-and-growth
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-google-ads-copy
-  - create google ads copy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: marketing-and-growth
+metadata:
+  id: marketing-and-growth.create-google-ads-copy
+  title: Create Google Ads Copy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create google ads copy capability in a controlled, verifiable way.
+  domains: marketing-and-growth
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-google-ads-copy, create google ads copy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: marketing-and-growth
 ---
 # Create Google Ads Copy
 

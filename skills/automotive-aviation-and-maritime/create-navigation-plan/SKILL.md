@@ -1,36 +1,24 @@
 ---
-id: automotive-aviation-and-maritime.create-navigation-plan
-name: Create Navigation Plan
-slug: create-navigation-plan
-version: 0.1.0
-status: experimental
-summary: Apply the create navigation plan capability in a controlled, verifiable way.
+name: create-navigation-plan
 description: Use when the request requires create navigation plan and the task can be completed within the declared boundaries.
-domains:
-  - automotive-aviation-and-maritime
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-navigation-plan
-  - create navigation plan
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: automotive-aviation-and-maritime
+metadata:
+  id: automotive-aviation-and-maritime.create-navigation-plan
+  title: Create Navigation Plan
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create navigation plan capability in a controlled, verifiable way.
+  domains: automotive-aviation-and-maritime
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-navigation-plan, create navigation plan
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: automotive-aviation-and-maritime
 ---
 # Create Navigation Plan
 

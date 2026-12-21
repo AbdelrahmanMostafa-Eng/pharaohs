@@ -1,36 +1,24 @@
 ---
-id: nonprofit-and-social-impact.create-impact-report
-name: Create Impact Report
-slug: create-impact-report
-version: 0.1.0
-status: experimental
-summary: Apply the create impact report capability in a controlled, verifiable way.
+name: create-impact-report
 description: Use when the request requires create impact report and the task can be completed within the declared boundaries.
-domains:
-  - nonprofit-and-social-impact
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-impact-report
-  - create impact report
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: nonprofit-and-social-impact
+metadata:
+  id: nonprofit-and-social-impact.create-impact-report
+  title: Create Impact Report
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create impact report capability in a controlled, verifiable way.
+  domains: nonprofit-and-social-impact
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-impact-report, create impact report
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: nonprofit-and-social-impact
 ---
 # Create Impact Report
 

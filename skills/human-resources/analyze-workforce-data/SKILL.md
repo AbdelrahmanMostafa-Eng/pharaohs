@@ -1,36 +1,24 @@
 ---
-id: human-resources.analyze-workforce-data
-name: Analyze Workforce Data
-slug: analyze-workforce-data
-version: 0.1.0
-status: experimental
-summary: Apply the analyze workforce data capability in a controlled, verifiable way.
+name: analyze-workforce-data
 description: Use when the request requires analyze workforce data and the task can be completed within the declared boundaries.
-domains:
-  - human-resources
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - analyze-workforce-data
-  - analyze workforce data
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: human-resources
+metadata:
+  id: human-resources.analyze-workforce-data
+  title: Analyze Workforce Data
+  version: 0.1.0
+  status: experimental
+  summary: Apply the analyze workforce data capability in a controlled, verifiable way.
+  domains: human-resources
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: analyze-workforce-data, analyze workforce data
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: human-resources
 ---
 # Analyze Workforce Data
 

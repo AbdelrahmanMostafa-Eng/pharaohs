@@ -1,36 +1,24 @@
 ---
-id: travel-and-events.create-event-follow-up
-name: Create Event Follow Up
-slug: create-event-follow-up
-version: 0.1.0
-status: experimental
-summary: Apply the create event follow up capability in a controlled, verifiable way.
+name: create-event-follow-up
 description: Use when the request requires create event follow up and the task can be completed within the declared boundaries.
-domains:
-  - travel-and-events
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-event-follow-up
-  - create event follow up
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: travel-and-events
+metadata:
+  id: travel-and-events.create-event-follow-up
+  title: Create Event Follow Up
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create event follow up capability in a controlled, verifiable way.
+  domains: travel-and-events
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-event-follow-up, create event follow up
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: travel-and-events
 ---
 # Create Event Follow Up
 

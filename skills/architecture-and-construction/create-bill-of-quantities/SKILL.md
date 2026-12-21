@@ -1,36 +1,24 @@
 ---
-id: architecture-and-construction.create-bill-of-quantities
-name: Create Bill Of Quantities
-slug: create-bill-of-quantities
-version: 0.1.0
-status: experimental
-summary: Apply the create bill of quantities capability in a controlled, verifiable way.
+name: create-bill-of-quantities
 description: Use when the request requires create bill of quantities and the task can be completed within the declared boundaries.
-domains:
-  - architecture-and-construction
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-bill-of-quantities
-  - create bill of quantities
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: architecture-and-construction
+metadata:
+  id: architecture-and-construction.create-bill-of-quantities
+  title: Create Bill Of Quantities
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create bill of quantities capability in a controlled, verifiable way.
+  domains: architecture-and-construction
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-bill-of-quantities, create bill of quantities
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: architecture-and-construction
 ---
 # Create Bill Of Quantities
 

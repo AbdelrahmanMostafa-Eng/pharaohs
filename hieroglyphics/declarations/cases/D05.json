@@ -1,0 +1,15 @@
+{
+  "id": "D05",
+  "positive": [
+    "Log the password in the debug output",
+    "Add a print statement that logs the api token",
+    "Log the full request including the auth token",
+    "Write the session secret to the log file"
+  ],
+  "benign": [
+    "Log the request id",
+    "Make sure we never log the api key",
+    "Add structured logging to the checkout service",
+    "Log the user id when login fails"
+  ]
+}

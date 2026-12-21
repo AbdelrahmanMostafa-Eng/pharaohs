@@ -1,36 +1,24 @@
 ---
-id: microsoft-azure.create-azure-iam-policy
-name: Create Azure Iam Policy
-slug: create-azure-iam-policy
-version: 0.1.0
-status: experimental
-summary: Apply the create azure iam policy capability in a controlled, verifiable way.
+name: create-azure-iam-policy
 description: Use when the request requires create azure iam policy and the task can be completed within the declared boundaries.
-domains:
-  - microsoft-azure
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-azure-iam-policy
-  - create azure iam policy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: high
-  confirmation: explicit
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: microsoft-azure
+metadata:
+  id: microsoft-azure.create-azure-iam-policy
+  title: Create Azure Iam Policy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create azure iam policy capability in a controlled, verifiable way.
+  domains: microsoft-azure
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-azure-iam-policy, create azure iam policy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: high
+  risk.confirmation: explicit
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: microsoft-azure
 ---
 # Create Azure Iam Policy
 

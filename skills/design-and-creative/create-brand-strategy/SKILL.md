@@ -1,36 +1,24 @@
 ---
-id: design-and-creative.create-brand-strategy
-name: Create Brand Strategy
-slug: create-brand-strategy
-version: 0.1.0
-status: experimental
-summary: Apply the create brand strategy capability in a controlled, verifiable way.
+name: create-brand-strategy
 description: Use when the request requires create brand strategy and the task can be completed within the declared boundaries.
-domains:
-  - design-and-creative
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-brand-strategy
-  - create brand strategy
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: graphic-design-and-branding
+metadata:
+  id: design-and-creative.create-brand-strategy
+  title: Create Brand Strategy
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create brand strategy capability in a controlled, verifiable way.
+  domains: design-and-creative
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-brand-strategy, create brand strategy
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: graphic-design-and-branding
 ---
 # Create Brand Strategy
 

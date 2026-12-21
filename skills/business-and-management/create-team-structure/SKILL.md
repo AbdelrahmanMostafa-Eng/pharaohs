@@ -1,36 +1,24 @@
 ---
-id: business-and-management.create-team-structure
-name: Create Team Structure
-slug: create-team-structure
-version: 0.1.0
-status: experimental
-summary: Apply the create team structure capability in a controlled, verifiable way.
+name: create-team-structure
 description: Use when the request requires create team structure and the task can be completed within the declared boundaries.
-domains:
-  - business-and-management
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-team-structure
-  - create team structure
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: business-and-management
+metadata:
+  id: business-and-management.create-team-structure
+  title: Create Team Structure
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create team structure capability in a controlled, verifiable way.
+  domains: business-and-management
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-team-structure, create team structure
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: business-and-management
 ---
 # Create Team Structure
 

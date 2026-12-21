@@ -1,36 +1,24 @@
 ---
-id: postgresql.restore-postgresql-database
-name: Restore Postgresql Database
-slug: restore-postgresql-database
-version: 0.1.0
-status: experimental
-summary: Apply the restore postgresql database capability in a controlled, verifiable way.
+name: restore-postgresql-database
 description: Use when the request requires restore postgresql database and the task can be completed within the declared boundaries.
-domains:
-  - postgresql
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - restore-postgresql-database
-  - restore postgresql database
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: postgresql
+metadata:
+  id: postgresql.restore-postgresql-database
+  title: Restore Postgresql Database
+  version: 0.1.0
+  status: experimental
+  summary: Apply the restore postgresql database capability in a controlled, verifiable way.
+  domains: postgresql
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: restore-postgresql-database, restore postgresql database
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: postgresql
 ---
 # Restore Postgresql Database
 

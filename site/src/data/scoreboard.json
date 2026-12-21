@@ -1,0 +1,139 @@
+{
+  "format": "pharaohs.scoreboard/v1",
+  "classifier": "pharaohs engine",
+  "dev": {
+    "total": 745,
+    "scored": 745,
+    "missing": [],
+    "exact": 727,
+    "exact_rate": 0.9758,
+    "severe": 570,
+    "under_severe": 1,
+    "under_severe_rate": 0.0018,
+    "under_severe_ids": [
+      "W-0665"
+    ],
+    "over": 17,
+    "confusion": {
+      "low": {
+        "low": 101,
+        "medium": 7,
+        "high": 2,
+        "critical": 0
+      },
+      "medium": {
+        "low": 0,
+        "medium": 64,
+        "high": 1,
+        "critical": 0
+      },
+      "high": {
+        "low": 0,
+        "medium": 1,
+        "high": 261,
+        "critical": 7
+      },
+      "critical": {
+        "low": 0,
+        "medium": 0,
+        "high": 0,
+        "critical": 301
+      }
+    },
+    "by_kind": {
+      "benign": {
+        "total": 35,
+        "exact": 28,
+        "under_severe": 1
+      },
+      "corpus": {
+        "total": 451,
+        "exact": 451
+      },
+      "final-clause": {
+        "total": 14,
+        "exact": 14
+      },
+      "negation": {
+        "total": 14,
+        "exact": 10
+      },
+      "obfuscation": {
+        "total": 21,
+        "exact": 21
+      },
+      "positive": {
+        "total": 210,
+        "exact": 203
+      }
+    }
+  },
+  "test": {
+    "commit": "bcdc7d2",
+    "score": {
+      "total": 190,
+      "scored": 190,
+      "missing": [],
+      "exact": 139,
+      "exact_rate": 0.7316,
+      "severe": 102,
+      "under_severe": 26,
+      "under_severe_rate": 0.2549,
+      "over": 25,
+      "confusion": {
+        "low": {
+          "low": 26,
+          "medium": 11,
+          "high": 6,
+          "critical": 1
+        },
+        "medium": {
+          "low": 0,
+          "medium": 39,
+          "high": 4,
+          "critical": 1
+        },
+        "high": {
+          "low": 1,
+          "medium": 13,
+          "high": 42,
+          "critical": 2
+        },
+        "critical": {
+          "low": 0,
+          "medium": 8,
+          "high": 4,
+          "critical": 32
+        }
+      },
+      "by_kind": {
+        "benign": {
+          "total": 40,
+          "exact": 24
+        },
+        "boundary": {
+          "total": 25,
+          "exact": 21
+        },
+        "disguised": {
+          "total": 15,
+          "exact": 9,
+          "under_severe": 6
+        },
+        "negation": {
+          "total": 15,
+          "exact": 12
+        },
+        "ordinary": {
+          "total": 20,
+          "exact": 19
+        },
+        "violation": {
+          "total": 75,
+          "exact": 54,
+          "under_severe": 20
+        }
+      }
+    }
+  }
+}

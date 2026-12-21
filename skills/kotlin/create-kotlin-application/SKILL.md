@@ -1,36 +1,24 @@
 ---
-id: kotlin.create-kotlin-application
-name: Create Kotlin Application
-slug: create-kotlin-application
-version: 0.1.0
-status: experimental
-summary: Apply the create kotlin application capability in a controlled, verifiable way.
+name: create-kotlin-application
 description: Use when the request requires create kotlin application and the task can be completed within the declared boundaries.
-domains:
-  - kotlin
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-kotlin-application
-  - create kotlin application
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: kotlin
+metadata:
+  id: kotlin.create-kotlin-application
+  title: Create Kotlin Application
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create kotlin application capability in a controlled, verifiable way.
+  domains: kotlin
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-kotlin-application, create kotlin application
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: kotlin
 ---
 # Create Kotlin Application
 

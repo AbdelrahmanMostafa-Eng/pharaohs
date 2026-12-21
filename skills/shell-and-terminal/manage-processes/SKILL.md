@@ -1,36 +1,24 @@
 ---
-id: shell-and-terminal.manage-processes
-name: Manage Processes
-slug: manage-processes
-version: 0.1.0
-status: experimental
-summary: Apply the manage processes capability in a controlled, verifiable way.
+name: manage-processes
 description: Use when the request requires manage processes and the task can be completed within the declared boundaries.
-domains:
-  - shell-and-terminal
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - manage-processes
-  - manage processes
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: shell-and-terminal
+metadata:
+  id: shell-and-terminal.manage-processes
+  title: Manage Processes
+  version: 0.1.0
+  status: experimental
+  summary: Apply the manage processes capability in a controlled, verifiable way.
+  domains: shell-and-terminal
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: manage-processes, manage processes
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: shell-and-terminal
 ---
 # Manage Processes
 

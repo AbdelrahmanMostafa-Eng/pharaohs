@@ -1,36 +1,24 @@
 ---
-id: node-js.create-node-js-database-integration
-name: Create Node Js Database Integration
-slug: create-node-js-database-integration
-version: 0.1.0
-status: experimental
-summary: Apply the create node js database integration capability in a controlled, verifiable way.
+name: create-node-js-database-integration
 description: Use when the request requires create node js database integration and the task can be completed within the declared boundaries.
-domains:
-  - node-js
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - create-node-js-database-integration
-  - create node js database integration
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: node-js
+metadata:
+  id: node-js.create-node-js-database-integration
+  title: Create Node Js Database Integration
+  version: 0.1.0
+  status: experimental
+  summary: Apply the create node js database integration capability in a controlled, verifiable way.
+  domains: node-js
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: create-node-js-database-integration, create node js database integration
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: node-js
 ---
 # Create Node Js Database Integration
 

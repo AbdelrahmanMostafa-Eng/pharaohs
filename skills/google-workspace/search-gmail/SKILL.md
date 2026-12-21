@@ -1,36 +1,24 @@
 ---
-id: google-workspace.search-gmail
-name: Search Gmail
-slug: search-gmail
-version: 0.1.0
-status: experimental
-summary: Apply the search gmail capability in a controlled, verifiable way.
+name: search-gmail
 description: Use when the request requires search gmail and the task can be completed within the declared boundaries.
-domains:
-  - google-workspace
-capabilities:
-  - analysis
-  - execution
-skill_type: procedure
-keywords:
-  - search-gmail
-  - search gmail
-inputs:
-  - task-description
-outputs:
-  - completed-result
-risk:
-  level: low
-  confirmation: never
-compatible_harnesses:
-  - generic
-  - claude-code
-  - codex
-  - cursor
-quality:
-  maturity: scaffold
-  test_status: pending
-  catalog_source: google-workspace
+metadata:
+  id: google-workspace.search-gmail
+  title: Search Gmail
+  version: 0.1.0
+  status: experimental
+  summary: Apply the search gmail capability in a controlled, verifiable way.
+  domains: google-workspace
+  capabilities: analysis, execution
+  skill_type: procedure
+  keywords: search-gmail, search gmail
+  inputs: task-description
+  outputs: completed-result
+  risk.level: low
+  risk.confirmation: never
+  compatible_harnesses: generic, claude-code, codex, cursor
+  quality.maturity: scaffold
+  quality.test_status: pending
+  quality.catalog_source: google-workspace
 ---
 # Search Gmail
 
