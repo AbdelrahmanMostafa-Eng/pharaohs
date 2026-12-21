@@ -105,11 +105,6 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(target.read_text(encoding="utf-8"), "someone else's\n")
         self.assertFalse((self.project / ".pharaohs").exists())
 
-    def test_a_second_install_is_refused(self) -> None:
-        self.adapter.install(ROOT, self.project)
-        with self.assertRaisesRegex(adapters.AdapterError, "already installed"):
-            self.adapter.install(ROOT, self.project)
-
     def test_an_edited_file_is_kept_and_reported_on_uninstall(self) -> None:
         written = self.adapter.install(ROOT, self.project).written
         edited = self.project / written[0]
@@ -201,9 +196,11 @@ class InstallTests(unittest.TestCase):
         checks = {check["name"]: check for check in self.adapter.doctor(self.project)}
         self.assertTrue(checks["installed"]["ok"])
         (self.project / written[0]).unlink()
-        self.adapter.uninstall(self.project)
-        with self.assertRaisesRegex(adapters.AdapterError, "not installed"):
-            self.adapter.uninstall(self.project)
+        _removed, kept = self.adapter.uninstall(self.project)
+        self.assertEqual(kept, [])
+        self.assertFalse((self.project / written[0]).exists())
+        self.assertFalse(self.adapter._record_path(self.project).exists())
+        self.assertEqual(self.adapter.uninstall(self.project), ([], []))
 
     def test_a_skill_counts_as_loaded_elsewhere_only_when_every_file_matches(self) -> None:
         copilot = adapters.registry()["copilot"]
@@ -219,15 +216,108 @@ class InstallTests(unittest.TestCase):
         (other / "notes.md").write_bytes(b"notes\n")
         self.assertEqual(copilot._loaded_elsewhere(self.project, files), {"demo": ".claude/skills"})
 
-    def test_uninstall_without_an_install_is_an_error(self) -> None:
-        with self.assertRaisesRegex(adapters.AdapterError, "not installed"):
-            self.adapter.uninstall(self.project)
+    def test_uninstall_without_an_install_is_a_no_op(self) -> None:
+        self.assertEqual(self.adapter.uninstall(self.project), ([], []))
+
+    def test_a_second_install_is_a_no_op(self) -> None:
+        written = self.adapter.install(ROOT, self.project).written
+        before = snapshot(self.project)
+        result = self.adapter.install(ROOT, self.project)
+        self.assertEqual(result.written, [])
+        self.assertEqual(set(result.already), set(written))
+        self.assertEqual(snapshot(self.project), before)
 
     def test_detect_reports_project_markers_and_the_config_variable(self) -> None:
         (self.project / ".claude").mkdir()
         found = self.adapter.detect(self.project, environ={"CLAUDE_CONFIG_DIR": "/somewhere"})
         self.assertEqual(found["project"], [".claude"])
         self.assertEqual(found["config_dir"], "/somewhere")
+
+
+class KiloCodeMergeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.project = Path(self.tmp.name)
+        self.adapter = adapters.registry()["kilo-code"]
+        self.seed_mcp = (
+            "{\n"
+            "  // the user's own setting\n"
+            '  "autoApprove": true,\n'
+            '  "mcp": {\n'
+            '    "other": { "type": "local", "command": ["echo", "hi"] }\n'
+            "  }\n"
+            "}\n"
+        )
+        (self.project / ".kilo").mkdir()
+        (self.project / ".kilo" / "kilo.jsonc").write_text(self.seed_mcp, encoding="utf-8", newline="\n")
+        (self.project / "AGENTS.md").write_text("# Project\n\nkeep me\n", encoding="utf-8", newline="\n")
+        self.before = snapshot(self.project)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def test_install_with_mcp_does_not_claim_the_project_file_is_unwritten(self) -> None:
+        code, out, err = run(
+            "install",
+            "--agent",
+            "kilo-code",
+            "--mcp",
+            "--root",
+            str(ROOT),
+            "--project",
+            str(self.project),
+        )
+        self.assertEqual(code, 0, err)
+        self.assertIn("Installed", out)
+        self.assertTrue((self.project / ".kilo" / "kilo.jsonc").is_file())
+        self.assertNotIn("not written: .kilo/kilo.jsonc", out)
+
+    def test_install_with_mcp_and_uninstall_restore_the_seeded_files_byte_for_byte(self) -> None:
+        result = self.adapter.install(ROOT, self.project, mcp=True)
+        self.assertIn("AGENTS.md", result.written)
+        self.assertIn(".kilo/kilo.jsonc", result.written)
+        merged_mcp = (self.project / ".kilo" / "kilo.jsonc").read_text(encoding="utf-8")
+        self.assertIn("pharaohs", merged_mcp)
+        self.assertIn("autoApprove", merged_mcp)
+        self.assertIn("// the user's own setting", merged_mcp)
+        self.assertIn("keep me", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
+        self.assertTrue(all(check["ok"] for check in self.adapter.doctor(self.project)))
+        removed, kept = self.adapter.uninstall(self.project)
+        self.assertEqual(kept, [])
+        self.assertEqual(snapshot(self.project), self.before)
+        self.assertIn(".kilo/kilo.jsonc", removed)
+        self.assertIn("AGENTS.md", removed)
+
+    def test_uninstall_removes_only_the_pharaohs_key_when_the_user_edited_the_file(self) -> None:
+        self.adapter.install(ROOT, self.project, mcp=True)
+        target = self.project / ".kilo" / "kilo.jsonc"
+        text = target.read_text(encoding="utf-8")
+        target.write_text(text.rstrip()[:-1] + ',\n  "extra": 1\n}\n', encoding="utf-8", newline="\n")
+        removed, kept = self.adapter.uninstall(self.project)
+        self.assertEqual(kept, [])
+        self.assertIn(".kilo/kilo.jsonc", removed)
+        after = target.read_text(encoding="utf-8")
+        self.assertNotIn("pharaohs", after)
+        self.assertIn("extra", after)
+        self.assertIn("autoApprove", after)
+        self.assertIsNotNone(adapters._jsonc_loads(after))
+        self.assertEqual((self.project / "AGENTS.md").read_text(encoding="utf-8"), "# Project\n\nkeep me\n")
+
+    def test_install_without_mcp_leaves_the_mcp_file_alone_and_uninstall_restores_it(self) -> None:
+        self.adapter.install(ROOT, self.project)
+        self.assertEqual((self.project / ".kilo" / "kilo.jsonc").read_text(encoding="utf-8"), self.seed_mcp)
+        self.assertIn("keep me", (self.project / "AGENTS.md").read_text(encoding="utf-8"))
+        self.adapter.uninstall(self.project)
+        self.assertEqual(snapshot(self.project), self.before)
+
+    def test_install_twice_does_not_duplicate_the_merged_entry(self) -> None:
+        self.adapter.install(ROOT, self.project, mcp=True)
+        before = snapshot(self.project)
+        result = self.adapter.install(ROOT, self.project, mcp=True)
+        self.assertEqual(result.written, [])
+        self.assertEqual(snapshot(self.project), before)
+        text = (self.project / ".kilo" / "kilo.jsonc").read_text(encoding="utf-8")
+        self.assertEqual(text.count('"pharaohs":'), 1)
 
 
 class RulesFileTests(unittest.TestCase):

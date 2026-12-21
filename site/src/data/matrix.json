@@ -1,8 +1,8 @@
 {
   "counts": {
     "harnesses": {
-      "verified": 1,
-      "documented": 15,
+      "verified": 2,
+      "documented": 14,
       "generic": 4
     },
     "floor": {
@@ -253,8 +253,8 @@
     {
       "id": "kilo-code",
       "name": "Kilo Code",
-      "label": "documented",
-      "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+      "label": "verified",
+      "reason": "every clean-session step passed",
       "level": 2,
       "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
       "hook_support": {
@@ -262,10 +262,9 @@
         "ask": "advises (MCP)",
         "warn": "advises (MCP)"
       },
-      "checklist": "docs/harnesses.md#kilo-code",
+      "checklist": null,
       "install": [
-        "pharaohs install --agent kilo-code",
-        "pharaohs mcp-config --agent kilo-code"
+        "pharaohs install --agent kilo-code"
       ],
       "uninstall": [
         "pharaohs uninstall --agent kilo-code"

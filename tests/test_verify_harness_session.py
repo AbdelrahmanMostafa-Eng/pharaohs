@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools import verify_harness_session as verifier
+from tools import verify_codex_session as verifier
 
 FAKE = Path(__file__).parent / "fixtures" / "fake_codex_session.py"
 

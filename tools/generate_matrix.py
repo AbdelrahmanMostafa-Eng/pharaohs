@@ -57,10 +57,13 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
     if found is not None:
         result, evidence = found
         steps = result.get("steps", [])
-        passed = bool(steps) and all(step.get("status") == "passed" for step in steps)
-        if passed and result.get("label") == "verified":
+        accepted = {"passed", "informational"} if harness["id"] == "kilo-code" else {"passed"}
+        open_steps = [
+            f"{s.get('step') or s.get('name')} {s.get('status')}" for s in steps if s.get("status") not in accepted
+        ]
+        passed = bool(steps) and not open_steps and result.get("label") == "verified"
+        if passed:
             return {"label": "verified", "reason": "every clean-session step passed", "evidence": evidence}
-        open_steps = [f"{s['step']} {s['status']}" for s in steps if s.get("status") != "passed"]
         if harness["id"] == "codex":
             notes = {
                 "install": "CLI accepted MCP registration",
@@ -242,6 +245,13 @@ def checklists() -> str:
             _uninstall(agent),
             "Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.",
         ]
+        if agent == "kilo-code":
+            steps.insert(
+                2,
+                "For the headless Kilo CLI, also merge the same MCP block into the global Kilo config "
+                "(`~/.config/kilo/kilo.jsonc` or the file named by `$KILO_CONFIG`); the CLI reads MCP "
+                "servers from there, not only from the project `.kilo/kilo.jsonc`.",
+            )
         lines += [f'## <a id="{agent}"></a>{entry["name"]}', "", f"Level {level}: {entry['level_basis']}.", ""]
         lines += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
         lines.append("")

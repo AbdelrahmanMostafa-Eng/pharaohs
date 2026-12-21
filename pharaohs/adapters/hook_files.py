@@ -10,7 +10,8 @@ do with it:
 * ``user``: the harness ignores project hooks, so the block belongs in your user configuration, by hand.
 
 Every command is ``<python> -m pharaohs.hooks <agent> pre-tool-use`` (the hook module alone, not the CLI), so the
-``pharaohs`` package must be importable by that interpreter. Where the harness offers a fail-closed switch (Qwen Code
+``pharaohs`` package must be importable by that interpreter. The default is the interpreter running Pharaohs
+(``sys.executable``). Where the harness offers a fail-closed switch (Qwen Code
 ``onFailure``, goose ``on_failure``, Junie ``blockOnError``) it is set, so a hook that cannot
 start blocks the call instead of letting it through. Sources for each format are listed in docs/hooks.md.
 """
@@ -18,11 +19,12 @@ start blocks the call instead of letting it through. Sources for each format are
 from __future__ import annotations
 
 import shlex
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-DEFAULT_PYTHON = "python3"
+DEFAULT_PYTHON = sys.executable
 TIMEOUT = 30  # seconds; Gemini CLI takes milliseconds
 
 

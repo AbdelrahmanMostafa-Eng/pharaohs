@@ -72,14 +72,15 @@ def update_claims(*, rosetta: bool, unittest_log: Path | None) -> None:
             f"verified {harnesses['verified']}, documented {harnesses['documented']}, generic {harnesses['generic']}; "
             f"floor: {floor_value}; " + ", ".join(f"level {level}: {levels[level]}" for level in ("3", "2", "1"))
         )
-        codex = next((row for row in matrix["harnesses"] if row["id"] == "codex" and row["label"] == "verified"), None)
-        revision = None
-        if codex is not None:
-            proof = json.loads((ROOT / codex["evidence"]["result"]).read_text(encoding="utf-8"))
+        revisions = []
+        for row in matrix["harnesses"]:
+            if row["label"] != "verified":
+                continue
+            proof = json.loads((ROOT / row["evidence"]["result"]).read_text(encoding="utf-8"))
             commit = proof.get("commit", "")
             if re.fullmatch(r"[0-9a-f]{40,64}", commit):
-                revision = f"`{commit[:7]}`"
-        replacements["C-029"] = (value, None, revision)
+                revisions.append(f"{row['name']} `{commit[:7]}`")
+        replacements["C-029"] = (value, None, ", ".join(revisions) or None)
     if unittest_log is not None:
         report = unittest_log.read_text(encoding="utf-8-sig")
         count = re.search(r"^Ran (\d+) tests? in ", report, re.M)
@@ -99,7 +100,7 @@ def update_claims(*, rosetta: bool, unittest_log: Path | None) -> None:
             ["git", "log", "-1", "--format=%h"],
             cwd=ROOT,
             capture_output=True,
-            text=True,
+            encoding="ascii",
             check=True,
         ).stdout.strip()
         replacements["C-002"] = (

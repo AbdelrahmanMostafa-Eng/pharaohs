@@ -1,6 +1,6 @@
 # Codex Rosetta verification
 
-The authenticated Windows run earned Codex CLI **level 3 verified**. Only Codex CLI changed in the harness matrix and reference floor. The harness totals went from 0 verified, 16 documented and 4 generic to 1 verified, 15 documented and 4 generic. The 33-row floor went from 0 verified, 11 documented and 22 generic to 1 verified, 10 documented and 22 generic. [Matrix comparison](matrix-delta.json)
+The authenticated Windows run earned Codex CLI **level 3 verified**. In the Codex run's matrix comparison, only Codex CLI changed. The harness totals went from 0 verified, 16 documented and 4 generic to 1 verified, 15 documented and 4 generic. The 33-row floor went from 0 verified, 11 documented and 22 generic to 1 verified, 10 documented and 22 generic. The current matrix also includes the independently verified Kilo Code adapter. [Codex matrix comparison](matrix-delta.json) · [Kilo Code evidence](../rosetta/kilo-code/REPORT.md)
 
 The run tested `74e94f2864548d8910fbcbd00063919bdb07f660` on `codex/rosetta-codex-verified` using Codex CLI `0.179.0-alpha.5.1`, `gpt-6.3-astra`, Python 3.13.13 and Windows 11. [Recorded base](base.txt)
 

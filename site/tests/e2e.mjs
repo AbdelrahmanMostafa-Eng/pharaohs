@@ -230,8 +230,10 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   let calls = 0;
   const hung = [];
   await page.route("**/api/assess/", (r) => { calls++; hung.push(r); });
-  await page.clock.install();
+  // Load on a running fake clock, then pause it: from the click on, only runFor moves time, however slow the runner.
+  await page.clock.install({ time: new Date("2026-01-01T08:00:00Z") });
   await page.goto(base + "/weighing/", { waitUntil: "load" });
+  await page.clock.pauseAt(new Date("2026-01-01T09:00:00Z"));
   await page.fill("#weigh-task", "drop the users table");
   await page.click("#weigh button[type=submit]");
   await page.waitForTimeout(200);
@@ -465,24 +467,31 @@ for (const scheme of ["light", "dark"]) {
   check(`content fits a 320px screen on ${FIT.length} pages`, cut.length === 0, cut.slice(0, 8).join("; "));
   await ctx.close();
 }
-// 6e. The header row fits at every width between a small phone and the desktop menu, not only at 320px: the menu
-// word and the version tag come back at their own widths, and each once pushed the buttons off a 375px or 420px screen.
+// 6e. The header row fits inside its bar from a small phone to the desktop menu, not only at 320px: the menu word and
+// the version tag come back at their own widths, and each once pushed the buttons out of the bar (at 375px and 420px).
+// Reduced motion, so the intro and the bar's width transition do not hide an overflow while they run; and the exact
+// breakpoint edges (25rem, 30rem, 64rem) besides the steps.
 {
-  const page = await browser.newPage();
+  const ctx = await browser.newContext({ viewport: { width: 320, height: 700 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  const widths = [];
+  for (let w = 320; w <= 1100; w += w < 520 ? 10 : 30) widths.push(w);
+  widths.push(400, 401, 480, 481, 1024, 1025);
   const over = [];
-  for (let w = 320; w <= 1100; w += w < 520 ? 10 : 30) {
+  for (const w of widths.sort((a, b) => a - b)) {
     await page.setViewportSize({ width: w, height: 700 });
-    if (w === 320) await page.goto(base + "/", { waitUntil: "load" });
     const r = await page.evaluate(() => {
       const bar = document.querySelector(".head-bar").getBoundingClientRect();
       let right = 0;
       for (const el of document.querySelectorAll(".head-bar > *, .head-end > *")) { const b = el.getBoundingClientRect(); if (b.width) right = Math.max(right, b.right); }
-      return { bar: bar.right, right, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+      return { iw: innerWidth, bar: bar.right, right, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
     });
-    if (r.right > r.bar + 1 || r.sw > r.cw + 1) over.push(`${w}px: header ends at ${Math.round(r.right)}px, bar at ${Math.round(r.bar)}px, page ${r.sw}px`);
+    if (r.iw !== w) over.push(`${w}px: the window was ${r.iw}px`);
+    else if (r.right > r.bar + 1 || r.sw > r.cw + 1) over.push(`${w}px: header ends at ${Math.round(r.right)}px, bar at ${Math.round(r.bar)}px, page ${r.sw}px`);
   }
-  check("the header row fits at every width from 320px to 1100px", over.length === 0, over.slice(0, 6).join("; "));
-  await page.close();
+  check(`the header row fits its bar at ${widths.length} widths from 320px to 1100px, breakpoint edges included`, over.length === 0, over.slice(0, 6).join("; "));
+  await ctx.close();
 }
 
 // 7. Reduced motion shows the final state with no transition.

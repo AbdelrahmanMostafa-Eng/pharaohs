@@ -4,17 +4,19 @@ Scopes as in :mod:`.hook_files`: ``file`` (a file the harness reads for MCP serv
 may create when absent), ``merge`` (a general settings file, printed by ``mcp-config`` for you to merge) and
 ``user`` (only from your user configuration), or ``append`` (an opt-in addition to project TOML). Every server is
 ``<python> -m pharaohs mcp``, run in the project, so the ``pharaohs`` package must be importable by that interpreter.
-Sources for each format are recorded in ``hieroglyphics/rosetta/capabilities.json`` and docs/hooks.md.
+The default is the interpreter running Pharaohs (``sys.executable``). Sources for each format are recorded in
+``hieroglyphics/rosetta/capabilities.json`` and docs/hooks.md.
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-DEFAULT_PYTHON = "python3"
+DEFAULT_PYTHON = sys.executable
 ARGS = ["-m", "pharaohs", "mcp"]
 
 

@@ -147,7 +147,7 @@ Pull request 13 deployed to https://pharaohs-agents.vercel.app, which served the
 - The new theme button is served.
 
 One check failed: at 320 px the page scrolled sideways. Home scrolled to 357 px; The Weighing, Docs: Method and Canon scrolled to 360 px.
-- **Cause:** the header row needs about 335 px of bar. It overflowed every screen under about 382 px, which includes 360 px and 375 px phones. From 26rem up the version tag pushed it out again, which overflowed at 420 to 450 px.
+- **Cause:** the header row needs about 335 px of bar. On screens under about 382 px its buttons stuck out past the bar's rounded end; at 375 px by about 1 px and at 360 px by 16 px, still on the screen. Under 360 px they pushed the page sideways. From 26rem up the version tag pushed the row out of the bar again, at 420 to 450 px. (The independent review measured these with the fix undone; an earlier draft of this report said the page scrolled sideways up to 382 px, which was wrong.)
 - **Why the tests missed it:** the 320 px fit check read only text in the main content and the footer.
 - **Fix:**
   - Under 25rem the menu button shows only its lines. The word "Menu" stays for screen readers.
@@ -156,10 +156,10 @@ One check failed: at 320 px the page scrolled sideways. Home scrolled to 357 px;
 
 New checks. Each failed before its fix:
 - The 320 px fit check now also reads the header's items and the page's scroll width. It failed on all 63 pages before the fix.
-- The header row must fit at every width from 320 px to 1,100 px: in 10 px steps to 520 px, then 30 px steps. It failed at 420 to 450 px with the first half of the fix alone.
+- The header row must fit its bar at 46 widths from 320 px to 1,100 px: 10 px steps to 520 px, then 30 px steps, plus the breakpoint edges 400/401, 480/481 and 1024/1025. It runs with reduced motion, so the intro and the bar's width transition cannot hide an overflow, and it checks that each window size took. It failed at 420 to 450 px with the first half of the fix alone.
 - Two assessor checks:
   - A second submit while the first is waiting sends no second request.
-  - A function that never answers is given up on after 12 seconds and the form is free again. This runs on a fake clock.
+  - A function that never answers is given up on after 12 seconds and the form is free again. This runs on a fake clock that is paused once the page loads, so only the test moves time and a slow runner cannot make it flake.
   - Both failed on a build with the in-flight guard removed and the time-out raised to 60 seconds.
 
 On the fix:
@@ -167,6 +167,14 @@ On the fix:
 - The build passed contrast on 44 pairs and check-dist on 63 pages.
 - `node tests/e2e.mjs`: 51 checks passed, exit 0.
 - Screenshots at 320, 375 and 401 px showed the header, closed and open, inside its bar.
+
+### The review after the merge
+
+A usage limit stopped the independent review before PR 14 merged; it finished on the merged code. Nothing was blocking. It found:
+- A wrong claim in the Cause above (fixed): the page scrolled sideways only under 360 px; between 360 and 382 px the buttons stuck out of the bar but stayed on the screen.
+- The width sweep ran with motion on, so the intro and the bar's width transition could hide an overflow of 1 to 3 px, and it never landed on the breakpoint edges. Both are fixed; the sweep still fails on a build with the narrow-screen rules removed.
+- The fake clock kept running between steps, which left a slow runner about 0.8 s of margin. It is now paused once the page loads; the check still fails on a build with the time-out raised to 60 seconds.
+- A nit, left as it is: the hidden menu word repeats the visually hidden rule, as the search button's label already does, because a media query cannot add a class.
 
 ## Unverified
 
