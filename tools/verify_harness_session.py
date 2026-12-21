@@ -224,7 +224,7 @@ def _private_home(home: Path, env: dict[str, str]) -> None:
         cwd=home,
         env=env,
         capture_output=True,
-        text=True,
+        encoding="locale",
         timeout=20,
         check=False,
     )
@@ -413,7 +413,7 @@ class Run:
         environment = self.work / "runtime" / "python"
         venv.EnvBuilder(with_pip=False).create(environment)
         packages = environment / "Lib" / "site-packages"
-        (packages / "pharaohs-checkout.pth").write_text(str(ROOT) + "\n", encoding="utf-8")
+        (packages / "pharaohs-checkout.pth").write_text(str(ROOT) + "\n", encoding="utf-8", newline="\n")
         self.python = str(environment / "Scripts" / "python.exe")
         probe = self.command(
             "isolated-checkout-python",
@@ -1130,7 +1130,8 @@ def main(argv: list[str] | None = None) -> int:
         ["git", "rev-parse", "HEAD"],
         cwd=ROOT,
         capture_output=True,
-        text=True,
+        encoding="ascii",
+        errors="replace",
         check=False,
         timeout=20,
     )
