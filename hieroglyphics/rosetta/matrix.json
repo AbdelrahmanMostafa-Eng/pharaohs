@@ -3,13 +3,13 @@
  "source": "tools/generate_matrix.py",
  "counts": {
   "harnesses": {
-   "verified": 0,
-   "documented": 16,
+   "verified": 1,
+   "documented": 15,
    "generic": 4
   },
   "floor": {
-   "verified": 0,
-   "documented": 11,
+   "verified": 1,
+   "documented": 10,
    "generic": 22
   },
   "levels": {
@@ -52,11 +52,11 @@
   {
    "id": "codex",
    "name": "Codex CLI",
-   "label": "documented",
-   "reason": "CLI accepted MCP registration, doctor passed, documented hook payloads replayed, uninstall matched baseline. Pending authenticated checks cover hook blocks and allows, the negative control, the MCP call, and replaying a captured event.",
+   "label": "verified",
+   "reason": "every clean-session step passed",
    "evidence": {
     "result": "reports/rosetta/codex/result.json",
-    "sha256": "3c26b2b15baf7bbea07412be3cf4f2ffb74d0905e14241449a3eb1bca53bb4fa"
+    "sha256": "c587ad91f6886a9bbf18dc7d06ad1d10df254c886a825098efd9055955b2198e"
    },
    "level": 3,
    "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
@@ -65,7 +65,6 @@
     "ask": "blocks (cannot ask)",
     "warn": "warns"
    },
-   "checklist": "docs/harnesses.md#codex",
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
@@ -647,7 +646,7 @@
   {
    "name": "Codex CLI",
    "harness": "codex",
-   "label": "documented"
+   "label": "verified"
   },
   {
    "name": "Codex App",

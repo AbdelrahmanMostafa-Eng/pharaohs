@@ -76,7 +76,7 @@ Qwen Code uses `onFailure`, goose uses `on_failure`, and Junie uses `blockOnErro
 
 Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. When a file tool's path is under a name it does not know, it looks for one anywhere in the arguments, for example `{"operations": [{"path": …}]}`. If it finds none, the call fails closed. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
 
-The contracts come from each harness's documentation or source. Tests replay payloads through the shims. For Codex, the local CLI has accepted the registered MCP server and the documented hook contract has been replayed. The badge still requires an authenticated model session. [Codex verification report](../reports/rosetta-codex/REPORT.md)
+The contracts come from each harness's documentation or source. Tests replay payloads through the shims. For Codex, the authenticated Windows run verified three hook blocks, three benign writes, the unhooked control, a native MCP call, replay of a live hook event, and exact uninstall. [Codex verification report](../reports/rosetta-codex/REPORT.md)
 
 Amp uses a TypeScript plugin event for pre-tool control. Cursor's documentation was unavailable during the shim research.
 

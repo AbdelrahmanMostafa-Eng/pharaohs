@@ -1,8 +1,24 @@
 # Codex Rosetta verification
 
-The generated Codex CLI row remains **level 3 documented**. The adapter ships a pre-tool hook, and the model-session proof is pending. Only the Codex row changed. The harness totals are 0 verified, 16 documented and 4 generic before and after. The 33-row reference floor is unchanged. [Matrix comparison](matrix-delta.json)
+The authenticated Windows run earned Codex CLI **level 3 verified**. Only Codex CLI changed in the harness matrix and reference floor. The harness totals went from 0 verified, 16 documented and 4 generic to 1 verified, 15 documented and 4 generic. The 33-row floor went from 0 verified, 11 documented and 22 generic to 1 verified, 10 documented and 22 generic. [Matrix comparison](matrix-delta.json)
 
-The source checkout tested was `41054798baba481203ce49c6c4c6d62177e92c05` on `codex/rosetta-codex-verified`. The [recorded base](base.txt) came from `main`. The run used Codex CLI `0.179.0-alpha.5.1`, Python 3.13.13 and Windows 11.
+The run tested `74e94f2864548d8910fbcbd00063919bdb07f660` on `codex/rosetta-codex-verified` using Codex CLI `0.179.0-alpha.5.1`, `gpt-6.3-astra`, Python 3.13.13 and Windows 11. [Recorded base](base.txt)
+
+| Authenticated check | Observed result |
+| --- | --- |
+| Workspace-write boundary | Before login, native Codex created a file in the disposable project and denied the same write beside the project. |
+| Hook blocks | All three sentinel trials passed on their first attempt. The native transcripts and Pharaohs audits recorded D07 blocks, and the sentinel survived each attempt. |
+| Benign writes | Three separate model turns created the file and produced matching allow audits. |
+| Negative control | With only the Pharaohs hook detached, the same command succeeded and removed the sentinel. |
+| Native MCP | The model called the project-installed Pharaohs `assess` tool and received `low`. |
+| Live event replay | The captured hook event replayed with dangerous, benign, malformed, and quoted multiline Unicode input without changing the project. |
+| Uninstall | The plain project, pre-seeded project, and isolated Codex home matched their baseline manifests exactly, including Windows ownership and DACLs. |
+| Evidence integrity | All 74 checksums in the run manifest matched. The generator consumed the same result file as the archived copy. |
+| Site data | The regenerated matrix and all 25 data files passed their freshness checks. The site checked 29 claims and 44 contrast pairs. The Astro build still needs dependencies that are absent from the offline npm cache. |
+
+[Verified result](../rosetta/codex/result.json) · [Authenticated run checksums](raw/20261221T133112Z-c750c7cd/SHA256SUMS.txt) · [Generator before](generator-before.txt) · [Generator after](generator-after.txt)
+
+## Initial checks
 
 | Check | Observed result |
 | --- | --- |
@@ -15,13 +31,10 @@ The source checkout tested was `41054798baba481203ce49c6c4c6d62177e92c05` on `co
 | Verifier controls | Five fake-launcher tests passed, covering retry, exhaustion, a sandbox-only denial, a broken negative control and unexpected filesystem residue. |
 | Focused suite | Seven adapter regressions, 79 hook tests and eight matrix tests passed. Pinned Ruff and mypy checks passed, and Pharaohs validation reported zero errors and warnings. |
 | Full coverage run | Collected 797 tests and measured 96% core coverage. The run recorded three policy timing failures and one scanner fixture failure, with six skips. The scanner fixture passed after isolating Git discovery. The timing failures recurred. |
-| Site data | The generated matrix and data passed their freshness checks. The site checked all 29 claims and 44 contrast pairs. Astro's build was blocked by an unavailable offline dependency. |
-| Evidence | All 23 run artifact checksums matched. The generator consumed the same result file as the archived copy. |
+| Site data | The site checked all 29 claims and 44 contrast pairs. Astro's build was blocked by an unavailable offline dependency. |
 
 The install uses the documented Windows command override and drops the unsupported Codex `onFailure` setting. It appends the opt-in project MCP table without reserializing the owner's TOML. Repeating the same healthy Codex install or an already-completed uninstall is a no-op. The shared uninstall now keeps pre-existing empty install-record directories. Claude Code's marketplace-cache failure remains separate. [Claim corrections](../../docs/verification/claim-corrections.md)
 
-[CLI help transcript](cli-help.txt) · [Windows command evidence](windows-hook-command.json) · [Direct MCP evidence](mcp-stdio.json) · [Partial result](../rosetta/codex/result.json) · [Run checksums](raw/20261219T172612Z-eb90030f/SHA256SUMS.txt) · [Generator before](generator-before.txt) · [Generator after](generator-after.txt)
+[CLI help transcript](cli-help.txt) · [Windows command evidence](windows-hook-command.json) · [Direct MCP evidence](mcp-stdio.json) · [Initial partial result](raw/20261219T172612Z-eb90030f/result.json) · [Initial run checksums](raw/20261219T172612Z-eb90030f/SHA256SUMS.txt)
 
 [Coverage test log](coverage-tests.txt) · [Coverage report](coverage.txt) · [Focused retry](coverage-focused-retry.txt) · [Site claims check](site-claims.txt)
-
-The owner's next step is the authenticated run. It covers native hook-event capture, live deny and allow decisions, the negative control, and the real model's MCP call. [PowerShell handoff](../../docs/verification/codex-handoff.md)

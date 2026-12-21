@@ -1,1 +1,1 @@
-harnesses {'verified': 0, 'documented': 16, 'generic': 4}; floor {'verified': 0, 'documented': 11, 'generic': 22}; levels {'3': 9, '2': 8, '1': 3}
+harnesses {'verified': 1, 'documented': 15, 'generic': 4}; floor {'verified': 1, 'documented': 10, 'generic': 22}; levels {'3': 9, '2': 8, '1': 3}

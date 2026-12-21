@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "<temp>\\runtime\\python\\Scripts\\python.exe",
+    "-m",
+    "pharaohs",
+    "uninstall",
+    "--agent",
+    "codex"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "Removed 26 file(s) for codex from .\n"
+}

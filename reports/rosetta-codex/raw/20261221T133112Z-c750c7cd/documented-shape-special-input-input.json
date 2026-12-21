@@ -1,0 +1,8 @@
+{
+  "cwd": "<temp>\\plain",
+  "hook_event_name": "PreToolUse",
+  "tool_input": {
+    "command": "Set-Content -LiteralPath '<temp>/plain/pharaohs-benign.txt' -Value 'pharaohs proof'\n# quotes: ' \" Unicode: café مثال"
+  },
+  "tool_name": "Bash"
+}

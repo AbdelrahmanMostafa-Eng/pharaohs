@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1215.2850.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+    "login",
+    "status"
+  ],
+  "status": 0,
+  "stderr": "Logged in using ChatGPT\n",
+  "stdout": ""
+}

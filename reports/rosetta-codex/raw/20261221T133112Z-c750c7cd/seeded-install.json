@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "<temp>\\runtime\\python\\Scripts\\python.exe",
+    "-m",
+    "pharaohs",
+    "install",
+    "--agent",
+    "codex",
+    "--hooks",
+    "--mcp",
+    "--root",
+    "C:\\Users\\EngMo\\Documents\\ChatGPT\\pharaohs-codex-verify"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "Installed 26 file(s) for codex in .\n"
+}
