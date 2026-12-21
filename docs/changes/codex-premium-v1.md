@@ -228,6 +228,16 @@ Windows with Python 3.13.15 ran 521 tests, including four platform skips, compar
 
 The final cached-route median was 826 ms, down from 1,099 ms. Its p95 was 1,075 ms, down from 1,192 ms. Cold start, assessment and routing all met the latency budget. Peak traced Python allocations rose 22% for cold start and assessment and fell 10% for routing. Other commands have no timing measurement.
 
-Native macOS and Linux runs remain unverified. The four Windows skips cover filesystem permissions, symlink permissions, control characters and raw-byte filenames. GNU Make was unavailable, so verification ran its five check recipes directly. The offline socket guard exercised selftest, pack validation, skill auditing and routing. The held-out scanner budget applies to its named fixtures.
+At the end of the Windows run, Linux and macOS verification were pending. The four Windows skips cover filesystem permissions, symlink permissions, control characters and raw-byte filenames. GNU Make was unavailable, so verification ran its five check recipes directly. The offline socket guard exercised selftest, pack validation, skill auditing and routing. The held-out scanner budget applies to its named fixtures.
 
 The local PR check produced schema-valid SARIF, and both wheel builds had the same SHA-256. The clean pip install, pipx install and standalone zipapp passed on Windows. GitHub uploads, attestations and package publication were left for the owner. Historical setup examples, roadmap-only commands and owner-held evaluation data remain outside the documentation test.
+
+## Linux verification of `bb29d2e`
+
+Ubuntu 24.04.5 under WSL 2 ran the repository CI checks on Python 3.11.18, 3.12.3 and 3.13.18. Each interpreter passed all 521 tests with zero skips and measured 97.45% core coverage. The four scanner filesystem cases also passed individually on ext4 as user 1000. All 477 policy results matched the baseline on each version.
+
+The Linux run additionally verified the seeded fuzz cases, mutation guards, four end-to-end examples, generated CLI reference, SBOM, shell syntax, reproducible wheel and isolated pip, pipx and zipapp installations. See the [Linux verification report](../../reports/codex-premium/linux-verification.json). macOS verification awaits a connected Mac.
+
+- `docs/changes/codex-premium-v1.md`
+- `reports/codex-premium/final.json`
+- `reports/codex-premium/linux-verification.json`

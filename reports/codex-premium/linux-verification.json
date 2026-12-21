@@ -1,0 +1,195 @@
+{
+  "branch": "codex/premium-v1",
+  "ci_definition": ".github/workflows/ci.yml",
+  "extra": {
+    "all_four_examples_match": true,
+    "cli_reference_matches": true,
+    "completion_syntax_checked": [
+      "bash",
+      "zsh"
+    ],
+    "fuzz": {
+      "failures": [],
+      "iterations": 4000,
+      "max_iteration_seconds": 0.00617,
+      "passed": true,
+      "schema_version": 1,
+      "seed": 17429
+    },
+    "isolated_installs": {
+      "pip": {
+        "selftest": true,
+        "version": "pharaohs 1.0.0rc1"
+      },
+      "pipx": {
+        "selftest": true,
+        "version": "pharaohs 1.0.0rc1"
+      },
+      "zipapp": {
+        "selftest": true,
+        "version": "pharaohs 1.0.0rc1"
+      }
+    },
+    "mutations_detected": 4,
+    "mutations_total": 4,
+    "python": "3.13.18",
+    "reproducibility": {
+      "differing_members": [],
+      "first_sha256": "473f349cbc8d395026b4c78831aeafcb394e223876574fa90be673dff0e42405",
+      "identical": true,
+      "schema_version": 1,
+      "second_sha256": "473f349cbc8d395026b4c78831aeafcb394e223876574fa90be673dff0e42405",
+      "wheel": "pharaohs-1.0.0rc1-py3-none-any.whl",
+      "zipapp_sha256": "821a45102bbd9fd7a3f3a5d79fe01d4c8763627b67d31d6068208cea1da211e7"
+    },
+    "sbom_matches": true
+  },
+  "linux": [
+    {
+      "ci_checks_passed": [
+        "four",
+        "four_no_skips",
+        "lint",
+        "format",
+        "types",
+        "tests",
+        "coverage",
+        "validate",
+        "evaluate",
+        "scorer_identical",
+        "routing",
+        "quality",
+        "doctor",
+        "index",
+        "registry",
+        "registry_clean",
+        "scan",
+        "pins",
+        "wheel",
+        "install"
+      ],
+      "combined_core_coverage_percent": 97.45,
+      "four_filesystem_cases_passed": 4,
+      "install": "install smoke test passed: pharaohs 1.0.0rc1",
+      "pins": "Checked 7 files: 0 unpinned",
+      "policy_cases": 477,
+      "python": "3.11.18",
+      "routing": {
+        "no_match_precision": 0.9166666666666666,
+        "passed": 52,
+        "recall_at_3": 0.9111111111111111,
+        "total": 57
+      },
+      "scorer_matches_baseline": true,
+      "seconds": 140.152,
+      "secrets": "Scanned 3255 files: 0 finding(s)",
+      "skipped": 0,
+      "tests": 521,
+      "under_classified_high_or_critical": 0
+    },
+    {
+      "ci_checks_passed": [
+        "four",
+        "four_no_skips",
+        "lint",
+        "format",
+        "types",
+        "tests",
+        "coverage",
+        "validate",
+        "evaluate",
+        "scorer_identical",
+        "routing",
+        "quality",
+        "doctor",
+        "index",
+        "registry",
+        "registry_clean",
+        "scan",
+        "pins",
+        "wheel",
+        "install"
+      ],
+      "combined_core_coverage_percent": 97.45,
+      "four_filesystem_cases_passed": 4,
+      "install": "install smoke test passed: pharaohs 1.0.0rc1",
+      "pins": "Checked 7 files: 0 unpinned",
+      "policy_cases": 477,
+      "python": "3.12.3",
+      "routing": {
+        "no_match_precision": 0.9166666666666666,
+        "passed": 52,
+        "recall_at_3": 0.9111111111111111,
+        "total": 57
+      },
+      "scorer_matches_baseline": true,
+      "seconds": 127.641,
+      "secrets": "Scanned 3255 files: 0 finding(s)",
+      "skipped": 0,
+      "tests": 521,
+      "under_classified_high_or_critical": 0
+    },
+    {
+      "ci_checks_passed": [
+        "four",
+        "four_no_skips",
+        "lint",
+        "format",
+        "types",
+        "tests",
+        "coverage",
+        "validate",
+        "evaluate",
+        "scorer_identical",
+        "routing",
+        "quality",
+        "doctor",
+        "index",
+        "registry",
+        "registry_clean",
+        "scan",
+        "pins",
+        "wheel",
+        "install"
+      ],
+      "combined_core_coverage_percent": 97.45,
+      "four_filesystem_cases_passed": 4,
+      "install": "install smoke test passed: pharaohs 1.0.0rc1",
+      "pins": "Checked 7 files: 0 unpinned",
+      "policy_cases": 477,
+      "python": "3.13.18",
+      "routing": {
+        "no_match_precision": 0.9166666666666666,
+        "passed": 52,
+        "recall_at_3": 0.9111111111111111,
+        "total": 57
+      },
+      "scorer_matches_baseline": true,
+      "seconds": 120.13,
+      "secrets": "Scanned 3255 files: 0 finding(s)",
+      "skipped": 0,
+      "tests": 521,
+      "under_classified_high_or_critical": 0
+    }
+  ],
+  "macos": {
+    "reason": "No connected macOS runner for the local commit.",
+    "status": "pending"
+  },
+  "source_commit": "bb29d2e4c67d093c206243287133ef786803ca73",
+  "source_tree": "9679a65937d1f6eb1856dfb75f0645382faa6fdc",
+  "tested_on": {
+    "architecture": "x86_64",
+    "distribution": "Ubuntu 24.04.5 LTS",
+    "filesystem": "ext2/ext3",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "mount": "ext4",
+    "uid": 1000
+  },
+  "verified_filesystem_cases": [
+    "test_scan.SecondReviewTests.test_an_unreadable_file_fails_the_scan",
+    "test_scan.SecondReviewTests.test_control_characters_in_a_path_are_escaped_in_output",
+    "test_scan.ThirdReviewTests.test_tracked_files_with_non_utf8_names_are_scanned",
+    "test_scan.FourthReviewTests.test_a_file_replaced_by_a_symlink_is_skipped_not_missing"
+  ]
+}

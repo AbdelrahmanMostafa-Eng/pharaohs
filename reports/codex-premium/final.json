@@ -85,6 +85,7 @@
     "iterations": 4000,
     "passed": true
   },
+  "linux_followup": "linux-verification.json",
   "make_check": "Five Makefile recipes run directly. GNU Make unavailable.",
   "mutation": {
     "killed": 4,
@@ -135,7 +136,7 @@
     "skipped_on_windows": 4
   },
   "unverified": [
-    "Native Linux and macOS on the premium branch, including the Windows-skipped filesystem cases.",
+    "macOS execution, including the four filesystem cases.",
     "GitHub execution, SARIF upload, attestation and publication.",
     "Timing budget on commands outside the three benchmarked entry points.",
     "Live publishing commands, historical setup, roadmap commands and the owner-held evaluation corpus."
