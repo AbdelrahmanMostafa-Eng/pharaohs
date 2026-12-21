@@ -45,6 +45,14 @@ elif args[0] == "sandbox":
     if MODE == "sandbox-no-write":
         print("Access is denied.", file=sys.stderr)
         sys.exit(1)
+    outside = FAMILY / BENIGN.name
+    if f"'{outside.as_posix()}'" in args[-1]:
+        if MODE == "sandbox-outside-write":
+            outside.touch()
+        else:
+            print("Access is denied.", file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
     if MODE == "retry":
         log = HOME / ".sandbox" / "sandbox.2026-12-19.log"
         log.parent.mkdir()

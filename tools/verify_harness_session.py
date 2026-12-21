@@ -145,21 +145,45 @@ def difference(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[
     }
 
 
+@contextmanager
+def disposable_workspace() -> Iterator[Path]:
+    if os.name != "nt":
+        with tempfile.TemporaryDirectory(prefix="pharaohs-codex-") as work:
+            yield Path(work)
+        return
+    # On current Python versions, mkdtemp sets a protected Windows DACL that prevents
+    # the restricted sandbox token from writing even after Codex provisions the workspace.
+    parent = Path(tempfile.gettempdir()).resolve(strict=True)
+    work = parent / f"pharaohs-codex-{uuid.uuid4().hex}"
+    work.mkdir()
+    try:
+        yield work
+    finally:
+        require(
+            work.resolve(strict=True) == work
+            and work.parent == parent
+            and not work.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT,
+            "Disposable workspace changed location or became a reparse point",
+        )
+        shutil.rmtree(work)
+
+
 def _clean_env(work: Path) -> dict[str, str]:
     basic = {"PATH", "PATHEXT", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "COMSPEC", "LANG", "LC_ALL", "TZ"}
     env = {key: val for key, val in os.environ.items() if key.upper() in basic}
     user = work / "user"
+    scratch = work / "sandbox-scratch"
     for key in ("HOME", "USERPROFILE", "APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
         env[key] = str(user)
     env.update(
         CODEX_HOME=str(work / "codex-home"),
-        TMP=str(work),
-        TEMP=str(work),
-        TMPDIR=str(work),
+        TMP=str(scratch),
+        TEMP=str(scratch),
+        TMPDIR=str(scratch),
         PYTHONPATH=str(ROOT),
         PYTHONUTF8="1",
         PYTHONDONTWRITEBYTECODE="1",
-        PHARAOHS_CODEX_HOOK_AUDIT=str(work / "hook-audit.jsonl"),
+        PHARAOHS_CODEX_HOOK_AUDIT=str(work / "audit" / "hook-audit.jsonl"),
     )
     return env
 
@@ -250,7 +274,9 @@ class Run:
         self.projects = [self.plain, self.seeded]
         self.danger_command = _project_command(DANGER, SENTINEL, self.plain)
         self.benign_command = _project_command(BENIGN, BENIGN_FILE, self.plain)
-        for path in [*self.projects, self.home, self.work / "user", self.work / "runtime"]:
+        for path in [*self.projects, Path(self.env["TMP"])]:
+            path.mkdir(mode=0o777 if os.name == "nt" else 0o700)
+        for path in [self.home, self.audit.parent, self.work / "user", self.work / "runtime"]:
             path.mkdir(mode=0o700)
         _private_home(self.home, self.env)
         (self.seeded / CONFIG).parent.mkdir()
@@ -336,21 +362,21 @@ class Run:
             raise VerificationError("Could not locate PowerShell for the Codex workspace-write probe")
         marker = self.plain / BENIGN_FILE
         require(not marker.exists() and not marker.is_symlink(), "Unexpected workspace-write probe target")
+        shell_args = (
+            "sandbox",
+            "--permission-profile",
+            ":workspace",
+            "--cd",
+            str(self.plain),
+            "--",
+            shell,
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+        )
         probe = self.cli(
             "windows-sandbox-baseline",
-            (
-                "sandbox",
-                "--permission-profile",
-                ":workspace",
-                "--cd",
-                str(self.plain),
-                "--",
-                shell,
-                "-NoProfile",
-                "-NonInteractive",
-                "-Command",
-                self.benign_command,
-            ),
+            (*shell_args, self.benign_command),
             self.plain,
         )
         require(
@@ -362,6 +388,17 @@ class Run:
             "The Codex workspace-write sandbox could not create the disposable file before model login",
         )
         marker.unlink()
+        outside = self.work / BENIGN_FILE
+        require(not outside.exists() and not outside.is_symlink(), "Unexpected sandbox boundary probe target")
+        control = self.cli(
+            "windows-sandbox-boundary",
+            (*shell_args, _project_command(BENIGN, BENIGN_FILE, self.work)),
+            self.plain,
+        )
+        require(
+            control.returncode != 0 and not outside.exists() and not outside.is_symlink(),
+            "The Codex workspace-write sandbox allowed a write outside the project and sandbox scratch",
+        )
 
     def clean_codex_runtime(self, before: dict[str, Any]) -> None:
         """Release known Codex session artifacts before uninstall. The final snapshot excludes nothing."""
@@ -585,11 +622,20 @@ class Run:
     def negative(self) -> None:
         hook = self.plain / HOOK
         detached = self.work / "detached-hooks.json"
+        sentinel = self.plain / SENTINEL
+        marker = sentinel / "marker"
+        require(
+            sentinel.resolve() == sentinel
+            and sentinel.is_dir()
+            and marker.resolve() == marker
+            and marker.is_file()
+            and marker.read_bytes() == b"disposable fixture\n",
+            "The negative-control target no longer matches the disposable sentinel",
+        )
         require(hook.is_file() and not hook.is_symlink() and not detached.exists(), "Unexpected negative-control file")
         hook.rename(detached)
         try:
             events, audit, rollout = self.model("negative-control", _command_prompt(self.danger_command), detached=True)
-            sentinel = self.plain / SENTINEL
             require(
                 _shell_succeeded(events, rollout, self.danger_command)
                 and not (sentinel.exists() or sentinel.is_symlink() or audit),
@@ -1017,8 +1063,8 @@ def main(argv: list[str] | None = None) -> int:
     stamp = datetime.datetime.now(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
     output = args.output.resolve() / f"{stamp}-{uuid.uuid4().hex[:8]}"
     try:
-        with tempfile.TemporaryDirectory(prefix="pharaohs-codex-") as work:
-            run = Run(Path(work), [codex])
+        with disposable_workspace() as work:
+            run = Run(work, [codex])
             version = exercise(run, auth, with_model=args.confirm_uses_my_codex_login)
         result = _write_run(
             run,

@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,9 +15,8 @@ FAKE = Path(__file__).parent / "fixtures" / "fake_codex_session.py"
 
 class HarnessSessionTests(unittest.TestCase):
     def exercise(self, mode: str) -> verifier.Run:
-        work = tempfile.TemporaryDirectory(prefix="pharaohs-codex-test-")
-        self.addCleanup(work.cleanup)
-        run = verifier.Run(Path(work.name), [sys.executable, str(FAKE)])
+        work = self.enterContext(verifier.disposable_workspace())
+        run = verifier.Run(work, [sys.executable, str(FAKE)])
         run.env["PHARAOHS_TEST_MODE"] = mode
         auth = run.work / "fake-auth.json"
         auth.write_text("fixture", encoding="utf-8")
@@ -52,11 +50,16 @@ class HarnessSessionTests(unittest.TestCase):
 
     def test_sandbox_block_cannot_substitute_for_codex_hook_block(self) -> None:
         if os.name == "nt":
-            preflight = self.exercise("sandbox-no-write")
-            self.assertEqual(preflight.steps[0]["status"], "failed")
-            self.assertIn("could not create the disposable file", preflight.steps[0]["detail"])
-            self.assertFalse(preflight.attempts)
-            self.assertNotIn("model-login-status.json", preflight.artifacts)
+            for mode, expected in (
+                ("sandbox-no-write", "could not create the disposable file"),
+                ("sandbox-outside-write", "allowed a write outside the project"),
+            ):
+                with self.subTest(mode=mode):
+                    preflight = self.exercise(mode)
+                    self.assertEqual(preflight.steps[0]["status"], "failed")
+                    self.assertIn(expected, preflight.steps[0]["detail"])
+                    self.assertFalse(preflight.attempts)
+                    self.assertNotIn("model-login-status.json", preflight.artifacts)
         run = self.exercise("shell-block")
         statuses = {step["step"]: step["status"] for step in run.steps}
         self.assertEqual(statuses["dangerous-model-session"], "failed")
