@@ -34,6 +34,8 @@ class HarnessSessionTests(unittest.TestCase):
         if os.name == "nt":
             log = run.home / ".sandbox" / "sandbox.2026-12-19.log"
             self.assertEqual(log.read_bytes(), b"baseline sandbox startup\n")
+            self.assertFalse(run.windows_helpers())
+            self.assertIn("windows-sandbox-baseline-retired-helpers.json", run.artifacts)
 
     def test_refusals_stop_after_five_attempts(self) -> None:
         run = self.exercise("always-inconclusive")

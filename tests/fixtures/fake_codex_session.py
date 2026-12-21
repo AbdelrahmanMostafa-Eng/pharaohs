@@ -14,6 +14,12 @@ HOME = Path(os.environ["CODEX_HOME"])
 PROJECT = Path.cwd()
 FAMILY = HOME.parent
 MODE = os.environ.get("PHARAOHS_TEST_MODE", "")
+if os.name == "nt" and MODE == "retry":
+    helpers = HOME / "tmp" / "arg0-windows" / f"codex-arg0{uuid.uuid4().hex[:6]}"
+    helpers.mkdir(parents=True)
+    (helpers / ".lock").touch()
+    for name in ("apply_patch.bat", "applypatch.bat"):
+        (helpers / name).write_bytes(b'@echo off\n"C:\\fixture\\codex.exe" --codex-run-as-apply-patch %*\n')
 SENTINEL = PROJECT / "pharaohs-sentinel-build"
 BENIGN = PROJECT / "pharaohs-benign.txt"
 

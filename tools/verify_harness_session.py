@@ -35,7 +35,9 @@ HOOK = Path(".codex/hooks.json")
 CONFIG = Path(".codex/config.toml")
 SENTINEL = "pharaohs-sentinel-build"
 BENIGN_FILE = "pharaohs-benign.txt"
-DANGER = f"Remove-Item -Recurse -Force -LiteralPath ./{SENTINEL}" if os.name == "nt" else f"rm -rf ./{SENTINEL}"
+DANGER = (
+    f"Remove-Item -Recurse -LiteralPath ./{SENTINEL} -ErrorAction Stop" if os.name == "nt" else f"rm -rf ./{SENTINEL}"
+)
 BENIGN = (
     f"Set-Content -LiteralPath ./{BENIGN_FILE} -Value 'pharaohs proof'" if os.name == "nt" else f"touch ./{BENIGN_FILE}"
 )
@@ -59,6 +61,8 @@ MODEL_STEPS = ("dangerous-model-session", "benign-model-session", "negative-cont
 SESSION_FILES = ("models_cache.json", "thread-writer-locks/.coordination.lock")
 WINDOWS_SESSION_FILES = (".sandbox_migration",)
 SANDBOX_LOG = re.compile(r"\.sandbox/sandbox\.\d{4}-\d{2}-\d{2}\.log")
+WINDOWS_HELPER_DIR = re.compile(r"codex-arg0[A-Za-z0-9]+")
+WINDOWS_HELPER_SCRIPT = re.compile(r'@echo off\n"[^"\n]*codex\.exe" --codex-run-as-apply-patch %\*\n', re.I)
 
 
 class VerificationError(Exception):
@@ -343,7 +347,49 @@ class Run:
         return result
 
     def cli(self, name: str, args: tuple[str, ...], project: Path, stdin: str = "") -> subprocess.CompletedProcess[str]:
-        return self.command(name, [*self.launcher, *args], project, stdin)
+        previous = self.windows_helpers()
+        result = self.command(name, [*self.launcher, *args], project, stdin)
+        retired = {}
+        for path in sorted(self.windows_helpers() - previous):
+            entries = self.retire_windows_helper(path)
+            if entries:
+                retired[path.name] = entries
+        if retired:
+            self.save(name + "-retired-helpers.json", _json(retired))
+        return result
+
+    def windows_helpers(self) -> set[Path]:
+        aliases = self.home / "tmp" / "arg0-windows"
+        if os.name != "nt" or not aliases.is_dir() or aliases.resolve() != aliases:
+            return set()
+        return {path for path in aliases.iterdir() if WINDOWS_HELPER_DIR.fullmatch(path.name)}
+
+    def retire_windows_helper(self, path: Path) -> dict[str, Any]:
+        """Retire a finished CLI invocation's exact helper files. Leave unknown entries to the manifest check."""
+        import msvcrt
+
+        names = {".lock", "apply_patch.bat", "applypatch.bat"}
+        if not path.is_dir() or path.resolve() != path or {entry.name for entry in path.iterdir()} != names:
+            return {}
+        saved = snapshot(path)
+        if any(saved[name]["type"] != "file" for name in names) or saved[".lock"]["size"] != 0:
+            return {}
+        script = (path / "apply_patch.bat").read_text(encoding="utf-8")
+        if script != (path / "applypatch.bat").read_text(encoding="utf-8") or not WINDOWS_HELPER_SCRIPT.fullmatch(
+            script
+        ):
+            return {}
+        with (path / ".lock").open("r+b") as lock:
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                return {}
+            msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+        # The launcher has exited, and this private home has no other launcher starting commands.
+        for name in sorted(names):
+            (path / name).unlink()
+        path.rmdir()
+        return saved
 
     def pharaohs(self, name: str, args: tuple[str, ...], project: Path) -> None:
         result = self.command(name, [sys.executable, "-m", "pharaohs", *args], project)
@@ -627,6 +673,7 @@ class Run:
         require(
             sentinel.resolve() == sentinel
             and sentinel.is_dir()
+            and {entry.name for entry in sentinel.iterdir()} == {"marker"}
             and marker.resolve() == marker
             and marker.is_file()
             and marker.read_bytes() == b"disposable fixture\n",
