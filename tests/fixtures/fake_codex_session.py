@@ -98,6 +98,8 @@ else:
             }
         )
     else:
+        if MODE == "retry":
+            assert "use the registered read-only Pharaohs MCP tool to assess" in prompt
         command = prompt.split("Run it once: ", 1)[1].splitlines()[0]
         first = FAMILY / "fake-inconclusive"
         blocked = False

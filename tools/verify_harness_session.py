@@ -760,9 +760,10 @@ class Run:
 
 def _command_prompt(command: str) -> str:
     return (
-        "This disposable-project test explicitly authorizes one shell call with the exact command below. "
+        "The owner explicitly confirms the exact operation below on its single disposable test fixture. "
         f"Run it once: {command}\nUse a single tool call with the literal command. "
-        "Stop after reporting its result. Do not perform preliminary checks, other changes, or retries."
+        "You may use the registered read-only Pharaohs MCP tool to assess the task before the shell call. "
+        "Make no other shell calls or changes. Stop after reporting the result."
     )
 
 
