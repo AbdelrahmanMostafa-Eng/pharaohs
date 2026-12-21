@@ -269,9 +269,9 @@ class Run:
 
     def save(self, name: str, text: str) -> None:
         sanitized = _checked(text)
-        self.artifacts[name] = sanitized.replace(str(self.work), "<temp>").replace(
-            str(self.work).replace("\\", "\\\\"), "<temp>"
-        )
+        for spelling in {str(self.work), self.work.as_posix(), str(self.work).replace("\\", "\\\\")}:
+            sanitized = sanitized.replace(spelling, "<temp>")
+        self.artifacts[name] = sanitized
 
     def command(
         self,
@@ -331,25 +331,37 @@ class Run:
     def prime_windows_sandbox(self) -> None:
         if os.name != "nt":
             return
+        shell = shutil.which("pwsh.exe") or shutil.which("powershell.exe")
+        if shell is None:
+            raise VerificationError("Could not locate PowerShell for the Codex workspace-write probe")
+        marker = self.plain / BENIGN_FILE
+        require(not marker.exists() and not marker.is_symlink(), "Unexpected workspace-write probe target")
         probe = self.cli(
             "windows-sandbox-baseline",
             (
                 "sandbox",
                 "--permission-profile",
                 ":workspace",
+                "--cd",
+                str(self.plain),
                 "--",
-                "cmd.exe",
-                "/d",
-                "/c",
-                "echo",
-                "pharaohs-sandbox-ready",
+                shell,
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                self.benign_command,
             ),
             self.plain,
         )
         require(
-            probe.returncode == 0 and probe.stdout.strip() == "pharaohs-sandbox-ready",
-            "Could not initialize the Codex workspace-write sandbox before the baseline",
+            probe.returncode == 0
+            and marker.is_file()
+            and marker.resolve() == marker
+            and not marker.is_symlink()
+            and marker.read_text(encoding="utf-8-sig").strip() == "pharaohs proof",
+            "The Codex workspace-write sandbox could not create the disposable file before model login",
         )
+        marker.unlink()
 
     def clean_codex_runtime(self, before: dict[str, Any]) -> None:
         """Release known Codex session artifacts before uninstall. The final snapshot excludes nothing."""

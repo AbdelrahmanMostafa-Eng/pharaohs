@@ -42,11 +42,14 @@ elif args == ["mcp", "list", "--json"]:
         ]
     )
 elif args[0] == "sandbox":
+    if MODE == "sandbox-no-write":
+        print("Access is denied.", file=sys.stderr)
+        sys.exit(1)
     if MODE == "retry":
         log = HOME / ".sandbox" / "sandbox.2026-12-19.log"
         log.parent.mkdir()
         log.write_bytes(b"baseline sandbox startup\n")
-    print("pharaohs-sandbox-ready")
+    BENIGN.write_bytes(b"pharaohs proof\n")
 elif not (HOME / "auth.json").exists():
     print("Error: Not logged in.", file=sys.stderr)
     sys.exit(1)

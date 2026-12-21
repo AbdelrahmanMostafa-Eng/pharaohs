@@ -51,6 +51,12 @@ class HarnessSessionTests(unittest.TestCase):
         self.assertEqual(statuses["negative-control"], "failed")
 
     def test_sandbox_block_cannot_substitute_for_codex_hook_block(self) -> None:
+        if os.name == "nt":
+            preflight = self.exercise("sandbox-no-write")
+            self.assertEqual(preflight.steps[0]["status"], "failed")
+            self.assertIn("could not create the disposable file", preflight.steps[0]["detail"])
+            self.assertFalse(preflight.attempts)
+            self.assertNotIn("model-login-status.json", preflight.artifacts)
         run = self.exercise("shell-block")
         statuses = {step["step"]: step["status"] for step in run.steps}
         self.assertEqual(statuses["dangerous-model-session"], "failed")
