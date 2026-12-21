@@ -123,7 +123,7 @@ const cards: { href: string; sign: GlyphName; title: string; body: string; foot:
       <div class="figure"><span class="n" data-count>{d.proven}/{d.count}</span><span class="l">declarations proven by their positive and benign cases<ClaimRef id="C-021" /></span></div>
       <div class="figure"><span class="n" data-count>{w.dev.under_severe} of {fmt(w.dev.severe)}</span><span class="l">high or critical tasks rated too low on the dev split, which the engine was tuned against<ClaimRef id="C-022" /></span></div>
       <div class="figure warn"><span class="n" data-count>{w.test.under_severe} of {w.test.severe}</span><span class="l">rated too low on the blind split ({blindRate}), measured once. This fails our own bar of zero.<ClaimRef id="C-023" /></span></div>
-      <div class="figure"><span class="n" data-count>{c.verified} · {c.documented} · {c.generic}</span><span class="l">agents verified · documented · generic. None is verified yet: that label needs a passing clean-session test.<ClaimRef id="C-029" /></span></div>
+      <div class="figure"><span class="n" data-count>{c.verified} · {c.documented} · {c.generic}</span><span class="l">agents verified · documented · generic<ClaimRef id="C-029" /></span></div>
       <div class="figure"><span class="n" data-count>{skills}</span><span class="l">skills in the catalog, of which {scaffolds} are generated scaffolds, not reviewed procedures<ClaimRef id="C-007" /></span></div>
       <div class="figure"><span class="n" data-count>{chambers.canon.count}</span><span class="l">curated canon skills, each admitted by every rule<ClaimRef id="C-024" /></span></div>
     </div>

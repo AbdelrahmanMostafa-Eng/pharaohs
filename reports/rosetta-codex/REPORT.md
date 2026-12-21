@@ -14,7 +14,7 @@ The run tested `74e94f2864548d8910fbcbd00063919bdb07f660` on `codex/rosetta-code
 | Live event replay | The captured hook event replayed with dangerous, benign, malformed, and quoted multiline Unicode input without changing the project. |
 | Uninstall | The plain project, pre-seeded project, and isolated Codex home matched their baseline manifests exactly, including Windows ownership and DACLs. |
 | Evidence integrity | All 74 checksums in the run manifest matched. The generator consumed the same result file as the archived copy. |
-| Site data | The regenerated matrix and all 25 data files passed their freshness checks. The site checked 29 claims and 44 contrast pairs. The Astro build still needs dependencies that are absent from the offline npm cache. |
+| Site build | The regenerated matrix and all 25 data files passed their freshness checks. With registry access, `npm ci` succeeded and `npm run build` passed 29 claims, 44 contrast checks, and the post-build checks on 68 pages. |
 
 [Verified result](../rosetta/codex/result.json) · [Authenticated run checksums](raw/20261221T133112Z-c750c7cd/SHA256SUMS.txt) · [Generator before](generator-before.txt) · [Generator after](generator-after.txt)
 
