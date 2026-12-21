@@ -237,6 +237,22 @@
   .site-foot .foot-top:hover { border-color: var(--ink); background-color: var(--panel); }
   .foot-top .chip { width: 1.9rem; height: 1.9rem; rotate: -90deg; }
   .foot-top:hover .chip { transform: translateX(3px); }
+
+  /* Back to top: a pill that fades and slides up from the bottom right once the page is scrolled past
+     about one and a half viewports. Matches the site's pill vocabulary (ink on panel), uses --ease-out, and
+     carries a gilt accent on hover so it reads as Egyptian, not generic. Hidden on phones (the footer's own
+     Back to top link is within reach there, so nothing is covered) and once the reader is back at the bottom,
+     where the footer's link takes over. The arrow points up. */
+  .top-btn { position: fixed; right: 1rem; bottom: 1rem; z-index: 45; display: grid; grid-auto-flow: column; align-items: center; gap: 0.25rem; width: auto; min-width: 2.6rem; padding: 0 0.75rem; height: 2.6rem; border: var(--soft); border-radius: var(--pill); background: var(--panel); color: var(--ink); font-family: var(--mono); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; box-shadow: var(--lift); opacity: 0; pointer-events: none; transform: translateY(0.8rem);
+    transition: opacity var(--med) var(--ease-out), transform var(--med) var(--ease-out), border-color var(--fast), background-color var(--fast), color var(--fast), box-shadow var(--med) var(--ease-out); }
+  .top-btn.show { opacity: 1; pointer-events: auto; transform: none; }
+  .top-btn:hover { border-color: var(--gold); background: var(--ink); color: var(--ground); box-shadow: var(--lift), 0 0 0 4px color-mix(in srgb, var(--gold) 25%, transparent); }
+  .top-btn:hover .top-arrow { stroke: var(--gilt-hi); }
+  .top-btn:active { transform: scale(0.94); }
+  .top-arrow { width: 1rem; height: 1rem; flex: none; }
+  .top-label { opacity: 0.9; }
+  @media (prefers-reduced-motion: reduce) { .top-btn { transition-duration: 0ms; } }
+  @media (max-width: 40rem) { .top-btn { display: none; } }
   /* The name fills the footer's width: its width is about 3.98 times its size, so 24cqi of the footer leaves a small margin. */
   .foot-mark { grid-column: 1 / -1; display: block; text-align: center; font-family: var(--text); font-weight: 650; color: var(--gilt-mid, var(--ink)); font-size: 19vw; font-size: 24cqi; line-height: 0.82; letter-spacing: -0.07em; margin: 0.1em 0 -0.02em; white-space: nowrap; max-width: none; user-select: none; }
   @media (max-width: 64rem) { .foot-brand, .foot-nav { grid-column: 1 / -1; } }
@@ -430,9 +446,13 @@
     .fade-up.d2 { animation-delay: 400ms; }
     .fade-up.d3 { animation-delay: 520ms; }
     .reveal { animation: fade-up 700ms var(--ease-out) both; }
-    :root { interpolate-size: allow-keywords; }
-    details:not([data-menu])::details-content { block-size: 0; overflow: clip; transition: block-size 420ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 420ms allow-discrete; }
-    details:not([data-menu])[open]::details-content { block-size: auto; }
+    /* interpolate-size and ::details-content are Chromium-only: elsewhere details snap open and shut, which is the
+       acceptable fallback. */
+    @supports (interpolate-size: allow-keywords) {
+      :root { interpolate-size: allow-keywords; }
+      details:not([data-menu])::details-content { block-size: 0; overflow: clip; transition: block-size 420ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 420ms allow-discrete; }
+      details:not([data-menu])[open]::details-content { block-size: auto; }
+    }
   }
   /* The dash ends as `none`, after the line is complete, so every contour closes with a proper join instead of the
      notch a dash leaves where it starts and ends. */
@@ -471,14 +491,18 @@
   .stack > * + * { margin-top: 1rem; }
 }
 
-/* Page changes cross-fade while the header stays put (cross-document view transitions; CSS only). */
+/* Page changes cross-fade while the header stays put (cross-document view transitions; CSS only).
+   View transitions are Chromium-only, so the whole block sits behind @supports: Firefox and Safari
+   simply cross-fade documents without the header holding its name across navigation. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: 220ms ease both vt-out; }
-  ::view-transition-new(root) { animation: 520ms var(--ease-out) both vt-in; }
-  /* The name goes on the bar, not on the header around it: an ancestor with a view-transition-name is a backdrop root,
-     which would leave the bar's blur nothing to blur. */
-  .head-bar { view-transition-name: site-head; }
+  @supports (view-transition-name: none) {
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: 220ms ease both vt-out; }
+    ::view-transition-new(root) { animation: 520ms var(--ease-out) both vt-in; }
+    /* The name goes on the bar, not on the header around it: an ancestor with a view-transition-name is a backdrop root,
+       which would leave the bar's blur nothing to blur during navigation. */
+    .head-bar { view-transition-name: site-head; }
+  }
 }
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }

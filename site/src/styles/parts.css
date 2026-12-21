@@ -152,7 +152,10 @@
   .gov-step.need[data-state="planned"] .cart, .gov-step.need[data-state="executed"] .cart { color: var(--ink); }
 
   .ledger-strip { list-style: none; padding: 0; margin-top: 1.5rem; border-top: var(--soft); font-size: 0.8rem; color: var(--ink-2); }
-  .ledger-strip li { border-bottom: var(--soft); padding: 0.35rem 0; white-space: pre; overflow: hidden; text-overflow: ellipsis; max-width: none; animation: append 200ms ease-out both; }
+  .ledger-strip li { border-bottom: var(--soft); padding: 0.35rem 0; white-space: pre; overflow: hidden; text-overflow: ellipsis; max-width: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ledger-strip li { animation: append 200ms ease-out both; }
+  }
   .ledger-strip li[data-level="high"], .ledger-strip li[data-level="critical"] { color: var(--red); }
   @keyframes append { from { opacity: 0; transform: translateY(-4px); } }
 
