@@ -7,6 +7,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from tools import verify_harness_session as verifier
 
@@ -25,7 +26,11 @@ class HarnessSessionTests(unittest.TestCase):
         return run
 
     def test_retry_records_inconclusive_attempt_and_finishes(self) -> None:
-        run = self.exercise("retry")
+        which = verifier.shutil.which
+        with patch.object(
+            verifier.shutil, "which", side_effect=lambda name: None if name == "whoami.exe" else which(name)
+        ):
+            run = self.exercise("retry")
         self.assertEqual({step["status"] for step in run.steps}, {"passed"}, run.steps)
         self.assertEqual([item["status"] for item in run.attempts], ["inconclusive", "passed", "passed", "passed"])
         self.assertIn("fixture", run.models)

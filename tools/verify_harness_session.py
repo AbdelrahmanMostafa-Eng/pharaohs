@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import ctypes
 import datetime
 import hashlib
@@ -212,24 +211,53 @@ def _login(source: Path | None, home: Path) -> Iterator[None]:
         target.unlink(missing_ok=True)
 
 
+def _windows_process_user_sid() -> str:
+    if sys.platform != "win32":
+        raise VerificationError("Windows process tokens are unavailable on this platform")
+    advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    query_user = advapi.GetTokenInformation
+    query_user.argtypes = [
+        ctypes.c_void_p,
+        ctypes.c_int,
+        ctypes.c_void_p,
+        ctypes.c_ulong,
+        ctypes.POINTER(ctypes.c_ulong),
+    ]
+    token = ctypes.c_void_p(-4)  # GetCurrentProcessToken() pseudo-handle
+    token_user = 1
+    size = ctypes.c_ulong()
+    query_user(token, token_user, None, 0, ctypes.byref(size))
+    require(size.value > 0, "Cannot read the Windows process user token")
+    info = ctypes.create_string_buffer(size.value)
+    require(query_user(token, token_user, info, size.value, ctypes.byref(size)), "Cannot read the Windows user SID")
+
+    convert_sid = advapi.ConvertSidToStringSidW
+    convert_sid.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_wchar_p)]
+    sid_string = ctypes.c_wchar_p()
+    # TOKEN_USER starts with its SID_AND_ATTRIBUTES, whose first member is the SID pointer.
+    sid = ctypes.c_void_p.from_buffer(info)
+    require(sid.value and convert_sid(sid, ctypes.byref(sid_string)), "Cannot format the Windows user SID")
+    free = kernel.LocalFree
+    free.argtypes = [ctypes.c_void_p]
+    free.restype = ctypes.c_void_p
+    try:
+        value = sid_string.value
+    finally:
+        free(ctypes.cast(sid_string, ctypes.c_void_p))
+    if value is None or not re.fullmatch(r"S-1-[\d-]+", value):
+        raise VerificationError("Cannot identify credential owner")
+    return value
+
+
 def _private_home(home: Path, env: dict[str, str]) -> None:
     if os.name != "nt":
         home.chmod(0o700)
         return
-    whoami, icacls = shutil.which("whoami.exe"), shutil.which("icacls.exe")
-    if whoami is None or icacls is None:
+    icacls = shutil.which("icacls.exe")
+    if icacls is None:
         raise VerificationError("Cannot set a private DACL for the temporary Codex home")
-    identity = subprocess.run(
-        [whoami, "/user", "/fo", "csv", "/nh"],
-        cwd=home,
-        env=env,
-        capture_output=True,
-        encoding="locale",
-        timeout=20,
-        check=False,
-    )
-    sid = next(csv.reader(identity.stdout.splitlines()), [""])[-1]
-    require(identity.returncode == 0 and re.fullmatch(r"S-1-[\d-]+", sid), "Cannot identify credential owner")
+    sid = _windows_process_user_sid()
     acl = subprocess.run(
         [icacls, str(home), "/inheritance:r", "/grant:r", f"*{sid}:(OI)(CI)F"],
         cwd=home,
