@@ -39,7 +39,27 @@ def documented_cli():
     return sorted(commands)
 
 
-def replay():
+def inline_cli():
+    # Plans and generated help include command names as headings and future interfaces.
+    omissions = {
+        "pharaohs route",
+        "pharaohs search",
+        "pharaohs assess",
+        "pharaohs assess ... --json",
+        "pharaohs evaluate evaluation/policy/heldout-N.json --json",
+    }
+    commands = set()
+    for file in (ROOT / "docs").rglob("*.md"):
+        if "plans" in file.relative_to(ROOT / "docs").parts or file.name == "cli-generated.md":
+            continue
+        for snippet in re.findall(r"(?<!`)`(pharaohs [^`\n]+)`(?!`)", file.read_text(encoding="utf-8")):
+            if snippet not in omissions:
+                commands.add(tuple(shlex.split(snippet)))
+    # The authoring guide creates the skill before checking its unfinished scenarios.
+    return sorted(commands, key=lambda command: (command[1] == "skill", command[1:3] != ("skill", "new"), command))
+
+
+def replay(*, inline=False):
     samples = {}
     with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp):
         root = Path(temp).resolve()
@@ -63,10 +83,46 @@ def replay():
             (root / "history.txt").write_text(word, encoding="utf-8")
             subprocess.run([*git, "add", "history.txt"], check=True)
             subprocess.run([*git, "commit", "-qm", word], check=True)
+        if inline:
+            shutil.copytree(ROOT / path.parent.relative_to(root), path.parent, dirs_exist_ok=True)
+            # The isolated catalog contains only this skill, so drop its outgoing relationships.
+            body = re.sub(
+                r"^related_skills:\n(?:  - [^\n]+\n)+", "", path.read_text(encoding="utf-8"), count=1, flags=re.M
+            )
+            path.write_text(body, encoding="utf-8")
+            route_file = Path("evaluation/routing/dev.json")
+            suite = json.loads((ROOT / route_file).read_bytes())
+            skill = "software-engineering.systematic-debugging"
+            cases = Path("evaluation/skills") / f"{skill}.json"
+            cases.parent.mkdir()
+            cases.write_text(
+                json.dumps(
+                    {
+                        "format": "pharaohs.skill-scenarios/v1",
+                        "skill": skill,
+                        "positive": ["systematic debugging"],
+                        "negative": ["banana smoothie"],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            suite["scenarios"] = [row for row in suite["scenarios"] if set(row["expected"]) <= {skill}]
+            route_file.parent.mkdir()
+            route_file.write_text(json.dumps(suite), encoding="utf-8")
+            shutil.copytree(ROOT / "examples/policy", root / "samples")
+            (root / "base.toml").write_text("", encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
             assert main(["index", "."]) == 0
-        for command in documented_cli():
-            args = list(command[1:])
+        placeholders = {
+            "OLD": "base.toml",
+            "NEW": "samples/pharaohs.toml",
+            "FILE": "samples/tasks.json",
+            "PATH": "skills/software-engineering/systematic-debugging/SKILL.md",
+            "<name>": "codex",
+            "<directory>": "export",
+        }
+        for command in inline_cli() if inline else documented_cli():
+            args = [placeholders.get(arg, arg) for arg in command[1:]]
             if ">" in args:
                 args = args[: args.index(">")]
             if "/tmp/pharaohs-codex" in args:
@@ -77,7 +133,8 @@ def replay():
                     status = main(args)
                 except SystemExit as exc:
                     status = exc.code
-            if status not in (0, None):
+            expected_status = int(args[:2] in (["skill", "check"], ["skill", "promote"]))
+            if (status or 0) != expected_status:
                 raise AssertionError((command, status, stream.getvalue()[-480:]))
             value = stream.getvalue().replace(str(root), "PROJECT").replace(root.as_posix(), "PROJECT")
             # Normalize only the values that legitimately depend on the host.
@@ -90,7 +147,7 @@ def replay():
                 stable = json.dumps(obj, sort_keys=True, ensure_ascii=False)
             samples[shlex.join(command)] = hashlib.sha256(stable.encode()).hexdigest()
             if args[:1] == ["create-skill"]:
-                shutil.rmtree(root / "skills/software-engineering/contract-testing")
+                shutil.rmtree(root / "skills" / Path(*args[1].split(".")))
     return samples
 
 
@@ -99,3 +156,7 @@ class DocumentedCliTests(unittest.TestCase):
         expected = json.loads((ROOT / "tests/golden/documented-cli.json").read_text(encoding="utf-8"))
         self.assertEqual({shlex.join(command) for command in documented_cli()}, set(expected))
         self.assertEqual(replay(), expected)
+
+    def test_inline_examples(self):
+        expected = json.loads((ROOT / "tests/golden/documented-inline.json").read_text(encoding="utf-8"))
+        self.assertEqual(replay(inline=True), expected)

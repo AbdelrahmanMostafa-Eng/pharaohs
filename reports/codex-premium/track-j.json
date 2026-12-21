@@ -1,0 +1,22 @@
+{
+  "doctor": "PASS python: 3.13.15\r\nPASS package-import: pharaohs import succeeded\r\nPASS repository-validation: 0 errors, 0 warnings\r\nPASS registry: fresh\r\nPASS schema:approval-event.schema.json: valid\r\nPASS schema:assessment-trace.schema.json: valid\r\nPASS schema:audit-allowlist.schema.json: valid\r\nPASS schema:catalog-clusters.schema.json: valid\r\nPASS schema:completions.schema.json: valid\r\nPASS schema:create-skill-output.schema.json: valid\r\nPASS schema:explanation.schema.json: valid\r\nPASS schema:export-output.schema.json: valid\r\nPASS schema:index-output.schema.json: valid\r\nPASS schema:init.schema.json: valid\r\nPASS schema:policy-command.schema.json: valid\r\nPASS schema:policy-tasks.schema.json: valid\r\nPASS schema:project-policy.schema.json: valid\r\nPASS schema:route-trace.schema.json: valid\r\nPASS schema:router-index.schema.json: valid\r\nPASS schema:rule-pack.schema.json: valid\r\nPASS schema:selftest.schema.json: valid\r\nPASS schema:skill-audit.schema.json: valid\r\nPASS schema:skill-frontmatter.schema.json: valid\r\nPASS schema:skill-manifest.schema.json: valid\r\nPASS schema:skill-new.schema.json: valid\r\nPASS schema:skill-review.schema.json: valid\r\nPASS schema:task-assessment.schema.json: valid",
+  "doctor-exit": 0,
+  "evaluate": {
+    "passed": 477,
+    "total": 477,
+    "unchanged": true
+  },
+  "evaluate-exit": 0,
+  "format": "153 files already formatted",
+  "format-exit": 0,
+  "lint": "All checks passed!",
+  "lint-exit": 0,
+  "quality-gate": "Quality gate: 4/4 stable skills eligible",
+  "quality-gate-exit": 0,
+  "test": "apply refused; nothing changed:\r\n  skills/operations/deploy-service/SKILL.md: expected one 'risk:' block with level then confirmation\r\nscan: no such file or directory: C:\\Users\\abdel\\AppData\\Local\\Temp\\tmpzc27yrp6\\no-such-file\r\nscan: nothing was scanned\r\nscan: nothing was scanned\r\n----------------------------------------------------------------------\r\nRan 521 tests in 190.093s\r\n\r\nOK (skipped=4)\r\nC:\\Users\\abdel\\AppData\\Local\\Temp\\tmpq92fqx3n\\skills\\testing\\new-skill\\SKILL.md",
+  "test-exit": 0,
+  "types": "Success: no issues found in 51 source files",
+  "types-exit": 0,
+  "validate": "Validated C:\\Users\\abdel\\.codex\\worktrees\\premium-v1\\pharaohs: 0 errors, 0 warnings",
+  "validate-exit": 0
+}

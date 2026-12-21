@@ -3,18 +3,18 @@
   "scope": "core per pyproject.toml",
   "totals": {
     "covered_branches": 1277,
-    "covered_lines": 3386,
+    "covered_lines": 3387,
     "excluded_lines": 0,
     "missing_branches": 61,
-    "missing_lines": 67,
+    "missing_lines": 66,
     "num_branches": 1338,
     "num_partial_branches": 61,
     "num_statements": 3453,
     "percent_branches_covered": 95.44095665171898,
     "percent_branches_covered_display": "95",
-    "percent_covered": 97.32832394072219,
+    "percent_covered": 97.34919640993529,
     "percent_covered_display": "97",
-    "percent_statements_covered": 98.0596582681726,
+    "percent_statements_covered": 98.08861859252823,
     "percent_statements_covered_display": "98"
   }
 }

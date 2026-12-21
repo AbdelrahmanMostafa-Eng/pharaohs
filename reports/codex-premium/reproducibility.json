@@ -1,9 +1,9 @@
 {
   "differing_members": [],
-  "first_sha256": "60482ee1d64a4d722428731823c260b15a8156c4796863dd607e447b3ac2cc5e",
+  "first_sha256": "a0e420970cc41b4f43db8e95a3e4ed1d91e06809fe7272e0d56d0dc568c97f47",
   "identical": true,
   "schema_version": 1,
-  "second_sha256": "60482ee1d64a4d722428731823c260b15a8156c4796863dd607e447b3ac2cc5e",
+  "second_sha256": "a0e420970cc41b4f43db8e95a3e4ed1d91e06809fe7272e0d56d0dc568c97f47",
   "wheel": "pharaohs-1.0.0rc1-py3-none-any.whl",
-  "zipapp_sha256": "b9c0d28025370b5aaa848c84de4f243049ef0e82ebaa7d1032b877a45f0a11d8"
+  "zipapp_sha256": "501be634b8d63620d8a468a60273f65520233456b94cfd246e832c5f62addd45"
 }

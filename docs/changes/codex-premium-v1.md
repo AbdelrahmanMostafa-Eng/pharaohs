@@ -191,3 +191,43 @@ Four thousand seeded fuzz cases passed. All four temporary mutations were detect
 - `tests/test_premium_invariants.py`
 - `tools/fuzz.py`
 - `tools/mutate.py`
+
+## J. Documentation, examples and community files
+
+Run `python examples/premium/run.py --check` for the force-push confirmation gate, database rule pack, malicious-skill finding and policy impact preview. The [tutorial](../tutorials/premium-first-run.md) describes each expected outcome. The [concept guide](../explanation/policy-and-routing.md) explains how risk affects routing. The [CLI reference](../reference/cli-generated.md) comes from the live argument parser. Use `python tools/cli_reference.py --check` with Python 3.13 to reproduce it. The community templates request version information and assessment evidence.
+
+The documentation suite compares the outputs of 44 distinct CLI examples, covering 20 fenced commands and 28 inline examples with four commands in both groups. The project fixture supplies concrete values for placeholder arguments. The four end-to-end scenarios have separately checked expected results.
+
+- `.github/ISSUE_TEMPLATE/bug_report.yml`
+- `.github/PULL_REQUEST_TEMPLATE/pull_request_template.md`
+- `CITATION.cff`
+- `CODE_OF_CONDUCT.md`
+- `CONTRIBUTING.md`
+- `docs/changes/codex-premium-v1.md`
+- `docs/decisions/codex-community.md`
+- `docs/decisions/codex-doc-tests.md`
+- `docs/explanation/policy-and-routing.md`
+- `docs/reference/cli-generated.md`
+- `docs/tutorials/premium-first-run.md`
+- `examples/premium/expected.json`
+- `examples/premium/run.py`
+- `reports/codex-premium/bench-final.json`
+- `reports/codex-premium/coverage.json`
+- `reports/codex-premium/final.json`
+- `reports/codex-premium/reproducibility.json`
+- `reports/codex-premium/routing-final.json`
+- `reports/codex-premium/track-j.json`
+- `tests/golden/documented-inline.json`
+- `tests/test_documented_cli.py`
+- `tests/test_premium_examples.py`
+- `tools/cli_reference.py`
+
+## Final measurements and verification limits
+
+Windows with Python 3.13.15 ran 521 tests, including four platform skips, compared with 476 at baseline. Core line-and-branch coverage was 97.35%. All 477 policy results matched the baseline after each track. Routing retained recall@3 of 91.1% and no-match precision of 91.7%. See the [final measurements](../../reports/codex-premium/final.json) and [per-command check output](../../reports/codex-premium/track-j.json).
+
+The final cached-route median was 826 ms, down from 1,099 ms. Its p95 was 1,075 ms, down from 1,192 ms. Cold start, assessment and routing all met the latency budget. Peak traced Python allocations rose 22% for cold start and assessment and fell 10% for routing. Other commands have no timing measurement.
+
+Native macOS and Linux runs remain unverified. The four Windows skips cover filesystem permissions, symlink permissions, control characters and raw-byte filenames. GNU Make was unavailable, so verification ran its five check recipes directly. The offline socket guard exercised selftest, pack validation, skill auditing and routing. The held-out scanner budget applies to its named fixtures.
+
+The local PR check produced schema-valid SARIF, and both wheel builds had the same SHA-256. The clean pip install, pipx install and standalone zipapp passed on Windows. GitHub uploads, attestations and package publication were left for the owner. Historical setup examples, roadmap-only commands and owner-held evaluation data remain outside the documentation test.
