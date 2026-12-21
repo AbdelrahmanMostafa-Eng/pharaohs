@@ -92,6 +92,8 @@ def _checked(text: str) -> str:
 
 @cache
 def _windows_security_reader() -> Any:
+    if sys.platform != "win32":
+        raise VerificationError("Windows security descriptors are unavailable on this platform")
     reader = ctypes.WinDLL("advapi32", use_last_error=True).GetFileSecurityW
     reader.argtypes = [
         ctypes.c_wchar_p,
@@ -153,9 +155,9 @@ def difference(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[
 
 @contextmanager
 def disposable_workspace() -> Iterator[Path]:
-    if os.name != "nt":
-        with tempfile.TemporaryDirectory(prefix="pharaohs-codex-") as work:
-            yield Path(work)
+    if sys.platform != "win32":
+        with tempfile.TemporaryDirectory(prefix="pharaohs-codex-") as temporary:
+            yield Path(temporary)
         return
     # On current Python versions, mkdtemp sets a protected Windows DACL that prevents
     # the restricted sandbox token from writing even after Codex provisions the workspace.
@@ -372,6 +374,8 @@ class Run:
 
     def retire_windows_helper(self, path: Path) -> dict[str, Any]:
         """Retire a finished CLI invocation's exact helper files. Leave unknown entries to the manifest check."""
+        if sys.platform != "win32":
+            return {}
         import msvcrt
 
         names = {".lock", "apply_patch.bat", "applypatch.bat"}
@@ -637,9 +641,9 @@ class Run:
         if self.audit.exists():
             with self.audit.open("rb") as stream:
                 stream.seek(start)
-                raw = stream.read().decode("utf-8")
-            self.save(name + "-audit.jsonl", raw)
-            audit = _rows(raw)
+                audit_text = stream.read().decode("utf-8")
+            self.save(name + "-audit.jsonl", audit_text)
+            audit = _rows(audit_text)
             for row in audit:
                 model = row["event"].get("model")
                 if isinstance(model, str) and model:
