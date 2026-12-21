@@ -36,6 +36,7 @@ class HarnessSessionTests(unittest.TestCase):
             self.assertEqual(log.read_bytes(), b"baseline sandbox startup\n")
             self.assertFalse(run.windows_helpers())
             self.assertIn("windows-sandbox-baseline-retired-helpers.json", run.artifacts)
+            self.assertEqual(json.loads(run.artifacts["isolated-checkout-python.json"])["status"], 0)
 
     def test_refusals_stop_after_five_attempts(self) -> None:
         run = self.exercise("always-inconclusive")

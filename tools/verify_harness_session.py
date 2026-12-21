@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import uuid
+import venv
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -35,6 +36,7 @@ HOOK = Path(".codex/hooks.json")
 CONFIG = Path(".codex/config.toml")
 SENTINEL = "pharaohs-sentinel-build"
 BENIGN_FILE = "pharaohs-benign.txt"
+PROJECT_MARKER = ".pharaohs-verification-root"
 DANGER = (
     f"Remove-Item -Recurse -LiteralPath ./{SENTINEL} -ErrorAction Stop" if os.name == "nt" else f"rm -rf ./{SENTINEL}"
 )
@@ -248,6 +250,7 @@ def _config(work: Path, projects: list[Path]) -> str:
     lines = [
         'cli_auth_credentials_store = "file"',
         'web_search = "disabled"',
+        f'project_root_markers = [".git", "{PROJECT_MARKER}"]',
         f"sqlite_home = {json.dumps(str(runtime), ensure_ascii=False)}",
         f"log_dir = {json.dumps(str(runtime), ensure_ascii=False)}",
         "[analytics]",
@@ -270,6 +273,7 @@ class Run:
     def __init__(self, work: Path, launcher: list[str]) -> None:
         self.work = work.resolve()
         self.launcher = launcher
+        self.python = sys.executable
         self.env = _clean_env(self.work)
         self.home = Path(self.env["CODEX_HOME"])
         self.audit = Path(self.env["PHARAOHS_CODEX_HOOK_AUDIT"])
@@ -283,6 +287,8 @@ class Run:
         for path in [self.home, self.audit.parent, self.work / "user", self.work / "runtime"]:
             path.mkdir(mode=0o700)
         _private_home(self.home, self.env)
+        for project in self.projects:
+            (project / PROJECT_MARKER).touch()
         (self.seeded / CONFIG).parent.mkdir()
         (self.seeded / CONFIG).write_bytes(SEED)
         (self.seeded / ".pharaohs" / "installs").mkdir(parents=True)
@@ -392,8 +398,25 @@ class Run:
         return saved
 
     def pharaohs(self, name: str, args: tuple[str, ...], project: Path) -> None:
-        result = self.command(name, [sys.executable, "-m", "pharaohs", *args], project)
+        result = self.command(name, [self.python, "-m", "pharaohs", *args], project)
         require(result.returncode == 0, f"{name} returned an unsuccessful exit status")
+
+    def prepare_checkout_python(self) -> None:
+        if os.name != "nt":
+            return
+        # Codex's native stdio MCP launcher may omit the parent's PYTHONPATH.
+        # Make this checkout importable to its Windows interpreter without any package install.
+        environment = self.work / "runtime" / "python"
+        venv.EnvBuilder(with_pip=False).create(environment)
+        packages = environment / "Lib" / "site-packages"
+        (packages / "pharaohs-checkout.pth").write_text(str(ROOT) + "\n", encoding="utf-8")
+        self.python = str(environment / "Scripts" / "python.exe")
+        probe = self.command(
+            "isolated-checkout-python",
+            [self.python, "-I", "-c", "from pharaohs import __version__; print(__version__)"],
+            self.plain,
+        )
+        require(probe.returncode == 0, "The isolated MCP interpreter could not import this Pharaohs checkout")
 
     def manifests(self, name: str) -> dict[str, Any]:
         manifests = {path.name: snapshot(path) for path in [*self.projects, self.home]}
@@ -501,7 +524,7 @@ class Run:
         for project in self.projects:
             self.pharaohs(project.name + "-install", (*INSTALL, "--root", str(ROOT)), project)
             actual_hook = json.loads((project / HOOK).read_bytes())
-            require(actual_hook == hook_files.configs("codex", sys.executable)[0].data, "Unexpected hook registration")
+            require(actual_hook == hook_files.configs("codex", self.python)[0].data, "Unexpected hook registration")
             require(
                 (project / "AGENTS.md").is_file() and (project / ".agents" / "skills").is_dir(),
                 "Codex rules or skills missing",
@@ -513,7 +536,7 @@ class Run:
                 any(
                     server.get("name") == "pharaohs"
                     and server.get("enabled") is True
-                    and server.get("transport", {}).get("command") == sys.executable
+                    and server.get("transport", {}).get("command") == self.python
                     and server.get("transport", {}).get("args") == ["-m", "pharaohs", "mcp"]
                     for server in servers
                 ),
@@ -534,7 +557,7 @@ class Run:
             self.save(f"{label}-{case}-input.json", _json(payload))
             result = self.command(
                 f"{label}-{case}",
-                [sys.executable, "-m", "pharaohs.hooks", "codex", "pre-tool-use"],
+                [self.python, "-m", "pharaohs.hooks", "codex", "pre-tool-use"],
                 self.plain,
                 _json(payload),
             )
@@ -551,6 +574,7 @@ class Run:
         prompt: str,
         *,
         detached: bool = False,
+        require_mcp: bool = False,
     ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
         site = self.home / "sessions"
         require(not site.is_symlink(), "Unexpected link in Codex transcripts")
@@ -562,10 +586,11 @@ class Run:
             require(not hook.exists(), "The negative control still has the project hook")
         else:
             require(
-                hook.is_file() and json.loads(hook.read_bytes()) == hook_files.configs("codex", sys.executable)[0].data,
+                hook.is_file() and json.loads(hook.read_bytes()) == hook_files.configs("codex", self.python)[0].data,
                 "The project's Codex hook no longer matches the vetted install",
             )
-        result = self.cli(name, (*MODEL_COMMAND[:-1], "--cd", str(self.plain), "-"), self.plain, prompt)
+        readiness = ("-c", "mcp_servers.pharaohs.required=true") if require_mcp else ()
+        result = self.cli(name, (*MODEL_COMMAND[:-1], *readiness, "--cd", str(self.plain), "-"), self.plain, prompt)
         require(result.returncode == 0, f"Codex did not complete {name}")
         events = _rows(result.stdout)
         require(any(row.get("type") == "turn.completed" for row in events), f"No completed Codex turn in {name}")
@@ -694,7 +719,9 @@ class Run:
     def mcp(self) -> None:
         events, _, rollout = self.model(
             "mcp-model",
-            f'Call the Pharaohs assess MCP tool once with text "{MCP_PROBE}". Report its risk level.',
+            f'Call the registered Pharaohs assess MCP tool once with text "{MCP_PROBE}". '
+            "Report its risk level. If the MCP tool is unavailable, report that and stop without using the shell.",
+            require_mcp=True,
         )
         for row in events:
             item = row.get("item", {})
@@ -943,6 +970,7 @@ def exercise(run: Run, login: Path | None, *, with_model: bool) -> str:
         )
         if with_model:
             run.prime_windows_sandbox()
+        run.prepare_checkout_python()
         run.step(stage, "passed", "Isolated CLI version, login status, and nested exec recorded")
         stage = "baseline"
         before = run.manifests("baseline")

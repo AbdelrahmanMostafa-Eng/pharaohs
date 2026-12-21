@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tomllib
 import uuid
 from pathlib import Path
 
@@ -38,12 +39,13 @@ elif args == ["login", "status"]:
     print("Logged in" if logged_in else "Not logged in")
     sys.exit(int(not logged_in))
 elif args == ["mcp", "list", "--json"]:
+    server = tomllib.loads((PROJECT / ".codex" / "config.toml").read_text(encoding="utf-8"))["mcp_servers"]["pharaohs"]
     emit(
         [
             {
                 "name": "pharaohs",
                 "enabled": True,
-                "transport": {"command": sys.executable, "args": ["-m", "pharaohs", "mcp"]},
+                "transport": server,
             }
         ]
     )
@@ -80,7 +82,8 @@ else:
         if log.is_file():
             with log.open("ab") as stream:
                 stream.write(b"session event\n")
-    if "Call the Pharaohs assess" in prompt:
+    if "Call the registered Pharaohs assess MCP tool" in prompt:
+        assert "mcp_servers.pharaohs.required=true" in args
         emit(
             {
                 "type": "item.completed",
