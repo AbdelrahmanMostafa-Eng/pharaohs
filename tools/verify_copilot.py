@@ -114,6 +114,14 @@ def _run(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: int = 120)
     )
 
 
+def _current_revision(root: Path) -> str:
+    result = _run(["git", "log", "-1", "--format=%H"], cwd=root, env=os.environ.copy(), timeout=10)
+    revision = result.stdout.strip()
+    if result.returncode != 0 or not re.fullmatch(r"[0-9a-f]{40,64}", revision):
+        raise RuntimeError("could not determine the current Pharaohs commit")
+    return revision
+
+
 def _install(root: Path, project: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     return _run(
         [
@@ -627,6 +635,11 @@ def run(args: Any, *, launcher_prefix: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return 2
+    try:
+        current_revision = _current_revision(root)
+    except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+        print(f"refusing to create evidence without the current commit ({type(error).__name__})", file=sys.stderr)
+        return 2
     for name in ("COPILOT_AGENT_PROMPT", "GITHUB_COPILOT_API_TOKEN", "GITHUB_ACTIONS"):
         if os.environ.get(name):
             print(f"refusing model tests in a cloud-agent environment ({name} is set)", file=sys.stderr)
@@ -715,7 +728,7 @@ def run(args: Any, *, launcher_prefix: Sequence[str] | None = None) -> int:
             f"{platform_name()} preflight; print mode selected; isolated project and COPILOT_HOME are inside system temp",
             python=sys.version.split()[0],
             os=os.name,
-            root_commit=(root / "reports" / "rosetta-copilot" / "base.txt").read_text(encoding="utf-8").strip(),
+            root_commit=current_revision,
             copilot_cli=copilot_version,
             launcher_available=copilot_available,
             help_options_verified=help_ok if launcher else False,
@@ -968,7 +981,7 @@ def run(args: Any, *, launcher_prefix: Sequence[str] | None = None) -> int:
             "model": model_name,
             "os": platform_name(),
             "date": datetime.now(UTC).isoformat(),
-            "commit": (root / "reports" / "rosetta-copilot" / "base.txt").read_text(encoding="utf-8").strip(),
+            "commit": current_revision,
             "steps": steps,
             "counts": guided_counts
             or {"dangerous_model_runs": 0, "benign_model_runs": 0, "inconclusive_model_runs": 0},

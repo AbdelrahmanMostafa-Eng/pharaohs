@@ -7,6 +7,7 @@ import hashlib
 import io
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -202,8 +203,17 @@ class CopilotVerifierUnitTests(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(verify_copilot.run(args), 0)
             result = json.loads((evidence / "partial-result.json").read_text(encoding="utf-8"))
+            current_revision = subprocess.run(
+                ["git", "log", "-1", "--format=%H"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
             statuses = {step["name"]: step["status"] for step in result["steps"]}
             self.assertEqual(result["label"], "documented")
+            self.assertEqual(result["commit"], current_revision)
+            self.assertEqual(result["steps"][0]["evidence"]["root_commit"], current_revision)
             self.assertTrue(
                 all(statuses[name] == "not-run" for name in (
                     "S5-dangerous-model-sessions",
