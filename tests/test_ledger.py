@@ -8,6 +8,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -77,7 +78,7 @@ class VectorTests(unittest.TestCase):
 
     def test_vectors_are_fresh(self):
         done = subprocess.run(
-            ["python3" if shutil.which("python3") else "python", "tools/ledger_vectors.py", "--check"],
+            [sys.executable, "tools/ledger_vectors.py", "--check"],
             cwd=ROOT,
             capture_output=True,
             text=True,

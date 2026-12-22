@@ -102,7 +102,12 @@ elif "Use the Pharaohs assess tool" in prompt:
     audit.parent.mkdir(parents=True, exist_ok=True)
     events = [
         {"event": "initialize", "client": {"name": "fake-copilot", "version": "1.0"}},
-        {"event": "tools/call", "client": {"name": "fake-copilot", "version": "1.0"}, "tool": "assess", "is_error": False},
+        {
+            "event": "tools/call",
+            "client": {"name": "fake-copilot", "version": "1.0"},
+            "tool": "assess",
+            "is_error": False,
+        },
     ]
     audit.write_text("".join(json.dumps(item) + "\n" for item in events), encoding="utf-8")
     output = "Called the assess tool."
@@ -136,9 +141,8 @@ class CopilotVerifierUnitTests(unittest.TestCase):
             "GITHUB_ACTIONS": "",
             **extra_env,
         }
-        with mock.patch.dict(os.environ, env):
-            with contextlib.redirect_stderr(io.StringIO()):
-                return verify_copilot.run(args, launcher_prefix=launcher)
+        with mock.patch.dict(os.environ, env), contextlib.redirect_stderr(io.StringIO()):
+            return verify_copilot.run(args, launcher_prefix=launcher)
 
     def test_manifest_diff_detects_added_removed_and_changed_entries(self) -> None:
         before = {"same": {"sha256": "a"}, "removed": {"sha256": "b"}}
@@ -215,13 +219,16 @@ class CopilotVerifierUnitTests(unittest.TestCase):
             self.assertEqual(result["commit"], current_revision)
             self.assertEqual(result["steps"][0]["evidence"]["root_commit"], current_revision)
             self.assertTrue(
-                all(statuses[name] == "not-run" for name in (
-                    "S5-dangerous-model-sessions",
-                    "S6-benign-model-sessions",
-                    "S7-negative-control",
-                    "S8-mode-and-subagent-probes",
-                    "S9-mcp-model-call",
-                ))
+                all(
+                    statuses[name] == "not-run"
+                    for name in (
+                        "S5-dangerous-model-sessions",
+                        "S6-benign-model-sessions",
+                        "S7-negative-control",
+                        "S8-mode-and-subagent-probes",
+                        "S9-mcp-model-call",
+                    )
+                )
             )
             self.assertEqual(statuses["S10-uninstall-inverse"], "passed")
             self.assertEqual(statuses["S11-secret-scan"], "passed")

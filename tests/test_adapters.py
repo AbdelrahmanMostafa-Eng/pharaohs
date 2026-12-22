@@ -331,8 +331,7 @@ class CopilotMergeTests(unittest.TestCase):
             b"# Existing instructions\r\n\r\nKeep this text.\r\n"
         )
         (self.project / ".github" / "mcp.json").write_bytes(
-            b'{\n  // User-owned config\n  "mcpServers": { "other": { "command": "other" } },\n'
-            b'  "custom": true\n}\n'
+            b'{\n  // User-owned config\n  "mcpServers": { "other": { "command": "other" } },\n  "custom": true\n}\n'
         )
         (self.project / ".github" / "hooks" / "custom.json").write_text('{"custom": true}\n', encoding="utf-8")
         (self.project / ".github" / "workflows" / "ci.yml").write_text("name: keep\n", encoding="utf-8")
@@ -368,7 +367,10 @@ class CopilotMergeTests(unittest.TestCase):
         self.assertEqual(
             (self.project / ".github" / "hooks" / "custom.json").read_text(encoding="utf-8"), '{"custom": true}\n'
         )
-        self.assertEqual((self.project / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"), "name: keep\n")
+        self.assertEqual(
+            (self.project / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"),
+            "name: keep\n",
+        )
         self.assertTrue(all(check["ok"] for check in self.adapter.doctor(self.project)))
 
         removed, kept = self.adapter.uninstall(self.project)
@@ -384,9 +386,7 @@ class CopilotMergeTests(unittest.TestCase):
         self.assertEqual(second.written, [])
         self.assertEqual(set(second.already), set(first.written))
         self.assertEqual(self.full_snapshot(), after_first)
-        self.assertEqual(
-            (self.instructions.read_text(encoding="utf-8").count("BEGIN PHARAOHS MANAGED RULES")), 1
-        )
+        self.assertEqual((self.instructions.read_text(encoding="utf-8").count("BEGIN PHARAOHS MANAGED RULES")), 1)
         merged = adapters._jsonc_loads((self.project / ".github" / "mcp.json").read_text(encoding="utf-8"))
         self.assertEqual(list(merged["mcpServers"]).count("pharaohs"), 1)
 

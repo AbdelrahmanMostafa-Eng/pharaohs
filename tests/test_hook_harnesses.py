@@ -6,8 +6,8 @@ runs here, so these tests prove the shim speaks the contract as researched, not 
 
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -117,7 +117,10 @@ class CopilotTests(unittest.TestCase):
         self.assertEqual(json.loads(out)["permissionDecision"], "deny")
 
     def test_vs_code_compatible_payload_uses_snake_case_fields(self) -> None:
-        out, _, _ = run("copilot", {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": DANGER}})
+        out, _, _ = run(
+            "copilot",
+            {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": DANGER}},
+        )
         self.assertEqual(json.loads(out)["permissionDecision"], "deny")
 
     def test_allow_is_one_final_json_decision(self) -> None:
@@ -165,9 +168,7 @@ class CopilotTests(unittest.TestCase):
             out, _, _ = hooks.HANDLERS[("copilot", "pre-tool-use")](raw, {})
             self.assertEqual(json.loads(out)["permissionDecision"], "allow")
             self.assertFalse(audit_path.exists())
-            hooks.HANDLERS[("copilot", "pre-tool-use")](
-                raw, {"PHARAOHS_HOOK_AUDIT_FILE": str(audit_path)}
-            )
+            hooks.HANDLERS[("copilot", "pre-tool-use")](raw, {"PHARAOHS_HOOK_AUDIT_FILE": str(audit_path)})
             record = json.loads(audit_path.read_text(encoding="utf-8").splitlines()[0])
         self.assertNotIn(token, record["arguments_redacted"])
         self.assertIn("[REDACTED:github-token]", record["arguments_redacted"])

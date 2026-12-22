@@ -342,7 +342,10 @@ def main() -> int:
             print("Copilot supports --mode fake or --mode guided in this verifier", file=sys.stderr)
             return 2
         if args.work or args.break_project_after_s5:
-            print("Copilot verification owns its temporary paths and does not accept Kilo-only test options", file=sys.stderr)
+            print(
+                "Copilot verification owns its temporary paths and does not accept Kilo-only test options",
+                file=sys.stderr,
+            )
             return 2
         from tools.verify_copilot import run as run_copilot
 

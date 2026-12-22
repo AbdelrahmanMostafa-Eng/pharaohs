@@ -42,9 +42,9 @@ class ConfigTests(unittest.TestCase):
             entry["powershell"],
             "& 'C:\\Program Files\\Python\\python.exe' -m pharaohs.hooks copilot pre-tool-use",
         )
-        injected = hook_files.configs("copilot", python="python'; Write-Output bad; '")[0].data["hooks"][
-            "preToolUse"
-        ][0]
+        injected = hook_files.configs("copilot", python="python'; Write-Output bad; '")[0].data["hooks"]["preToolUse"][
+            0
+        ]
         self.assertIn("''; Write-Output bad; ''", injected["powershell"])
 
     def test_the_matcher_covers_every_tool_the_shim_judges(self) -> None:

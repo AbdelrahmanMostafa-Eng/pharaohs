@@ -177,9 +177,7 @@ def _install(agent: str) -> list[str]:
     flags = ""
     if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
         flags += " --hooks"
-    if agent in mcp_files.CONFIGS and (
-        any(i.scope == "file" for i in mcp_files.configs(agent)) or agent == "copilot"
-    ):
+    if agent in mcp_files.CONFIGS and (any(i.scope == "file" for i in mcp_files.configs(agent)) or agent == "copilot"):
         flags += " --mcp"
     return [f"In a throwaway project, run `pharaohs install --agent {agent}{flags}`.", *_merge_steps(agent)]
 
