@@ -4,18 +4,22 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import platform
 import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from test_cli import VALID_SKILL
 
 from pharaohs.cli import main
+from pharaohs.skilllib.frontmatter import read_skill_file, render_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -42,6 +46,10 @@ def documented_cli():
 def inline_cli():
     # Plans and generated help include command names as headings and future interfaces.
     omissions = {
+        # Incomplete command names in prose and the owner-held weighing corpus.
+        "pharaohs ledger append",
+        "pharaohs uninstall",
+        "pharaohs weighing score . --split test --key KEY",
         "pharaohs route",
         "pharaohs search",
         "pharaohs assess",
@@ -86,10 +94,9 @@ def replay(*, inline=False):
         if inline:
             shutil.copytree(ROOT / path.parent.relative_to(root), path.parent, dirs_exist_ok=True)
             # The isolated catalog contains only this skill, so drop its outgoing relationships.
-            body = re.sub(
-                r"^related_skills:\n(?:  - [^\n]+\n)+", "", path.read_text(encoding="utf-8"), count=1, flags=re.M
-            )
-            path.write_text(body, encoding="utf-8")
+            metadata, body = read_skill_file(path)
+            metadata.pop("related_skills", None)
+            path.write_text(render_spec(metadata) + "\n" + body, encoding="utf-8")
             route_file = Path("evaluation/routing/dev.json")
             suite = json.loads((ROOT / route_file).read_bytes())
             skill = "software-engineering.systematic-debugging"
@@ -114,6 +121,9 @@ def replay(*, inline=False):
         with contextlib.redirect_stdout(io.StringIO()):
             assert main(["index", "."]) == 0
         placeholders = {
+            "DIR": ".",
+            "NAME": "gemini-cli",
+            "HARNESS": "claude-code",
             "OLD": "base.toml",
             "NEW": "samples/pharaohs.toml",
             "FILE": "samples/tasks.json",
@@ -127,8 +137,34 @@ def replay(*, inline=False):
                 args = args[: args.index(">")]
             if "/tmp/pharaohs-codex" in args:
                 args[args.index("/tmp/pharaohs-codex")] = str(root / "export")
+            if args[0] in {"canon", "plugin", "install"}:
+                args.extend(["--root", str(ROOT)])
+            if args[0] in {"weighing", "declarations"}:
+                args[args.index(".")] = str(ROOT)
+            if args[0] == "plugin":
+                args[args.index("--output") + 1] = "pharaohs-market"
+            if args[0] in {"install", "uninstall"}:
+                agent = args[args.index("--agent") + 1]
+                project = root / "projects" / agent
+                project.mkdir(exist_ok=True, parents=True)
+                if "--project" in args:
+                    args[args.index("--project") + 1] = str(project)
+                else:
+                    args.extend(["--project", str(project)])
+            if args[0] in {"hook-config", "mcp-config"}:
+                args.extend(["--python", "python"])
             stream = io.StringIO()
-            with contextlib.redirect_stdout(stream):
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(contextlib.redirect_stdout(stream))
+                if args[0] == "hook":
+                    event = {"tool_name": "Read", "tool_input": {"file_path": "README.md"}}
+                    stack.enter_context(
+                        patch.object(
+                            sys, "stdin", io.TextIOWrapper(io.BytesIO(json.dumps(event).encode()), encoding="utf-8")
+                        )
+                    )
+                if "--harnesses" in args:
+                    stack.enter_context(patch.object(os, "environ", {"CLAUDE_CONFIG_DIR": str(root), "PATH": ""}))
                 try:
                     status = main(args)
                 except SystemExit as exc:
