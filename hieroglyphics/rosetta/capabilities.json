@@ -398,7 +398,7 @@
         "headless_mode": "kiro-cli chat --no-interactive"
       },
       "unverified": [],
-      "notes": "Hooks are JSON files in .kiro/hooks/. The CLI blocks a PreToolUse call on exit 2 and allows on any other failure; JSON answers need CLI 3.4 or later, so the shim uses the exit status. The shell tool's argument name is not documented."
+      "notes": "Hooks are standalone JSON files in .kiro/hooks/ (v1 format, PascalCase triggers, IDE 1.0+). Any non-zero exit from a PreToolUse hook blocks the tool call; exit 0 adds stdout to the agent context. The shim exits 2 for deny and 0 for allow, which is correct. Hooks in .kiro/hooks/ apply to the whole workspace and are not agent-specific. The headless_mode field (kiro-cli) names the CLI surface; the IDE surface has no non-interactive flag."
     },
     {
       "id": "junie",
