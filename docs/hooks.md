@@ -21,7 +21,7 @@ The hook assesses a shell command as written. For file and web tools it assesses
 - Windows paths are judged in their POSIX form: `C:\proj\.env` becomes `/proj/.env`.
 - `PHARAOHS_HOOK_DISABLE=pre-tool-use` turns the hook off. The value is a comma-separated list of hook names.
 - A reason names the profile, the level and the declarations at stake, for example `Pharaohs (standard): critical risk; declarations D07, D12.`. It never repeats the command, so a secret typed into a command does not reach the transcript through the hook.
-- The hook reads only standard input and the environment, works offline, and writes nothing.
+- The hook reads only standard input and the environment, works offline, and writes nothing by default.
 
 ## Claude Code
 
@@ -64,13 +64,15 @@ Eight more harnesses run a command before a tool call, and each has a shim: `pha
 | Codex | `Bash`, `apply_patch` (each file the patch adds, updates or deletes) | `hookSpecificOutput` | no | `.codex/hooks.json` |
 | Gemini CLI | `run_shell_command`, `read_file`, `write_file`, `replace` | `{"decision": "deny"}` | no | `.gemini/settings.json` (merge by hand) |
 | Qwen Code | `run_shell_command`, `read_file`, `write_file`, `edit` | `hookSpecificOutput` | yes | `.qwen/settings.json` (merge by hand) |
-| GitHub Copilot | `bash`, `powershell`, `view`, `create`, `edit`, `str_replace_editor`, `apply_patch` | `{"permissionDecision": "deny"}` | yes | `.github/hooks/pharaohs.json` |
+| GitHub Copilot | `bash`, `powershell`, `view`, `create`, `edit`, `str_replace_editor`, `apply_patch` | `{"permissionDecision": "deny"}` | yes | repository-level `.github/hooks/pharaohs.json` |
 | goose | `shell`, `write`, `edit` | `{"decision": "block"}` | no | `.agents/plugins/pharaohs/` |
 | Windsurf / Devin | `exec`, `read`, `write`, `edit`, `apply_patch` | `{"decision": "block"}` | no | `.devin/hooks.v1.json` |
 | Kiro | `execute_bash`, `execute_pwsh`, `read_file`, `fs_write`, `fs_append`, `str_replace`, `delete_file` | exit status 2, reason on standard error | no | `.kiro/hooks/pharaohs.json` |
 | Junie | `Bash`, `Read`, `Write`, `Edit`, `apply_patch` | `{"decision": "deny"}` | yes | `~/.junie/config.json` (by hand; Junie ignores project hooks) |
 
 To register the hook, run `pharaohs install --agent NAME --hooks`. It creates the hook file in the table when that file is absent, records it, and `pharaohs uninstall` removes it. An existing file is left alone and reported. Gemini CLI and Qwen Code read hooks from their general settings file, and Junie reads them only from your user configuration. Pharaohs never edits those files. `pharaohs hook-config --agent NAME` prints the block to merge. Each command is `python3 -m pharaohs.hooks NAME pre-tool-use`, which loads the hook module without the CLI (`--python` changes the interpreter), so the `pharaohs` package must be importable by that interpreter. Where a harness has a fail-closed switch, it is set: Codex and Qwen Code `onFailure`, goose `on_failure`, Junie `blockOnError`. With it, a hook that cannot start blocks the call. Copilot blocks on a crash by default but lets a call through on a timeout. Gemini CLI, Windsurf/Devin and the Kiro CLI let the call through when the hook fails.
+
+Copilot's hook returns exactly one top-level JSON decision, including `permissionDecision: "allow"` for allowed calls. Set `PHARAOHS_HOOK_AUDIT_FILE` to opt into a local JSONL audit file containing the event/tool, decision, declaration IDs, a SHA-256 of the arguments and a redacted argument copy. Auditing is off by default; the audit copy can still contain task text and should be protected and removed when no longer needed. Copilot CLI documents command-hook timeouts as fail-open, so a timeout is a known limit even though hook crashes fail closed.
 
 Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. When a file tool's path is under a name it does not know, it looks for one anywhere in the arguments, for example `{"operations": [{"path": …}]}`. If it finds none, the call fails closed. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
 

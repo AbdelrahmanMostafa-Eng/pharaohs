@@ -157,7 +157,7 @@ def _merge_steps(agent: str) -> list[str]:
             if item.scope != "file":
                 where = "your user configuration" if item.scope == "user" else "the project"
                 steps.append(f"Merge `pharaohs hook-config --agent {agent}` into `{item.path}` in {where}.")
-    if agent in mcp_files.CONFIGS:
+    if agent in mcp_files.CONFIGS and agent != "copilot":
         for mcp in mcp_files.configs(agent):
             if mcp.scope != "file":
                 where = "your user configuration" if mcp.scope == "user" else "the project"
@@ -177,7 +177,9 @@ def _install(agent: str) -> list[str]:
     flags = ""
     if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
         flags += " --hooks"
-    if agent in mcp_files.CONFIGS and any(i.scope == "file" for i in mcp_files.configs(agent)):
+    if agent in mcp_files.CONFIGS and (
+        any(i.scope == "file" for i in mcp_files.configs(agent)) or agent == "copilot"
+    ):
         flags += " --mcp"
     return [f"In a throwaway project, run `pharaohs install --agent {agent}{flags}`.", *_merge_steps(agent)]
 

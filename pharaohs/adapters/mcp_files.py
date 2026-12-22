@@ -66,7 +66,7 @@ CONFIGS: dict[str, Callable[[str], list[McpConfig]]] = {
     "codex": _one(".codex/config.toml", "merge", _toml),
     "gemini-cli": _one(".gemini/settings.json", "merge", lambda py: _servers("mcpServers", py)),
     "qwen-code": _one(".qwen/settings.json", "merge", lambda py: _servers("mcpServers", py)),
-    "copilot": _one(".github/mcp.json", "file", lambda py: _servers("mcpServers", py, type="local", tools=["*"])),
+    "copilot": _one(".github/mcp.json", "merge", lambda py: _servers("mcpServers", py, type="local", tools=["*"])),
     "goose": _one("config.yaml", "user", _goose),
     "windsurf": _one(".devin/mcp_config.json", "file", lambda py: _servers("mcpServers", py, env={})),
     "kiro": _one(".kiro/settings/mcp.json", "file", lambda py: _servers("mcpServers", py, env={}, disabled=False)),

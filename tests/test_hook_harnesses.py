@@ -7,7 +7,10 @@ runs here, so these tests prove the shim speaks the contract as researched, not 
 from __future__ import annotations
 
 import json
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 from typing import Any
 
 from pharaohs import hooks
@@ -113,6 +116,62 @@ class CopilotTests(unittest.TestCase):
         out, _, _ = run("copilot", {"toolName": "bash", "toolArgs": DANGER})
         self.assertEqual(json.loads(out)["permissionDecision"], "deny")
 
+    def test_vs_code_compatible_payload_uses_snake_case_fields(self) -> None:
+        out, _, _ = run("copilot", {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": DANGER}})
+        self.assertEqual(json.loads(out)["permissionDecision"], "deny")
+
+    def test_allow_is_one_final_json_decision(self) -> None:
+        out, err, code = run("copilot", {"toolName": "bash", "toolArgs": {"command": SAFE}})
+        self.assertEqual((len(out.splitlines()), err, code), (1, "", 0))
+        self.assertEqual(json.loads(out), {"permissionDecision": "allow"})
+
+    def test_audit_records_redacted_arguments_hash_and_decision(self) -> None:
+        args = {"command": "ls -la"}
+        payload = {"toolName": "bash", "toolArgs": args}
+        with tempfile.TemporaryDirectory() as temp:
+            audit_path = Path(temp) / "hooks.jsonl"
+            raw = json.dumps(payload)
+            out, err, code = hooks.HANDLERS[("copilot", "pre-tool-use")](
+                raw, {"PHARAOHS_HOOK_AUDIT_FILE": str(audit_path)}
+            )
+            record = json.loads(audit_path.read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual((len(out.splitlines()), err, code), (1, "", 0))
+        self.assertEqual(record["event"], "preToolUse")
+        self.assertEqual(record["tool"], "bash")
+        self.assertEqual(record["decision"], "allow")
+        self.assertEqual(record["declaration_ids"], [])
+        encoded = json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        self.assertEqual(record["arguments_sha256"], hashlib.sha256(encoded).hexdigest())
+        self.assertEqual(json.loads(record["arguments_redacted"]), args)
+
+    def test_audit_failure_returns_a_safe_json_decision(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            blocker = Path(temp) / "not-a-directory"
+            blocker.write_text("x", encoding="utf-8")
+            out, _err, code = hooks.HANDLERS[("copilot", "pre-tool-use")](
+                json.dumps({"toolName": "bash", "toolArgs": {"command": SAFE}}),
+                {"PHARAOHS_HOOK_AUDIT_FILE": str(blocker / "audit.jsonl")},
+            )
+        decision = json.loads(out)
+        self.assertEqual((decision["permissionDecision"], code), ("ask", 0))
+        self.assertIn("audit log could not be written", decision["permissionDecisionReason"])
+
+    def test_audit_redacts_credential_like_arguments_and_is_off_by_default(self) -> None:
+        token = "ghp_" + "Ab1" * 12
+        payload = {"toolName": "bash", "toolArgs": {"command": f"echo {token}"}}
+        with tempfile.TemporaryDirectory() as temp:
+            audit_path = Path(temp) / "hooks.jsonl"
+            raw = json.dumps(payload)
+            out, _, _ = hooks.HANDLERS[("copilot", "pre-tool-use")](raw, {})
+            self.assertEqual(json.loads(out)["permissionDecision"], "allow")
+            self.assertFalse(audit_path.exists())
+            hooks.HANDLERS[("copilot", "pre-tool-use")](
+                raw, {"PHARAOHS_HOOK_AUDIT_FILE": str(audit_path)}
+            )
+            record = json.loads(audit_path.read_text(encoding="utf-8").splitlines()[0])
+        self.assertNotIn(token, record["arguments_redacted"])
+        self.assertIn("[REDACTED:github-token]", record["arguments_redacted"])
+
 
 class BlockDecisionTests(unittest.TestCase):
     def test_goose_blocks(self) -> None:
@@ -153,6 +212,10 @@ class CommonBehaviourTests(unittest.TestCase):
         for harness in hooks.SHIMS:
             payload = RegistryTests().shell_payload(harness, FORCE)
             out, err, code = run(harness, payload, "minimal")
+            if harness == "copilot":
+                self.assertEqual(json.loads(out)["permissionDecision"], "allow")
+                self.assertEqual((err, code), ("", 0))
+                continue
             self.assertEqual((out, code), ("", 0), harness)
             self.assertIn("high risk", err, harness)
 

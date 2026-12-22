@@ -86,7 +86,7 @@ class RenderedFile:
     path: str  # POSIX path relative to the project root
     content: bytes
     optional: bool = False  # if another file is already there, leave it alone and report it instead of refusing
-    merge: str | None = None  # "append" or "json-key": merge into an existing file instead of writing it whole
+    merge: str | None = None  # merge Pharaohs rules or its MCP entry into an existing file
 
     @property
     def sha256(self) -> str:
@@ -435,12 +435,16 @@ def _plan_merge(project: Path, item: RenderedFile) -> tuple[dict[str, Any], byte
             "inserted": inserted,
         }
         return record, merged.encode("utf-8"), created
-    if item.merge != "json-key":
+    if item.merge == "json-key":
+        parent, child = "mcp", "pharaohs"
+    elif item.merge == "json-mcp-server":
+        parent, child = "mcpServers", "pharaohs"
+    else:
         raise AdapterError(f"unknown merge strategy {item.merge!r} for {item.path}")
-    data = json.loads(content)
-    entry = data.get("mcp", {}).get("pharaohs")
+    data = _jsonc_loads(content)
+    entry = data.get(parent, {}).get(child)
     if entry is None:
-        raise AdapterError(f"the rendered MCP config for {item.path} has no mcp.pharaohs entry")
+        raise AdapterError(f"the rendered config for {item.path} has no {parent}.{child} entry")
     value_json = json.dumps(entry, separators=(",", ":"), sort_keys=True)
     if existing is None:
         merged = content if content.endswith("\n") else content + "\n"
@@ -450,20 +454,20 @@ def _plan_merge(project: Path, item: RenderedFile) -> tuple[dict[str, Any], byte
             missing = missing.parent
         record = {
             "path": item.path,
-            "kind": "json-key",
+            "kind": item.merge,
             "original": None,
             "merged": _b64(merged.encode("utf-8")),
             "inserted": merged,
         }
         return record, merged.encode("utf-8"), created
-    new_text, inserted = _jsonc_insert_key(text, "mcp", "pharaohs", value_json)
-    if _jsonc_loads(new_text).get("mcp", {}).get("pharaohs") != entry:
-        raise AdapterError(f"could not merge the Pharaohs MCP entry into {item.path}")
-    if existing is not None and _jsonc_loads(text).get("mcp", {}).get("pharaohs") == entry:
-        raise AdapterError(f"{item.path} already contains the Pharaohs MCP entry; refusing to duplicate it")
+    new_text, inserted = _jsonc_insert_key(text, parent, child, value_json)
+    if _jsonc_loads(new_text).get(parent, {}).get(child) != entry:
+        raise AdapterError(f"could not merge the Pharaohs entry into {item.path}")
+    if _jsonc_loads(text).get(parent, {}).get(child) == entry:
+        raise AdapterError(f"{item.path} already contains the Pharaohs entry; refusing to duplicate it")
     record = {
         "path": item.path,
-        "kind": "json-key",
+        "kind": item.merge,
         "original": _b64(existing),
         "merged": _b64(new_text.encode("utf-8")),
         "inserted": inserted,
@@ -515,9 +519,14 @@ class Adapter:
         """The MCP registration, where the harness reads it from a file of its own; never a settings file."""
         if self.id not in mcp_files.CONFIGS:
             return []
-        if self.id == "kilo-code":
+        if self.id in {"kilo-code", "copilot"}:
             return [
-                RenderedFile(item.path, item.text.encode("utf-8"), optional=True, merge="json-key")
+                RenderedFile(
+                    item.path,
+                    item.text.encode("utf-8"),
+                    optional=True,
+                    merge="json-mcp-server" if self.id == "copilot" else "json-key",
+                )
                 for item in mcp_files.configs(self.id, python)
                 if item.scope == "merge"
             ]
@@ -543,12 +552,14 @@ class Adapter:
         if not rules_file:
             return []
         text = rules.render(root).encode("utf-8")
+        if self.id == "copilot":
+            text = b"<!-- BEGIN PHARAOHS MANAGED RULES -->\n" + text + b"<!-- END PHARAOHS MANAGED RULES -->\n"
         if rules_file == "CLAUDE.md":
             return [
                 RenderedFile("AGENTS.md", text, optional=True),
                 RenderedFile("CLAUDE.md", rules.CLAUDE_MD.encode("utf-8"), optional=True),
             ]
-        if self.id == "kilo-code":
+        if self.id in {"kilo-code", "copilot"}:
             return [RenderedFile(rules_file, text, optional=True, merge="append")]
         return [RenderedFile(rules_file, text, optional=True)]
 

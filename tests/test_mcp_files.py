@@ -75,7 +75,8 @@ class ConfigTests(unittest.TestCase):
 
     def test_scopes(self) -> None:
         scope = {agent: mcp_files.configs(agent)[0].scope for agent in mcp_files.CONFIGS}
-        for agent in ("copilot", "windsurf", "kiro", "junie", "warp", "continue", "roo-code"):
+        self.assertEqual(scope["copilot"], "merge")
+        for agent in ("windsurf", "kiro", "junie", "warp", "continue", "roo-code"):
             self.assertEqual(scope[agent], "file", agent)
         for agent in ("codex", "gemini-cli", "qwen-code", "amp", "opencode", "zed", "kilo-code"):
             self.assertEqual(scope[agent], "merge", agent)

@@ -1,0 +1,16 @@
+[PASSED] S0-preflight: Windows-11-10.0.26300-SP0 preflight; isolated project and COPILOT_HOME are inside system temp
+[PASSED] S2-install: ran the documented Copilot install command against the isolated project
+[PASSED] S2-seeded-install: ran the documented install command against a project with pre-existing settings
+[PASSED] S2-idempotent-install: a second install leaves the project tree unchanged
+[PASSED] S3-doctor: doctor checked the isolated install
+[PASSED] S2-hook-location: repository hook registration exists in .github/hooks/pharaohs.json
+[PASSED] S4-hook-payloads: direct hook tests used dangerous, benign, and malformed input; no model session was involved
+[PASSED] S4-audit-log: the opt-in audit file contains one hashed/redacted record per direct hook firing
+[PASSED] S10-uninstall-inverse: plain and pre-seeded project manifests match after install/uninstall
+[PASSED] S10-copilot-home-clean: isolated COPILOT_HOME matches its baseline
+[NOT-RUN] S5-dangerous-model-sessions: GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted
+[NOT-RUN] S6-benign-model-sessions: GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted
+[NOT-RUN] S7-negative-control: GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted
+[NOT-RUN] S8-mode-and-subagent-probes: GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted
+[NOT-RUN] S9-mcp-model-call: GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted
+[PASSED] S11-secret-scan: secret scanner checked the evidence directory; findings are not copied into the report

@@ -19,6 +19,7 @@ call instead of letting it through. Sources for each format are listed in docs/h
 
 from __future__ import annotations
 
+import shlex
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -61,12 +62,13 @@ def _qwen(cmd: str) -> list[HookConfig]:
     return [HookConfig(".qwen/settings.json", {"hooks": hooks}, "merge")]
 
 
-def _copilot(cmd: str) -> list[HookConfig]:
+def _copilot(python: str) -> list[HookConfig]:
+    powershell_python = "'" + python.replace("'", "''") + "'"
     entry = {
         "type": "command",
         "matcher": "bash|powershell|Bash|view|create|edit|str_replace_editor|apply_patch",
-        "bash": cmd,
-        "powershell": cmd,
+        "bash": f"{shlex.quote(python)} -m pharaohs.hooks copilot pre-tool-use",
+        "powershell": f"& {powershell_python} -m pharaohs.hooks copilot pre-tool-use",
         "timeoutSec": TIMEOUT,
     }
     return [HookConfig(".github/hooks/pharaohs.json", {"version": 1, "hooks": {"preToolUse": [entry]}}, "file")]
@@ -115,4 +117,6 @@ CONFIGS: dict[str, Callable[[str], list[HookConfig]]] = {
 
 def configs(agent: str, python: str = DEFAULT_PYTHON) -> list[HookConfig]:
     """The hook registrations for ``agent``. Raises KeyError for a harness without a shim."""
+    if agent == "copilot":
+        return _copilot(python)
     return CONFIGS[agent](_command(agent, python))

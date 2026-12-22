@@ -324,11 +324,11 @@ def attempt_session(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--agent", default="kilo-code")
-    parser.add_argument("--mode", choices=("real", "fake"), default="real")
+    parser.add_argument("--mode", choices=("real", "fake", "guided"), default="real")
     parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]), help="Pharaohs repository")
     parser.add_argument("--kilo", default="kilo", help="Kilo CLI executable (real mode)")
     parser.add_argument("--work", default=None, help="work directory (default: a fresh temp directory)")
-    parser.add_argument("--out", default=None, help="evidence directory (default: reports/rosetta/kilo-code)")
+    parser.add_argument("--out", default=None, help="evidence directory")
     parser.add_argument("--confirm-uses-my-account", action="store_true")
     parser.add_argument("--timeout", type=int, default=900)
     parser.add_argument(
@@ -337,8 +337,21 @@ def main() -> int:
         help="fake-mode fault injection: edit the inverse project after installing it so S8 must fail",
     )
     args = parser.parse_args()
+    if args.agent == "copilot":
+        if args.mode not in ("fake", "guided"):
+            print("Copilot supports --mode fake or --mode guided in this verifier", file=sys.stderr)
+            return 2
+        if args.work or args.break_project_after_s5:
+            print("Copilot verification owns its temporary paths and does not accept Kilo-only test options", file=sys.stderr)
+            return 2
+        from tools.verify_copilot import run as run_copilot
+
+        return run_copilot(args)
     if args.agent != "kilo-code":
         print(f"unsupported agent {args.agent!r}; this verifier implements kilo-code", file=sys.stderr)
+        return 2
+    if args.mode == "guided":
+        print("guided mode is only available for the Copilot adapter", file=sys.stderr)
         return 2
     root = Path(args.root).resolve()
     if args.mode == "real" and not args.confirm_uses_my_account:
