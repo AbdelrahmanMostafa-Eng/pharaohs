@@ -11,10 +11,10 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite, all passing",
-    "value": "849 (platform-specific skips)",
-    "command": "`make check` (test step: `Ran 849 tests`, `OK`)",
+    "value": "864 (platform-specific skips)",
+    "command": "`python -m unittest discover -s tests` (test step: `Ran 864 tests`, `OK (skipped=6)`; on Windows, put the selected Python executable ahead of the WindowsApps alias)",
     "status": "measured",
-    "measured_at": "[PR #19](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/pull/19)",
+    "measured_at": "`3749310b74a3de8e03deeb0c530dc759a15f2def`",
     "used_in": "README; site: Home"
   },
   {
