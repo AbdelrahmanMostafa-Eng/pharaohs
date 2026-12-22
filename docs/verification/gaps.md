@@ -19,9 +19,10 @@
 - **Surface-specific evidence:** the matrix generator currently emits one label for a combined CLI, VS Code, and
   cloud-agent row. It cannot honestly promote a CLI-only result; see
   `docs/verification/surface-split-proposal.md`.
-- **Latest Windows validation:** 88 focused verifier/adapter tests passed, Ruff lint and formatting passed, and
-  `python tools/check_claims.py --coverage` passed C-002 and C-003 at the measured runner revision (868 tests,
-  95% coverage). The site claims data was regenerated and checked.
+- **Latest Windows validation:** the focused verifier/adapter tests, Ruff lint and formatting passed, and
+  `python tools/check_claims.py --coverage` passed C-002 and C-003 (869 tests; 95% Windows core coverage).
+  Linux core coverage measures 96%; the claims checker now selects the platform-specific ledger value.
+  Generated site claims data was refreshed and checked.
 - **Local strict typecheck:** `python -m mypy --strict pharaohs tools` could not load because host
   Application Control blocked mypy's native module. The policy was not bypassed; hosted CI must provide this
   evidence.

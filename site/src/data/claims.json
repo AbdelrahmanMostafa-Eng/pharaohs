@@ -11,19 +11,19 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite, all passing",
-    "value": "868 (platform-specific skips)",
-    "command": "`python -m unittest discover -s tests` (test step: `Ran 868 tests`, `OK (skipped=6)`; on Windows, put the selected Python executable ahead of the WindowsApps alias)",
+    "value": "869 (platform-specific skips)",
+    "command": "`python -m unittest discover -s tests` (test step: `Ran 869 tests`; skip count varies by platform)",
     "status": "measured",
-    "measured_at": "`fdff723ded7d8ec5b3b05f333aab994afbbe02bc`",
+    "measured_at": "`aede725a`",
     "used_in": "README; site: Home"
   },
   {
     "id": "C-003",
     "claim": "Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`)",
-    "value": "95%",
-    "command": "`make test-coverage` (TOTAL row)",
+    "value": "Linux: 96%; Windows: 95%",
+    "command": "`make test-coverage` (TOTAL row; values are platform-specific)",
     "status": "measured",
-    "measured_at": "`fdff723ded7d8ec5b3b05f333aab994afbbe02bc`",
+    "measured_at": "`aede725a`",
     "used_in": "README; site: Home"
   },
   {

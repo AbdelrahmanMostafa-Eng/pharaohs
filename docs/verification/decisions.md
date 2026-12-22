@@ -1,7 +1,8 @@
 # GitHub Copilot verification decisions
 
-- The user explicitly selected `github-copilot/rosseta-verified`; work stayed on that branch. No other branch was
-  inspected, and nothing was pushed, published, or deployed.
+- The user explicitly selected `github-copilot/rosseta-verified`; work stayed on that branch and no other branch
+  was inspected. At the user's later explicit request, the branch was pushed and draft PR #21 was opened. It has
+  not been merged or deployed.
 - Verification scope is limited to the Copilot CLI adapter's offline checks and fake-launcher orchestration.
   There is no usable CLI executable or installed VS Code Copilot extension available for a fresh real subject
   session.

@@ -78,13 +78,14 @@ python -m pharaohs validate .
 node site\scripts\check-data.mjs
 ```
 
-The focused verifier suite passed 10 tests. The full native Windows suite passed 868 tests with 6 platform skips;
-its output is saved in `reports/rosetta-copilot/windows-test-output.txt`. A temporary `python3.exe` alias in
-system temp pointed to the selected Python 3.14 executable because the WindowsApps `python3` alias was not a
-usable interpreter. Repository validation reported 0 errors and 0 warnings, and the site claims check reported
-29 claims with all 13 page-quoted claims covered. After the Windows ledger-vector test was changed to use
-`sys.executable`, the 88 focused verifier/adapter tests passed, Ruff lint and formatting passed, and
-`tools/check_claims.py --coverage` passed both C-002 and C-003 (868 tests; 95% coverage).
+The focused verifier suite passed 10 tests. The saved full native Windows output in
+`reports/rosetta-copilot/windows-test-output.txt` is a historical 868-test run with 6 platform skips. A
+temporary `python3.exe` alias in system temp pointed to the selected Python 3.14 executable because the
+WindowsApps `python3` alias was not a usable interpreter. Repository validation reported 0 errors and 0
+warnings, and the site claims check reported 29 claims with all 13 page-quoted claims covered. After the Windows
+ledger-vector test was changed to use `sys.executable`, the 88 focused verifier/adapter tests passed, Ruff lint
+and formatting passed, and the latest `tools/check_claims.py --coverage` run passed both C-002 and C-003 with
+869 tests and 95% Windows core coverage. The Linux CI measurement is 96%.
 
 The offline verifier passed install, doctor, direct hook payloads, audit checks, idempotence, and exact plain /
 pre-seeded inverse uninstall checks inside a disposable system-temp directory. The controlled fake launcher
