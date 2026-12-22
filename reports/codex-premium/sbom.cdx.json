@@ -1,0 +1,28 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [],
+  "dependencies": [
+    {
+      "dependsOn": [],
+      "ref": "pkg:pypi/pharaohs@1.0.0rc1"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "bom-ref": "pkg:pypi/pharaohs@1.0.0rc1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "name": "pharaohs",
+      "purl": "pkg:pypi/pharaohs@1.0.0rc1",
+      "type": "application",
+      "version": "1.0.0rc1"
+    }
+  },
+  "specVersion": "1.5",
+  "version": 1
+}

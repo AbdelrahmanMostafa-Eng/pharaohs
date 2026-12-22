@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/router-index.schema.json",
+  "title": "router-index",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_hash",
+    "payload_hash",
+    "data"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "payload_hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "docs",
+        "idf",
+        "average_length",
+        "unseen_idf"
+      ],
+      "properties": {
+        "docs": {
+          "type": "array"
+        },
+        "idf": {
+          "type": "object"
+        },
+        "average_length": {
+          "type": "number"
+        },
+        "unseen_idf": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

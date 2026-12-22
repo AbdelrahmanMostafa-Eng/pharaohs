@@ -25,7 +25,7 @@ import json
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
-from pathlib import Path
+from importlib.resources import files
 from typing import Any
 
 from .evidence import EvidenceLedger, identity, same_person
@@ -59,7 +59,7 @@ _ACTION_FOR = {
 }
 _HUMAN_ONLY = frozenset({"authorize", "approve", "release"})
 _HIGH_ASSURANCE = frozenset({"high", "critical"})
-_SCHEMA_PATH = Path(__file__).parent / "resources" / "schemas" / "approval-event.schema.json"
+_SCHEMA_PATH = files("pharaohs") / "resources" / "schemas" / "approval-event.schema.json"
 
 
 def _identity(name: str | None) -> str:

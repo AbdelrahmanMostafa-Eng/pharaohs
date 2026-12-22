@@ -1,0 +1,5 @@
+schema_version = 1
+protected_paths = ["migrations/*"]
+protected_branches = ["main"]
+allowed_commands = ["python -m unittest"]
+default_hook_profile = "team"

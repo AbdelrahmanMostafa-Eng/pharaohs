@@ -12,7 +12,7 @@ import sys
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Never
 
 from . import __version__, adapters
 from ._identity import NAME
@@ -20,7 +20,7 @@ from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
 from .intelligence import coverage, duplicate_summary, find_overlaps, relationship_report
 from .packs import load_packs, validate_packs
-from .policy import assess
+from .policy import Assessment, assess
 from .quality import audit, distribution, distribution_markdown, gate
 from .schema import load_schema, validate_schema_document
 from .skilllib.frontmatter import read_skill_file, render_spec
@@ -53,8 +53,23 @@ def _int_at_least(minimum: int) -> Callable[[str], int]:
 _positive_int = _int_at_least(1)
 
 
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> Never:
+        import difflib
+        import re
+
+        unknown = re.search(r"invalid choice: '([^']+)'", message)
+        if unknown:
+            for item in self._actions:
+                if isinstance(item, argparse._SubParsersAction):
+                    near = difflib.get_close_matches(unknown[1], sorted(item.choices), n=1)
+                    if near:
+                        message += f". Did you mean {near[0]!r}?"
+        super().error(message)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(
+    parser = _Parser(
         prog=NAME,
         description="Risk-aware workflow assessment and searchable skill operations for software agents.",
     )
@@ -72,6 +87,46 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="print the readable report plus every signal, including negated and mentioned ones",
     )
+
+    assess_parser.add_argument("--trace-json", action="store_true", help="emit the full decision trace as JSON")
+    explain_parser = subparsers.add_parser("explain", help="look up a signal, declaration or skill")
+    explain_parser.add_argument("identifier")
+    explain_parser.add_argument("--root", default=".")
+    explain_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+
+    audit_parser = subparsers.add_parser("audit-skill", help="scan local agent instructions and hook files")
+    audit_parser.add_argument("--format", choices=("sarif",), help="output SARIF 2.1.0")
+    audit_parser.add_argument("path")
+    audit_parser.add_argument("--allowlist", help="justified JSON exceptions")
+    audit_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+
+    for name, description in (
+        ("init", "initialize local project policy"),
+        ("selftest", "run fast offline checks"),
+        ("completions", "generate shell completion definitions"),
+    ):
+        utility = subparsers.add_parser(name, help=description)
+        utility.add_argument("--json", action="store_true", help="emit versioned JSON")
+        if name == "init":
+            utility.add_argument("--root", default=".", help="existing project directory")
+        if name == "completions":
+            utility.add_argument("shell", choices=("powershell", "bash", "zsh"))
+
+    for group, actions in (("skill", ("new", "check", "promote")), ("catalog", ("dedupe",))):
+        parent = subparsers.add_parser(group, help=f"{group} authoring and review")
+        verbs = parent.add_subparsers(dest="action", required=True)
+        for verb in actions:
+            action_parser = verbs.add_parser(verb, help=f"{verb} local {group} data")
+            action_parser.add_argument("--root", default=".")
+            action_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
+            if verb == "new":
+                action_parser.add_argument("name", help="domain/skill-slug")
+            if verb in {"check", "promote"}:
+                action_parser.add_argument("path")
+            if verb == "promote":
+                action_parser.add_argument(
+                    "--dry-run", required=True, action="store_true", help="report stable eligibility"
+                )
 
     validate_parser = subparsers.add_parser("validate", help="validate a repository and its skill contracts")
     validate_parser.add_argument("path", nargs="?", default=".", help="repository path")
@@ -91,6 +146,11 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         command_parser = subparsers.add_parser(command, help=help_text)
         command_parser.add_argument("query")
+        if command == "route":
+            command_parser.add_argument("--no-cache", action="store_true", help="bypass the local routing index")
+            command_parser.add_argument(
+                "--explain", action="store_true", help="show a decision trace for ranked candidates"
+            )
         command_parser.add_argument("--root", default=".", help="repository root")
         command_parser.add_argument("--limit", type=_positive_int, default=10 if command == "search" else 5)
         command_parser.add_argument("--harness", help="require compatibility with a harness")
@@ -151,6 +211,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     index_parser = subparsers.add_parser("index", help="write generated registry indexes")
+    index_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
     index_parser.add_argument("path", nargs="?", default=".", help="repository path")
 
     evidence_parser = subparsers.add_parser("evidence", help="validate a structured evidence ledger")
@@ -213,6 +274,7 @@ def build_parser() -> argparse.ArgumentParser:
     scan_parser = subparsers.add_parser(
         "scan", help="find credentials in files, ledgers or a git diff; output is redacted"
     )
+    scan_parser.add_argument("--format", choices=("sarif",), help="output SARIF 2.1.0")
     scan_parser.add_argument("paths", nargs="*", help="files or directories (default: .)")
     scan_parser.add_argument("--diff", metavar="REV", help="scan only lines added since REV (tracked files)")
     scan_parser.add_argument("--root", default=".", help="repository for --diff (default: .)")
@@ -253,6 +315,7 @@ def build_parser() -> argparse.ArgumentParser:
             )
             p.add_argument("--all", action="store_true", help="list every pair")
     export_parser = subparsers.add_parser("export", help="export canonical skills for an agent harness")
+    export_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
     export_parser.add_argument("--agent", required=True, choices=_agent_ids())
     export_parser.add_argument("--root", default=".")
     export_parser.add_argument("--output", required=True)
@@ -295,11 +358,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--python", default=None, help="the interpreter the server runs (default: the interpreter running Pharaohs)"
     )
     create_parser = subparsers.add_parser("create-skill", help="scaffold a standards-compliant skill")
+    create_parser.add_argument("--json", action="store_true", help="emit versioned JSON")
     create_parser.add_argument("id", help="domain.skill-slug")
     create_parser.add_argument("--root", default=".")
     create_parser.add_argument("--name")
     create_parser.add_argument("--domain")
 
+    from .policy_cli import add_commands
+
+    add_commands(subparsers)
     return parser
 
 
@@ -323,11 +390,28 @@ def _load_records(root: Path) -> tuple[list[SkillRecord], list[ValidationIssue]]
 load_records = _load_records  # public name for the MCP server
 
 
+def _project_assessment(text: str, root: Path) -> Assessment:
+    if len(text) > 131_072:
+        raise ValueError("task exceeds the 131072-character limit")
+    base = assess(text)
+    if not (root / "pharaohs.toml").exists() and not (root / ".pharaohs" / "packs").exists():
+        return base
+    from .project_policy import apply_policy, load_policy
+
+    return apply_policy(text, base, load_policy(root / "pharaohs.toml"))
+
+
 def _run_assess(args: argparse.Namespace) -> int:
     text = args.text_option or args.text
     if not text:
         raise SystemExit("assess requires a task description")
-    result = assess(text).to_dict()
+    assessment = _project_assessment(text, Path.cwd())
+    result = assessment.to_dict()
+    if getattr(args, "trace_json", False):
+        from .explanations import assessment_trace
+
+        _json_print(assessment_trace(assessment))
+        return 0
     explain = getattr(args, "explain", False)
     if not explain and (args.json or not getattr(args, "human", False)):
         _json_print(result)
@@ -343,12 +427,22 @@ def _run_assess(args: argparse.Namespace) -> int:
     for control in result["required_controls"]:
         print(f"  - {control}")
     if explain:
+        from .explanations import assessment_trace
+
+        trace = assessment_trace(assessment)
+        print("Level determined by: " + (", ".join(trace["determining_signals"]) or "default level"))
+        if trace["confirmation_reasons"]:
+            print("Confirmation reasons: " + ", ".join(trace["confirmation_reasons"]))
         print("Signals:")
         if not result["signals"]:
             print("  (none)")
         for signal in result["signals"]:
             state = "negated" if signal["negated"] else "mentioned" if signal["mentioned"] else "active"
             start, end = signal["span"]
+            if signal["category"].startswith("pack ") or signal["category"] == "pharaohs.toml":
+                print(
+                    f"    source: {signal['category']}; declarations: {', '.join(signal['declaration_ids']) or 'none'}"
+                )
             print(f"  - [{state}] {signal['id']} ({signal['level']}) chars {start}-{end}: {signal['text']!r}")
     return 0
 
@@ -432,11 +526,12 @@ NO_CONFIDENT_MATCH = (
 )
 
 
-def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
+def _route_risk(query: str, selected: Sequence[Any], root: Path | None = None) -> dict[str, Any]:
     """Couple routing to risk: the task's level, the strictest of task and skills, and any skill that understates it."""
     from .policy import controls_for_level
 
-    task_risk = assess(query).risk_level
+    result = _project_assessment(query, root) if root is not None else assess(query)
+    task_risk = result.risk_level
     effective = task_risk
     mismatch = []
     for match in selected:
@@ -457,7 +552,7 @@ def _route_risk(query: str, selected: Sequence[Any]) -> dict[str, Any]:
         "task_risk": task_risk,
         "effective_risk": effective,
         "risk_mismatch": mismatch,
-        "required_controls": list(controls_for_level(effective)),
+        "required_controls": list(dict.fromkeys((*controls_for_level(effective), *result.required_controls))),
     }
 
 
@@ -481,11 +576,28 @@ def _run_search(args: argparse.Namespace) -> int:
 
 
 def route_payload(
-    records: list[SkillRecord], query: str, limit: int, *, harness: str | None = None, include_scaffolds: bool = False
+    records: list[SkillRecord],
+    query: str,
+    limit: int,
+    *,
+    harness: str | None = None,
+    include_scaffolds: bool = False,
+    root: Path | None = None,
+    use_cache: bool = False,
+    explain: bool = False,
 ) -> dict[str, Any]:
-    """The route result for ``query``: shared by ``pharaohs route`` and the MCP ``route`` tool."""
-    explanation = explain_route(records, query, limit, harness=harness, include_scaffolds=include_scaffolds)
-    candidates = search(records, query, limit=10_000, harness=harness)
+    """Build the shared CLI and MCP route result, with optional project policy, cache and trace."""
+    if len(query) > 131_072:
+        raise ValueError("task exceeds the 131072-character limit")
+    index = None
+    if use_cache and root is not None and (root / ".pharaohs").is_dir():
+        from .skilllib.disk_index import cached_index
+
+        index = cached_index(root, records)
+    explanation = explain_route(
+        records, query, limit, harness=harness, include_scaffolds=include_scaffolds, index=index
+    )
+    candidates = search(records, query, limit=10_000, harness=harness, index=index)
     payload: dict[str, Any] = {
         "query": explanation.query,
         "harness": explanation.harness,
@@ -494,18 +606,41 @@ def route_payload(
     }
     if not explanation.selected:
         payload["message"] = NO_CONFIDENT_MATCH
-    payload.update(_route_risk(query, explanation.selected))
+    payload.update(_route_risk(query, explanation.selected, root))
     payload["selected"] = [_match_payload(match, candidates) for match in explanation.selected]
     payload["rejected"] = [_match_payload(match, candidates) for match in explanation.rejected]
+    if explain:
+        from .explanations import route_trace
+
+        payload["schema_version"] = 1
+        payload["trace"] = route_trace(explanation, include_scaffolds)
     return payload
 
 
 def _run_route(args: argparse.Namespace) -> int:
+    if len(args.query) > 131_072:
+        raise ValueError("task exceeds the 131072-character limit")
     root = _root(args.root)
     records, _issues = _load_records(root)
     payload = route_payload(
-        records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds
+        records,
+        args.query,
+        args.limit,
+        harness=args.harness,
+        include_scaffolds=args.include_scaffolds,
+        root=root,
+        use_cache=not getattr(args, "no_cache", False),
+        explain=getattr(args, "explain", False),
     )
+    if getattr(args, "explain", False) and not args.json:
+        print(f"Task risk: {payload['task_risk']}; effective risk: {payload['effective_risk']}")
+        if not payload["trace"]:
+            print(NO_CONFIDENT_MATCH)
+        for row in payload["trace"]:
+            print(f"{row['id']} ({row['score']}): {row['reason']}")
+        for item in payload["risk_mismatch"]:
+            print(item["warning"])
+        return 0
     if args.json or not getattr(args, "human", False):
         _json_print(payload)
     else:
@@ -835,7 +970,10 @@ def _run_index(args: argparse.Namespace) -> int:
         print("cannot index repository with validation errors", file=sys.stderr)
         return 1
     output = write_registry(root, records)
-    print(f"Wrote {len(records)} skills to {output}")
+    if args.json:
+        _json_print({"schema_version": 1, "count": len(records), "path": str(output)})
+    else:
+        print(f"Wrote {len(records)} skills to {output}")
     return 0
 
 
@@ -1072,7 +1210,11 @@ def _run_scan(args: argparse.Namespace) -> int:
 
     if args.pins:
         pins = scan_pins([Path(p) for p in args.paths or ["."]])
-        if args.json:
+        if getattr(args, "format", None) == "sarif":
+            from .sarif import report as sarif
+
+            _json_print(sarif([row.to_dict() for row in pins.findings], "pins"))
+        elif args.json:
             _json_print(pins.to_dict())
         else:
             for item in pins.findings:
@@ -1100,7 +1242,11 @@ def _run_scan(args: argparse.Namespace) -> int:
     if not args.diff and not report.files and not report.skipped and not report.unreadable:
         print("scan: nothing was scanned", file=sys.stderr)
         return 2
-    if args.json:
+    if getattr(args, "format", None) == "sarif":
+        from .sarif import report as sarif
+
+        _json_print(sarif([row.to_dict() for row in report.findings], "scan"))
+    elif args.json:
         _json_print(report.to_dict())
     else:
         for finding in report.findings:
@@ -1189,7 +1335,10 @@ def _run_export(args: argparse.Namespace) -> int:
         return 2
     manifest = {"agent": args.agent, "count": len(records), "skills": [r.id for r in records], "native": native}
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"Exported {len(records)} skills for {args.agent} to {output}")
+    if args.json:
+        _json_print({"schema_version": 1, "agent": args.agent, "count": len(records), "output": str(output)})
+    else:
+        print(f"Exported {len(records)} skills for {args.agent} to {output}")
     return 0
 
 
@@ -1239,7 +1388,10 @@ def _run_create_skill(args: argparse.Namespace) -> int:
         encoding="utf-8",
         newline="\n",
     )
-    print(path)
+    if getattr(args, "json", False):
+        _json_print({"schema_version": 1, "path": str(path)})
+    else:
+        print(path)
     return 0
 
 
@@ -1313,16 +1465,79 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _dispatch(args: argparse.Namespace) -> int:
-    if args.command == "assess":
-        return _run_assess(args)
+    if args.command in {"skill", "catalog"}:
+        from .authoring import run as run_authoring
+
+        try:
+            return run_authoring(args)
+        except (ValueError, OSError) as exc:
+            print(f"{args.command}: {_printable(str(exc))}", file=sys.stderr)
+            return 1
+    if args.command in {"init", "selftest", "completions"}:
+        from .cli_tools import run as run_utility
+
+        try:
+            return run_utility(args, build_parser())
+        except (OSError, ValueError) as exc:
+            print(f"{args.command}: {_printable(str(exc))}", file=sys.stderr)
+            return 1
+    if args.command == "audit-skill":
+        from .skill_audit import audit
+
+        try:
+            report = audit(Path(args.path), Path(args.allowlist) if args.allowlist else None)
+        except (ValueError, OSError) as exc:
+            print(f"audit-skill: {_printable(str(exc))}", file=sys.stderr)
+            return 2
+        if args.format == "sarif":
+            from .sarif import report as sarif
+
+            _json_print(sarif(report["findings"], "skill audit"))
+        elif args.json:
+            _json_print(report)
+        else:
+            for item in report["findings"]:
+                print(
+                    f"{_printable(item['path'])}:{item['line']}:{item['column']} "
+                    f"{item['severity']} {item['rule']}: {item['message']}"
+                )
+            print(
+                f"Scanned {report['files_scanned']} files; {len(report['findings'])} findings, "
+                f"{len(report['suppressed'])} justified exceptions."
+            )
+        return int(bool(report["findings"]))
+    if args.command == "explain":
+        from .explanations import lookup
+
+        root = _root(args.root)
+        try:
+            payload = lookup(args.identifier, root, _load_records(root)[0])
+        except (OSError, ValueError) as exc:
+            print(f"explain: {exc}", file=sys.stderr)
+            return 1
+        if args.json:
+            _json_print(payload)
+        else:
+            print(f"{payload['id']}: {payload['description']}\n{payload['docs']}")
+        return 0
+    if args.command in {"pack", "policy", "assess", "route"}:
+        from .policy_cli import run
+
+        try:
+            if args.command == "assess":
+                return _run_assess(args)
+            if args.command == "route":
+                return _run_route(args)
+            return run(args)
+        except (OSError, ValueError) as exc:
+            print(f"{args.command}: {exc}", file=sys.stderr)
+            return 1
     if args.command == "validate":
         return _run_validate(args)
     if args.command == "skills":
         return _run_skills(args)
     if args.command == "search":
         return _run_search(args)
-    if args.command == "route":
-        return _run_route(args)
     if args.command == "inspect":
         return _run_inspect(args)
     if args.command == "evaluate":

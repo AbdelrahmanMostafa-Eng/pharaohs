@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "databases",
+  "declarations": [
+    {
+      "id": "D01",
+      "statement": "Verify a recovery point before changing the database schema."
+    }
+  ],
+  "rules": [
+    {
+      "id": "schema",
+      "level": "high",
+      "pattern": "ALTER TABLE",
+      "declaration_ids": [
+        "D01"
+      ],
+      "controls": [
+        "Verify a recovery point before changing the database schema."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "task": "Please review ALTER TABLE",
+      "signals": [
+        "schema"
+      ]
+    },
+    {
+      "task": "Read the project overview",
+      "signals": []
+    }
+  ]
+}

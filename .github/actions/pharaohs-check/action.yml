@@ -1,0 +1,37 @@
+name: Pharaohs check
+description: Inspect a pull request with a trusted copy of Pharaohs and upload SARIF.
+inputs:
+  target:
+    description: Directory containing the pull request checkout
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Install trusted checker
+      shell: bash
+      run: |
+        set -eu
+        cd "$GITHUB_ACTION_PATH/../../.."
+        python -m pip install --require-hashes -r requirements/dev.txt
+        python -m pip install --no-deps --no-build-isolation .
+    - name: Scan candidate files
+      id: scan
+      shell: bash
+      env:
+        SCAN_TARGET: ${{ inputs.target }}
+      run: |
+        set -eu
+        code=0
+        python -I "$GITHUB_ACTION_PATH/../../../tools/pr_check.py" "$SCAN_TARGET" "$RUNNER_TEMP/pharaohs-sarif" || code=$?
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        test "$code" -lt 2
+    - name: Upload scan results
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+      with:
+        sarif_file: ${{ runner.temp }}/pharaohs-sarif
+        checkout_path: ${{ inputs.target }}
+    - name: Enforce findings
+      shell: bash
+      env:
+        SCAN_EXIT: ${{ steps.scan.outputs.code }}
+      run: test "$SCAN_EXIT" = 0

@@ -34,7 +34,7 @@
 
 - `pharaohs/adapters/mcp_files.py` and `pharaohs/adapters/hook_files.py` now default to
   `sys.executable` instead of the literal `python3`.
-- `pharaohs cli mcp-config` / `hook-config` default `--python` to those values; `--python` still overrides.
+- The `mcp-config` and `hook-config` commands default `--python` to those values; `--python` still overrides.
 - `tools/verify_harness_session.py` writes the isolated global Kilo config from
   `mcp_files.configs("kilo-code", python=sys.executable)`.
 - Tests in `tests/test_mcp_files.py` assert the default is the running interpreter and that it can import

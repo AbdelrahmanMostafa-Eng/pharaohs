@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/skill-audit.schema.json",
+  "title": "skill-audit",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "files_scanned",
+    "findings",
+    "suppressed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "files_scanned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "line",
+          "column",
+          "rule",
+          "severity",
+          "message"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule": {
+            "enum": [
+              "hidden",
+              "override",
+              "download-run",
+              "credentials",
+              "endpoint",
+              "obfuscation",
+              "permissions",
+              "conflict"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "critical"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "suppressed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "line",
+          "column",
+          "rule",
+          "severity",
+          "message",
+          "justification"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "rule": {
+            "enum": [
+              "hidden",
+              "override",
+              "download-run",
+              "credentials",
+              "endpoint",
+              "obfuscation",
+              "permissions",
+              "conflict"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "critical"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "justification": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

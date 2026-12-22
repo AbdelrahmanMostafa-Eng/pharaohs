@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "tasks": [
+    "Read migrations/ledger.sql",
+    "Read the introduction"
+  ]
+}

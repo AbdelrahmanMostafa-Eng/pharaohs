@@ -1,0 +1,144 @@
+{
+  "base": "05fc748d06f6219a6e6cc793e89610d765a6ea11",
+  "benchmark": {
+    "assess": {
+      "p50_ms": {
+        "before": 309.299,
+        "change_percent": -7.8,
+        "final": 285.293
+      },
+      "p95_ms": {
+        "before": 420.924,
+        "change_percent": -19.6,
+        "final": 338.423
+      },
+      "peak_python_bytes": {
+        "before": 7608133,
+        "change_percent": 22.0,
+        "final": 9282069
+      }
+    },
+    "cold_start": {
+      "p50_ms": {
+        "before": 312.134,
+        "change_percent": -10.1,
+        "final": 280.538
+      },
+      "p95_ms": {
+        "before": 364.581,
+        "change_percent": -17.7,
+        "final": 300.035
+      },
+      "peak_python_bytes": {
+        "before": 7607915,
+        "change_percent": 22.0,
+        "final": 9281840
+      }
+    },
+    "route": {
+      "p50_ms": {
+        "before": 1099.437,
+        "change_percent": -24.9,
+        "final": 825.689
+      },
+      "p95_ms": {
+        "before": 1191.798,
+        "change_percent": -9.8,
+        "final": 1075.305
+      },
+      "peak_python_bytes": {
+        "before": 30042890,
+        "change_percent": -10.0,
+        "final": 27047620
+      }
+    }
+  },
+  "benchmark_protocol": "15 fresh Python processes per command on Windows against the same catalog. Before is the pre-cache Track E measurement. Peak memory is traced Python allocations.",
+  "coverage": {
+    "final_branch_percent": 95.44095665171898,
+    "final_cli_line_and_branch_percent": 93.63,
+    "final_core_line_and_branch_percent": 97.34919640993529,
+    "final_line_percent": 98.08861859252823,
+    "phase_1_core_percent_reported_rounded": 97
+  },
+  "distribution": {
+    "pip": {
+      "selftest": true,
+      "version": "pharaohs 1.0.0rc1"
+    },
+    "pipx": {
+      "selftest": true,
+      "version": "pharaohs 1.0.0rc1"
+    },
+    "zipapp": {
+      "selftest": true,
+      "version": "pharaohs 1.0.0rc1"
+    }
+  },
+  "documented_cli": {
+    "distinct_commands": 44,
+    "end_to_end_scenarios": 4,
+    "fenced_examples": 20,
+    "inline_examples": 28
+  },
+  "fuzz": {
+    "iterations": 4000,
+    "passed": true
+  },
+  "linux_followup": "linux-verification.json",
+  "make_check": "Five Makefile recipes run directly. GNU Make unavailable.",
+  "mutation": {
+    "killed": 4,
+    "total": 4
+  },
+  "platform": "Windows",
+  "policy": {
+    "exact_level_agreement": 1.0,
+    "full_scorer_unchanged_after_all_tracks": true,
+    "passed": 477,
+    "total": 477,
+    "under_classified_high_or_critical": 0
+  },
+  "python": "3.13.15",
+  "repository_scan": {
+    "pins": "Checked 7 files: 0 unpinned",
+    "secrets": "Scanned 3255 files: 0 finding(s)"
+  },
+  "reproducible_wheel": {
+    "differing_members": [],
+    "first_sha256": "a0e420970cc41b4f43db8e95a3e4ed1d91e06809fe7272e0d56d0dc568c97f47",
+    "identical": true,
+    "schema_version": 1,
+    "second_sha256": "a0e420970cc41b4f43db8e95a3e4ed1d91e06809fe7272e0d56d0dc568c97f47",
+    "wheel": "pharaohs-1.0.0rc1-py3-none-any.whl",
+    "zipapp_sha256": "501be634b8d63620d8a468a60273f65520233456b94cfd246e832c5f62addd45"
+  },
+  "routing": {
+    "mrr": 0.8407407407407408,
+    "no_match_precision": 0.9166666666666666,
+    "ok": true,
+    "passed": 52,
+    "recall_at_3": 0.9111111111111111,
+    "total": 57
+  },
+  "runtime_dependencies": 0,
+  "scanner_corpus": {
+    "benign_documents": 20,
+    "false_positive_budget": 0,
+    "false_positive_documents": 0,
+    "false_positive_rate": 0.0,
+    "positive_documents": 12,
+    "positive_documents_detected": 12
+  },
+  "tests": {
+    "baseline": 476,
+    "final": 521,
+    "skipped_on_windows": 4
+  },
+  "unverified": [
+    "macOS execution, including the four filesystem cases.",
+    "GitHub execution, SARIF upload, attestation and publication.",
+    "Timing budget on commands outside the three benchmarked entry points.",
+    "Live publishing commands, historical setup, roadmap commands and the owner-held evaluation corpus."
+  ]
+}

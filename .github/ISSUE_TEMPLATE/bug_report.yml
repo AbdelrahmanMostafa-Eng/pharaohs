@@ -39,7 +39,7 @@ body:
     id: version
     attributes:
       label: Version or commit
-      placeholder: 0.3.0 or commit SHA
+      placeholder: Output of pharaohs --version or the commit SHA
     validations:
       required: true
   - type: dropdown
@@ -53,3 +53,8 @@ body:
         - Critical
     validations:
       required: true
+  - type: textarea
+    id: policy-result
+    attributes:
+      label: Assessment or scanner result
+      description: For classification issues, include the expected level, observed level and a sanitized example.

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/export-output.schema.json",
+  "title": "export-output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "agent",
+    "count",
+    "output"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "agent": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "output": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

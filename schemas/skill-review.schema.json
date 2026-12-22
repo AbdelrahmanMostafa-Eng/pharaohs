@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/skill-review.schema.json",
+  "title": "skill-review",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "path",
+    "eligible",
+    "score",
+    "missing"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "path": {
+      "type": "string"
+    },
+    "eligible": {
+      "type": "boolean"
+    },
+    "score": {
+      "type": "integer"
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

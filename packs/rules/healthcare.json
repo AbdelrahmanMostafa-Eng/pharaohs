@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "healthcare",
+  "declarations": [
+    {
+      "id": "D01",
+      "statement": "Review access authorization before exporting patient records."
+    }
+  ],
+  "rules": [
+    {
+      "id": "records",
+      "level": "high",
+      "pattern": "patient_export",
+      "declaration_ids": [
+        "D01"
+      ],
+      "controls": [
+        "Review access authorization before exporting patient records."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "task": "Please review patient_export",
+      "signals": [
+        "records"
+      ]
+    },
+    {
+      "task": "Read the project overview",
+      "signals": []
+    }
+  ]
+}

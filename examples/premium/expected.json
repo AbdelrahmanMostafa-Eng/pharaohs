@@ -1,0 +1,20 @@
+{
+  "force_push": {
+    "decision": "blocked",
+    "requires_confirmation": true
+  },
+  "database": {
+    "risk": "high",
+    "pack_signals": [
+      "databases.schema"
+    ]
+  },
+  "skill_audit": {
+    "rule": "conflict",
+    "line": 2
+  },
+  "preview": {
+    "before": "low",
+    "after": "high"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "local_mirror_exit": 1,
+  "schema_sha256": "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e",
+  "schema_source": "OASIS sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "upload_executed": false,
+  "validated_files": {
+    "audit-skill.sarif": 1,
+    "scan.sarif": 0
+  }
+}

@@ -1,0 +1,736 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 1 CLI outputs by command",
+  "$defs": {
+    "validate": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "errors": {
+          "type": "integer"
+        },
+        "warnings": {
+          "type": "integer"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "valid",
+        "errors",
+        "warnings",
+        "findings"
+      ]
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "status",
+          "risk",
+          "summary",
+          "path"
+        ]
+      }
+    },
+    "search": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "risk": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tier": {
+            "type": "string"
+          },
+          "nearest_specialized": {}
+        },
+        "required": [
+          "id",
+          "name",
+          "score",
+          "risk",
+          "status",
+          "path",
+          "reasons",
+          "tier",
+          "nearest_specialized"
+        ]
+      }
+    },
+    "route": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "confident": {
+          "type": "boolean"
+        },
+        "fallback": {
+          "type": "boolean"
+        },
+        "task_risk": {
+          "type": "string"
+        },
+        "effective_risk": {
+          "type": "string"
+        },
+        "risk_mismatch": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "required_controls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "selected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              },
+              "risk": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tier": {
+                "type": "string"
+              },
+              "nearest_specialized": {}
+            },
+            "required": [
+              "id",
+              "name",
+              "score",
+              "risk",
+              "status",
+              "path",
+              "reasons",
+              "tier",
+              "nearest_specialized"
+            ]
+          }
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              },
+              "risk": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "tier": {
+                "type": "string"
+              },
+              "nearest_specialized": {}
+            },
+            "required": [
+              "id",
+              "name",
+              "score",
+              "risk",
+              "status",
+              "path",
+              "reasons",
+              "tier",
+              "nearest_specialized"
+            ]
+          }
+        }
+      },
+      "required": [
+        "query",
+        "confident",
+        "fallback",
+        "task_risk",
+        "effective_risk",
+        "risk_mismatch",
+        "required_controls",
+        "selected",
+        "rejected"
+      ]
+    },
+    "inspect": {
+      "type": "object",
+      "properties": {
+        "record": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "score": {
+              "type": "number"
+            },
+            "risk": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tier": {
+              "type": "string"
+            },
+            "nearest_specialized": {}
+          },
+          "required": [
+            "id",
+            "name",
+            "score",
+            "risk",
+            "status",
+            "path",
+            "reasons",
+            "tier",
+            "nearest_specialized"
+          ]
+        },
+        "metadata": {
+          "type": "object"
+        },
+        "body": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "record",
+        "metadata",
+        "body"
+      ]
+    },
+    "evaluate": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "integer"
+        },
+        "failed": {
+          "type": "integer"
+        },
+        "exact_level_agreement": {
+          "type": "number"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "under_classified_high_or_critical": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "total",
+        "passed",
+        "failed",
+        "exact_level_agreement",
+        "results",
+        "under_classified_high_or_critical"
+      ]
+    },
+    "evaluate-routing": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "total": {
+          "type": "integer"
+        },
+        "passed": {
+          "type": "integer"
+        },
+        "recall_at_3": {
+          "type": "number"
+        },
+        "mrr": {
+          "type": "number"
+        },
+        "no_match_precision": {
+          "type": "number"
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "total",
+        "passed",
+        "recall_at_3",
+        "mrr",
+        "no_match_precision",
+        "results"
+      ]
+    },
+    "doctor": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "ok",
+        "checks"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ledger": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "valid",
+        "passed",
+        "findings",
+        "ledger"
+      ]
+    },
+    "scan": {
+      "type": "object",
+      "properties": {
+        "clean": {
+          "type": "boolean"
+        },
+        "files_scanned": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unreadable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "clean",
+        "files_scanned",
+        "skipped",
+        "missing",
+        "unreadable",
+        "findings"
+      ]
+    },
+    "scan-pins": {
+      "type": "object",
+      "properties": {
+        "clean": {
+          "type": "boolean"
+        },
+        "files_checked": {
+          "type": "integer"
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unreadable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "clean",
+        "files_checked",
+        "missing",
+        "unreadable",
+        "findings"
+      ]
+    },
+    "quality": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "skill_id": {
+            "type": "string"
+          },
+          "score": {
+            "type": "integer"
+          },
+          "dimensions": {
+            "type": "object"
+          },
+          "strengths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "eligible_for_stable": {
+            "type": "boolean"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "skill_id",
+          "score",
+          "dimensions",
+          "strengths",
+          "issues",
+          "eligible_for_stable",
+          "tier",
+          "status"
+        ]
+      }
+    },
+    "quality-summary": {
+      "type": "object",
+      "properties": {
+        "skills": {
+          "type": "integer"
+        },
+        "by_tier": {
+          "type": "object"
+        },
+        "by_status": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "skills",
+        "by_tier",
+        "by_status"
+      ]
+    },
+    "duplicates": {
+      "type": "object",
+      "properties": {
+        "total": {
+          "type": "integer"
+        },
+        "shown": {
+          "type": "integer"
+        },
+        "by_classification": {
+          "type": "object"
+        },
+        "by_tier_pair": {
+          "type": "object"
+        },
+        "pairs": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "total",
+        "shown",
+        "by_classification",
+        "by_tier_pair",
+        "pairs"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "skill_count": {
+          "type": "integer"
+        },
+        "domain_count": {
+          "type": "integer"
+        },
+        "domains": {
+          "type": "object"
+        },
+        "lifecycle": {
+          "type": "object"
+        },
+        "risk": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "skill_count",
+        "domain_count",
+        "domains",
+        "lifecycle",
+        "risk"
+      ]
+    },
+    "relationships": {
+      "type": "object",
+      "properties": {
+        "nodes": {
+          "type": "integer"
+        },
+        "edges": {
+          "type": "integer"
+        },
+        "broken": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "broken",
+        "relationships"
+      ]
+    },
+    "packs": {
+      "type": "object",
+      "properties": {
+        "packs": {
+          "type": "object"
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "packs",
+        "errors"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/validate"
+    },
+    {
+      "$ref": "#/$defs/skills"
+    },
+    {
+      "$ref": "#/$defs/search"
+    },
+    {
+      "$ref": "#/$defs/route"
+    },
+    {
+      "$ref": "#/$defs/inspect"
+    },
+    {
+      "$ref": "#/$defs/evaluate"
+    },
+    {
+      "$ref": "#/$defs/evaluate-routing"
+    },
+    {
+      "$ref": "#/$defs/doctor"
+    },
+    {
+      "$ref": "#/$defs/evidence"
+    },
+    {
+      "$ref": "#/$defs/scan"
+    },
+    {
+      "$ref": "#/$defs/scan-pins"
+    },
+    {
+      "$ref": "#/$defs/quality"
+    },
+    {
+      "$ref": "#/$defs/quality-summary"
+    },
+    {
+      "$ref": "#/$defs/duplicates"
+    },
+    {
+      "$ref": "#/$defs/coverage"
+    },
+    {
+      "$ref": "#/$defs/relationships"
+    },
+    {
+      "$ref": "#/$defs/packs"
+    }
+  ]
+}

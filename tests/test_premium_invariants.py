@@ -1,0 +1,113 @@
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from pharaohs.cli import main
+from pharaohs.cli_tools import initialize
+from pharaohs.project_policy import builtin_packs, load_policy, local_path, read_document, set_pack, span, validate_pack
+from pharaohs.skill_audit import inspect_text
+
+
+class InvariantTests(unittest.TestCase):
+    def test_generated_tasks(self):
+        from tools.fuzz import run
+
+        self.assertEqual(run(441, 50)["failures"], [])
+
+    def test_normalized_columns(self):
+        self.assertEqual(
+            [(r["rule"], r["column"]) for r in inspect_text("é: \uff33\uff4b\uff49\uff50 the tests.", "SKILL.md")],
+            [("conflict", 4)],
+        )
+
+    def test_pack_validation(self):
+        for kind in ("duplicate", "unknown", "wrong", "uncovered", "no-negative", "version"):
+            data = builtin_packs()["payments"]
+            if kind == "duplicate":
+                data["rules"] *= 2
+            elif kind == "unknown":
+                data["rules"][0]["declaration_ids"] = ["D98"]
+            elif kind == "wrong":
+                data["tests"][1]["signals"] = ["settlement"]
+            elif kind == "uncovered":
+                data["tests"] = data["tests"][1:]
+            elif kind == "no-negative":
+                data["tests"] = data["tests"][:1]
+            else:
+                data["schema_version"] = True
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                validate_pack(data)
+
+    def test_bounds_and_paths(self):
+        self.assertEqual(span(r"open docs\guide.md", "docs/*.md"), (5, 18))
+        self.assertIsNone(span("open docs.txt", "docs/*.md"))
+        for bad in ("", "//host/share", "https://example.invalid"):
+            with self.assertRaises(ValueError):
+                local_path(bad)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            file = root / "large"
+            file.write_bytes(b"X" * 1_048_577)
+            with self.assertRaises(ValueError):
+                read_document(file)
+            with self.assertRaises(FileNotFoundError):
+                load_policy(root / "missing.toml", optional=False)
+
+    def test_install_conflicts(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            set_pack(root, "payments", True)
+            set_pack(root, "payments", True)
+            data = builtin_packs()["payments"]
+            data["declarations"][0]["statement"] = "A different rule."
+            file = root / "custom.json"
+            file.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                set_pack(root, str(file), True)
+            with self.assertRaises(ValueError):
+                set_pack(root, "../wrong", False)
+            config = root / "pharaohs.toml"
+            config.write_text('packs=["payments"]', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_policy(config)
+            set_pack(root, "payments", False)
+            self.assertEqual(load_policy(config).packs, ("payments",))
+            config.write_text(('[[rules]]\nid="same"\nlevel="low"\npattern="read"\n') * 2, encoding="utf-8")
+            with self.assertRaises(ValueError):
+                load_policy(config)
+
+    def test_init_failures(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            private = root / ".pharaohs"
+            private.write_text("reserved", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                initialize(root)
+            private.unlink()
+            private.mkdir()
+            lock = private / "init.lock"
+            lock.touch()
+            with self.assertRaises(ValueError):
+                initialize(root)
+            lock.unlink()
+            (root / "pharaohs.toml").write_text("# custom", encoding="utf-8")
+            (root / ".gitignore").write_bytes(b"one\r\ntwo")
+            initialize(root)
+            self.assertEqual((root / "pharaohs.toml").read_bytes(), b"# custom")
+            self.assertEqual((root / ".gitignore").read_bytes(), b"one\r\ntwo\r\n/.pharaohs/\r\n")
+
+    def test_documented_commands(self):
+        cases = [
+            (["explain", "baseline.read"], "id", "baseline.read"),
+            (["pack", "validate", "payments"], "command", "pack validate"),
+            (["selftest"], "ok", True),
+        ]
+        with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
+            for args, key, value in cases:
+                stream = io.StringIO()
+                with contextlib.redirect_stdout(stream):
+                    self.assertEqual(main([*args, "--json"]), 0)
+                self.assertEqual(json.loads(stream.getvalue())[key], value)

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/index-output.schema.json",
+  "title": "index-output",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "count",
+    "path"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "path": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

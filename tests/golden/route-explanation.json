@@ -1,0 +1,91 @@
+{
+  "confident": true,
+  "effective_risk": "medium",
+  "fallback": false,
+  "harness": null,
+  "query": "Perform an example testing task",
+  "rejected": [
+    {
+      "id": "testing.other-skill",
+      "name": "Example Skill",
+      "nearest_specialized": null,
+      "path": "skills/testing/other-skill/SKILL.md",
+      "reasons": [
+        "summary:perform",
+        "name:exampl",
+        "name:test",
+        "summary:task",
+        "tier:authored"
+      ],
+      "risk": "low",
+      "score": 1.849,
+      "status": "stable",
+      "tier": "authored"
+    }
+  ],
+  "required_controls": [
+    "task framing",
+    "targeted verification",
+    "additional verification",
+    "review change surface"
+  ],
+  "risk_mismatch": [
+    {
+      "skill": "testing.example-skill",
+      "skill_risk": "low",
+      "task_risk": "medium",
+      "warning": "testing.example-skill declares low risk but the task assesses as medium; apply the task's controls"
+    }
+  ],
+  "schema_version": 1,
+  "selected": [
+    {
+      "id": "testing.example-skill",
+      "name": "Example Skill",
+      "nearest_specialized": null,
+      "path": "skills/testing/example-skill/SKILL.md",
+      "reasons": [
+        "summary:perform",
+        "name:exampl",
+        "name:test",
+        "summary:task",
+        "tier:authored"
+      ],
+      "risk": "low",
+      "score": 1.867,
+      "status": "stable",
+      "tier": "authored"
+    }
+  ],
+  "task_risk": "medium",
+  "trace": [
+    {
+      "confidence": 0.789517,
+      "evidence": [
+        "summary:perform",
+        "name:exampl",
+        "name:test",
+        "summary:task",
+        "tier:authored"
+      ],
+      "id": "testing.example-skill",
+      "reason": "cleared the confidence threshold and ranked within the selection limit",
+      "score": 1.867,
+      "selected": true
+    },
+    {
+      "confidence": 0.778624,
+      "evidence": [
+        "summary:perform",
+        "name:exampl",
+        "name:test",
+        "summary:task",
+        "tier:authored"
+      ],
+      "id": "testing.other-skill",
+      "reason": "ranked outside the selection limit",
+      "score": 1.849,
+      "selected": false
+    }
+  ]
+}

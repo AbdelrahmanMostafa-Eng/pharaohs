@@ -11,19 +11,19 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite, all passing",
-    "value": "804 (6 skipped on a root or Windows user)",
-    "command": "`make check` (test step: `Ran 804 tests`, `OK (skipped=6)`)",
+    "value": "849 (platform-specific skips)",
+    "command": "`make check` (test step: `Ran 849 tests`, `OK`)",
     "status": "measured",
-    "measured_at": "`7abc28e`",
+    "measured_at": "[PR #19](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/pull/19)",
     "used_in": "README; site: Home"
   },
   {
     "id": "C-003",
     "claim": "Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`)",
-    "value": "95%",
+    "value": "96%",
     "command": "`make test-coverage` (TOTAL row)",
     "status": "measured",
-    "measured_at": "`cf8a148`",
+    "measured_at": "[PR #19](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/pull/19)",
     "used_in": "README; site: Home"
   },
   {
