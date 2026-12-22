@@ -19,5 +19,6 @@
 - **Surface-specific evidence:** the matrix generator currently emits one label for a combined CLI, VS Code, and
   cloud-agent row. It cannot honestly promote a CLI-only result; see
   `docs/verification/surface-split-proposal.md`.
-- **Windows and full-suite rerun:** the native Windows test suite must be rerun after the latest guided-runner
-  changes, and the claims ledger/site data must be refreshed if the measured test count changes.
+- **Latest full-suite revision:** 868 tests passed with 6 platform skips on the runner before the separate
+  evidence-commit provenance fix; all 10 focused Copilot verifier tests passed after that fix. The full suite
+  was not rerun after the provenance-only change. The measured C-002 count and generated site data were refreshed.

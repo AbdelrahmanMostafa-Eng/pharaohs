@@ -24,3 +24,6 @@
   before only their hashes are retained.
 - A fake launcher is test-only evidence: it verifies retries, audit failures, the negative control, and
   uninstall snapshots, but is never treated as a Copilot model session or Rosetta evidence.
+- Evidence records the current checked-out commit from `git log -1 --format=%H`; `base.txt` remains the
+  immutable pre-change branch revision and is not reused as the tested revision. A regression assertion
+  covers both commit fields in the partial result.
