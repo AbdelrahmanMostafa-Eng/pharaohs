@@ -21,9 +21,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))  # importable as a script and as tools.check_claims alike
+sys.path.insert(0, str(ROOT))
 
-from site_data import claims  # noqa: E402
+from tools.site_data import claims  # noqa: E402
 
 
 def ledger() -> dict[str, str]:
