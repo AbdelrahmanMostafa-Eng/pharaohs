@@ -68,7 +68,32 @@ code --version
 code --list-extensions --show-versions
 python tools\verify_harness_session.py --agent copilot --mode fake
 python -m unittest tests.test_verify_copilot tests.test_adapters.CopilotMergeTests tests.test_hook_harnesses.CopilotTests tests.test_hook_harnesses.BlockDecisionTests tests.test_hook_files
+python -m unittest tests.test_verify_copilot -v
+python -m unittest discover -s tests -v
+python tools\verify_harness_session.py --agent copilot --mode fake
+python -m pharaohs validate .
+node site\scripts\check-data.mjs
 ```
 
-The fake verifier ran install, doctor, direct hook payloads, audit checks, idempotence, and plain/seeded inverse
-checks inside a disposable system-temp directory. It did not launch a fake or real Copilot executable.
+The focused verifier suite passed 10 tests. The full native Windows suite passed 868 tests with 6 platform skips;
+its output is saved in `reports/rosetta-copilot/windows-test-output.txt`. A temporary `python3.exe` alias in
+system temp pointed to the selected Python 3.14 executable because the WindowsApps `python3` alias was not a
+usable interpreter. Repository validation reported 0 errors and 0 warnings, and the site claims check reported
+29 claims with all 13 page-quoted claims covered.
+
+The offline verifier passed install, doctor, direct hook payloads, audit checks, idempotence, and exact plain /
+pre-seeded inverse uninstall checks inside a disposable system-temp directory. The controlled fake launcher
+tests exercised separate-process orchestration, an inconclusive retry, audit-proof failure, negative-control
+failure, MCP proof parsing, transcript scanning, and uninstall snapshot failure. Those fake-runner results are
+test-logic evidence only; they do not count as a Copilot clean-session test.
+
+Site typecheck failed before the build or end-to-end check could start: Node's application-control policy
+blocked Astro's Windows native compiler binding (`astro.win32-x64-msvc.node`). The lockfile includes the
+platform package, but execution was refused by the host policy. No policy was changed and no alternate binding
+was installed. The independent site claims check did pass.
+
+The guided runner checks CLI version and required options before attempting any model session. It starts fresh
+print-mode processes only when the owner passes `--confirm-uses-my-account` and an existing process-scoped
+Copilot authentication environment variable is present. It does not start an authentication flow, use a
+credential login flow, or persist credentials. It uses the documented `--share=PATH` option to write transcripts
+inside the temporary tree, and never uses `--share-gist`. No such model session was run on this workstation.
