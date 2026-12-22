@@ -11,10 +11,10 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite, all passing",
-    "value": "864 (platform-specific skips)",
-    "command": "`python -m unittest discover -s tests` (test step: `Ran 864 tests`, `OK (skipped=6)`; on Windows, put the selected Python executable ahead of the WindowsApps alias)",
+    "value": "868 (platform-specific skips)",
+    "command": "`python -m unittest discover -s tests` (test step: `Ran 868 tests`, `OK (skipped=6)`; on Windows, put the selected Python executable ahead of the WindowsApps alias)",
     "status": "measured",
-    "measured_at": "`3749310b74a3de8e03deeb0c530dc759a15f2def`",
+    "measured_at": "`30d8296f956a83c7f9e08edc129e41db0703c521`",
     "used_in": "README; site: Home"
   },
   {

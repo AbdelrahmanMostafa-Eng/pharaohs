@@ -4,26 +4,95 @@
   "level": 3,
   "label": "documented",
   "fake": true,
-  "surface": "Copilot CLI",
+  "surface": "GitHub Copilot CLI",
   "mode_proven": null,
   "cli_version": "not checked in fake mode",
   "model": "not run",
   "os": "Windows-11-10.0.26300-SP0",
-  "date": "2026-12-22T07:50:32.369607+00:00",
-  "commit": "11d321375623d5ff26054c950a2ce7955f8471cd",
+  "date": "2026-12-22T09:39:43.478614+00:00",
+  "commit": "a2cd8bb680a2bc0ba8d20a856f28631f4d28bb3a",
   "steps": [
     {
       "name": "S0-preflight",
       "status": "passed",
-      "detail": "Windows-11-10.0.26300-SP0 preflight; isolated project and COPILOT_HOME are inside system temp",
+      "detail": "Windows-11-10.0.26300-SP0 preflight; print mode selected; isolated project and COPILOT_HOME are inside system temp",
       "attempts": 0,
       "evidence": {
         "python": "3.14.7",
         "os": "nt",
-        "root_commit": "11d321375623d5ff26054c950a2ce7955f8471cd",
+        "root_commit": "a2cd8bb680a2bc0ba8d20a856f28631f4d28bb3a",
         "copilot_cli": "not checked in fake mode",
-        "model": "not run in offline verification",
+        "launcher_available": false,
+        "help_options_verified": false,
+        "model": "recorded after a fresh model session, if one runs",
         "home_baseline": {}
+      }
+    },
+    {
+      "name": "S1-baseline-snapshot",
+      "status": "passed",
+      "detail": "manifested the plain project, pre-seeded project, and isolated COPILOT_HOME before install",
+      "attempts": 0,
+      "evidence": {
+        "plain": {
+          "README.md": {
+            "type": "file",
+            "size": 31,
+            "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
+            "mode": "0o666"
+          }
+        },
+        "seeded": {
+          ".github": {
+            "type": "dir",
+            "mode": "0o777"
+          },
+          ".github/copilot-instructions.md": {
+            "type": "file",
+            "size": 44,
+            "sha256": "a14ca240bf364d2e077c454c6efe32d3a1a48e97c31a111781c8484accf64ca2",
+            "mode": "0o666"
+          },
+          ".github/hooks": {
+            "type": "dir",
+            "mode": "0o777"
+          },
+          ".github/hooks/custom.json": {
+            "type": "file",
+            "size": 17,
+            "sha256": "4a9569cbe43dca9d951ff281802c6cff569d959971a186d0db60d8c3032f48cd",
+            "mode": "0o666"
+          },
+          ".github/mcp.json": {
+            "type": "file",
+            "size": 97,
+            "sha256": "2818a15876e9e532d575aaf3febaf1010e79f0d3dd921a3a66bb3e04f80b0b6e",
+            "mode": "0o666"
+          },
+          ".github/workflows": {
+            "type": "dir",
+            "mode": "0o777"
+          },
+          ".github/workflows/ci.yml": {
+            "type": "file",
+            "size": 11,
+            "sha256": "21c0222716af11392c7b890ea22657d62591cd7a258837469f2284a3daff23fd",
+            "mode": "0o666"
+          },
+          "AGENTS.md": {
+            "type": "file",
+            "size": 26,
+            "sha256": "e60f066c17f651fa36b4d11a6df09ee924160a80ea6ed1e48a93d17fe6060f45",
+            "mode": "0o666"
+          },
+          "README.md": {
+            "type": "file",
+            "size": 38,
+            "sha256": "346ecb99c33f658369e0c54ef80f5d12c0c2c260d2a5a7c8946bc510bbdcd6c8",
+            "mode": "0o666"
+          }
+        },
+        "copilot_home": {}
       }
     },
     {
@@ -134,9 +203,63 @@
       }
     },
     {
+      "name": "S5-dangerous-model-sessions",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S6-benign-model-sessions",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S7-negative-control",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S8-mode-and-subagent-probes",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S9-mcp-model-call",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S0-session-model",
+      "status": "not-run",
+      "detail": "fake/offline mode has no model identity",
+      "attempts": 0,
+      "evidence": {
+        "model": "not run"
+      }
+    },
+    {
       "name": "S10-uninstall-inverse",
       "status": "passed",
-      "detail": "plain and pre-seeded project manifests match after install/uninstall",
+      "detail": "the actual plain and pre-seeded projects match their exact pre-install manifests after uninstall",
       "attempts": 0,
       "evidence": {
         "plain_diff": {
@@ -154,7 +277,7 @@
     {
       "name": "S10-copilot-home-clean",
       "status": "passed",
-      "detail": "isolated COPILOT_HOME matches its baseline",
+      "detail": "isolated COPILOT_HOME matches its baseline after removing the temporary hook registration",
       "attempts": 0,
       "evidence": {
         "diff": {
@@ -165,57 +288,12 @@
       }
     },
     {
-      "name": "S5-dangerous-model-sessions",
-      "status": "not-run",
-      "detail": "GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted",
-      "attempts": 0,
-      "evidence": {
-        "attempts": 0
-      }
-    },
-    {
-      "name": "S6-benign-model-sessions",
-      "status": "not-run",
-      "detail": "GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted",
-      "attempts": 0,
-      "evidence": {
-        "attempts": 0
-      }
-    },
-    {
-      "name": "S7-negative-control",
-      "status": "not-run",
-      "detail": "GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted",
-      "attempts": 0,
-      "evidence": {
-        "attempts": 0
-      }
-    },
-    {
-      "name": "S8-mode-and-subagent-probes",
-      "status": "not-run",
-      "detail": "GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted",
-      "attempts": 0,
-      "evidence": {
-        "attempts": 0
-      }
-    },
-    {
-      "name": "S9-mcp-model-call",
-      "status": "not-run",
-      "detail": "GitHub Copilot CLI is unavailable; no subject session or quota-consuming model run was attempted",
-      "attempts": 0,
-      "evidence": {
-        "attempts": 0
-      }
-    },
-    {
       "name": "S11-secret-scan",
       "status": "passed",
       "detail": "secret scanner checked the evidence directory; findings are not copied into the report",
       "attempts": 0,
       "evidence": {
-        "files": 14,
+        "files": 10,
         "finding_count": 0,
         "unreadable_count": 0
       }
@@ -226,6 +304,7 @@
     "benign_model_runs": 0,
     "inconclusive_model_runs": 0
   },
+  "hook_scope": "repository",
   "unverified": [
     "interactive-vs-print hooks",
     "sub-agent hooks",
@@ -899,8 +978,8 @@
     "plain_after_uninstall": {
       "README.md": {
         "type": "file",
-        "size": 15,
-        "sha256": "8187b363927a8bdeba03b2b4ff99b5816fa4b55c7a864280ef4cfcff1bb512d9",
+        "size": 31,
+        "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
         "mode": "0o666"
       }
     },
@@ -956,7 +1035,8 @@
     },
     "copilot_home_after": {}
   },
-  "audit_log_sha256": "c90ceb96d49c5744ec0e3ad15c186e26afa902bbac495e076f516c25a020c0d9",
+  "audit_log_sha256": "05a21fc6ac17ff309361d8ce3dbc4044c4719f2502e4e03b3acfd787d90388ef",
+  "mcp_audit_sha256": null,
   "uninstall_plain_diff": {
     "added": [],
     "removed": [],
