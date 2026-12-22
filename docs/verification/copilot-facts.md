@@ -71,6 +71,9 @@ python -m unittest tests.test_verify_copilot tests.test_adapters.CopilotMergeTes
 python -m unittest tests.test_verify_copilot -v
 python -m unittest discover -s tests -v
 python tools\verify_harness_session.py --agent copilot --mode fake
+python -m ruff check .
+python -m ruff format --check .
+python tools\check_claims.py --coverage
 python -m pharaohs validate .
 node site\scripts\check-data.mjs
 ```
@@ -79,7 +82,9 @@ The focused verifier suite passed 10 tests. The full native Windows suite passed
 its output is saved in `reports/rosetta-copilot/windows-test-output.txt`. A temporary `python3.exe` alias in
 system temp pointed to the selected Python 3.14 executable because the WindowsApps `python3` alias was not a
 usable interpreter. Repository validation reported 0 errors and 0 warnings, and the site claims check reported
-29 claims with all 13 page-quoted claims covered.
+29 claims with all 13 page-quoted claims covered. After the Windows ledger-vector test was changed to use
+`sys.executable`, the 88 focused verifier/adapter tests passed, Ruff lint and formatting passed, and
+`tools/check_claims.py --coverage` passed both C-002 and C-003 (868 tests; 95% coverage).
 
 The offline verifier passed install, doctor, direct hook payloads, audit checks, idempotence, and exact plain /
 pre-seeded inverse uninstall checks inside a disposable system-temp directory. The controlled fake launcher
@@ -90,7 +95,8 @@ test-logic evidence only; they do not count as a Copilot clean-session test.
 Site typecheck failed before the build or end-to-end check could start: Node's application-control policy
 blocked Astro's Windows native compiler binding (`astro.win32-x64-msvc.node`). The lockfile includes the
 platform package, but execution was refused by the host policy. No policy was changed and no alternate binding
-was installed. The independent site claims check did pass.
+was installed. On the initial GitHub Site workflow, the Windows typecheck and build completed successfully;
+the Linux job stopped at the coverage-claim gate before typecheck. The independent site claims check did pass.
 
 The guided runner checks CLI version and required options before attempting any model session. It starts fresh
 print-mode processes only when the owner passes `--confirm-uses-my-account` and an existing process-scoped

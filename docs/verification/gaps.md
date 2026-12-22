@@ -19,6 +19,9 @@
 - **Surface-specific evidence:** the matrix generator currently emits one label for a combined CLI, VS Code, and
   cloud-agent row. It cannot honestly promote a CLI-only result; see
   `docs/verification/surface-split-proposal.md`.
-- **Latest full-suite revision:** 868 tests passed with 6 platform skips on the runner before the separate
-  evidence-commit provenance fix; all 10 focused Copilot verifier tests passed after that fix. The full suite
-  was not rerun after the provenance-only change. The measured C-002 count and generated site data were refreshed.
+- **Latest Windows validation:** 88 focused verifier/adapter tests passed, Ruff lint and formatting passed, and
+  `python tools/check_claims.py --coverage` passed C-002 and C-003 at the measured runner revision (868 tests,
+  95% coverage). The site claims data was regenerated and checked.
+- **Local strict typecheck:** `python -m mypy --strict pharaohs tools` could not load because host
+  Application Control blocked mypy's native module. The policy was not bypassed; hosted CI must provide this
+  evidence.
