@@ -212,6 +212,7 @@ class CopilotVerifierUnitTests(unittest.TestCase):
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 check=True,
             ).stdout.strip()
             statuses = {step["name"]: step["status"] for step in result["steps"]}
