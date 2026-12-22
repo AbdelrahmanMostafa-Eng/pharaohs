@@ -637,10 +637,11 @@ def run(args: Any, *, launcher_prefix: Sequence[str] | None = None) -> int:
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"refusing to create evidence without the current commit ({type(error).__name__})", file=sys.stderr)
         return 2
-    for name in ("COPILOT_AGENT_PROMPT", "GITHUB_COPILOT_API_TOKEN", "GITHUB_ACTIONS"):
-        if os.environ.get(name):
-            print(f"refusing model tests in a cloud-agent environment ({name} is set)", file=sys.stderr)
-            return 2
+    if args.mode == "guided":
+        for name in ("COPILOT_AGENT_PROMPT", "GITHUB_COPILOT_API_TOKEN", "GITHUB_ACTIONS"):
+            if os.environ.get(name):
+                print(f"refusing model tests in a cloud-agent environment ({name} is set)", file=sys.stderr)
+                return 2
 
     temp_root = Path(tempfile.gettempdir()).resolve()
     work = Path(tempfile.mkdtemp(prefix="pharaohs-copilot-verify-", dir=temp_root))

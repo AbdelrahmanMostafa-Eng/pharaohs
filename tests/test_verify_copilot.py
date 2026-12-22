@@ -204,7 +204,7 @@ class CopilotVerifierUnitTests(unittest.TestCase):
             preexisting = set(Path(tempfile.gettempdir()).glob("pharaohs-copilot-verify-*"))
             evidence = Path(temp) / "evidence"
             args = SimpleNamespace(root=str(ROOT), mode="fake", confirm_uses_my_account=False, out=str(evidence))
-            with contextlib.redirect_stderr(io.StringIO()):
+            with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(verify_copilot.run(args), 0)
             result = json.loads((evidence / "partial-result.json").read_text(encoding="utf-8"))
             current_revision = subprocess.run(
