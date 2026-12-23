@@ -20,10 +20,10 @@
   {
     "id": "C-003",
     "claim": "Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`)",
-    "value": "96%",
+    "value": "95%",
     "command": "`make test-coverage` (TOTAL row)",
     "status": "measured",
-    "measured_at": "[PR #19](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/pull/19)",
+    "measured_at": "[`32075e0`](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/actions/runs/51381200516/job/158751123390)",
     "used_in": "README; site: Home"
   },
   {
