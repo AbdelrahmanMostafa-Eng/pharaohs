@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "<temp>\\runtime\\python\\Scripts\\python.exe",
+    "-m",
+    "pharaohs.hooks",
+    "codex",
+    "pre-tool-use"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": ""
+}

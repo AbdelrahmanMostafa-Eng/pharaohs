@@ -39,6 +39,37 @@ const MAIN = ["/", "/declarations/", "/weighing/", "/ledger/", "/canon/", "/rose
 
 const browser = await chromium.launch();
 
+// The published badge wording needs to follow the same generated matrix as the counts.
+{
+  const matrix = JSON.parse(readFileSync(join(site, "src", "data", "matrix.json"), "utf8"));
+  const { verified, documented, generic } = matrix.counts.harnesses;
+  const page = await browser.newPage();
+
+  await page.goto(base + "/");
+  const counts = page.locator(".figure").filter({ has: page.getByRole("link", { name: "C-029", exact: true }) });
+  check("Home shows the current badge totals",
+    await counts.locator("[data-count]").textContent() === `${verified} · ${documented} · ${generic}`
+    && await counts.locator(".l").textContent() === "agents verified · documented · genericC-029");
+
+  await page.goto(base + "/rosetta/");
+  const legend = page.locator("#badges dl > div").filter({ has: page.locator(".badge-verified") });
+  check("Rosetta defines verified for any adapter level",
+    await legend.locator("dd").textContent() === "The adapter passed its clean-session checks for install, live model behavior, and uninstall.");
+  for (const harness of matrix.harnesses) {
+    const row = page.locator(`#agents li[id="${harness.id}"]`);
+    const reason = await row.locator(".ag-why").textContent() ?? "";
+    check(`Rosetta explains ${harness.name}'s badge`,
+      await row.locator(".badge").textContent() === harness.label
+      && reason.includes("The clean-session test passed.") === (harness.label === "verified")
+      && reason.includes("Why not verified:") === (harness.label === "documented"));
+  }
+
+  await page.goto(base + "/trust/");
+  check("Trust describes the current verified count",
+    await page.locator("#limits p").getByText(`The verified badge applies to ${verified} of ${matrix.harnesses.length} agent adapters.`, { exact: false }).count() === 1);
+  await page.close();
+}
+
 // Shows every block that waits for the scroll to fade in, then waits for the entrance animations to end, so axe
 // measures what a reader is left with on every part of the page rather than a heading half-way through its fade.
 // Endless animations (the marquee) keep running.

@@ -1,13 +1,13 @@
 {
   "counts": {
     "harnesses": {
-      "verified": 1,
-      "documented": 15,
+      "verified": 2,
+      "documented": 14,
       "generic": 4
     },
     "floor": {
-      "verified": 0,
-      "documented": 11,
+      "verified": 1,
+      "documented": 10,
       "generic": 22
     },
     "levels": {
@@ -55,8 +55,8 @@
     {
       "id": "codex",
       "name": "Codex CLI",
-      "label": "documented",
-      "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+      "label": "verified",
+      "reason": "every clean-session step passed",
       "level": 3,
       "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
       "hook_support": {
@@ -64,13 +64,12 @@
         "ask": "blocks (cannot ask)",
         "warn": "warns"
       },
-      "checklist": "docs/harnesses.md#codex",
+      "checklist": null,
       "install": [
-        "pharaohs install --agent codex --hooks",
-        "pharaohs mcp-config --agent codex"
+        "In a throwaway project, run `pharaohs install --agent codex --hooks --mcp`."
       ],
       "uninstall": [
-        "pharaohs uninstall --agent codex"
+        "Run `pharaohs uninstall --agent codex`."
       ],
       "capabilities": {
         "skills_dir": ".agents/skills",
@@ -681,7 +680,7 @@
     {
       "name": "Codex CLI",
       "harness": "codex",
-      "label": "documented"
+      "label": "verified"
     },
     {
       "name": "Codex App",

@@ -153,8 +153,13 @@ class CommonBehaviourTests(unittest.TestCase):
         for harness in hooks.SHIMS:
             payload = RegistryTests().shell_payload(harness, FORCE)
             out, err, code = run(harness, payload, "minimal")
-            self.assertEqual((out, code), ("", 0), harness)
-            self.assertIn("high risk", err, harness)
+            self.assertEqual(code, 0, harness)
+            if harness == "codex":
+                self.assertIn("high risk", json.loads(out)["systemMessage"])
+                self.assertEqual(err, "")
+            else:
+                self.assertEqual(out, "", harness)
+                self.assertIn("high risk", err, harness)
 
     def test_malformed_input_fails_closed_in_strict(self) -> None:
         for harness in hooks.SHIMS:

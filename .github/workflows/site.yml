@@ -49,7 +49,7 @@ jobs:
           python tools/check_claims.py --coverage
       - name: Install (lockfile)
         run: npm ci
-      - name: Audit (high and critical fail; the moderate build-time svgo chain is documented in THIRD_PARTY_NOTICES.md)
+      - name: Audit (high and critical fail)
         run: npm audit --audit-level=high
       - name: Typecheck
         run: npm run typecheck

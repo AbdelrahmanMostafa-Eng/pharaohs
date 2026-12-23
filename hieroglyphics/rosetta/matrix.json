@@ -3,13 +3,13 @@
  "source": "tools/generate_matrix.py",
  "counts": {
   "harnesses": {
-   "verified": 1,
-   "documented": 15,
+   "verified": 2,
+   "documented": 14,
    "generic": 4
   },
   "floor": {
-   "verified": 0,
-   "documented": 11,
+   "verified": 1,
+   "documented": 10,
    "generic": 22
   },
   "levels": {
@@ -52,15 +52,11 @@
   {
    "id": "codex",
    "name": "Codex CLI",
-   "label": "documented",
-   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "label": "verified",
+   "reason": "every clean-session step passed",
    "evidence": {
-    "sources": [
-     "https://github.com/openai/codex",
-     "https://developers.openai.com/codex",
-     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/protocol/src/hooks.rs",
-     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
-    ]
+    "result": "reports/rosetta/codex/result.json",
+    "sha256": "c587ad91f6886a9bbf18dc7d06ad1d10df254c886a825098efd9055955b2198e"
    },
    "level": 3,
    "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
@@ -69,7 +65,6 @@
     "ask": "blocks (cannot ask)",
     "warn": "warns"
    },
-   "checklist": "docs/harnesses.md#codex",
    "capabilities": {
     "skills_dir": ".agents/skills",
     "rules_file": "AGENTS.md",
@@ -649,7 +644,7 @@
   {
    "name": "Codex CLI",
    "harness": "codex",
-   "label": "documented"
+   "label": "verified"
   },
   {
    "name": "Codex App",
