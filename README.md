@@ -138,6 +138,10 @@ make test-coverage
 - [Evaluation method](docs/evaluation/README.md), [labeling rubric](docs/evaluation/labeling-rubric.md) and [routing](docs/evaluation/routing.md)
 - [Claims ledger](docs/claims.md), [changelog](CHANGELOG.md) and [roadmap](ROADMAP.md)
 
+## Contributors
+
+- [OpenAI Codex](https://github.com/codex) co-authored the Codex CLI adapter, authenticated Rosetta verification, and site badge updates. [Verification report](reports/rosetta-codex/REPORT.md)
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
