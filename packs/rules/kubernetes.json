@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "kubernetes",
+  "declarations": [
+    {
+      "id": "D01",
+      "statement": "Verify the disruption budget before draining a node."
+    }
+  ],
+  "rules": [
+    {
+      "id": "cluster",
+      "level": "high",
+      "pattern": "kubectl drain",
+      "declaration_ids": [
+        "D01"
+      ],
+      "controls": [
+        "Verify the disruption budget before draining a node."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "task": "Please review kubectl drain",
+      "signals": [
+        "cluster"
+      ]
+    },
+    {
+      "task": "Read the project overview",
+      "signals": []
+    }
+  ]
+}

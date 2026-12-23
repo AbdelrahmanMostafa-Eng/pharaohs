@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/completions.schema.json",
+  "title": "completions",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "shell",
+    "script"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "shell": {
+      "enum": [
+        "powershell",
+        "bash",
+        "zsh"
+      ]
+    },
+    "script": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

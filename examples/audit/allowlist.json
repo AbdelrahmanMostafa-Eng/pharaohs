@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "exceptions": [
+    {
+      "path": "SKILL.md",
+      "line": 3,
+      "rule": "conflict",
+      "justification": "Maintainer-reviewed quotation in a training exercise."
+    }
+  ]
+}

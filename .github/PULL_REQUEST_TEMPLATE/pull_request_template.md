@@ -27,6 +27,8 @@ PYTHONPATH=. python3 -m pharaohs validate .
 - [ ] New skills include verification and safety boundaries.
 - [ ] No secrets or sensitive data are included.
 
+For policy, scanner or routing changes, include the before-and-after scorer results and the regression scenario.
+
 ## Reviewer notes
 
 Call out assumptions, limitations, follow-up work, or areas requiring independent review.

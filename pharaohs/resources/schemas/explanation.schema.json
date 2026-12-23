@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/explanation.schema.json",
+  "title": "explanation",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "id",
+    "description",
+    "docs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "docs": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

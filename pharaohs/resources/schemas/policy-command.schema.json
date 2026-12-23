@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/policy-command.schema.json",
+  "title": "policy-command",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "command": {
+      "enum": [
+        "policy check",
+        "policy explain",
+        "policy diff",
+        "pack list",
+        "pack validate",
+        "pack enable",
+        "pack disable"
+      ]
+    },
+    "result": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "command",
+    "result"
+  ],
+  "additionalProperties": false
+}

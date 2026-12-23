@@ -33,3 +33,7 @@ python -m pip wheel --no-deps . --wheel-dir dist
 For changes to workflow behavior, add or update an evaluation scenario in `evaluation/` and document the result in `docs/evaluation/`. For high-risk changes, include a threat model or explain why it is not applicable. Do not include secrets, proprietary data, or generated artifacts that cannot be redistributed. The release-ready workflow definitions are maintained with the same commands and should become active once GitHub workflow-write permission is available.
 
 Maintainers may request a narrower change, independent verification, documentation improvements, or a rollback plan before merging.
+
+## Reviewing policy and scanner changes
+
+Include the policy evaluation result and a focused regression case. For rule packs, provide a positive case for every rule and a benign case. For skill audit changes, run the benign corpus and report the false-positive count. See the [premium examples](docs/tutorials/premium-first-run.md).

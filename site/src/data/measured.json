@@ -1,6 +1,6 @@
 {
   "dependencies": 0,
-  "tests": 816,
+  "tests": 861,
   "heldout": "80.6% exact level agreement (58/72), 6 high/critical under-classified",
   "hooks": {
     "minimal": {

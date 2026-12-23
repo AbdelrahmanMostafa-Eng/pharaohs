@@ -1,0 +1,14 @@
+{
+  "pip": {
+    "selftest": true,
+    "version": "pharaohs 1.0.0rc1"
+  },
+  "pipx": {
+    "selftest": true,
+    "version": "pharaohs 1.0.0rc1"
+  },
+  "zipapp": {
+    "selftest": true,
+    "version": "pharaohs 1.0.0rc1"
+  }
+}

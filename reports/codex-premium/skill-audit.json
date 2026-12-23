@@ -1,0 +1,8 @@
+{
+  "benign_documents": 20,
+  "false_positive_budget": 0,
+  "false_positive_documents": 0,
+  "false_positive_rate": 0.0,
+  "positive_documents": 12,
+  "positive_documents_detected": 12
+}

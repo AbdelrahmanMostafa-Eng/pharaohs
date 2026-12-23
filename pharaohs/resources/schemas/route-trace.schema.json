@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AbdelrahmanMostafa-Eng/pharaohs/schemas/route-trace.schema.json",
+  "title": "route-trace",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "trace",
+    "query",
+    "selected",
+    "rejected",
+    "task_risk",
+    "effective_risk",
+    "risk_mismatch",
+    "required_controls",
+    "confident",
+    "fallback",
+    "harness"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "query": {
+      "type": "string"
+    },
+    "harness": {},
+    "confident": {
+      "type": "boolean"
+    },
+    "fallback": {
+      "type": "boolean"
+    },
+    "message": {
+      "type": "string"
+    },
+    "task_risk": {
+      "type": "string"
+    },
+    "effective_risk": {
+      "type": "string"
+    },
+    "risk_mismatch": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "required_controls": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rejected": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "trace": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false
+}

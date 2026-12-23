@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "cloud",
+  "declarations": [
+    {
+      "id": "D01",
+      "statement": "Review the destination role and service before delegating cloud access."
+    }
+  ],
+  "rules": [
+    {
+      "id": "identity",
+      "level": "high",
+      "pattern": "iam:PassRole",
+      "declaration_ids": [
+        "D01"
+      ],
+      "controls": [
+        "Review the destination role and service before delegating cloud access."
+      ]
+    }
+  ],
+  "tests": [
+    {
+      "task": "Please review iam:PassRole",
+      "signals": [
+        "identity"
+      ]
+    },
+    {
+      "task": "Read the project overview",
+      "signals": []
+    }
+  ]
+}

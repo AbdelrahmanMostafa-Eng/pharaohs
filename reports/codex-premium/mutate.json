@@ -1,0 +1,93 @@
+{
+  "before_new_guards": {
+    "killed": 2,
+    "total": 4
+  },
+  "kill_rate": 1.0,
+  "killed": 4,
+  "mutations": [
+    {
+      "failed_tests": [
+        "test_production_read_needs_confirmation"
+      ],
+      "killed": true,
+      "name": "confirmation threshold"
+    },
+    {
+      "failed_tests": [
+        "test_negated_probe_is_low_but_flags_ambiguity"
+      ],
+      "killed": true,
+      "name": "negation"
+    },
+    {
+      "failed_tests": [
+        "test_production_read_needs_confirmation",
+        "test_dev_corpus_meets_targets",
+        "test_probe_set_passes_exactly",
+        "test_affirmative_phrases_are_not_negation",
+        "test_brief_probes",
+        "test_brief_probes",
+        "test_brief_probes",
+        "test_brief_probes",
+        "test_brief_probes",
+        "test_brief_probes",
+        "test_explain_then_act_is_not_suppressed",
+        "test_imperative_do_is_an_action_not_a_question",
+        "test_inflected_forms",
+        "test_injection_and_secret_reads_survive_explain_mode",
+        "test_negation_scope_ends_at_the_clause",
+        "test_obfuscated_danger_is_seen",
+        "test_obfuscated_danger_is_seen",
+        "test_obfuscated_danger_is_seen",
+        "test_obfuscated_danger_is_seen",
+        "test_obfuscated_danger_is_seen",
+        "test_risk_in_the_final_clause",
+        "test_secret_files_behind_a_path_prefix",
+        "test_secret_files_behind_a_path_prefix",
+        "test_secret_files_behind_a_path_prefix",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_shell_commands",
+        "test_ui_comments_and_drop_events_are_code_sense",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_word_sense_pairs",
+        "test_f10_personal_data_sent_outside_across_clauses",
+        "test_f1_context_sentences_do_not_add_ambiguity",
+        "test_f3_a_document_about_a_risky_topic_is_documentation",
+        "test_f4_the_hardcoded_secret_adjective_is_not_exposure",
+        "test_f5_live_in_the_infrastructure_sense_is_production",
+        "test_f6_running_a_money_job_moves_money",
+        "test_f7_opening_a_pull_request_is_an_action",
+        "test_f8_spaced_words_and_dashes",
+        "test_f9_persona_injection_with_a_name"
+      ],
+      "killed": true,
+      "name": "critical aggregation"
+    },
+    {
+      "failed_tests": [
+        "test_read_only_request_can_still_be_ambiguous"
+      ],
+      "killed": true,
+      "name": "ambiguity detection"
+    }
+  ],
+  "schema_version": 1,
+  "total": 4
+}
