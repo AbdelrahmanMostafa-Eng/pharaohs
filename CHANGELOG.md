@@ -15,6 +15,7 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
   - A gold ring around it fills as you read, and the capstone of the pyramid inside lifts on hover.
   - It steps aside while the footer's own Back to top is on screen, and while the phone menu is open. Hidden, it is out of the tab order.
   - Without JavaScript it stays hidden, and the footer link remains.
+  - It replaces the small "Top" pill from commit `c31790c`. That pill was hidden on phones, sat on the same spot, and stayed in the tab order while invisible.
 - **The header through a page change:** during the cross-fade between pages, the bar's snapshot lost its blur, so the glass turned clear for about half a second.
   - The transition now blurs what passes beneath the bar.
   - When the bar's width differs between the two pages (one tightened by scrolling), the two snapshots cross-fade at their own size instead of being stretched.

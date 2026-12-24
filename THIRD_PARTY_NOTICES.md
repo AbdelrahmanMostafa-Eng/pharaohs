@@ -81,3 +81,10 @@ or file from them is included here, and the sub-licensed parts of each (listed i
 | obra/superpowers | `22f0b463e7a5` | MIT, Copyright (c) 2025 Jesse Vincent | testing skills by whether agents find and follow them; subagent execution with a spec review before a quality review |
 | affaan-m/ECC | `4adeee6732a1` | MIT, Copyright (c) 2026 Affaan Mustafa | capability statements instead of marketing tiers; security review of agent configuration |
 | garrytan/gstack | `f87d5e6dca13` | MIT, Copyright (c) 2026 Garry Tan | a sprint in which each stage consumes the previous stage's artifact; a graded design audit that looks for generic output; canary and retro stages |
+
+## Simple Icons: agents' logos on the website
+
+- **File:** `site/src/data/agent-logos.json` (the path data of 11 icons), written by `tools/agent_logos.py`
+- **Source:** <https://simpleicons.org>, npm package `simple-icons` 16.41.0
+- **License:** CC0 1.0 for the icon data. The logos themselves remain the trademarks of their owners. The site shows
+  them only to name the agent beside each one, which does not imply endorsement.
