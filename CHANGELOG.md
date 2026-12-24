@@ -7,11 +7,13 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 ### Install
 
 - **One command, no Python needed:** `curl -LsSf https://pharaohs-agents.vercel.app/install.sh | sh` on macOS and Linux, and `irm https://pharaohs-agents.vercel.app/install.ps1 | iex` in PowerShell on Windows.
-  - They download one executable from the newest GitHub release, refuse it unless it matches the release's `SHA256SUMS`, and install it for the user only: no sudo, no administrator rights, no telemetry. `install.sh` leaves the shell profile alone; `install.ps1` adds its folder to the user `PATH` unless `PHARAOHS_NO_MODIFY_PATH=1`.
-  - `tests/test_installers.py` runs `install.sh` against a local server, including a tampered download and a missing checksum entry. The Distributions workflow runs both scripts against the real executables, `install.ps1` under PowerShell 7 and Windows PowerShell 5.1.
+  - They download one executable from the newest GitHub release, refuse it unless it matches the release's `SHA256SUMS`, and install it for the user only: no sudo, no administrator rights, no telemetry. The checked file is staged beside its final place and must run before it replaces an older copy, so a bad download leaves the old install working.
+  - `install.sh` runs inside one function called on its last line, so a download cut off half way runs nothing, and uses HTTPS only unless you name a mirror. It leaves the shell profile alone.
+  - `install.ps1` runs in its own script block and throws instead of calling `exit`, so `irm | iex` never closes the window. It adds its folder to the user `PATH` unless `PHARAOHS_NO_MODIFY_PATH=1`, writing the value raw so entries such as `%JAVA_HOME%\bin` stay unexpanded.
+  - `tests/test_installers.py` runs `install.sh` against a local server, including a tampered download, a missing checksum entry and a download that does not run. The Distributions workflow runs both scripts against the real executables, `install.ps1` under PowerShell 7 and Windows PowerShell 5.1, and checks the tampered case and the `PATH` value on Windows.
 - **Standalone executables:** `tools/build_binary.py` builds a single file with PyInstaller (pinned by hash in `requirements/binary.txt`) for Linux x86_64 and arm64, macOS arm64 and Intel, and Windows x86_64, and smoke-tests each from an empty project.
 - **Claude Code marketplace:** the repository root is one. `/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs`, then `/plugin install pharaohs@pharaohs`. `tools/build_marketplace.py --check` keeps it fresh in CI.
-- **Python:** `pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs` installs 1.0.0 with the canon (checked in this session).
+- **Python:** `pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs` installs 1.0.0 with the canon.
 
 ### Fixed
 
@@ -19,11 +21,12 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
   - Package data is read through `importlib.resources`, so it works from a folder, a wheel, a zip archive and an executable.
   - The package carries the canon and the inputs of the generated rules (`pharaohs/resources/bundle`, written by `tools/build_bundle.py`, checked fresh in CI).
   - `tests/test_standalone.py` checks assess, install and uninstall, search, the hook and the MCP server from an empty folder, as an installed package and as the zipapp. Six of its ten checks failed before the fix.
-- **macOS paths:** macOS ships `/var` and `/tmp` as links into `/private`, so project policy refused every path under them, including all temporary folders. A link at the top of the filesystem owned by the administrator is now accepted; any other link is still refused.
+- **macOS paths:** macOS ships `/var` and `/tmp` as links into `/private`, so project policy refused every path under them, including all temporary folders (15 errors in the first macOS CI run, 51523843905). A link at the top of the filesystem owned by the administrator is now accepted; any other link is still refused, and on Windows, where every file reports that owner, every link and junction still is.
+- **Hook and MCP commands from the executable:** the files `install --hooks` and `hook-config` write call `<interpreter> -m pharaohs.hooks AGENT EVENT`. In the executable the interpreter is the executable, which now accepts that form and `-m pharaohs mcp`; the zipapp, which no other interpreter can import, refuses to write them instead of writing a command that cannot run. `tests/test_entry.py` and the binary smoke test run the written command.
 
 ### Release and CI
 
-- **`github-release.yml`**, run by the owner, checks that the tag matches the version and that notes exist in `.github/release-notes/`, builds everything through `dist.yml`, writes `SHA256SUMS`, records signed build provenance for every file, and creates the GitHub release. Nothing is published to PyPI or npm.
+- **`github-release.yml`**, run by the owner, checks that the tag matches the version, that it does not already name another commit, and that notes exist in `.github/release-notes/`, builds everything through `dist.yml`, writes `SHA256SUMS`, records signed build provenance for every file, and creates the GitHub release. Nothing is published to PyPI or npm.
 - **CI runs on macOS** as well as Linux and Windows, on Python 3.11, 3.12 and 3.13.
 
 ### Site

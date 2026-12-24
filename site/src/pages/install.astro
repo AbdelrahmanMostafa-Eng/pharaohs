@@ -17,11 +17,11 @@ const PLATFORMS = [
   { os: "Linux", chip: "x86_64", file: "pharaohs-linux-x86_64", note: "glibc 2.35 or newer" },
   { os: "Linux", chip: "arm64", file: "pharaohs-linux-arm64", note: "glibc 2.35 or newer" },
   { os: "Windows", chip: "x86_64", file: "pharaohs-windows-x86_64.exe", note: "Windows 11 on Arm should run it through its x64 emulation; not tested" },
-  { os: "Any", chip: `Python ${meta.python.replace(">=", "")}+`, file: "pharaohs.pyz", note: "One file: python pharaohs.pyz --version. The wheel and sdist are attached too." },
+  { os: "Any", chip: `Python ${meta.python.replace(">=", "")}+`, file: "pharaohs.pyz", note: "One file: python pharaohs.pyz --version. It writes no hook commands; for those, use the executable or pipx. The wheel and sdist are attached too." },
 ];
 const SETTINGS = [
   { name: "PHARAOHS_VERSION", text: "A release tag such as v1.0.0. The default is the newest release." },
-  { name: "PHARAOHS_INSTALL_DIR", text: "Where the executable goes. The default is ~/.local/bin, or %LOCALAPPDATA%\\Programs\\pharaohs on Windows." },
+  { name: "PHARAOHS_INSTALL_DIR", text: "Where the executable goes. The default is", paths: ["~/.local/bin", "%LOCALAPPDATA%\\Programs\\pharaohs"], tail: "on Windows." },
   { name: "PHARAOHS_NO_MODIFY_PATH", text: "Windows only: set it to 1 to leave your PATH alone." },
   { name: "PHARAOHS_DOWNLOAD_URL", text: "A folder holding the release files, for a mirror or an offline copy." },
 ];
@@ -38,8 +38,8 @@ const agents = matrix.harnesses.length;
       <Installer id="get" />
       <aside class="install-next" aria-labelledby="next-h">
         <h3 id="next-h">Then, in a project</h3>
-        <p>Write the rules, the hook and the {chambers.canon.count} canon skills for your agent. <a href="/rosetta/">Rosetta</a> has the command for each of the {agents} agents.</p>
-        <Command lines={["pharaohs install --agent claude-code"]} label="Add it to Claude Code" />
+        <p>Write the rules and the {chambers.canon.count} canon skills for your agent; add <code>--hooks</code> where the agent has its own hook file. <a href="/rosetta/">Rosetta</a> has the command for each of the {agents} agents. On Claude Code, the plugin below registers the hook.</p>
+        <Command lines={["pharaohs install --agent codex --hooks"]} label="Add it to Codex CLI" />
         <Command lines={['pharaohs assess --text "git push --force origin main" --human']} label="Try it: prints the level, changes nothing" />
       </aside>
     </div>
@@ -87,7 +87,12 @@ const agents = matrix.harnesses.length;
       <div>
         <p>The installers read these environment variables.</p>
         <ul class="ruled" role="list">
-          {SETTINGS.map((s) => <li><code>{s.name}</code><br />{s.text}</li>)}
+          {SETTINGS.map((s) => (
+            <li>
+              <code>{s.name}</code><br />{s.text}
+              {s.paths && <> <code class="path">{s.paths[0]}</code>, or <code class="path">{s.paths[1]}</code> {s.tail}</>}
+            </li>
+          ))}
         </ul>
       </div>
       <div>

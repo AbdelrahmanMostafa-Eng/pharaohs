@@ -56,11 +56,13 @@ The plugin registers the risk hook, the read-only MCP tools, a slash command and
 
 ## Add it to a project
 
-From the project's folder, write the rules, the hook and the canon skills for your agent:
+From the project's folder, write the rules and the canon skills for your agent. `--hooks` also writes the agent's own hook file, where it has one:
 
 ```bash
-pharaohs install --agent claude-code
+pharaohs install --agent codex --hooks
 ```
+
+On Claude Code, the plugin above registers the hook; `pharaohs install --agent claude-code` adds the rules and skills to a project. The single-file `pharaohs.pyz` refuses `--hooks` and `--mcp`, because no agent's interpreter can import Pharaohs from inside the archive: use the executable or pipx for those.
 
 [Harnesses](../harnesses.md) lists the command for each agent, such as `pharaohs install --agent NAME --hooks`. `pharaohs uninstall --agent NAME --project DIR` removes exactly what was written. Run `pharaohs selftest --json` to check an installation.
 

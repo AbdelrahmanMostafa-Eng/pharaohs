@@ -58,3 +58,6 @@
   .steps-n > li > div { min-width: 0; }
   .steps-n p { margin: 0.2rem 0 0.6rem; }
 }
+
+/* Long paths in the settings list break anywhere rather than run past a narrow screen. */
+.ruled code.path { overflow-wrap: anywhere; }

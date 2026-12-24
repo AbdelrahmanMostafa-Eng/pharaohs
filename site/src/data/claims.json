@@ -11,8 +11,8 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite",
-    "value": "884 (unittest discovery)",
-    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 884 tests`)",
+    "value": "893 (unittest discovery)",
+    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 893 tests`)",
     "status": "measured",
     "measured_at": "1.0.0 branch, 2026-12-24",
     "used_in": "README; site: Home"

@@ -66,20 +66,21 @@ function setup(root: HTMLElement) {
     if (focus) tabs[index]?.focus();
   };
 
+  // A choice by click or by key is remembered, and every group on the page follows it.
+  const choose = (index: number, focus: boolean) => {
+    select(index, focus);
+    const value = tabs[index]?.dataset.os ?? "";
+    remember(value);
+    for (const other of groups) if (other !== root) other.dispatchEvent(new CustomEvent("os-choose", { detail: value }));
+  };
   tabs.forEach((tab, i) => {
-    tab.addEventListener("click", () => {
-      select(i, false);
-      const value = tab.dataset.os ?? "";
-      remember(value);
-      // Every group on the page follows the same choice.
-      for (const other of groups) if (other !== root) other.dispatchEvent(new CustomEvent("os-choose", { detail: value }));
-    });
+    tab.addEventListener("click", () => choose(i, false));
     tab.addEventListener("keydown", (event) => {
       const last = tabs.length - 1;
       const next = { ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1, Home: 0, End: last }[event.key];
       if (next === undefined) return;
       event.preventDefault();
-      select(next, true);
+      choose(next, true);
     });
   });
   root.addEventListener("os-choose", (event) => {

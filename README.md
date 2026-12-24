@@ -42,7 +42,7 @@ pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs
 
 **Claude Code**, from inside it: `/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs`, then `/plugin install pharaohs@pharaohs`.
 
-Then, in a project, `pharaohs install --agent claude-code` (or `codex`, `cursor`, `gemini-cli` and 16 more) writes the rules, the hook and the canon skills. [`docs/how-to/install.md`](docs/how-to/install.md) covers checking a download, the installer settings, uninstalling and building from source.
+Then, in a project, `pharaohs install --agent codex --hooks` (or `cursor`, `gemini-cli` and 17 more) writes the rules and the canon skills, plus the hook file where the agent has one. On Claude Code the plugin registers the hook, and `pharaohs install --agent claude-code` adds the rules and skills to a project. [`docs/how-to/install.md`](docs/how-to/install.md) covers checking a download, the installer settings, uninstalling and building from source.
 
 The install provides the `pharaohs` command and two aliases, `skill` and `skill-md`. The command from before the rename still works for the 1.0.x releases and prints a deprecation notice; see the migration table in [`CHANGELOG.md`](CHANGELOG.md).
 
