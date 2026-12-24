@@ -18,6 +18,7 @@ const LEVELS = [
 const byLevel = (n: number) => fromClaim("C-029", new RegExp(`level ${n}: (\\d+)`));
 const stdCatch = fromClaim("C-025", /standard ([\d.]+%)/);
 const floor = matrix.floor as { name: string; harness: string; label: string; reason?: string }[];
+import AgentLogo from "../components/AgentLogo.astro";
 ---
 <Base title="Rosetta" description={`Install Pharaohs into ${matrix.harnesses.length} coding agents. Each row says how far the agent enforces the declarations, and none is labelled verified without a passing clean-session test.`} og="rosetta">
   <PageTitle glyph="cartouche" kicker={`${matrix.harnesses.length} agents with an adapter · ${floor.length} in the reference floor`} title="One set of declarations, many agents">
@@ -49,7 +50,7 @@ const floor = matrix.floor as { name: string; harness: string; label: string; re
       {harnesses.map((h) => (
         <li id={h.id}>
           <div class="ag-head">
-            <h3 class="ag-name">{h.name}</h3>
+            <h3 class="ag-name"><AgentLogo name={h.name} />{h.name}</h3>
             <span class={`badge badge-${h.label}`}>{h.label}</span>
             <span class="mono note">level {h.level}</span>
             {h.hook_support && <span class="mono note">deny → {h.hook_support.deny}</span>}
@@ -70,6 +71,7 @@ const floor = matrix.floor as { name: string; harness: string; label: string; re
         </li>
       ))}
     </ul>
+    <p class="note logo-credit">Each agent's logo is its owner's trademark, shown only to name it; the drawings come from Simple Icons (CC0). An agent with no logo there shows its initial.</p>
   </Register>
 
   <Register n="03" title="The reference floor" id="floor" band>

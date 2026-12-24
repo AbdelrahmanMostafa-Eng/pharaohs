@@ -191,3 +191,45 @@
 @keyframes rim-spin { to { rotate: 360deg; } }
 @keyframes busy { to { rotate: 360deg; } }
 @keyframes drift { to { transform: translateY(4rem) rotate(-4deg); } }
+
+@layer components {
+  /* Agents' own marks, on small seals beside their names (AgentLogo.astro). Ink on the panel, so they follow the
+     theme; on hover the seal turns a little and its rim takes the gold. */
+  .ag-logo { display: inline-grid; place-items: center; flex: none; width: 1.8em; height: 1.8em; border-radius: 50%; vertical-align: middle;
+    background: var(--panel); border: var(--soft); box-shadow: inset 0 1px 0 var(--glow), 0 1px 2px rgb(0 0 0 / 0.07); color: var(--ink);
+    transition: transform 600ms var(--ease-spring), border-color var(--med), box-shadow var(--med); }
+  .ag-logo svg { width: 52%; height: 52%; fill: currentColor; }
+  .ag-mono > span { font: 600 0.62em/1 var(--mono); letter-spacing: 0; }
+  :root .mq-a { display: inline-flex; align-items: center; gap: 0.5em; }
+  :root .mq-a .ag-logo { width: 1.6em; height: 1.6em; }
+  :root .mq-track:hover .mq-list li:hover .ag-logo { transform: rotate(-8deg) scale(1.06); border-color: var(--gold); }
+  .ag-name { display: inline-flex; align-items: center; gap: 0.55em; }
+  .logo-credit { margin-top: 1.5rem; }
+
+  /* Back to top: a dark seal, cut from the footer's slab (it sits in the footer, so it takes the slab's colours in both
+     themes), that rises in once the reader is past the first screen. A gold ring fills as the page
+     is read, and the capstone of the pyramid inside lifts on hover. It steps aside when the footer's own Back to top
+     is on screen, and while the phone menu is open. Hidden, it is out of the tab order (visibility). */
+  .to-top { position: fixed; right: max(1.1rem, env(safe-area-inset-right)); bottom: max(1.1rem, env(safe-area-inset-bottom)); z-index: 25;
+    display: grid; place-items: center; width: 3.3rem; height: 3.3rem; border-radius: 50%; background: var(--ground); color: var(--ink); border: 1px solid rgb(255 255 255 / 0.14); box-shadow: var(--lift-2);
+    opacity: 0; visibility: hidden; translate: 0 0.8rem; scale: 0.88;
+    transition: opacity 280ms var(--ease-out), translate 560ms var(--ease-spring), scale 560ms var(--ease-spring), visibility 0s linear 280ms; }
+  .to-top.shown { opacity: 1; visibility: visible; translate: 0 0; scale: 1; transition-delay: 0s; }
+  .to-top.shown:active { scale: 0.93; }
+  :root.m-open .to-top { opacity: 0; visibility: hidden; }
+  .to-top svg { width: 100%; height: 100%; overflow: visible; }
+  .up-track, .up-prog { fill: none; stroke-width: 1.6; }
+  .up-track { stroke: currentColor; stroke-opacity: 0.16; }
+  .up-prog { stroke: var(--gold); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p, 0) * 100); rotate: -90deg; transform-origin: 24px 24px; transition: stroke-dashoffset 120ms linear; }
+  .up-sand { stroke: currentColor; stroke-opacity: 0.45; stroke-width: 1.4; stroke-linecap: round; }
+  .up-body { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; transition: translate 500ms var(--ease-spring); }
+  .up-cap { fill: var(--gold); transition: translate 500ms var(--ease-spring); }
+  .to-top:hover .up-cap { translate: 0 -2.6px; }
+  .to-top:hover .up-body { translate: 0 -0.8px; }
+  @media (prefers-reduced-motion: reduce) {
+    .to-top, .ag-logo, .up-prog, .up-body, .up-cap { transition-duration: 0ms; }
+    .to-top { translate: none; scale: none; }
+    :root .mq-track:hover .mq-list li:hover .ag-logo { transform: none; }
+  }
+  @media print { .to-top { display: none; } }
+}
