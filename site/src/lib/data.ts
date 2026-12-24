@@ -69,6 +69,7 @@ export const CHAMBER_NAV = [
   { href: "/rosetta/", label: "Rosetta", sign: "cartouche", desc: "One set of declarations, many agents" },
 ] as const;
 export const HEAD_LINKS = [
+  { href: "/install/", label: "Install", exact: true },
   { href: "/docs/method/", label: "Method", exact: true },
   { href: "/docs/", label: "Docs", exact: false },
   { href: "/trust/", label: "Trust", exact: false },

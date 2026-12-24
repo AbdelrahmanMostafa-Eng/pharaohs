@@ -48,6 +48,7 @@ const cards: { href: string; sign: GlyphName; title: string; body: string; foot:
     body: "The trust model, the known limits and the roadmap, including the results that fail our own bar." },
 ];
 import AgentLogo from "../components/AgentLogo.astro";
+import Installer from "../components/Installer.astro";
 ---
 <Base title="Weigh the task before the agent acts" description={`Pharaohs checks a coding agent's task for risk before it acts, holds the agent to ${d.count} declarations, and keeps a hash-chained ledger of what was planned, authorized, verified and released.`}>
   <section class="register hero" aria-label="Pharaohs">
@@ -139,20 +140,19 @@ import AgentLogo from "../components/AgentLogo.astro";
     <p class="note mt-1">The ledger step under each stage is what <code>pharaohs ledger append</code> records. <a href="/docs/method/">The method, in full</a>.</p>
   </Register>
 
-  <Register n="04" label="Get started" title="Install," accent="from the repository" id="install" big>
+  <Register n="04" label="Get started" title="Install," accent="on any computer" id="install" big>
     <div class="install-grid">
       <div>
-        <p>Python {py} or newer. Pharaohs is not on PyPI; install it from the repository.</p>
+        <p>One command installs a single executable for macOS, Linux or Windows: no Python, no administrator rights, and the download is checked against the release's checksums first. With Python {py}+, <code>pipx</code> works on any system.</p>
         <ol class="install-steps" role="list">
-          <li><span>Clone it and create a virtual environment.</span></li>
-          <li><span>Activate the environment: <code>.venv\Scripts\activate</code> on Windows, <code>. .venv/bin/activate</code> elsewhere.</span></li>
-          <li><span>Install the package in place.</span></li>
-          <li><span>Wire it into your agent. <a href="/rosetta/">Rosetta</a> has the commands for each of the {matrix.harnesses.length} agents with an adapter.</span></li>
+          <li><span>Run the command for your system.</span></li>
+          <li><span>In a project, write the rules, the hook and the canon skills for your agent: <code>pharaohs install --agent claude-code</code>. <a href="/rosetta/">Rosetta</a> has the command for each of the {matrix.harnesses.length} agents.</span></li>
+          <li><span>Using Claude Code? Add the plugin from GitHub instead: <a href="/install/#plugin">two commands</a>.</span></li>
         </ol>
+        <p><a class="btn" href="/install/" data-magnetic>Every way to install<span class="chip"><Arrow /></span></a></p>
       </div>
       <div class="install-cards">
-        <Command lines={meta.install[0] ?? []} label="1 · Clone and create a virtual environment" />
-        <Command lines={meta.install[1] ?? []} label="3 · Install" />
+        <Installer id="home-get" />
         <Command lines={[tryIt]} label="Try it: prints the level, changes nothing" />
       </div>
     </div>

@@ -196,7 +196,7 @@ if (!still) {
 
 /** Elements below the first screen fade up as they enter; signs are carved in when they first show. */
 function reveal(): void {
-  const groups = ".figures > *, .chambers > li, .sprint > li, .install-cards > *, .frieze li";
+  const groups = ".figures > *, .chambers > li, .sprint > li, .install-cards > *, .frieze li, .install-hero > *, .steps-n > li, .verify-grid > *";
   const singles = ".register-head, .register-body > p, .about-label, .about-foot, .closing-card, .title-facts, .marquee-head, .result-grid, .ruled > li";
   const fold = innerHeight * 0.92;
   const io = new IntersectionObserver((entries) => {
