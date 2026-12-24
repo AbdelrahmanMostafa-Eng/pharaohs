@@ -129,7 +129,7 @@ class CopilotTests(unittest.TestCase):
         self.assertEqual(json.loads(out), {"permissionDecision": "allow"})
 
     def test_audit_records_redacted_arguments_hash_and_decision(self) -> None:
-        args = {"command": "ls -la"}
+        args = {"command": "ls -la", "metadata": {"owner": "private"}}
         payload = {"toolName": "bash", "toolArgs": args}
         with tempfile.TemporaryDirectory() as temp:
             audit_path = Path(temp) / "hooks.jsonl"
@@ -145,7 +145,13 @@ class CopilotTests(unittest.TestCase):
         self.assertEqual(record["declaration_ids"], [])
         encoded = json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
         self.assertEqual(record["arguments_sha256"], hashlib.sha256(encoded).hexdigest())
-        self.assertEqual(json.loads(record["arguments_redacted"]), args)
+        self.assertEqual(
+            json.loads(record["arguments_redacted"]),
+            {"field_0": "[REDACTED]", "field_1": {"field_0": "[REDACTED]"}},
+        )
+        self.assertNotIn("ls -la", record["arguments_redacted"])
+        self.assertNotIn("metadata", record["arguments_redacted"])
+        self.assertNotIn("private", record["arguments_redacted"])
 
     def test_audit_failure_returns_a_safe_json_decision(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -171,7 +177,8 @@ class CopilotTests(unittest.TestCase):
             hooks.HANDLERS[("copilot", "pre-tool-use")](raw, {"PHARAOHS_HOOK_AUDIT_FILE": str(audit_path)})
             record = json.loads(audit_path.read_text(encoding="utf-8").splitlines()[0])
         self.assertNotIn(token, record["arguments_redacted"])
-        self.assertIn("[REDACTED:github-token]", record["arguments_redacted"])
+        self.assertEqual(json.loads(record["arguments_redacted"]), {"field_0": "[REDACTED]"})
+        self.assertNotIn("echo", record["arguments_redacted"])
 
 
 class BlockDecisionTests(unittest.TestCase):

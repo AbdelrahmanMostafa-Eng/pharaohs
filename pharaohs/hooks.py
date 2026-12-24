@@ -37,7 +37,6 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from .policy import assess
-from .scan import redact_text
 
 PROFILES = ("minimal", "standard", "strict")
 DEFAULT_PROFILE = "standard"
@@ -414,13 +413,22 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
     return json.dumps({"decision": word, "reason": decision.reason}), "", 0
 
 
+def _redacted_argument_shape(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {
+            f"field_{index}": _redacted_argument_shape(item) for index, (_key, item) in enumerate(sorted(value.items()))
+        }
+    if isinstance(value, (list, tuple)):
+        return [_redacted_argument_shape(item) for item in value]
+    return "[REDACTED]"
+
+
 def _copilot_audit(payload: Mapping[str, Any], decision: Decision, env: Mapping[str, str]) -> None:
     destination = env.get("PHARAOHS_HOOK_AUDIT_FILE")
     if not destination:
         return
     tool, arguments = _arguments(payload)
     encoded = json.dumps(arguments, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    redacted, _findings = redact_text(encoded)
     event = {
         "timestamp": datetime.now(UTC).isoformat(),
         "event": payload.get("hook_event_name") or "preToolUse",
@@ -428,7 +436,9 @@ def _copilot_audit(payload: Mapping[str, Any], decision: Decision, env: Mapping[
         "decision": "allow" if decision.action == "warn" else decision.action,
         "declaration_ids": list(decision.declarations),
         "arguments_sha256": hashlib.sha256(encoded.encode("utf-8")).hexdigest(),
-        "arguments_redacted": redacted,
+        "arguments_redacted": json.dumps(
+            _redacted_argument_shape(arguments), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ),
     }
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
