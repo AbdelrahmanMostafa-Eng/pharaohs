@@ -68,7 +68,7 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests in the suite | 861 (unittest discovery) | C-002 |
+| Tests in the suite | 918 (1 skipped in the local coverage run) | C-002 |
 | Test coverage of the core; of the CLI | 95%; 89% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 486/486, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
