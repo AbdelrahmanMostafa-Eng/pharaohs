@@ -4,6 +4,23 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
 
+### Site version 3.2: agents' own logos, a Back to top seal, and the header through page changes
+
+- **Agents' logos:** every agent on Home's scrolling strip and on the Rosetta cards now has a small seal beside its name.
+  - 11 seals carry the agent's own logo, from Simple Icons 16.41.0 (CC0): Claude Code, Gemini CLI, Qwen Code, GitHub Copilot, OpenCode, Cline, Cursor, Windsurf / Devin, JetBrains Junie, Zed and Warp.
+  - The agents with no logo in that set show their initial instead: Codex, Goose, Kilo Code, Kiro, Amp, Continue, Aider and Roo Code. No logo was drawn by hand. Simple Icons' "amp" is the AMP web project, so it was not used for the Amp agent.
+  - The logos are trademarks of their owners, shown only to name each agent. The Rosetta page says so.
+  - `tools/agent_logos.py` regenerates `site/src/data/agent-logos.json` from an unpacked Simple Icons package.
+- **Back to top:** a dark seal, cut from the footer slab, rises in once you scroll past the first screen.
+  - A gold ring around it fills as you read, and the capstone of the pyramid inside lifts on hover.
+  - It steps aside while the footer's own Back to top is on screen, and while the phone menu is open. Hidden, it is out of the tab order.
+  - Without JavaScript it stays hidden, and the footer link remains.
+- **The header through a page change:** during the cross-fade between pages, the bar's snapshot lost its blur, so the glass turned clear for about half a second.
+  - The transition now blurs what passes beneath the bar.
+  - When the bar's width differs between the two pages (one tightened by scrolling), the two snapshots cross-fade at their own size instead of being stretched.
+- **Disclosures:** the open and close animation now runs only where the height can animate to `auto`. Safari 18.4 and Firefox know `::details-content` but not `interpolate-size`.
+- **Tests:** e2e checks the seals, the Back to top seal's three states and its click, and the header's transition. All four failed on the previous build.
+
 ### Site version 3.1: fixes and a new footer
 
 - **Quick search, from the independent review of version 3:**
