@@ -10,11 +10,11 @@
   },
   {
     "id": "C-002",
-    "claim": "Tests in the suite, all passing",
-    "value": "882 (platform-specific skips)",
-    "command": "`python -m unittest discover -s tests` (test step: `Ran 882 tests`; skip count varies by platform)",
+    "claim": "Tests in the suite",
+    "value": "942 (1 skipped in the local coverage run)",
+    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 942 tests`)",
     "status": "measured",
-    "measured_at": "`9fed3e25`",
+    "measured_at": "`a7580f75`",
     "used_in": "README; site: Home"
   },
   {
