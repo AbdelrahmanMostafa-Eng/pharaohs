@@ -11,10 +11,10 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite",
-    "value": "918 (1 skipped in the local coverage run)",
-    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 918 tests`)",
+    "value": "921 (1 skipped in the local coverage run)",
+    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 921 tests`)",
     "status": "measured",
-    "measured_at": "`cd19036`",
+    "measured_at": "`075689c`",
     "used_in": "README; site: Home"
   },
   {
