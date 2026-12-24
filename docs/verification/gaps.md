@@ -23,8 +23,9 @@
   `docs/verification/surface-split-proposal.md`.
 - **Latest Windows validation:** the full suite passed (882 tests; six skips), Ruff lint and formatting passed,
   and `python tools/check_claims.py --coverage` passed C-002 and C-003 (95% Windows core coverage).
-  Linux core coverage measures 96%; the claims checker now selects the platform-specific ledger value.
-  Generated site claims data was refreshed and checked.
+  The Linux Site job on head `3bb2f78` measured 95% core coverage, exposing that the ledger's 96% Linux value
+  was stale. C-003 and its generated site data now record the measured 95% for both platforms; the failed gate
+  was a stale-claim mismatch rather than a test or coverage regression.
 - **Local strict typecheck:** `python -m mypy --strict pharaohs tools` could not load because host
   Application Control blocked mypy's native module. The policy was not bypassed; hosted CI must provide this
   evidence.

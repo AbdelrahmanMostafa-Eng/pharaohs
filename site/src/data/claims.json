@@ -20,10 +20,10 @@
   {
     "id": "C-003",
     "claim": "Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`)",
-    "value": "Linux: 96%; Windows: 95%",
+    "value": "Linux: 95%; Windows: 95%",
     "command": "`make test-coverage` (TOTAL row; values are platform-specific)",
     "status": "measured",
-    "measured_at": "`9fed3e25`",
+    "measured_at": "`3bb2f78`",
     "used_in": "README; site: Home"
   },
   {

@@ -84,8 +84,9 @@ temporary `python3.exe` alias in system temp pointed to the selected Python 3.14
 WindowsApps `python3` alias was not a usable interpreter. Repository validation reported 0 errors and 0
 warnings, and the site claims check reported 29 claims with all 13 page-quoted claims covered. After the Windows
 ledger-vector test was changed to use `sys.executable`, the 88 focused verifier/adapter tests passed, Ruff lint
-and formatting passed, and the latest `tools/check_claims.py --coverage` run passed both C-002 and C-003 with
-869 tests and 95% Windows core coverage. The Linux CI measurement is 96%.
+and formatting passed, and that coverage run passed both C-002 and C-003 with 869 tests and 95% Windows core
+coverage. The later full suite on head `3bb2f78` collected 882 tests; the Windows coverage gate passed at 95%,
+while Linux measured 95% and exposed the stale 96% Linux value in C-003.
 
 The offline verifier passed install, doctor, direct hook payloads, audit checks, idempotence, and exact plain /
 pre-seeded inverse uninstall checks inside a disposable system-temp directory. The controlled fake launcher
