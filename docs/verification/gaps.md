@@ -26,3 +26,13 @@
 - **Local strict typecheck:** `python -m mypy --strict pharaohs tools` could not load because host
   Application Control blocked mypy's native module. The policy was not bypassed; hosted CI must provide this
   evidence.
+- **CodeQL audit-log finding:** CodeQL continues to report `py/clear-text-storage-sensitive-data` at the
+  Copilot audit writer (`pharaohs/hooks.py`) after argument content was removed from the persisted record. No
+  suppression or weakened check was added. The remaining source-to-sink path is not identified from the PR
+  annotation, so this security check remains unresolved and blocks merging.
+- **Site dependency audit:** the Windows Site workflow failed `npm audit --audit-level=high` on the current
+  lockfile's `domutils@3.2.2` in the Astro/SVGO dependency chain. The audit reports high-severity advisories,
+  including [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf); the advisory patches
+  this vulnerability in `domutils@4.1.0`. npm's suggested `--force` fix would downgrade Astro to 5.15.9, a
+  breaking change. No dependency override or forced downgrade was applied; resolving it needs a separate,
+  compatibility-tested dependency decision.
