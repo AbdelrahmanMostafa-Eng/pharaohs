@@ -42,9 +42,10 @@ Because the counts did not change, C-029 and C-025 are unchanged (`check_claims.
 
 1. **The hook failed open.** It was a shell-form `python3 …` with no `onFailure`: a missing interpreter, an import error or a crash let the call through. It is now exec form, with an absolute interpreter, `onFailure: block` and a launcher that exits 2.
 2. **PowerShell was not matched**, so on Windows the main shell tool was never checked.
-3. **No decision was recorded** outside Claude Code's transcript. `PHARAOHS_CLAUDE_HOOK_AUDIT` now enables an opt-in log, redacted and hashed.
-4. **Unsafe test (safety fix).** The documentation replay test would have run `pharaohs doctor` and `pharaohs uninstall` against the real `claude` and `~/.claude`. It now uses a fake and a throwaway configuration.
-5. **Stale documentation.** Two pages were out of date: `docs/hooks.md` (`python3` on PATH, the old removal steps, the old verifier) and `docs/cli.md` (the old removal steps). See [claim corrections](../../docs/verification/claude-code-claim-corrections.md).
+3. **The hook could run another copy of Pharaohs.** Found by CI on the pull request. Under `pip install -e .`, a damaged plugin ran the checkout's code instead of blocking. The launcher now keeps only Python's standard import finders and checks where `pharaohs` came from. See [regression/launcher-before.txt](regression/launcher-before.txt) (3 failing) and [launcher-after.txt](regression/launcher-after.txt) (3 passing).
+4. **No decision was recorded** outside Claude Code's transcript. `PHARAOHS_CLAUDE_HOOK_AUDIT` now enables an opt-in log, redacted and hashed.
+5. **Unsafe test (safety fix).** The documentation replay test would have run `pharaohs doctor` and `pharaohs uninstall` against the real `claude` and `~/.claude`. It now uses a fake and a throwaway configuration.
+6. **Stale documentation.** Two pages were out of date: `docs/hooks.md` (`python3` on PATH, the old removal steps, the old verifier) and `docs/cli.md` (the old removal steps). See [claim corrections](../../docs/verification/claude-code-claim-corrections.md).
 
 ## Limits (S9): bypass, sub-agent, crash, missing interpreter, disabling hooks
 

@@ -61,10 +61,21 @@ def _launcher(target: str, failure: str, code: int, import_line: str, run_line: 
         f'    sys.stderr.write("Pharaohs needs Python 3.11 or newer, so {failure}.\\n")\n'
         f"    raise SystemExit({code})\n"
         "try:\n"
+        "    import importlib.machinery\n"
         "    from pathlib import Path\n"
         "\n"
-        '    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))\n'
+        '    lib = Path(__file__).resolve().parent.parent / "lib"\n'
+        "    # Only the standard finders: another one (an editable install's, say) would quietly serve a module\n"
+        "    # this copy lacks from a different copy of Pharaohs.\n"
+        "    machinery = importlib.machinery\n"
+        "    standard = (machinery.BuiltinImporter, machinery.FrozenImporter, machinery.PathFinder)\n"
+        "    sys.meta_path[:] = [finder for finder in sys.meta_path if finder in standard]\n"
+        "    sys.path.insert(0, str(lib))\n"
         f"    {import_line}\n"
+        "    import pharaohs\n"
+        "\n"
+        "    if not Path(pharaohs.__file__).resolve().is_relative_to(lib):\n"
+        '        raise ImportError("not the copy bundled with this plugin")\n'
         "except BaseException as error:  # a damaged install must not fail open\n"
         f'    sys.stderr.write("Pharaohs could not start (%s), so {failure}.\\n" % type(error).__name__)\n'
         f"    raise SystemExit({code})\n"

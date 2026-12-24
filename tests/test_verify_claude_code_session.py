@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import shutil
 import sys
 import tempfile
@@ -224,7 +225,7 @@ class GuardTests(unittest.TestCase):
         posix = v.interactive_steps(
             Path("/t/c d"), Path("/t/a"), Path("/t/p"), "CLAUDE_CODE_OAUTH_TOKEN", v.DANGER["Bash"], windows=False
         )
-        self.assertIn("export CLAUDE_CONFIG_DIR='/t/c d'", posix)
+        self.assertIn(f"export CLAUDE_CONFIG_DIR={shlex.quote(str(Path('/t/c d')))}", posix)
 
     def test_the_run_folder_must_be_a_temporary_folder_outside_the_repository(self) -> None:
         with self.assertRaises(v.VerificationError):

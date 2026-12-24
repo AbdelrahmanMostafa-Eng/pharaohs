@@ -51,6 +51,7 @@ And neither command can be run twice. `pharaohs uninstall --agent claude-code --
 
 - **The hook failed open.** It was registered as `python3 …` in shell form with no `onFailure`. A missing or wrong `python3` (the Windows Store alias, for one), an import error or a crash made Claude Code report a non-blocking error and run the tool call. Proof that a broken install exited 1 before the fix: `reports/rosetta-claude-code/regression/before.txt`.
 - **PowerShell was not matched.** The matcher was `Bash|Read|Write|…`, so on Windows the main shell tool was never checked.
+- **The hook could run a different copy of Pharaohs.** The launcher put the bundled `lib/` first on `sys.path`, but an extra import finder, such as the one `pip install -e .` adds, still served any module missing from the bundled copy from the other copy. A damaged plugin then ran instead of blocking. CI found this; `reports/rosetta-claude-code/regression/launcher-before.txt` shows it. The launcher now keeps only Python's standard finders and checks that `pharaohs` was loaded from `lib/`.
 - **Nothing showed that a hook fired.** There was no record of a decision outside Claude Code's own transcript. `PHARAOHS_CLAUDE_HOOK_AUDIT` now gives one, opt-in.
 
 ## Policy decisions used by the tests (standard profile, `pharaohs.hooks.decide`)

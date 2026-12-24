@@ -24,6 +24,7 @@ It refuses to run without ``CLAUDE_CONFIG_DIR``, so a test can never touch a rea
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -503,6 +504,11 @@ def print_mode(argv: list[str]) -> int:
 
 
 def main(argv: list[str]) -> int:
+    # Claude Code reads and writes UTF-8 whatever the console code page; a Windows pipe defaults to cp1252,
+    # which cannot encode the check marks it prints.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
     if argv[:1] == ["--version"]:
         print(f"{VERSION} (Claude Code)")
         return 0

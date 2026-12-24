@@ -1,0 +1,10 @@
+# Launcher isolation and fake-CLI encoding: the three regression tests against the code after the fix
+# (cd tests && PYTHONPATH=.. python3 -m unittest -v <the three tests>)
+test_an_editable_install_cannot_fill_in_a_missing_module (test_claude_code_rosetta.LauncherTests.test_an_editable_install_cannot_fill_in_a_missing_module) ... ok
+test_another_copy_of_pharaohs_is_never_used (test_claude_code_rosetta.LauncherTests.test_another_copy_of_pharaohs_is_never_used) ... ok
+test_the_fake_writes_utf8_whatever_the_console_encoding (test_claude_code_rosetta.FakeClaudeTests.test_the_fake_writes_utf8_whatever_the_console_encoding) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.317s
+
+OK

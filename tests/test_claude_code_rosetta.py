@@ -117,6 +117,29 @@ class RegistrationTests(unittest.TestCase):
         self.assertEqual(record["marketplace"], "pharaohs-local")
 
 
+# Starts the launcher the way Claude Code does, after adding an import finder like the one an editable install
+# (`pip install -e .`) puts on sys.meta_path: it serves any `pharaohs` module from another folder.
+FOREIGN_FINDER = """
+import importlib.machinery, runpy, sys
+from pathlib import Path
+
+script, root, where, *rest = sys.argv[1:]
+
+
+class Foreign:
+    @classmethod
+    def find_spec(cls, name, path=None, target=None):
+        if name == "pharaohs" or name.startswith("pharaohs."):
+            return importlib.machinery.PathFinder.find_spec(name, [str(Path(root, *name.split(".")[:-1]))])
+        return None
+
+
+sys.meta_path.insert(0, Foreign) if where == "first" else sys.meta_path.append(Foreign)
+sys.argv = [script, *rest]
+runpy.run_path(script, run_name="__main__")
+"""
+
+
 class LauncherTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -142,6 +165,33 @@ class LauncherTests(unittest.TestCase):
         result = self.run_hook(snake("Bash", {"command": "ls"}))
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn(b"blocked", result.stderr)
+        self.assertEqual(result.stdout, b"")
+
+    def run_with_finder(self, root: Path, where: str, payload: str) -> subprocess.CompletedProcess[bytes]:
+        script = self.plugin / "scripts" / "pharaohs_hook.py"
+        return subprocess.run(
+            [sys.executable, "-c", FOREIGN_FINDER, str(script), str(root), where, "claude-code", "pre-tool-use"],
+            input=payload.encode("utf-8"),
+            capture_output=True,
+            env={"PATH": os.environ.get("PATH", ""), "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")},
+            cwd=self.temp.name,
+            timeout=60,
+            check=False,
+        )
+
+    def test_an_editable_install_cannot_fill_in_a_missing_module(self) -> None:
+        # CI installs the checkout with `pip install -e .`; its finder served hooks.py from the checkout instead.
+        (self.plugin / "lib" / "pharaohs" / "hooks.py").unlink()
+        result = self.run_with_finder(ROOT, "last", snake("Bash", {"command": "ls"}))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn(b"blocked", result.stderr)
+
+    def test_another_copy_of_pharaohs_is_never_used(self) -> None:
+        other = Path(self.temp.name) / "other"
+        (other / "pharaohs").mkdir(parents=True)
+        (other / "pharaohs" / "__init__.py").write_text('raise RuntimeError("the wrong copy")\n', encoding="utf-8")
+        result = self.run_with_finder(other, "first", snake("Bash", {"command": "ls"}))
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, b"")
 
     def test_running_the_hook_writes_no_bytecode_into_the_plugin(self) -> None:
@@ -318,6 +368,21 @@ class UninstallTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse(self.market.exists())
         self.assertIn("plugins/cache/pharaohs-local", result.stdout)
+
+
+class FakeClaudeTests(unittest.TestCase):
+    def test_the_fake_writes_utf8_whatever_the_console_encoding(self) -> None:
+        # On Windows a pipe defaults to cp1252, and the fake's check marks made every install exit 1 there.
+        with tempfile.TemporaryDirectory() as temp:
+            market = Path(temp) / "market"
+            claude_code.build(ROOT, market)
+            env = dict(os.environ, CLAUDE_CONFIG_DIR=str(Path(temp) / "cfg"), PYTHONIOENCODING="ascii")
+            env.pop("PYTHONUTF8", None)
+            done = subprocess.run(
+                [*FAKE_CLAUDE, "plugin", "marketplace", "add", str(market)], env=env, capture_output=True, timeout=60
+            )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("\u2714".encode(), done.stdout)
 
 
 class DoctorTests(unittest.TestCase):
