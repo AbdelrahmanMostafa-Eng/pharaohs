@@ -1,0 +1,7 @@
+PASS claude-version: 2.1.358 (Claude Code) (needs 2.1.295 or newer for onFailure "block")
+PASS plugin-installed: pharaohs@pharaohs-local: user scope, enabled
+PASS plugin-files: present in 2 folder(s)
+PASS hook-registration: exec form, onFailure block, Bash and PowerShell matched
+PASS hook-interpreter: /usr/local/bin/python3
+PASS hook-replay: cat .env refused, ls allowed, malformed input not allowed
+PASS project-install: none in this project (optional)
