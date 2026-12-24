@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
+from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,7 @@ from .schema import load_schema, validate_payload
 SOURCE = Path("hieroglyphics") / "declarations" / "declarations.json"
 CASES = Path("hieroglyphics") / "declarations" / "cases"
 TABLE = Path("hieroglyphics") / "declarations" / "TABLE.md"
-SCHEMA = Path(__file__).with_name("resources") / "schemas" / "declaration.schema.json"
+SCHEMA = files("pharaohs") / "resources" / "schemas" / "declaration.schema.json"  # zipapp-safe
 MIN_CASES = 3
 # Signals the engine derives instead of matching a lexicon rule (engine.py, production scope).
 DERIVED_SIGNALS = frozenset({"production.change", "production.mention"})
@@ -158,7 +159,7 @@ def render_table(payload: dict[str, Any], proofs: list[Proof]) -> str:
 
 def build(root: Path) -> list[Proof]:
     payload = load(root)
-    INDEX_PATH.write_text(_index_text(payload), encoding="utf-8", newline="\n")
+    Path(str(INDEX_PATH)).write_text(_index_text(payload), encoding="utf-8", newline="\n")  # a checkout: a real file
     _index.cache_clear()
     proofs = [_prove(d, root, {c["id"] for c in payload["categories"]}) for d in payload["declarations"]]
     (root / TABLE).write_text(render_table(payload, proofs), encoding="utf-8", newline="\n")

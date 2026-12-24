@@ -1,4 +1,4 @@
-.PHONY: validate test test-coverage skills search route index evaluate doctor quality quality-gate duplicates coverage relationships packs package declarations weighing ledger canon summaries check
+.PHONY: validate test test-coverage skills search route index evaluate doctor quality quality-gate duplicates coverage relationships packs package declarations weighing ledger canon summaries bundle check
 
 validate:
 	PYTHONPATH=. python3 -m pharaohs validate .
@@ -33,6 +33,10 @@ weighing:
 
 summaries:
 	PYTHONPATH=. python3 tools/build_summaries.py --check
+
+bundle:
+	python3 tools/build_bundle.py --check
+	python3 tools/build_marketplace.py --check
 	PYTHONPATH=. python3 tools/build_prefilter.py --check
 	PYTHONPATH=. python3 tools/hook_rates.py --check
 	PYTHONPATH=. python3 tools/generate_matrix.py --check
@@ -65,7 +69,7 @@ packs:
 package:
 	python3 -m pip wheel --no-deps . -w dist
 
-check: validate test evaluate doctor declarations weighing ledger canon summaries quality-gate
+check: validate test evaluate doctor declarations weighing ledger canon summaries bundle quality-gate
 
 # Needs the dev extra (pip install -e .[dev]); the runtime itself has no dependencies.
 test-coverage:

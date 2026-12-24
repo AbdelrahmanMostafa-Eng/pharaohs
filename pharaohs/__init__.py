@@ -1,6 +1,6 @@
 """Pharaohs: a risk-aware, searchable operating system for software agents."""
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0"
 
 from .evidence import EvidenceItem, EvidenceLedger
 from .governance import ApprovalEvent, WorkRecord, WorkState, validate_approval_event

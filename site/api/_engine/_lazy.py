@@ -17,10 +17,10 @@ import json
 import re
 import sys
 from collections.abc import Callable, Iterator, Mapping
-from pathlib import Path
+from importlib.resources import files
 from typing import Any
 
-TABLE = Path(__file__).resolve().parent / "prefilter.json"
+TABLE = files(__name__.rpartition(".")[0]) / "prefilter.json"  # importlib.resources: works inside the zipapp too
 REGISTRY: list[LazyPattern] = []  # every pattern made by ``compile``, for the table builder and the tests
 _table: dict[str, tuple[bool, tuple[str, ...]]] | None = None
 _NO_ENTRY = (False, ())

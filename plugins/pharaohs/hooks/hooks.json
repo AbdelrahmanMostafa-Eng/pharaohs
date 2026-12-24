@@ -1,0 +1,17 @@
+{
+  "description": "Pharaohs: assess each tool call and allow, warn, ask or deny by profile",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py\" claude-code pre-tool-use",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

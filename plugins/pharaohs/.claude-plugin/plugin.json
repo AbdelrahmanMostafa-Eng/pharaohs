@@ -1,0 +1,15 @@
+{
+  "name": "pharaohs",
+  "version": "1.0.0",
+  "description": "Risk-aware guardrails: a PreToolUse hook that asks or denies by assessed risk, read-only MCP tools, and the Pharaohs canon skills.",
+  "author": {
+    "name": "Pharaohs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "safety",
+    "hooks",
+    "risk",
+    "guardrails"
+  ]
+}

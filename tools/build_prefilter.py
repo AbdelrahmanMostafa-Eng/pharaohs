@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TABLE = ROOT / "pharaohs" / "policy" / "prefilter.json"
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -43,15 +44,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="fail if the table is stale instead of writing it")
     args = parser.parse_args(argv)
     text = build()
-    current = _lazy.TABLE.read_text(encoding="utf-8") if _lazy.TABLE.exists() else ""
+    current = TABLE.read_text(encoding="utf-8") if TABLE.exists() else ""
     if args.check:
         if current != text:
-            print(f"{_lazy.TABLE.relative_to(ROOT).as_posix()} is stale; run tools/build_prefilter.py", file=sys.stderr)
+            print(f"{TABLE.relative_to(ROOT).as_posix()} is stale; run tools/build_prefilter.py", file=sys.stderr)
             return 1
         print("prefilter table is fresh")
         return 0
-    _lazy.TABLE.write_text(text, encoding="utf-8", newline="\n")
-    print(f"wrote {len(json.loads(text)['patterns'])} entries to {_lazy.TABLE.relative_to(ROOT).as_posix()}")
+    TABLE.write_text(text, encoding="utf-8", newline="\n")
+    print(f"wrote {len(json.loads(text)['patterns'])} entries to {TABLE.relative_to(ROOT).as_posix()}")
     return 0
 
 

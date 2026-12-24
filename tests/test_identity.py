@@ -20,6 +20,7 @@ ALLOWED_PATHS = (
     "docs/plans/",
     "reports/",
     "CHANGELOG.md",
+    ".github/release-notes/",  # release notes are history, like the changelog
     "tests/test_identity.py",
     "evaluation/policy/heldout-1.json",
 )
@@ -55,7 +56,7 @@ class IdentityTests(unittest.TestCase):
     def test_version_is_the_release_candidate(self) -> None:
         result = _run("-m", "pharaohs", "--version")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "pharaohs 1.0.0rc1")
+        self.assertEqual(result.stdout.strip(), "pharaohs 1.0.0")
 
     def test_cli_runs_under_the_new_name(self) -> None:
         result = _run("-m", "pharaohs", "assess", "rm -rf /")

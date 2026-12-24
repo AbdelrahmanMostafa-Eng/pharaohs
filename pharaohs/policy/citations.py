@@ -12,11 +12,11 @@ import json
 import re
 from dataclasses import replace
 from functools import lru_cache
-from pathlib import Path
+from importlib.resources import files
 
 from .model import Assessment
 
-INDEX_PATH = Path(__file__).with_name("declarations_index.json")
+INDEX_PATH = files(__name__.rpartition(".")[0]) / "declarations_index.json"  # importlib.resources: zipapp-safe
 
 
 @lru_cache(maxsize=1)

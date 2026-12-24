@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pharaohs"
-version = "1.0.0rc1"
+version = "1.0.0"
 description = "A risk check, a skill catalog and an evidence trail for coding agents"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -44,7 +44,7 @@ aegisforge = "pharaohs._legacy:main"
 include = ["pharaohs*"]
 
 [tool.setuptools.package-data]
-"pharaohs" = ["py.typed", "resources/schemas/*.json", "resources/rosetta/*.json", "policy/declarations_index.json", "policy/prefilter.json"]
+"pharaohs" = ["py.typed", "resources/schemas/*.json", "resources/rosetta/*.json", "policy/declarations_index.json", "policy/prefilter.json", "resources/bundle/**/*"]
 
 [tool.pytest.ini_options]
 addopts = "-q"
@@ -53,7 +53,7 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py311"
 line-length = 120
-extend-exclude = ["site/api/_engine", "site/node_modules", "evaluation", "skills", "registry", "reports"]
+extend-exclude = ["site/api/_engine", "site/node_modules", "evaluation", "skills", "registry", "reports", "plugins", "pharaohs/resources/bundle"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "UP", "B", "SIM", "C4", "PIE", "RUF", "ISC", "EXE"]

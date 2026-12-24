@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from pathlib import Path, PurePosixPath
 
 from .. import __version__
+from .._resources import resource, walk
 from . import AdapterError, RenderedFile, canon_skills
 
 PLUGIN = "pharaohs"
@@ -24,7 +26,6 @@ MARKETPLACE = "pharaohs-local"
 # The tools the hook judges (see pharaohs.hooks.subject); any other tool call is never sent to it.
 MATCHER = "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|WebFetch"
 PYTHON = "python3"
-PACKAGE = Path(__file__).resolve().parents[1]
 
 _LAUNCHER = '''"""Run {target} from the copy of Pharaohs bundled with this plugin."""
 
@@ -103,11 +104,19 @@ def _json(data: object) -> bytes:
 
 
 def _library() -> list[RenderedFile]:
+    if getattr(sys, "frozen", False):
+        raise AdapterError(
+            "the standalone executable cannot copy its own Python source into a plugin; build the plugin with the "
+            "Python package (pip, pipx or pharaohs.pyz), or use the marketplace on GitHub"
+        )
     files: list[RenderedFile] = []
-    for path in sorted(PACKAGE.rglob("*")):
-        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
-            relative = path.relative_to(PACKAGE).as_posix()
-            files.append(RenderedFile(f"lib/pharaohs/{relative}", path.read_bytes()))
+    # Walked through importlib.resources, so `pharaohs plugin` works from the zipapp too. The bundle stays out:
+    # the plugin carries the canon in its own skills/ folder.
+    for relative, node in walk(resource()):
+        parts = relative.split("/")
+        if "__pycache__" in parts or relative.endswith(".pyc") or relative.startswith("resources/bundle/"):
+            continue
+        files.append(RenderedFile(f"lib/pharaohs/{relative}", node.read_bytes()))
     return files
 
 
