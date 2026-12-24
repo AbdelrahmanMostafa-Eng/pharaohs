@@ -11,10 +11,10 @@
   with the same hook in `$COPILOT_HOME/hooks` only after a fresh print-mode session creates the benign file but
   produces no repository-hook audit event. That user-level registration is confined to the isolated home and
   is removed before the negative control.
-- The opt-in audit JSONL stores a timestamp, event and tool name, effective decision, declaration IDs, SHA-256 of
-  the redacted argument shape, and that shape only. Every argument value and key is replaced by generated
-  placeholders; task text and an exact-argument fingerprint are not stored. It is disabled unless
-  `PHARAOHS_HOOK_AUDIT_FILE` is set.
+- The opt-in audit JSONL stores a timestamp, event and tool name, effective decision, declaration IDs, a fixed
+  redaction marker, and its SHA-256. It does not serialize argument keys, values, shape, task text, or an
+  argument fingerprint. The digest is constant and is retained only for the existing audit record format; it
+  does not identify or verify arguments. The audit is disabled unless `PHARAOHS_HOOK_AUDIT_FILE` is set.
 - No `reports/rosetta/copilot/result.json` was produced, the generated matrix was not hand-edited, and no badge
   change is justified. The combined CLI / VS Code / cloud row cannot honestly be split or upgraded by the
   existing generator without a generator/schema change.

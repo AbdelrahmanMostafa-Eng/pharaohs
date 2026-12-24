@@ -143,18 +143,10 @@ class CopilotTests(unittest.TestCase):
         self.assertEqual(record["tool"], "bash")
         self.assertEqual(record["decision"], "allow")
         self.assertEqual(record["declaration_ids"], [])
-        redacted = json.dumps(
-            {"field_0": "[REDACTED]", "field_1": {"field_0": "[REDACTED]"}},
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        )
+        redacted = json.dumps("[REDACTED]", ensure_ascii=False)
         encoded = redacted.encode("utf-8")
         self.assertEqual(record["arguments_sha256"], hashlib.sha256(encoded).hexdigest())
-        self.assertEqual(
-            json.loads(record["arguments_redacted"]),
-            {"field_0": "[REDACTED]", "field_1": {"field_0": "[REDACTED]"}},
-        )
+        self.assertEqual(json.loads(record["arguments_redacted"]), "[REDACTED]")
         self.assertNotIn("ls -la", record["arguments_redacted"])
         self.assertNotIn("metadata", record["arguments_redacted"])
         self.assertNotIn("private", record["arguments_redacted"])
@@ -183,7 +175,7 @@ class CopilotTests(unittest.TestCase):
             hooks.HANDLERS[("copilot", "pre-tool-use")](raw, {"PHARAOHS_HOOK_AUDIT_FILE": str(audit_path)})
             record = json.loads(audit_path.read_text(encoding="utf-8").splitlines()[0])
         self.assertNotIn(token, record["arguments_redacted"])
-        self.assertEqual(json.loads(record["arguments_redacted"]), {"field_0": "[REDACTED]"})
+        self.assertEqual(json.loads(record["arguments_redacted"]), "[REDACTED]")
         self.assertNotIn("echo", record["arguments_redacted"])
 
 

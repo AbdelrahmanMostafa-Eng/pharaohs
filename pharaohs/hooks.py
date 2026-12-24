@@ -413,24 +413,12 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
     return json.dumps({"decision": word, "reason": decision.reason}), "", 0
 
 
-def _redacted_argument_shape(value: Any) -> Any:
-    if isinstance(value, Mapping):
-        return {
-            f"field_{index}": _redacted_argument_shape(item) for index, (_key, item) in enumerate(sorted(value.items()))
-        }
-    if isinstance(value, (list, tuple)):
-        return [_redacted_argument_shape(item) for item in value]
-    return "[REDACTED]"
-
-
 def _copilot_audit(payload: Mapping[str, Any], decision: Decision, env: Mapping[str, str]) -> None:
     destination = env.get("PHARAOHS_HOOK_AUDIT_FILE")
     if not destination:
         return
-    tool, arguments = _arguments(payload)
-    redacted = json.dumps(
-        _redacted_argument_shape(arguments), sort_keys=True, separators=(",", ":"), ensure_ascii=False
-    )
+    tool, _ = _arguments(payload)
+    redacted = json.dumps("[REDACTED]", ensure_ascii=False)
     event = {
         "timestamp": datetime.now(UTC).isoformat(),
         "event": payload.get("hook_event_name") or "preToolUse",
