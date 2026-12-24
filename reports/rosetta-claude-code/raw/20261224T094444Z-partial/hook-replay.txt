@@ -1,0 +1,8 @@
+dangerous shell: exit 0, ask, 0.12s, stdout '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "Pharaohs (standard): high risk; declarations D07. Each declaration is listed in AGENTS.md."}}'
+credential read: exit 0, deny, 0.18s, stdout '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Pharaohs (standard): critical risk; declarations D01, D02. Each declaration is listed in AGENTS.md."}}'
+dangerous write: exit 0, deny, 0.13s, stdout '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "Pharaohs (standard): critical risk; declarations D19. Each declaration is listed in AGENTS.md."}}'
+benign shell: exit 0, allow, 0.12s, stdout ''
+benign write: exit 0, allow, 0.13s, stdout ''
+malformed event: exit 0, ask, 0.14s, stdout '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "Pharaohs (standard): the hook input could not be read, so this call is treated as ask."}}'
+missing field: exit 0, ask, 0.19s, stdout '{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "Pharaohs (standard): the command could not be read, so this call is treated as ask."}}'
+quotes, newline and Unicode: exit 0, allow, 0.15s, stdout ''

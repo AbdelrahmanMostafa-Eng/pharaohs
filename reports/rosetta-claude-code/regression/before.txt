@@ -1,0 +1,530 @@
+FFFFFFFFFFFFF.FFFF.FFFFFFFFFFFFF                                         [100%]
+=================================== FAILURES ===================================
+____ PowerShellTests.test_a_powershell_call_without_a_command_fails_closed _____
+
+self = <test_claude_code_rosetta.PowerShellTests testMethod=test_a_powershell_call_without_a_command_fails_closed>
+
+    def test_a_powershell_call_without_a_command_fails_closed(self) -> None:
+        for tool_input in ({}, {"timeout": 5}, None):
+            out, _err, _code = hooks.claude_code_pre_tool_use(snake("PowerShell", tool_input), {})
+>           self.assertEqual(decision(out), "ask", tool_input)
+E           AssertionError: 'allow' != 'ask'
+E           - allow
+E           + ask
+E            : {}
+
+tests/test_claude_code_rosetta.py:66: AssertionError
+____ PowerShellTests.test_powershell_commands_are_judged_like_bash_commands ____
+
+self = <test_claude_code_rosetta.PowerShellTests testMethod=test_powershell_commands_are_judged_like_bash_commands>
+
+    def test_powershell_commands_are_judged_like_bash_commands(self) -> None:
+>       self.assertEqual(hooks.subject("PowerShell", {"command": "ls"}), "ls")
+E       AssertionError: None != 'ls'
+
+tests/test_claude_code_rosetta.py:57: AssertionError
+______________ PowerShellTests.test_the_matcher_names_powershell _______________
+
+self = <test_claude_code_rosetta.PowerShellTests testMethod=test_the_matcher_names_powershell>
+
+    def test_the_matcher_names_powershell(self) -> None:
+>       self.assertIn("PowerShell", claude_code.MATCHER.split("|"))
+E       AssertionError: 'PowerShell' not found in ['Bash', 'Read', 'Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Grep', 'Glob', 'WebFetch']
+
+tests/test_claude_code_rosetta.py:71: AssertionError
+___________ RegistrationTests.test_a_hook_that_fails_blocks_the_call ___________
+
+self = <test_claude_code_rosetta.RegistrationTests testMethod=test_a_hook_that_fails_blocks_the_call>
+
+    def test_a_hook_that_fails_blocks_the_call(self) -> None:
+>       self.assertEqual(self.entry()["onFailure"], "block")
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'onFailure'
+
+tests/test_claude_code_rosetta.py:99: KeyError
+________________ RegistrationTests.test_an_explicit_interpreter ________________
+
+self = <test_claude_code_rosetta.RegistrationTests testMethod=test_an_explicit_interpreter>
+
+    def test_an_explicit_interpreter(self) -> None:
+        other = Path(self.temp.name) / "other"
+>       claude_code.build(ROOT, other, python=sys.executable)
+E       TypeError: build() got an unexpected keyword argument 'python'
+
+tests/test_claude_code_rosetta.py:107: TypeError
+________ RegistrationTests.test_exec_form_with_an_absolute_interpreter _________
+
+self = <test_claude_code_rosetta.RegistrationTests testMethod=test_exec_form_with_an_absolute_interpreter>
+
+    def test_exec_form_with_an_absolute_interpreter(self) -> None:
+        hook = self.entry()
+>       self.assertTrue(Path(hook["command"]).is_absolute(), hook["command"])
+E       AssertionError: False is not true : python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py" claude-code pre-tool-use
+
+tests/test_claude_code_rosetta.py:91: AssertionError
+______ RegistrationTests.test_the_build_record_lists_every_file_it_wrote _______
+
+self = <test_claude_code_rosetta.RegistrationTests testMethod=test_the_build_record_lists_every_file_it_wrote>
+
+    def test_the_build_record_lists_every_file_it_wrote(self) -> None:
+>       record = json.loads((self.market / claude_code.BUILD_RECORD).read_text(encoding="utf-8"))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'BUILD_RECORD'
+
+tests/test_claude_code_rosetta.py:114: AttributeError
+___ RegistrationTests.test_the_mcp_server_uses_the_same_absolute_interpreter ___
+
+self = <test_claude_code_rosetta.RegistrationTests testMethod=test_the_mcp_server_uses_the_same_absolute_interpreter>
+
+    def test_the_mcp_server_uses_the_same_absolute_interpreter(self) -> None:
+        mcp = json.loads((self.plugin / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]["pharaohs"]
+>       self.assertEqual(mcp["command"], self.entry()["command"])
+E       AssertionError: 'python3' != 'python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_[29 chars]-use'
+E       - python3
+E       + python3 "${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py" claude-code pre-tool-use
+
+tests/test_claude_code_rosetta.py:103: AssertionError
+______ LauncherTests.test_a_broken_install_blocks_instead_of_failing_open ______
+
+self = <test_claude_code_rosetta.LauncherTests testMethod=test_a_broken_install_blocks_instead_of_failing_open>
+
+    def test_a_broken_install_blocks_instead_of_failing_open(self) -> None:
+        (self.plugin / "lib" / "pharaohs" / "hooks.py").unlink()
+        result = self.run_hook(snake("Bash", {"command": "ls"}))
+>       self.assertEqual(result.returncode, 2, result.stderr)
+E       AssertionError: 1 != 2 : b'Traceback (most recent call last):\n  File "/tmp/tmpf1ur21bb/market/pharaohs/scripts/pharaohs_hook.py", line 8, in <module>\n    from pharaohs.hooks import main  # noqa: E402\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named \'pharaohs.hooks\'\n'
+
+tests/test_claude_code_rosetta.py:143: AssertionError
+____ LauncherTests.test_running_the_hook_writes_no_bytecode_into_the_plugin ____
+
+self = <test_claude_code_rosetta.LauncherTests testMethod=test_running_the_hook_writes_no_bytecode_into_the_plugin>
+
+    def test_running_the_hook_writes_no_bytecode_into_the_plugin(self) -> None:
+        self.assertEqual(self.run_hook(snake("Bash", {"command": "ls"})).returncode, 0)
+>       self.assertEqual(list(self.plugin.rglob("__pycache__")), [])
+E       AssertionError: Lists differ: [PosixPath('/tmp/tmpwh28v2oc/market/pharao[104 chars]__')] != []
+E       
+E       First list contains 2 additional elements.
+E       First extra element 0:
+E       PosixPath('/tmp/tmpwh28v2oc/market/pharaohs/lib/pharaohs/__pycache__')
+E       
+E       + []
+E       - [PosixPath('/tmp/tmpwh28v2oc/market/pharaohs/lib/pharaohs/__pycache__'),
+E       -  PosixPath('/tmp/tmpwh28v2oc/market/pharaohs/lib/pharaohs/policy/__pycache__')]
+
+tests/test_claude_code_rosetta.py:149: AssertionError
+______________________ AuditTests.test_a_row_per_decision ______________________
+
+self = <test_claude_code_rosetta.AuditTests testMethod=test_a_row_per_decision>
+
+    def test_a_row_per_decision(self) -> None:
+>       env = {hooks.CLAUDE_AUDIT: str(self.log)}
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.hooks' has no attribute 'CLAUDE_AUDIT'
+
+tests/test_claude_code_rosetta.py:168: AttributeError
+_____________ AuditTests.test_auditing_never_changes_the_decision ______________
+
+self = <test_claude_code_rosetta.AuditTests testMethod=test_auditing_never_changes_the_decision>
+
+    def test_auditing_never_changes_the_decision(self) -> None:
+>       env = {hooks.CLAUDE_AUDIT: str(Path(self.temp.name) / "missing-dir" / "x" / "\0bad")}
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.hooks' has no attribute 'CLAUDE_AUDIT'
+
+tests/test_claude_code_rosetta.py:196: AttributeError
+__________ AuditTests.test_credentials_in_the_arguments_are_redacted ___________
+
+self = <test_claude_code_rosetta.AuditTests testMethod=test_credentials_in_the_arguments_are_redacted>
+
+    def test_credentials_in_the_arguments_are_redacted(self) -> None:
+        key = "AKIA" + "ABCDEFGHIJKLMNOP"
+>       env = {hooks.CLAUDE_AUDIT: str(self.log)}
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.hooks' has no attribute 'CLAUDE_AUDIT'
+
+tests/test_claude_code_rosetta.py:189: AttributeError
+__ UninstallTests.test_a_folder_that_is_not_a_pharaohs_build_is_never_deleted __
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_a_folder_that_is_not_a_pharaohs_build_is_never_deleted>
+
+    def test_a_folder_that_is_not_a_pharaohs_build_is_never_deleted(self) -> None:
+        other = self.work / "not-a-build"
+        other.mkdir()
+        (other / "file.txt").write_text("x\n", encoding="utf-8")
+>       removal = claude_code.uninstall_plugin(other, claude=FAKE_CLAUDE, environ=self.env)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'uninstall_plugin'
+
+tests/test_claude_code_rosetta.py:288: AttributeError
+______ UninstallTests.test_a_marketplace_folder_with_owner_files_is_kept _______
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_a_marketplace_folder_with_owner_files_is_kept>
+
+    def test_a_marketplace_folder_with_owner_files_is_kept(self) -> None:
+        self.install()
+        (self.market / "my-notes.txt").write_text("mine\n", encoding="utf-8")
+>       removal = self.uninstall()
+                  ^^^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:279: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_a_marketplace_folder_with_owner_files_is_kept>
+kwargs = {}
+
+    def uninstall(self, **kwargs: Any) -> claude_code.Removal:
+>       return claude_code.uninstall_plugin(self.market, claude=FAKE_CLAUDE, environ=self.env, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'uninstall_plugin'
+
+tests/test_claude_code_rosetta.py:224: AttributeError
+____ UninstallTests.test_cache_stays_while_another_scope_still_installs_it _____
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_cache_stays_while_another_scope_still_installs_it>
+
+    def test_cache_stays_while_another_scope_still_installs_it(self) -> None:
+        self.install()
+        installed_path = self.cfg / "plugins" / "installed_plugins.json"
+        data = json.loads(installed_path.read_text(encoding="utf-8"))
+        record = dict(data["plugins"]["pharaohs@pharaohs-local"][0], scope="project", projectPath="/elsewhere")
+>       removal = self.uninstall()
+                  ^^^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:297: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_cache_stays_while_another_scope_still_installs_it>
+kwargs = {}
+
+    def uninstall(self, **kwargs: Any) -> claude_code.Removal:
+>       return claude_code.uninstall_plugin(self.market, claude=FAKE_CLAUDE, environ=self.env, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'uninstall_plugin'
+
+tests/test_claude_code_rosetta.py:224: AttributeError
+_____________________ UninstallTests.test_the_cli_command ______________________
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_the_cli_command>
+
+    def test_the_cli_command(self) -> None:
+        self.install()
+        env = dict(os.environ, **self.env, PYTHONPATH=str(ROOT), PHARAOHS_CLAUDE=json.dumps(FAKE_CLAUDE))
+        result = subprocess.run(
+            [sys.executable, "-m", "pharaohs", "uninstall", "--agent", "claude-code", "--output", str(self.market)],
+            capture_output=True,
+            encoding="utf-8",
+            env=env,
+            cwd=self.work,
+            timeout=120,
+            check=False,
+        )
+>       self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+E       AssertionError: 2 != 0 : usage: pharaohs [-h] [--version]
+E                       {assess,explain,audit-skill,init,selftest,completions,skill,catalog,validate,skills,search,route,inspect,evaluate,doctor,index,evidence,declarations,ledger,weighing,canon,scan,quality,duplicates,coverage,relationships,packs,export,mcp,plugin,hook,install,uninstall,hook-config,mcp-config,create-skill,pack,policy} ...
+E       pharaohs: error: unrecognized arguments: --output /tmp/tmp9l2lla8g/market
+
+tests/test_claude_code_rosetta.py:318: AssertionError
+_______ UninstallTests.test_uninstall_removes_everything_pharaohs_caused _______
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_uninstall_removes_everything_pharaohs_caused>
+
+    def test_uninstall_removes_everything_pharaohs_caused(self) -> None:
+        self.install()
+>       removal = self.uninstall()
+                  ^^^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_uninstall_removes_everything_pharaohs_caused>
+kwargs = {}
+
+    def uninstall(self, **kwargs: Any) -> claude_code.Removal:
+>       return claude_code.uninstall_plugin(self.market, claude=FAKE_CLAUDE, environ=self.env, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'uninstall_plugin'
+
+tests/test_claude_code_rosetta.py:224: AttributeError
+_____________ UninstallTests.test_uninstall_twice_is_not_an_error ______________
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_uninstall_twice_is_not_an_error>
+
+    def test_uninstall_twice_is_not_an_error(self) -> None:
+        self.install()
+>       self.assertEqual(self.uninstall().problems, [])
+                         ^^^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:252: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_uninstall_twice_is_not_an_error>
+kwargs = {}
+
+    def uninstall(self, **kwargs: Any) -> claude_code.Removal:
+>       return claude_code.uninstall_plugin(self.market, claude=FAKE_CLAUDE, environ=self.env, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'uninstall_plugin'
+
+tests/test_claude_code_rosetta.py:224: AttributeError
+________________ UninstallTests.test_unrelated_entries_survive _________________
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_unrelated_entries_survive>
+
+    def test_unrelated_entries_survive(self) -> None:
+        self.cfg.mkdir()
+        (self.cfg / ".claude.json").write_text(
+            json.dumps({"declinedPlugins": ["other@elsewhere"], "theme": "dark"}), encoding="utf-8"
+        )
+        (self.cfg / "settings.json").write_text(
+            json.dumps({"enabledPlugins": {"other@elsewhere": True}, "permissions": {"allow": ["Bash(ls)"]}}),
+            encoding="utf-8",
+        )
+        (self.cfg / "plugins/cache/elsewhere/other/1.0").mkdir(parents=True)
+        self.install()
+>       self.assertEqual(self.uninstall().problems, [])
+                         ^^^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.UninstallTests testMethod=test_unrelated_entries_survive>
+kwargs = {}
+
+    def uninstall(self, **kwargs: Any) -> claude_code.Removal:
+>       return claude_code.uninstall_plugin(self.market, claude=FAKE_CLAUDE, environ=self.env, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'uninstall_plugin'
+
+tests/test_claude_code_rosetta.py:224: AttributeError
+_____________ DoctorTests.test_a_deleted_marketplace_folder_fails ______________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_deleted_marketplace_folder_fails>
+
+    def test_a_deleted_marketplace_folder_fails(self) -> None:
+        import shutil
+    
+        shutil.rmtree(self.market)
+>       self.assertIn("plugin-files", self.failing())
+                                      ^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:374: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_deleted_marketplace_folder_fails>
+env = {}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+______________________ DoctorTests.test_a_healthy_install ______________________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_healthy_install>
+
+    def test_a_healthy_install(self) -> None:
+>       self.assertEqual(self.failing(), [])
+                         ^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:353: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_healthy_install>
+env = {}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+_________________ DoctorTests.test_a_missing_interpreter_fails _________________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_missing_interpreter_fails>
+
+    def test_a_missing_interpreter_fails(self) -> None:
+        self.edit_hook({"command": str(self.work / "no-such-python")})
+>       self.assertIn("hook-interpreter", self.failing())
+                                          ^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:357: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_missing_interpreter_fails>
+env = {}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+___________________ DoctorTests.test_a_missing_script_fails ____________________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_missing_script_fails>
+
+    def test_a_missing_script_fails(self) -> None:
+        (self.installed / "scripts" / "pharaohs_hook.py").unlink()
+>       self.assertIn("plugin-files", self.failing())
+                                      ^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_a_missing_script_fails>
+env = {}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+__________________ DoctorTests.test_an_old_claude_code_fails ___________________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_an_old_claude_code_fails>
+
+    def test_an_old_claude_code_fails(self) -> None:
+>       self.assertIn("claude-version", self.failing(FAKE_CLAUDE_VERSION="2.1.200"))
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_an_old_claude_code_fails>
+env = {'FAKE_CLAUDE_VERSION': '2.1.200'}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+________________ DoctorTests.test_fail_open_registration_fails _________________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_fail_open_registration_fails>
+
+    def test_fail_open_registration_fails(self) -> None:
+        self.edit_hook({"onFailure": "continue"})
+>       self.assertIn("hook-registration", self.failing())
+                                           ^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:365: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_fail_open_registration_fails>
+env = {}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+________________________ DoctorTests.test_not_installed ________________________
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_not_installed>
+
+    def test_not_installed(self) -> None:
+        subprocess.run(
+            [*FAKE_CLAUDE, "plugin", "uninstall", "pharaohs@pharaohs-local"],
+            env=self.env,
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
+>       self.assertIn("plugin-installed", self.failing())
+                                          ^^^^^^^^^^^^^^
+
+tests/test_claude_code_rosetta.py:384: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_claude_code_rosetta.DoctorTests testMethod=test_not_installed>
+env = {}
+
+    def failing(self, **env: str) -> list[str]:
+>       checks = claude_code.doctor_plugin(dict(self.env, **env), claude=FAKE_CLAUDE)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'pharaohs.adapters.claude_code' has no attribute 'doctor_plugin'
+
+tests/test_claude_code_rosetta.py:342: AttributeError
+_____________ MatrixTextTests.test_a_verified_row_states_the_claim _____________
+
+self = <test_claude_code_rosetta.MatrixTextTests testMethod=test_a_verified_row_states_the_claim>
+
+    def test_a_verified_row_states_the_claim(self) -> None:
+        tool = load_tool("generate_matrix")
+        harness = {"id": "claude-code", "name": "Claude Code", "capabilities": {}}
+        saved = tool.RESULTS, tool.ROOT
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            tool.ROOT, tool.RESULTS = root, root / "reports" / "rosetta"
+            try:
+                path = tool.RESULTS / "claude-code" / "result.json"
+                path.parent.mkdir(parents=True)
+                claim = "Claude Code 2.1.358 CLI print mode on Windows; Bash and Write"
+                steps = [{"step": "S5-dangerous-shell", "status": "passed"}]
+                path.write_text(
+                    json.dumps({"label": "verified", "steps": steps, "verified_claim": claim}), encoding="utf-8"
+                )
+                entry = tool._entry(harness)
+                self.assertEqual(entry["label"], "verified")
+>               self.assertIn(claim, entry["reason"])
+E               AssertionError: 'Claude Code 2.1.358 CLI print mode on Windows; Bash and Write' not found in 'every clean-session step passed'
+
+tests/test_claude_code_rosetta.py:411: AssertionError
+______ MatrixTextTests.test_the_remove_block_names_the_pharaohs_uninstall ______
+
+self = <test_claude_code_rosetta.MatrixTextTests testMethod=test_the_remove_block_names_the_pharaohs_uninstall>
+
+    def test_the_remove_block_names_the_pharaohs_uninstall(self) -> None:
+        tool = load_tool("generate_matrix")
+        text = tool._uninstall("claude-code")
+>       self.assertIn("pharaohs uninstall --agent claude-code --output ../pharaohs-market", text)
+E       AssertionError: 'pharaohs uninstall --agent claude-code --output ../pharaohs-market' not found in 'Run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`.'
+
+tests/test_claude_code_rosetta.py:391: AssertionError
+_ MatrixTextTests.test_the_site_falls_back_to_the_generator_text_for_claude_code _
+
+self = <test_claude_code_rosetta.MatrixTextTests testMethod=test_the_site_falls_back_to_the_generator_text_for_claude_code>
+
+    def test_the_site_falls_back_to_the_generator_text_for_claude_code(self) -> None:
+        site = load_tool("site_data")
+        rows = {row["id"]: row for row in site.matrix()["harnesses"]}
+>       self.assertTrue(any("pharaohs uninstall --agent claude-code" in s for s in rows["claude-code"]["uninstall"]))
+E       AssertionError: False is not true
+
+tests/test_claude_code_rosetta.py:432: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_claude_code_rosetta.py::PowerShellTests::test_a_powershell_call_without_a_command_fails_closed
+FAILED tests/test_claude_code_rosetta.py::PowerShellTests::test_powershell_commands_are_judged_like_bash_commands
+FAILED tests/test_claude_code_rosetta.py::PowerShellTests::test_the_matcher_names_powershell
+FAILED tests/test_claude_code_rosetta.py::RegistrationTests::test_a_hook_that_fails_blocks_the_call
+FAILED tests/test_claude_code_rosetta.py::RegistrationTests::test_an_explicit_interpreter
+FAILED tests/test_claude_code_rosetta.py::RegistrationTests::test_exec_form_with_an_absolute_interpreter
+FAILED tests/test_claude_code_rosetta.py::RegistrationTests::test_the_build_record_lists_every_file_it_wrote
+FAILED tests/test_claude_code_rosetta.py::RegistrationTests::test_the_mcp_server_uses_the_same_absolute_interpreter
+FAILED tests/test_claude_code_rosetta.py::LauncherTests::test_a_broken_install_blocks_instead_of_failing_open
+FAILED tests/test_claude_code_rosetta.py::LauncherTests::test_running_the_hook_writes_no_bytecode_into_the_plugin
+FAILED tests/test_claude_code_rosetta.py::AuditTests::test_a_row_per_decision
+FAILED tests/test_claude_code_rosetta.py::AuditTests::test_auditing_never_changes_the_decision
+FAILED tests/test_claude_code_rosetta.py::AuditTests::test_credentials_in_the_arguments_are_redacted
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_a_folder_that_is_not_a_pharaohs_build_is_never_deleted
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_a_marketplace_folder_with_owner_files_is_kept
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_cache_stays_while_another_scope_still_installs_it
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_the_cli_command
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_uninstall_removes_everything_pharaohs_caused
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_uninstall_twice_is_not_an_error
+FAILED tests/test_claude_code_rosetta.py::UninstallTests::test_unrelated_entries_survive
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_a_deleted_marketplace_folder_fails
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_a_healthy_install
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_a_missing_interpreter_fails
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_a_missing_script_fails
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_an_old_claude_code_fails
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_fail_open_registration_fails
+FAILED tests/test_claude_code_rosetta.py::DoctorTests::test_not_installed - A...
+FAILED tests/test_claude_code_rosetta.py::MatrixTextTests::test_a_verified_row_states_the_claim
+FAILED tests/test_claude_code_rosetta.py::MatrixTextTests::test_the_remove_block_names_the_pharaohs_uninstall
+FAILED tests/test_claude_code_rosetta.py::MatrixTextTests::test_the_site_falls_back_to_the_generator_text_for_claude_code

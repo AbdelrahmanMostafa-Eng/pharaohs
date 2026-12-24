@@ -325,6 +325,11 @@ def build_parser() -> argparse.ArgumentParser:
     plugin_parser.add_argument("--agent", required=True, choices=["claude-code"])
     plugin_parser.add_argument("--root", default=".", help="the Pharaohs checkout whose canon the plugin carries")
     plugin_parser.add_argument("--output", required=True, help="a missing or empty directory")
+    plugin_parser.add_argument(
+        "--python",
+        default=None,
+        help="the absolute path of the interpreter the hook runs (default: the interpreter running Pharaohs)",
+    )
     hook_parser = subparsers.add_parser("hook", help="judge one tool call from a harness hook (JSON on stdin)")
     hook_parser.add_argument("harness", help="the harness whose hook contract to speak, e.g. claude-code")
     hook_parser.add_argument("event", help="the hook event, e.g. pre-tool-use")
@@ -335,6 +340,16 @@ def build_parser() -> argparse.ArgumentParser:
         verb_parser = subparsers.add_parser(verb, help=text)
         verb_parser.add_argument("--agent", required=True, choices=_agent_ids())
         verb_parser.add_argument("--project", default=".", help="the project to change (default: .)")
+        if verb == "uninstall":
+            verb_parser.add_argument(
+                "--output",
+                default=None,
+                help="claude-code: remove the plugin built into this folder by `plugin`, its marketplace, "
+                "Claude Code's cached copy and the folder itself",
+            )
+            verb_parser.add_argument(
+                "--force", action="store_true", help="with --output: delete the folder even if it holds other files"
+            )
         if verb == "install":
             verb_parser.add_argument("--root", default=".", help="the Pharaohs repository holding the canon")
             verb_parser.add_argument(
@@ -779,7 +794,18 @@ def _adapter(agent: str) -> adapters.Adapter:
 
 
 def _run_agent_doctor(args: argparse.Namespace) -> int:
-    checks = _adapter(args.agent).doctor(Path(args.path))
+    adapter = _adapter(args.agent)
+    if args.agent == "claude-code":
+        from .adapters import claude_code
+
+        checks = claude_code.doctor_plugin()
+        project = adapter.doctor(Path(args.path))
+        installed = next((check for check in project if check["name"] == "installed"), None)
+        if installed is not None and not installed["ok"]:  # the plugin carries the skills; a project copy is optional
+            project = [{"name": "install", "ok": True, "detail": "none in this project (optional)"}]
+        checks += [dict(check, name=f"project-{check['name']}") for check in project if check["name"] != "binary"]
+    else:
+        checks = adapter.doctor(Path(args.path))
     payload = {"agent": args.agent, "ok": all(check["ok"] for check in checks), "checks": checks}
     if args.json:
         _json_print(payload)
@@ -843,7 +869,7 @@ def _run_plugin(args: argparse.Namespace) -> int:
 
     output = Path(args.output)
     try:
-        written = claude_code.build(_root(args.root), output)
+        written = claude_code.build(_root(args.root), output, args.python)
     except adapters.AdapterError as error:
         print(f"plugin: {_printable(str(error))}", file=sys.stderr)
         return 2
@@ -851,10 +877,29 @@ def _run_plugin(args: argparse.Namespace) -> int:
     print(f"Wrote {len(written)} file(s): the {plugin} plugin and the {market} marketplace")
     print(f"  claude plugin marketplace add {_printable(str(output))}")
     print(f"  claude plugin install {claude_code.PLUGIN}@{claude_code.MARKETPLACE}")
+    print("To remove the plugin, its marketplace, Claude Code's cached copy and this folder later:")
+    print(f"  {NAME} uninstall --agent claude-code --output {_printable(str(output))}")
     return 0
 
 
+def _run_plugin_uninstall(args: argparse.Namespace) -> int:
+    from .adapters import claude_code
+
+    if args.agent != "claude-code":
+        print("uninstall: --output applies to --agent claude-code only", file=sys.stderr)
+        return 2
+    removal = claude_code.uninstall_plugin(Path(args.output), force=args.force)
+    print(f"Removed {len(removal.removed)} item(s) for claude-code" + (":" if removal.removed else ""))
+    for item in removal.removed:
+        print(f"  removed: {_printable(item)}")
+    for problem in removal.problems:
+        print(f"  left in place: {_printable(problem)}")
+    return 1 if removal.problems else 0
+
+
 def _run_install(args: argparse.Namespace) -> int:
+    if args.command == "uninstall" and args.output is not None:
+        return _run_plugin_uninstall(args)
     adapter = _adapter(args.agent)
     project = Path(args.project)
     if not project.is_dir():

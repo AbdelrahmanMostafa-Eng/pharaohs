@@ -1,0 +1,50 @@
+{
+  "plugins": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere/other": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere/other/1.0.0": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere/other/1.0.0/marker.txt": {
+    "mode": "0644",
+    "sha256": "4509e2558d9450a5631f6fd589d9826b3286f9d2eae67c01fdec10c6c6db2527",
+    "size": 15,
+    "type": "file"
+  },
+  "plugins/installed_plugins.json": {
+    "mode": "0644",
+    "sha256": "230f778f6e70cad02660c5624ac4f4458e5fc271cb3fc87a390b3b7003a6b6bb",
+    "size": 35,
+    "type": "file"
+  },
+  "plugins/known_marketplaces.json": {
+    "mode": "0644",
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "size": 2,
+    "type": "file"
+  },
+  "plugins/marketplaces": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "settings.json": {
+    "mode": "0644",
+    "sha256": "b6e1fc545d94eec1c99dd20fa43f1f97e894cb9944cabc50ae0519db880a6318",
+    "size": 374,
+    "type": "file"
+  }
+}
