@@ -64,7 +64,7 @@ tmp="$(mktemp -d 2>/dev/null || mktemp -d -t pharaohs)"
 trap 'rm -rf "$tmp"' EXIT INT TERM
 
 say "downloading $asset ($VERSION)"
-download "$base/$asset" "$tmp/$asset" || fail "could not download $base/$asset"
+download "$base/$asset" "$tmp/$asset" || fail "could not download $base/$asset. Check the releases at https://github.com/$REPO/releases, or install with Python 3.11+: pipx install git+https://github.com/$REPO"
 download "$base/SHA256SUMS" "$tmp/SHA256SUMS" || fail "could not download $base/SHA256SUMS"
 
 expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1; exit }' "$tmp/SHA256SUMS")"

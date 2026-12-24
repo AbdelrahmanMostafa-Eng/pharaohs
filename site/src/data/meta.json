@@ -4,12 +4,10 @@
   "python": ">=3.11",
   "install": [
     [
-      "git clone https://github.com/AbdelrahmanMostafa-Eng/pharaohs.git",
-      "cd pharaohs",
-      "python -m venv .venv"
+      "curl -LsSf https://pharaohs-agents.vercel.app/install.sh | sh"
     ],
     [
-      "python -m pip install ."
+      "pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs"
     ]
   ]
 }

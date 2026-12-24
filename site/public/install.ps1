@@ -40,7 +40,7 @@ try {
     Say "downloading $Asset ($Version)"
     $Download = Join-Path $Temp $Asset
     $Sums = Join-Path $Temp 'SHA256SUMS'
-    try { Invoke-WebRequest -UseBasicParsing -Uri "$Base/$Asset" -OutFile $Download } catch { Fail "could not download $Base/$Asset" }
+    try { Invoke-WebRequest -UseBasicParsing -Uri "$Base/$Asset" -OutFile $Download } catch { Fail "could not download $Base/$Asset. Check the releases at https://github.com/$Repo/releases, or install with Python 3.11+: pipx install git+https://github.com/$Repo" }
     try { Invoke-WebRequest -UseBasicParsing -Uri "$Base/SHA256SUMS" -OutFile $Sums } catch { Fail "could not download $Base/SHA256SUMS" }
 
     $Expected = $null

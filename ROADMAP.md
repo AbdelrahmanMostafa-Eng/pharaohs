@@ -2,7 +2,7 @@
 
 Pharaohs grows by measured capability. A stage is done when its number moves and the claims ledger (`docs/claims.md`) records the command that measured it. Negative results stay on the scoreboard.
 
-## Where it stands: 1.0.0rc1
+## Where it stands: 1.0.0
 
 - **Risk engine:** deterministic, with no model call.
   - Dev corpus: 486 of 486.
@@ -13,6 +13,7 @@ Pharaohs grows by measured capability. A stage is done when its number moves and
 - **Ledger:** hash-chained, with Python and browser verifiers that agree on 37 vectors.
 - **Canon:** 23 skills.
 - **Harnesses:** adapters for 20 harnesses. Pharaohs hooks ship for 9 (level 3 in the matrix); aider and the generic adapter have no MCP client. 16 are `documented`, 4 are `generic` and none is `verified`.
+- **Distribution:** standalone executables for Linux (x86_64, arm64), macOS (Apple silicon, Intel) and Windows x86_64, one-line installers that check `SHA256SUMS`, a wheel, an sdist, a zipapp and a Claude Code marketplace. CI runs on Linux, macOS and Windows.
 - **Site:** live at <https://pharaohs-agents.vercel.app>.
 
 ## Next: close the blind-split gap

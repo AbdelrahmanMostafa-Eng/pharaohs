@@ -2,7 +2,37 @@
 
 All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documented here.
 
-## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
+## 1.0.0 - Unreleased - One command on any computer
+
+### Install
+
+- **One command, no Python needed:** `curl -LsSf https://pharaohs-agents.vercel.app/install.sh | sh` on macOS and Linux, and `irm https://pharaohs-agents.vercel.app/install.ps1 | iex` in PowerShell on Windows.
+  - They download one executable from the newest GitHub release, refuse it unless it matches the release's `SHA256SUMS`, and install it for the user only: no sudo, no administrator rights, no telemetry. `install.sh` leaves the shell profile alone; `install.ps1` adds its folder to the user `PATH` unless `PHARAOHS_NO_MODIFY_PATH=1`.
+  - `tests/test_installers.py` runs `install.sh` against a local server, including a tampered download and a missing checksum entry. The Distributions workflow runs both scripts against the real executables, `install.ps1` under PowerShell 7 and Windows PowerShell 5.1.
+- **Standalone executables:** `tools/build_binary.py` builds a single file with PyInstaller (pinned by hash in `requirements/binary.txt`) for Linux x86_64 and arm64, macOS arm64 and Intel, and Windows x86_64, and smoke-tests each from an empty project.
+- **Claude Code marketplace:** the repository root is one. `/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs`, then `/plugin install pharaohs@pharaohs`. `tools/build_marketplace.py --check` keeps it fresh in CI.
+- **Python:** `pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs` installs 1.0.0 with the canon (checked in this session).
+
+### Fixed
+
+- **Away from a checkout, the package now works in full.** In 1.0.0rc1 the installed wheel could assess a task but `install` failed, needing `docs/architecture/sprint.md` from a checkout, and `search` found nothing. The zipapp could not even assess.
+  - Package data is read through `importlib.resources`, so it works from a folder, a wheel, a zip archive and an executable.
+  - The package carries the canon and the inputs of the generated rules (`pharaohs/resources/bundle`, written by `tools/build_bundle.py`, checked fresh in CI).
+  - `tests/test_standalone.py` checks assess, install and uninstall, search, the hook and the MCP server from an empty folder, as an installed package and as the zipapp. Six of its ten checks failed before the fix.
+- **macOS paths:** macOS ships `/var` and `/tmp` as links into `/private`, so project policy refused every path under them, including all temporary folders. A link at the top of the filesystem owned by the administrator is now accepted; any other link is still refused.
+
+### Release and CI
+
+- **`github-release.yml`**, run by the owner, checks that the tag matches the version and that notes exist in `.github/release-notes/`, builds everything through `dist.yml`, writes `SHA256SUMS`, records signed build provenance for every file, and creates the GitHub release. Nothing is published to PyPI or npm.
+- **CI runs on macOS** as well as Linux and Windows, on Python 3.11, 3.12 and 3.13.
+
+### Site
+
+- **An Install page** with one command per system, the Claude Code plugin, the platforms, how to check a download and how to remove it. Install joins the header.
+- **Install tabs** on Home and the Install page open on the visitor's system, remember a choice, follow the ARIA tabs pattern, and slide a dark ink under the selected tab. Without JavaScript every system is listed.
+- **Motion:** scroll reveals settle with a slight scale and blur.
+
+## 1.0.0rc1 - 2026-12-24 - Renamed to Pharaohs
 
 ### Site version 3.2: agents' own logos, a Back to top seal, and the header through page changes
 
