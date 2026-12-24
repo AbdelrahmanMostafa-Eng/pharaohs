@@ -1,9 +1,11 @@
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from pharaohs.cli import main
 from pharaohs.cli_tools import initialize
@@ -111,3 +113,24 @@ class InvariantTests(unittest.TestCase):
                 with contextlib.redirect_stdout(stream):
                     self.assertEqual(main([*args, "--json"]), 0)
                 self.assertEqual(json.loads(stream.getvalue())[key], value)
+
+
+@unittest.skipIf(os.name == "nt", "the top-level aliases are a POSIX layout")
+class SystemAliasTests(unittest.TestCase):
+    """macOS ships /var, /tmp and /etc as links into /private; its temporary folders live under /var."""
+
+    def test_a_top_level_system_link_is_not_a_planted_link(self):
+        top = Path(Path.cwd().anchor) / "var"
+        real = Path.is_symlink
+        with mock.patch.object(Path, "is_symlink", lambda self: self == top or real(self)):
+            self.assertEqual(local_path(str(top / "folders" / "x")), top / "folders" / "x")
+
+    def test_a_link_below_the_top_level_is_still_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            linked = Path(directory) / "inner"
+            real = Path.is_symlink
+            with (
+                mock.patch.object(Path, "is_symlink", lambda self: self == linked or real(self)),
+                self.assertRaisesRegex(ValueError, "linked path is unsupported"),
+            ):
+                local_path(str(linked / "x"))

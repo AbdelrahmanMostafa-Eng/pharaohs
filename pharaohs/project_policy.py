@@ -22,12 +22,22 @@ TOKEN = re.compile(r"[^\s'\"(),;]+")
 PACK_ID = re.compile(r"[a-z][a-z0-9-]{0,127}")
 
 
+def _system_alias(path: Path) -> bool:
+    """A link at the top of the filesystem that only the administrator could have made, such as macOS's /var,
+    /tmp and /etc (links into /private). A planted link is never one of these."""
+    try:
+        return path.is_absolute() and path.parent == Path(path.anchor) and path.lstat().st_uid == 0
+    except OSError:
+        return False
+
+
 def local_path(name: str) -> Path:
     if not name or name.replace("\\", "/").startswith("//") or "://" in name:
         raise ValueError("expected a local filesystem path")
     path = Path(name)
     for parent in (path, *path.parents):
-        if parent.is_symlink() or getattr(parent, "is_junction", lambda: False)():
+        linked = parent.is_symlink() or getattr(parent, "is_junction", lambda: False)()
+        if linked and not _system_alias(parent):
             raise ValueError(f"linked path is unsupported: {parent}")
     return path
 

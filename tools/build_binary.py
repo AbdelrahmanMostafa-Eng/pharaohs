@@ -33,6 +33,7 @@ def asset_name() -> str:
 
 
 def build(output: Path) -> Path:
+    output = output.resolve()  # PyInstaller runs in a temporary folder
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as directory:
         work = Path(directory)
