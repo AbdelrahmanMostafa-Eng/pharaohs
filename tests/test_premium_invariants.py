@@ -134,3 +134,28 @@ class SystemAliasTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, "linked path is unsupported"),
             ):
                 local_path(str(linked / "x"))
+
+    def test_a_top_level_link_someone_else_made_is_refused(self):
+        top = Path(Path.cwd().anchor) / "var"
+        real_link, real_lstat = Path.is_symlink, Path.lstat
+        owned = mock.Mock(st_uid=1000)
+        with (
+            mock.patch.object(Path, "is_symlink", lambda self: self == top or real_link(self)),
+            mock.patch.object(Path, "lstat", lambda self: owned if self == top else real_lstat(self)),
+            self.assertRaisesRegex(ValueError, "linked path is unsupported"),
+        ):
+            local_path(str(top / "x"))
+
+
+class WindowsLinkTests(unittest.TestCase):
+    """On Windows every file reports owner 0, so no link or junction counts as a system alias there."""
+
+    def test_a_top_level_junction_on_windows_is_refused(self):
+        top = Path(Path.cwd().anchor) / "proj"
+        real = Path.is_symlink
+        with (
+            mock.patch.object(Path, "is_symlink", lambda self: self == top or real(self)),
+            mock.patch("pharaohs.project_policy.WINDOWS", True),
+            self.assertRaisesRegex(ValueError, "linked path is unsupported"),
+        ):
+            local_path(str(top / "x"))
