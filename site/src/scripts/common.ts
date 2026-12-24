@@ -193,7 +193,6 @@ if (!still) {
     spotlight();
   }
 }
-topBtn();
 
 /** Elements below the first screen fade up as they enter; signs are carved in when they first show. */
 function reveal(): void {
@@ -276,28 +275,6 @@ function scrolling(): void {
     };
     requestAnimationFrame(decay);
   }
-}
-
-/** A "Back to top" button that fades and slides in once the page is scrolled past about one and a half
-   viewports, and scrolls straight back to the top. The scroll honours html { scroll-behavior: smooth }, so it
-   is smooth under no preference and instant under prefers-reduced-motion: reduce. The button stays out of the
-   footer's way: hidden on phones and once the reader is back at the bottom. */
-function topBtn(): void {
-  const btn = document.querySelector<HTMLElement>("[data-top-btn]");
-  if (!btn) return;
-  const nearBottom = innerHeight * 0.5;
-  let ticking = false;
-  const frame = () => {
-    ticking = false;
-    const y = scrollY;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    btn.classList.toggle("show", y > innerHeight * 1.5 && y < max - nearBottom);
-  };
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
-  }, { passive: true });
-  frame();
-  btn.addEventListener("click", () => { window.scrollTo({ top: 0 }); });
 }
 
 /** Figures count up from zero when they come into view. The real value stays readable to assistive technology. */
