@@ -502,6 +502,12 @@
     /* The name goes on the bar, not on the header around it: an ancestor with a view-transition-name is a backdrop root,
        which would leave the bar's blur nothing to blur during navigation. */
     .head-bar { view-transition-name: site-head; }
+    /* A snapshot is drawn on its own, so the bar's blur had nothing behind it while the pages cross-faded: the glass
+       turned clear for half a second. The group blurs what passes beneath it instead, in the pill's shape. And when
+       the bar's width differs between the pages (one tightened by scrolling), the two snapshots keep their own size
+       and cross-fade in place, instead of being stretched to the changing width with the text squeezed or smeared. */
+    ::view-transition-group(site-head) { border-radius: var(--pill); backdrop-filter: blur(24px) saturate(1.8); }
+    ::view-transition-old(site-head), ::view-transition-new(site-head) { height: 100%; object-fit: none; }
   }
 }
 @keyframes vt-out { to { opacity: 0; } }
