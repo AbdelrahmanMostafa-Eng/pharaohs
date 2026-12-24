@@ -16,6 +16,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from .. import _resources
+
 DEFAULT_PYTHON = sys.executable
 ARGS = ["-m", "pharaohs", "mcp"]
 
@@ -92,4 +94,6 @@ CONFIGS: dict[str, Callable[[str], list[McpConfig]]] = {
 
 def configs(agent: str, python: str = DEFAULT_PYTHON) -> list[McpConfig]:
     """The MCP registrations for ``agent``. Raises KeyError for a harness without one."""
+    if python == DEFAULT_PYTHON:
+        _resources.require_importable("an MCP server command")
     return CONFIGS[agent](python)

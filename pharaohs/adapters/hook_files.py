@@ -24,6 +24,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from .. import _resources
+
 DEFAULT_PYTHON = sys.executable
 TIMEOUT = 30  # seconds; Gemini CLI takes milliseconds
 
@@ -125,4 +127,6 @@ CONFIGS: dict[str, Callable[[str], list[HookConfig]]] = {
 
 def configs(agent: str, python: str = DEFAULT_PYTHON) -> list[HookConfig]:
     """The hook registrations for ``agent``. Raises KeyError for a harness without a shim."""
+    if python == DEFAULT_PYTHON:
+        _resources.require_importable("a hook command")
     return CONFIGS[agent](_command(agent, python))

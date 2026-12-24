@@ -91,6 +91,20 @@ def bundled_root() -> Path:
     return target
 
 
+def in_zipapp() -> bool:
+    """True inside the single-file zipapp: the package is a zip member that no other interpreter can import."""
+    return not getattr(sys, "frozen", False) and not isinstance(files("pharaohs"), Path)
+
+
+def require_importable(what: str) -> None:
+    """Refuse to write ``what`` (an agent's hook or MCP command) that would name an interpreter unable to import us."""
+    if in_zipapp():
+        raise ValueError(
+            f"the zipapp cannot write {what}: an agent's interpreter cannot import Pharaohs from inside the archive. "
+            "Install the executable or the package (pipx), or pass --python with an interpreter that has Pharaohs"
+        )
+
+
 def is_checkout(root: Path) -> bool:
     """True for a Pharaohs repository (or the bundle): the canon manifest is where commands expect it."""
     return (root / CANON_MARKER).is_file()

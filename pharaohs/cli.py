@@ -816,10 +816,12 @@ def _run_hook_config(args: argparse.Namespace) -> int:
     from .adapters import hook_files
 
     python = args.python or hook_files.DEFAULT_PYTHON
-    files = [
-        {"path": item.path, "scope": item.scope, "content": item.data}
-        for item in hook_files.configs(args.agent, python)
-    ]
+    try:
+        configs = hook_files.configs(args.agent, python)
+    except ValueError as error:
+        print(f"hook-config: {error}", file=sys.stderr)
+        return 2
+    files = [{"path": item.path, "scope": item.scope, "content": item.data} for item in configs]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0
 
@@ -834,9 +836,12 @@ def _run_mcp_config(args: argparse.Namespace) -> int:
     from .adapters import mcp_files
 
     python = args.python or mcp_files.DEFAULT_PYTHON
-    files = [
-        {"path": item.path, "scope": item.scope, "content": item.text} for item in mcp_files.configs(args.agent, python)
-    ]
+    try:
+        configs = mcp_files.configs(args.agent, python)
+    except ValueError as error:
+        print(f"mcp-config: {error}", file=sys.stderr)
+        return 2
+    files = [{"path": item.path, "scope": item.scope, "content": item.text} for item in configs]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0
 
@@ -891,7 +896,7 @@ def _run_install(args: argparse.Namespace) -> int:
                 print(f"  kept (edited since install): {_printable(path)}")
             if kept:
                 print("  the install record keeps listing these until you remove them and uninstall again")
-    except adapters.AdapterError as error:
+    except (adapters.AdapterError, ValueError) as error:
         print(f"{args.command}: {_printable(str(error))}", file=sys.stderr)
         return 2
     return 0

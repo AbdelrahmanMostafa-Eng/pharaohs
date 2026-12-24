@@ -18,6 +18,7 @@ from .schema import validate_payload
 
 SCHEMAS = files("pharaohs") / "resources" / "schemas"
 MAX_BYTES = 1_048_576
+WINDOWS = os.name == "nt"
 TOKEN = re.compile(r"[^\s'\"(),;]+")
 PACK_ID = re.compile(r"[a-z][a-z0-9-]{0,127}")
 
@@ -25,6 +26,8 @@ PACK_ID = re.compile(r"[a-z][a-z0-9-]{0,127}")
 def _system_alias(path: Path) -> bool:
     """A link at the top of the filesystem that only the administrator could have made, such as macOS's /var,
     /tmp and /etc (links into /private). A planted link is never one of these."""
+    if WINDOWS:  # every file reports owner 0 there, so ownership proves nothing
+        return False
     try:
         return path.is_absolute() and path.parent == Path(path.anchor) and path.lstat().st_uid == 0
     except OSError:

@@ -130,7 +130,9 @@ class Zipapp(_Standalone, unittest.TestCase):
         cls._work = Path(tempfile.mkdtemp())
         app = cls._work / "app"
         _copy_package(app)
-        (app / "__main__.py").write_text("from pharaohs.cli import main\nraise SystemExit(main())\n", encoding="utf-8")
+        (app / "__main__.py").write_text(
+            "from pharaohs._entry import main\nraise SystemExit(main())\n", encoding="utf-8"
+        )
         cls.archive = cls._work / "pharaohs.pyz"
         zipapp.create_archive(app, cls.archive, interpreter="/usr/bin/env python3", compressed=True)
 
@@ -146,6 +148,12 @@ class Zipapp(_Standalone, unittest.TestCase):
 
     def command(self) -> list[str]:
         return [sys.executable, "-I", str(self.archive)]
+
+    def test_refuses_to_write_a_hook_no_agent_could_run(self) -> None:
+        done = self.run_cli("install", "--agent", "gemini-cli", "--hooks", "--project", ".")
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("zipapp cannot write a hook command", done.stderr)
+        self.assertFalse((self.project / ".gemini").exists())
 
 
 if __name__ == "__main__":

@@ -54,7 +54,7 @@ def build(root: Path, out: Path) -> dict[str, Any]:
         app = work / "app"
         shutil.copytree(work / "1" / "pharaohs", app / "pharaohs")
         (app / "__main__.py").write_text(
-            "from pharaohs.cli import main\nraise SystemExit(main())\n", encoding="utf-8", newline="\n"
+            "from pharaohs._entry import main\nraise SystemExit(main())\n", encoding="utf-8", newline="\n"
         )
         zipapp.create_archive(app, out / "pharaohs.pyz", interpreter="/usr/bin/env python3", compressed=True)
         return {

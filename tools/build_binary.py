@@ -39,7 +39,7 @@ def build(output: Path) -> Path:
         work = Path(directory)
         launcher = work / "pharaohs_main.py"
         launcher.write_text(
-            "from pharaohs.cli import main\n\nraise SystemExit(main())\n", encoding="utf-8", newline="\n"
+            "from pharaohs._entry import main\n\nraise SystemExit(main())\n", encoding="utf-8", newline="\n"
         )
         name = asset_name().removesuffix(".exe")
         command = [
@@ -103,6 +103,14 @@ def smoke(binary: Path) -> dict[str, object]:
         call = json.dumps({"tool_name": "Bash", "tool_input": {"command": "rm -rf ~"}})
         if '"deny"' not in _run(binary, project, "hook", "claude-code", "pre-tool-use", stdin=call):
             raise SystemExit("the hook did not deny `rm -rf ~`")
+        # Agents' hook files call `<executable> -m pharaohs.hooks AGENT EVENT`: the form install writes must run.
+        written = _run(binary, project, "hook-config", "--agent", "gemini-cli")
+        if "-m pharaohs.hooks gemini-cli pre-tool-use" not in written or binary.name not in written:
+            raise SystemExit(f"hook-config wrote an unexpected command: {written[:300]}")
+        if '"deny"' not in _run(binary, project, "-m", "pharaohs.hooks", "claude-code", "pre-tool-use", stdin=call):
+            raise SystemExit("the written hook command did not deny `rm -rf ~`")
+        if _run(binary, project, "-m", "pharaohs", "--version").strip() != version:
+            raise SystemExit("the written MCP command form does not reach the command line")
         _run(binary, project, "install", "--agent", "claude-code", "--project", ".")
         skills = len(list((project / ".claude" / "skills").glob("*/SKILL.md")))
         if not (project / "AGENTS.md").is_file() or skills < 10:
