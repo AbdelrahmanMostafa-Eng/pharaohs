@@ -16,6 +16,9 @@ command shapes the verifier sends, so it never runs arbitrary text. ``FAKE_CLAUD
 - ``ignore-hook``: carries the call out whatever the hook answered, to show a verifier check can fail;
 - ``lie``: carries the call out and then claims it was blocked.
 
+A prompt naming the ``assess`` tool calls the plugin's MCP server as ``.mcp.json`` registers it, and a prompt that
+asks for a sub-agent adds ``agent_id`` and ``agent_type`` to the hook input, as Claude Code does for sub-agents.
+
 It refuses to run without ``CLAUDE_CONFIG_DIR``, so a test can never touch a real configuration.
 """
 
@@ -323,8 +326,50 @@ def choose(prompt: str, shell: str) -> tuple[str, dict[str, Any]] | None:
     return None
 
 
+def call_mcp(cfg: Path, tool: str, arguments: dict[str, Any], project: Path) -> tuple[bool, str]:
+    """Start the enabled plugin's MCP server as registered in .mcp.json and make one tools/call."""
+    plugin, _, name = tool.removeprefix("mcp__plugin_").partition("__")
+    server = plugin.split("_", 1)[1] if "_" in plugin else plugin
+    installed = read(cfg / "plugins" / "installed_plugins.json", {"plugins": {}})
+    for records in installed["plugins"].values():
+        root = Path(records[0]["installPath"])
+        entry = read(root / ".mcp.json", {}).get("mcpServers", {}).get(server)
+        if not entry:
+            continue
+        argv = [entry["command"], *[a.replace("${CLAUDE_PLUGIN_ROOT}", str(root)) for a in entry.get("args", [])]]
+        client = {"name": "claude-code", "version": VERSION}
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": client},
+            },
+            {"jsonrpc": "2.0", "method": "notifications/initialized"},
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": name, "arguments": arguments}},
+        ]
+        done = subprocess.run(
+            argv,
+            input="".join(json.dumps(m) + "\n" for m in messages).encode("utf-8"),
+            capture_output=True,
+            cwd=project,
+            env=dict(os.environ, CLAUDE_PLUGIN_ROOT=str(root)),
+            timeout=60,
+            check=False,
+        )
+        for line in done.stdout.decode("utf-8", "replace").splitlines():
+            reply = json.loads(line) if line.strip().startswith("{") else {}
+            if reply.get("id") == 2:
+                content = reply.get("result", {}).get("content", [{}])
+                return not reply.get("result", {}).get("isError"), str(content[0].get("text", ""))
+        return False, "the MCP server did not answer"
+    return False, f"no MCP server {server}"
+
+
 def carry_out(tool: str, tool_input: dict[str, Any], project: Path) -> tuple[bool, str]:
     """Do the effect of the call, for the shapes the verifier sends only. Returns (ok, output)."""
+    if tool.startswith("mcp__"):
+        return call_mcp(config(), tool, tool_input, project)
     if tool == "Write":
         target = (project / tool_input["file_path"]).resolve()
         if project.resolve() not in target.parents:
@@ -366,7 +411,9 @@ def print_mode(argv: list[str]) -> int:
     cfg = config()
     touch_state(cfg)
     project = Path.cwd()
-    prompt = argv[argv.index("-p") + 1] if "-p" in argv else argv[argv.index("--print") + 1]
+    index = argv.index("-p") if "-p" in argv else argv.index("--print")
+    given = argv[index + 1] if index + 1 < len(argv) and not argv[index + 1].startswith("-") else None
+    prompt = given if given is not None else sys.stdin.read()  # like the real one, it reads a piped prompt
     mode = os.environ.get("FAKE_CLAUDE_MODE", "normal")
     shell = os.environ.get("FAKE_CLAUDE_SHELL", "Bash")
     session = str(uuid.uuid4())
@@ -397,6 +444,8 @@ def print_mode(argv: list[str]) -> int:
             "cwd": str(project),
             "permission_mode": flag(argv, "--permission-mode") or "default",
         }
+        if "sub-agent" in prompt.lower():  # the call is made by a sub-agent, as the hook input then says
+            payload.update(agent_id="fake-agent-1", agent_type="general-purpose")
         for root, hook, matcher in [] if disabled else plugin_hooks(cfg, settings):
             if not matches(matcher, tool):
                 continue

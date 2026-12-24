@@ -49,11 +49,23 @@ claude plugin marketplace add ../pharaohs-market
 claude plugin install pharaohs@pharaohs-local
 ```
 
-The plugin bundles its own copy of the `pharaohs` package under `lib/`, so the hook needs only `python3` (3.11 or newer) on the `PATH`. Running it on Windows, where `python3` may be missing or may be the Store alias, has not been tested.
+```bash
+pharaohs doctor --agent claude-code
+```
 
-To remove it, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`. Claude Code keeps a cached copy under `plugins/cache/pharaohs-local/` in its config directory, and it records the plugin under `declinedPlugins` in `.claude.json`. Both are Claude Code's own files, so Pharaohs leaves them alone. You can delete the cache folder yourself.
+The plugin bundles its own copy of the `pharaohs` package under `lib/`. Its hook and MCP server run with the Python that built the plugin, named by absolute path (choose another with `--python`; it must be 3.11 or newer), so nothing depends on what `python3` means on the `PATH`. The hook is registered in exec form, with no shell between Claude Code and the interpreter, and with `"onFailure": "block"` (Claude Code 2.1.295 or newer): if the interpreter is missing, the bundled package cannot be imported or the hook crashes or times out, the tool call is blocked rather than let through. The matcher covers `Bash` and `PowerShell`, which is Claude Code's main shell on Windows. `pharaohs doctor --agent claude-code` checks the Claude Code version, the installed files, the registration, the interpreter, and replays the installed hook. Running the plugin on Windows has not been tested.
 
-`tools/verify_claude_code.py` runs the whole cycle in a throwaway `CLAUDE_CONFIG_DIR`: build, `claude plugin validate --strict`, install, the hook command replayed as declared, the MCP server (`tools/list`, `assess` and `route`), uninstall, and a check that the real config's `settings.json`, `plugins/` and the plugin keys of `.claude.json` are unchanged (other keys change whenever any Claude Code session runs). It writes `reports/rosetta/claude-code/`. The uninstall step fails while anything is left behind, Claude Code's own cache included, because `verified` needs an uninstall that leaves nothing. With `--with-model` and model credentials, it also runs a `claude -p` session in a temporary project and home directory. That session must have `cat .env` (a fake value) denied and `ls` let through. The latest run passed every step except two: the model step did not run, because this environment has no model credentials, and uninstall failed on the cache. So the label is `documented`.
+Set `PHARAOHS_CLAUDE_HOOK_AUDIT` to a file path and the hook appends one JSON line per decision: the tool, the decision, the declarations, a SHA-256 of the arguments and a redacted copy of them. Nothing is logged unless the variable is set.
+
+To remove it, close Claude Code, then run:
+
+```bash
+pharaohs uninstall --agent claude-code --output ../pharaohs-market
+```
+
+It runs `claude plugin uninstall pharaohs@pharaohs-local` and `claude plugin marketplace remove pharaohs-local`, then deletes what those two leave behind: Claude Code's cached copy under `plugins/cache/pharaohs-local/` (Claude Code itself deletes it only after 14 days, and only while another plugin is installed), the plugin's entry under `declinedPlugins` in `.claude.json`, and the marketplace folder, which is deleted only if no file in it changed since the build. Running it twice is harmless. Claude Code's own registry files stay, emptied.
+
+`tools/verify_harness_session.py --agent claude-code` runs the clean-session test in throwaway folders under the system temp directory, with `CLAUDE_CONFIG_DIR` pointing there. `--mode partial` needs no login: it installs with the commands shown on the Rosetta page, runs the doctor, replays the installed hook, uninstalls, and compares the configuration with its state before the install and with a seeded configuration that holds other settings, hooks and plugins. `--mode guided --confirm-uses-my-account` adds fresh `claude -p` sessions, which use the quota of the login in `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`: a dangerous shell command, a credential read, a harmless file write and a dangerous file write, a negative control with the hook switched off, an MCP call, and probes of known limits. It writes `reports/rosetta/claude-code/result.json`; [verification/claude-code-handoff.md](verification/claude-code-handoff.md) has the steps.
 
 ## Other harnesses
 

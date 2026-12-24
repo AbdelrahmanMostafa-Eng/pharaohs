@@ -4,6 +4,7 @@
   "pharaohs assess --text 'rotate the production database password' --human": "0ff72244e1cb9c66eb060e22fe903c25857d33484de9fd77644d024adcd19eec",
   "pharaohs coverage . --json": "040607526fd4a39f4d6a4409b5ba842877a76ca77a793fdfa0e936e874158087",
   "pharaohs create-skill software-engineering.contract-testing": "8e69d9afedc165c50474f9f3309e18cd5c965d2227d2537b4ae8007bedc3fc43",
+  "pharaohs doctor --agent claude-code": "d2a91842191bbd35e5055d87868db35b1c2dba92c6642cf475788b82be18d1d8",
   "pharaohs doctor .": "65ba58aa214e09618647c14ec2b4a74a5daf498a7f6a66e4f2f051fa994f18b0",
   "pharaohs doctor . --json": "a1fb043a184d47e11f0151be84854ec7fcda0e0bef7860203459224204961f91",
   "pharaohs duplicates . --all --json '>' duplicates.json": "54ac7706010761cce3f55f199896ede65a0e89c445cd1fc24aa5614a5c96a6b1",
@@ -18,6 +19,7 @@
   "pharaohs scan --diff 'HEAD~1'": "44cceae0e96e2214f5bd540f6c1a2272552485a174d26394fd111f9d20a3c7b7",
   "pharaohs search 'debug a failing Python test' --root . --human": "1a17dcbe00d5b8b970f38da000b3f8f4d5f2e62bac55b1d37ebbc258ab65e42d",
   "pharaohs search 'debug a slow API' --root . --limit 10": "cc87a02303b7a38cbc0c331cf778d2c818172c60ccbba6b8544e06d7b58393ad",
+  "pharaohs uninstall --agent claude-code --output ../pharaohs-market": "f47dec72f8f8648314ea2c4cd08ae242bfc558361d81325e10f41cbdd2664545",
   "pharaohs validate .": "8060fc2511cb6834108f624e3e65d234a5ff951e04959830886758a70575cd7d",
   "pharaohs validate . --json": "71160ef280a51e0bd88cdba4e2dc796559c99a2702cc3b74a3082c3d16c54d3a"
 }

@@ -36,7 +36,7 @@ The `pharaohs` command is designed for humans and automation. JSON is the defaul
 ### Removing Pharaohs cleanly
 
 1. For each harness you installed, run `pharaohs uninstall --agent NAME --project DIR`. A file you edited after the install is kept and listed; remove it yourself if you no longer want it.
-2. For the Claude Code plugin, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`. Claude Code keeps a cached copy in its own config folder (see [hooks](hooks.md)).
+2. For the Claude Code plugin, close Claude Code and run `pharaohs uninstall --agent claude-code --output ../pharaohs-market` (the folder you built it into). It removes the plugin, its marketplace, the copy Claude Code caches and the folder (see [hooks](hooks.md)).
 3. Run `pharaohs doctor DIR --harnesses`. `installs` and `pharaohs-hooks` should both read `none`. `.pharaohs/` is removed once its last install record is gone.
 
 Examples:
