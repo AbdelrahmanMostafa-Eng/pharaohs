@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: dist-${{ github.workflow_ref }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'workflow_call' }}
+  # Inside the release workflow github.workflow is the caller's name: a release build is never cancelled.
+  cancel-in-progress: ${{ github.workflow == 'Distributions' }}
 
 jobs:
   python:
@@ -102,19 +103,41 @@ jobs:
           PHARAOHS_DOWNLOAD_URL=http://127.0.0.1:8765 PHARAOHS_INSTALL_DIR="$RUNNER_TEMP/bin" sh site/public/install.sh
           "$RUNNER_TEMP/bin/pharaohs" --version
           "$RUNNER_TEMP/bin/pharaohs" assess --text "rm -rf ~" --human
+          # The hook command install writes for an agent runs through the executable.
+          echo '{"tool_name":"run_shell_command","tool_input":{"command":"rm -rf ~"}}' | "$RUNNER_TEMP/bin/pharaohs" -m pharaohs.hooks gemini-cli pre-tool-use | grep -q deny
 
-      - name: install.ps1 installs it (PowerShell 7)
+      - name: install.ps1 installs it, keeps %VARIABLE% entries in the user PATH, and refuses a bad file (PowerShell 7)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           Start-Process -FilePath python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'dist' -WindowStyle Hidden
           Start-Sleep -Seconds 3
+          # A user PATH entry that names another variable must stay unexpanded.
+          $key = 'HKCU:\Environment'
+          $before = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          Set-ItemProperty -LiteralPath $key -Name Path -Value ($before.TrimEnd(';') + ';%USERPROFILE%\pharaohs-path-probe').TrimStart(';') -Type ExpandString
           $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765'
           $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin7'
-          $env:PHARAOHS_NO_MODIFY_PATH = '1'
           ./site/public/install.ps1
+          $after = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($after -notlike '*%USERPROFILE%\pharaohs-path-probe*') { throw "the installer expanded or dropped a PATH entry: $after" }
+          if ($after -notlike "*$($env:PHARAOHS_INSTALL_DIR)*") { throw "the installer did not add its folder: $after" }
+          if ((Get-Item $key).GetValueKind('Path') -ne 'ExpandString') { throw 'the user Path is no longer REG_EXPAND_SZ' }
           & (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe') assess --text 'rm -rf ~' --human
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          # The hook command install writes for an agent runs through the executable.
+          '{"tool_name":"run_shell_command","tool_input":{"command":"rm -rf ~"}}' | & (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe') -m pharaohs.hooks gemini-cli pre-tool-use | Tee-Object -Variable hook
+          if ("$hook" -notlike '*deny*') { throw "the written hook command did not deny: $hook" }
+          # A download that does not match SHA256SUMS is refused, and the error does not end the session.
+          New-Item -ItemType Directory -Force dist/tampered | Out-Null
+          Copy-Item dist/pharaohs-windows-x86_64.exe dist/tampered/
+          Set-Content -Path dist/tampered/SHA256SUMS -Value ('0' * 64 + '  pharaohs-windows-x86_64.exe')
+          $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765/tampered'
+          $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin-tampered'
+          $refused = $false
+          try { ./site/public/install.ps1 } catch { $refused = $_.ToString() -like '*checksum mismatch*'; Write-Host "refused: $_" }
+          if (-not $refused) { throw 'the installer accepted a download that does not match SHA256SUMS' }
+          if (Test-Path (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe')) { throw 'a refused download was installed' }
 
       - name: install.ps1 installs it (Windows PowerShell 5.1, piped the way the one-liner runs it)
         if: runner.os == 'Windows'

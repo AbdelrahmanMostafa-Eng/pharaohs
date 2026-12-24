@@ -79,6 +79,18 @@ class InstallShTests(unittest.TestCase):
         self.assertIn("checksum mismatch", done.stderr)
         self.assertFalse((self.work / "bin" / "pharaohs").exists())
 
+    def test_a_download_that_does_not_run_leaves_the_old_install(self) -> None:
+        self.assertEqual(self.install().returncode, 0)
+        broken = self.release / _asset()
+        broken.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+        digest = hashlib.sha256(broken.read_bytes()).hexdigest()
+        (self.release / "SHA256SUMS").write_text(f"{digest}  {_asset()}\n", encoding="utf-8")
+        done = self.install()
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn("did not run", done.stderr)
+        self.assertIn("9.9.9", (self.work / "bin" / "pharaohs").read_text(encoding="utf-8"))
+        self.assertEqual([path.name for path in (self.work / "bin").iterdir()], ["pharaohs"])  # nothing staged left
+
     def test_refuses_a_release_without_a_checksum_entry(self) -> None:
         (self.release / "SHA256SUMS").write_text("0" * 64 + "  some-other-file\n", encoding="utf-8")
         done = self.install()
