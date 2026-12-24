@@ -1,6 +1,6 @@
 # Run the Claude Code clean-session test
 
-This is the one step left for the `verified` badge: fresh `claude -p` sessions on your machine. Everything that needs no model has already run (`reports/rosetta-claude-code/raw/20261224T055331Z-partial/`). Plan on 10 to 20 minutes, most of it waiting on short sessions.
+This is the one step left for the `verified` badge: fresh `claude -p` sessions on your machine. Everything that needs no model has already run (`reports/rosetta-claude-code/raw/20261224T094444Z-partial/`). Plan on 10 to 20 minutes, most of it waiting on short sessions.
 
 ## Before you start
 

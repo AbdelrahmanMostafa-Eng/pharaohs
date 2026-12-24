@@ -1,0 +1,32 @@
+{
+  "plugins": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/installed_plugins.json": {
+    "mode": "0644",
+    "sha256": "230f778f6e70cad02660c5624ac4f4458e5fc271cb3fc87a390b3b7003a6b6bb",
+    "size": 35,
+    "type": "file"
+  },
+  "plugins/known_marketplaces.json": {
+    "mode": "0644",
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "size": 2,
+    "type": "file"
+  },
+  "plugins/marketplaces": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "settings.json": {
+    "mode": "0644",
+    "sha256": "2fc36cd88ea5b1049defa6877fe98653f6b81a53f95878c26f79a0a06317e94a",
+    "size": 59,
+    "type": "file"
+  }
+}

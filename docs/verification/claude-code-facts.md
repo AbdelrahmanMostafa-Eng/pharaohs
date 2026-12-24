@@ -28,7 +28,7 @@ What they say, and what this work relies on:
 
 | Command | What it wrote or left |
 |---|---|
-| first start (`claude plugin list --json`) | `.claude.json`, `backups/`, `policy-limits.json` and its `.signature.json` and `.stamp.json` (they hold an identity token; never copied), `remote-settings.json` and `.synced-at`: 8 entries |
+| first start (`claude plugin list --json`) | `.claude.json`, `backups/`, `policy-limits.json` and its `.signature.json` and `.stamp.json` (they hold an identity token; never copied), `remote-settings.json` and `.synced-at`: 8 entries. A later run got 3, because the server-synced files are not fetched every time |
 | `claude plugin marketplace add DIR` | `settings.json` `extraKnownMarketplaces`, `plugins/known_marketplaces.json`, `plugins/marketplaces/` |
 | `claude plugin install pharaohs@pharaohs-local` | `plugins/installed_plugins.json` (version 2), a copy under `plugins/cache/pharaohs-local/pharaohs/1.0.0-rc.1/`, `settings.json` `enabledPlugins` |
 | `claude plugin list --json` | rows with `id`, `version`, `scope`, `enabled`, `installPath` (the cache copy), `readFromFolder` (the marketplace folder), `mcpServers`; built-in `cc-plugin-*@builtin` rows too |

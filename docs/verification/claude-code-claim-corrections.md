@@ -2,7 +2,7 @@
 
 | Where | Was | Now | Evidence |
 |---|---|---|---|
-| Rosetta page uninstall command (`tools/generate_matrix.py`, `site/src/data/matrix.json`, `docs/harnesses.md`) | `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local` | `pharaohs uninstall --agent claude-code --output ../pharaohs-market`, after closing Claude Code | S11 in `reports/rosetta-claude-code/raw/20261224T055331Z-partial/`; the old commands fail S11 in `tests/test_verify_claude_code_session.py` |
+| Rosetta page uninstall command (`tools/generate_matrix.py`, `site/src/data/matrix.json`, `docs/harnesses.md`) | `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local` | `pharaohs uninstall --agent claude-code --output ../pharaohs-market`, after closing Claude Code | S11 in `reports/rosetta-claude-code/raw/20261224T094444Z-partial/`; the old commands fail S11 in `tests/test_verify_claude_code_session.py` |
 | Rosetta row reason (`hieroglyphics/rosetta/matrix.json`) | "model-session not run, uninstall failed" | install, doctor, hook replay and uninstall passed without a model session; the model steps not passed yet | `reports/rosetta/claude-code/result.json` |
 | `docs/hooks.md`, The plugin | the hook needs only `python3` (3.11 or newer) on the `PATH` | it runs the absolute interpreter that built the plugin, in exec form with `onFailure: block` | `tests/test_claude_code_rosetta.py` (registration and launcher tests) |
 | `docs/hooks.md`, `docs/cli.md` | remove with the two `claude plugin` commands; delete the cache yourself | `pharaohs uninstall --agent claude-code --output ../pharaohs-market` removes the plugin, the marketplace, the cache, the `declinedPlugins` entry and the folder | as above |

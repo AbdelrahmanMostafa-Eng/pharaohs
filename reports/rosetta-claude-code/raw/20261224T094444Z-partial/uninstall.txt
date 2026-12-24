@@ -1,0 +1,12 @@
+$ pharaohs uninstall --agent claude-code --output ../pharaohs-market
+exit 0
+Removed 5 item(s) for claude-code:
+  removed: plugin pharaohs@pharaohs-local (claude plugin uninstall)
+  removed: marketplace pharaohs-local (claude plugin marketplace remove)
+  removed: plugins/cache/pharaohs-local
+  removed: pharaohs@pharaohs-local from declinedPlugins in .claude.json
+  removed: marketplace folder ../pharaohs-market
+
+$ pharaohs uninstall --agent claude-code --output ../pharaohs-market  (again)
+exit 0
+Removed 0 item(s) for claude-code

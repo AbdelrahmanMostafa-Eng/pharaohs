@@ -3,7 +3,7 @@
 **Outcome B.** The badge stays `documented`. This work ran in a cloud session with no model login and no access to the owner's computer, so no Claude Code model session could run. Everything that needs no model ran against the real Claude Code 2.1.358 CLI and passed. The model steps are recorded as `not run`. The owner's command is in [the handoff](../../docs/verification/claude-code-handoff.md).
 
 - Base: `b2a8eb6f29108ab8452709c27c80932819498730` ([base.txt](base.txt)). Branch `claude/rosetta-verified`, not pushed.
-- Commits: `9973cca` (fail-closed hook, PowerShell, audit log, complete uninstall), `3a44b7e` (verifier), `77bed96` (stricter verdicts), plus the evidence, documentation and claims commits that follow.
+- Commits: `9973cca` (fail-closed hook, PowerShell, audit log, complete uninstall), `3a44b7e` (verifier), `77bed96` (stricter verdicts), `2f59314` (launcher uses only the bundled copy), plus the evidence, documentation and claims commits that follow.
 
 ## Counts (generated, never edited)
 
@@ -18,14 +18,14 @@ Because the counts did not change, C-029 and C-025 are unchanged (`check_claims.
 
 ## Evidence
 
-- `reports/rosetta/claude-code/result.json` (sha256 `bb3b709a…7642`): commit `77bed96`, clean working tree, mode `partial`.
-- [raw/20261224T055331Z-partial/](raw/20261224T055331Z-partial/), with a `SHA256SUMS.txt` manifest: install, doctor and uninstall output, the hook replay, the hook and MCP audit logs, and configuration manifests (pristine, seeded before and after, round trip, after uninstall). Paths are rewritten as `$WORK` and `$REPO`. Nothing from `.claude.json` or Claude Code's server-synced files is included. Every file passed the Pharaohs secret scan.
+- `reports/rosetta/claude-code/result.json` (sha256 `17c6c059…13cb`): commit `2f59314`, clean working tree, mode `partial`. An earlier partial run at `77bed96`, before the launcher fix, gave the same results: [raw/20261224T055331Z-partial/](raw/20261224T055331Z-partial/).
+- [raw/20261224T094444Z-partial/](raw/20261224T094444Z-partial/), with a `SHA256SUMS.txt` manifest: install, doctor and uninstall output, the hook replay, the hook and MCP audit logs, and configuration manifests (pristine, seeded before and after, round trip, after uninstall). Paths are rewritten as `$WORK` and `$REPO`. Nothing from `.claude.json` or Claude Code's server-synced files is included. Every file passed the Pharaohs secret scan.
 - [regression/before.txt](regression/before.txt): the 32 regression tests against the base code, 30 failed. It includes a broken install exiting 1, so the call went ahead (fail-open). [regression/after.txt](regression/after.txt): 32 passed.
 
 | Step | Result |
 |---|---|
 | S0 preflight | passed: Claude Code 2.1.358, Python 3.13.18, Linux |
-| S1 baselines | passed: pristine (8 entries from Claude Code's first start) and seeded configurations. Control sessions: not run |
+| S1 baselines | passed: pristine and seeded configurations. Control sessions: not run |
 | S2 install | passed: the page's three commands; `plugin list` shows the plugin installed and enabled |
 | S3 doctor | passed: version, files in both copies, registration, interpreter, live hook replay |
 | S4 hook replay | passed: dangerous shell asked (D07), credential read denied (D01, D02), production write denied (D19), harmless calls allowed, malformed and missing-field events asked, about 0.2 s each |
