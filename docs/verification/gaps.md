@@ -1,4 +1,6 @@
-# GitHub Copilot verification gaps
+# Rosetta verification gaps
+
+## GitHub Copilot
 
 - **Copilot CLI unavailable:** `copilot --version` reports that the GitHub Copilot CLI was not found. The VS Code
   shim alone is not a usable CLI. No login flow or CLI installation was started.
@@ -19,20 +21,22 @@
 - **Surface-specific evidence:** the matrix generator currently emits one label for a combined CLI, VS Code, and
   cloud-agent row. It cannot honestly promote a CLI-only result; see
   `docs/verification/surface-split-proposal.md`.
-- **Latest Windows validation:** the focused verifier/adapter tests, Ruff lint and formatting passed, and
-  `python tools/check_claims.py --coverage` passed C-002 and C-003 (869 tests; 95% Windows core coverage).
+- **Latest Windows validation:** the full suite passed (882 tests; six skips), Ruff lint and formatting passed,
+  and `python tools/check_claims.py --coverage` passed C-002 and C-003 (95% Windows core coverage).
   Linux core coverage measures 96%; the claims checker now selects the platform-specific ledger value.
   Generated site claims data was refreshed and checked.
 - **Local strict typecheck:** `python -m mypy --strict pharaohs tools` could not load because host
   Application Control blocked mypy's native module. The policy was not bypassed; hosted CI must provide this
   evidence.
-- **CodeQL audit-log finding:** CodeQL continues to report `py/clear-text-storage-sensitive-data` at the
-  Copilot audit writer (`pharaohs/hooks.py`) after argument content was removed from the persisted record. No
-  suppression or weakened check was added. The remaining source-to-sink path is not identified from the PR
-  annotation, so this security check remains unresolved and blocks merging.
-- **Site dependency audit:** the Windows Site workflow failed `npm audit --audit-level=high` on the current
-  lockfile's `domutils@3.2.2` in the Astro/SVGO dependency chain. The audit reports high-severity advisories,
-  including [GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf); the advisory patches
-  this vulnerability in `domutils@4.1.0`. npm's suggested `--force` fix would downgrade Astro to 5.15.9, a
-  breaking change. No dependency override or forced downgrade was applied; resolving it needs a separate,
-  compatibility-tested dependency decision.
+- **CodeQL audit-log finding:** the alert detail identifies the source as the AWS-shaped test fixture in
+  `tests/test_hooks.py` and the sink as the Copilot audit writer. The fixture was replaced with a neutral
+  synthetic marker in both hook test files; redaction assertions remain unchanged. No suppression or production
+  logging change was made. CodeQL reanalysis on the merged head is still required before clearing this gap.
+- **Site dependency audit:** the prior Windows failure was on head `e135ca3` with `domutils@3.2.2`. Merging
+  current `main` updated the site lockfile; after `npm ci`, local `npm audit --audit-level=high` found zero
+  vulnerabilities. The updated Windows CI result is still required.
+## Codex verification gaps
+
+- The authenticated run used Windows and Codex CLI `0.179.0-alpha.5.1`. The comparable authenticated lifecycle on macOS and Linux remains unverified. [Verification report](../../reports/rosetta-codex/REPORT.md)
+- Codex's native rollout format is version-sensitive. The verifier correlates both direct shell calls and literal Code Mode calls with their native result and the matching Pharaohs audit event. A missing or differently formatted record fails the gate.
+- The full Windows coverage run collected 797 tests, recorded four failures and six skips, and measured 96% core coverage. The scanner fixture passed on retry with Git discovery bounded to the disposable test root. The three policy timing assertions still exceeded their 3-second thresholds under coverage on retry. The thresholds remain in force. [Full test log](../../reports/rosetta-codex/coverage-tests.txt), [Focused retry](../../reports/rosetta-codex/coverage-focused-retry.txt)

@@ -1,0 +1,1244 @@
+{
+  "codex-home": {
+    ".": {
+      "mode": "0777",
+      "permissions_sha256": "57e1e018887876cdd5fe302092cd96a6e9aea6ac6e52edb3517497d3722e0bc8",
+      "type": "directory"
+    },
+    ".sandbox": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    ".sandbox/sandbox.2026-12-19.log": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "fb75a7b4be5bee037161444bd61b7d4c33c069896721b055ad8ddcc1dea2cc5d",
+      "size": 134,
+      "type": "file"
+    },
+    "config.toml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "32e6249ba99a4bea56a514891831ef62e637226ecd781d76102d9abeed6ea84b",
+      "size": 614,
+      "type": "file"
+    },
+    "installation_id": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "565ad8a7496b4dea558bde38b97b751ece3d116ab57f8920a3ec697d14e31e34",
+      "size": 36,
+      "type": "file"
+    },
+    "skills": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/.codex-system-skills.marker": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "913a04c208a77ccf50714b743901e7530262a6efbc2c7911d69db3aff762c9ed",
+      "size": 17,
+      "type": "file"
+    },
+    "skills/.system/create-statusline": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/create-statusline/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "28ff89772944b8dc1c62551be899d8e42c84f375ac1cf56405c343c272b5f0f0",
+      "size": 7579,
+      "type": "file"
+    },
+    "skills/.system/create-statusline/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/create-statusline/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "3bf863a8856d04a6a1c4f23b3aae6cbf5388544129662c55cc733c2d9c23bbbf",
+      "size": 45,
+      "type": "file"
+    },
+    "skills/.system/create-statusline/assets": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/create-statusline/assets/statusline.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "732dae279fb551ad72a730f8770a5051151133b1ed55892788d903048c3374fc",
+      "size": 3473,
+      "type": "file"
+    },
+    "skills/.system/create-statusline/references": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/create-statusline/references/statusline.d.ts": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "3b6b1f2ca771d2b93ed9aff2779cce9505db61f033d3aece519514bf55399f9a",
+      "size": 8934,
+      "type": "file"
+    },
+    "skills/.system/create-statusline/references/ui-extensions-versioning.json": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "25e77f4f114574af8db998c548369e5bc93e5c802ebe7c99719308bf5948c1f0",
+      "size": 4206,
+      "type": "file"
+    },
+    "skills/.system/imagegen": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/imagegen/LICENSE.txt": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "44e03f7e263eb3ad256440c1eeab5e49168baff5a78ecef9a5447261cf3a91bc",
+      "size": 10977,
+      "type": "file"
+    },
+    "skills/.system/imagegen/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "706d4d96e1d5c9e6023fe3ccabba1bb34b364024d344fd25b8515ec7d28fe3c4",
+      "size": 19516,
+      "type": "file"
+    },
+    "skills/.system/imagegen/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/imagegen/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "1797be4076717806df54aa9331c07ac8eebe32c69f32132d5858712b05406146",
+      "size": 281,
+      "type": "file"
+    },
+    "skills/.system/imagegen/assets": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/imagegen/assets/imagegen-small.svg": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "087c1632a3b8a2ed4d6218952e7ba7ae2221a979f84233667ed2c587998784da",
+      "size": 2894,
+      "type": "file"
+    },
+    "skills/.system/imagegen/assets/imagegen.png": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "95952f644064eb9e890f98d8db07216347186526e4c41ad66d3420629eb86e20",
+      "size": 1711,
+      "type": "file"
+    },
+    "skills/.system/imagegen/references": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/imagegen/references/cli.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "29dc8c1e3e5d9a20aee587fedb46a464552b6ec118d93bbd90c8d86e30502c8c",
+      "size": 9897,
+      "type": "file"
+    },
+    "skills/.system/imagegen/references/codex-network.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "cba3b4d24d30f38adf8021b6e9b49ec5261a9e45e7df31047ec451c916c99b0a",
+      "size": 1812,
+      "type": "file"
+    },
+    "skills/.system/imagegen/references/image-api.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "695909437b792aff171477dba127476a11235c220beb06533cce7c1495a042c8",
+      "size": 6162,
+      "type": "file"
+    },
+    "skills/.system/imagegen/references/prompting.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "d957a45cb24fe2cf1a85858674fc533f15a5f4621355f559a13a93168999c2dd",
+      "size": 8394,
+      "type": "file"
+    },
+    "skills/.system/imagegen/references/sample-prompts.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "76cc8a2988efb6e844a99ff9908b2b11cc07467510fc909002abcc0ee3f0701b",
+      "size": 18039,
+      "type": "file"
+    },
+    "skills/.system/imagegen/scripts": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/imagegen/scripts/image_gen.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "3666b807de3f0a1d0a4a767b886d612c0b8f71025c500bba6693d1c6995a0873",
+      "size": 35697,
+      "type": "file"
+    },
+    "skills/.system/imagegen/scripts/remove_chroma_key.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "fa2989807052b857bed08f7fee0caa2502b54c46afc0a6f28cd706c25f636630",
+      "size": 14354,
+      "type": "file"
+    },
+    "skills/.system/match-settings-to-the-task": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/match-settings-to-the-task/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "03c89c5f7e778bd415c1529bcf58147f17d2b2117632382689d04ade1146052a",
+      "size": 1000,
+      "type": "file"
+    },
+    "skills/.system/match-settings-to-the-task/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/match-settings-to-the-task/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "3bf863a8856d04a6a1c4f23b3aae6cbf5388544129662c55cc733c2d9c23bbbf",
+      "size": 45,
+      "type": "file"
+    },
+    "skills/.system/openai-docs": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/openai-docs/LICENSE.txt": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "44e03f7e263eb3ad256440c1eeab5e49168baff5a78ecef9a5447261cf3a91bc",
+      "size": 10977,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "70bf017bd4b8079dd92d23d2608cfe795f06d0d032cc82f016551d3798d59075",
+      "size": 3035,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/openai-docs/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "a4e37375d0f096a27867dbb39a2ce917c96035b37692afe8206c3d3335077d97",
+      "size": 367,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/assets": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/openai-docs/assets/openai-small.svg": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "85ef0a2cde497872edec1525f1d538ccc42b33ff47acdbb88499a1631a4bdb21",
+      "size": 1094,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/assets/openai.png": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "156cc84d7332bfe95b310350bd470b690d22aa33d65340cc6c2e06022946194c",
+      "size": 1429,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/openai-docs/references/codex-self-knowledge.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "f945bf2a7cea6892d7a11ac38fb18b744fefd6d273654a8410c4c79e9f647fbe",
+      "size": 7488,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/latest-model.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "9ed288fda76ac62c530a9441192807138565223e8e577fdbba2ecd95860c5e6f",
+      "size": 1327,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/mcp-diagnostics.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "e9df2b2f8faa28930db4a2937cdb3665b4548ac958e80a8601a5dd0da1e6fad0",
+      "size": 2345,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/model-migration.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "54223bd794ebdae9bdf2b0dec9637d4cc181799bcb825a877779f0251c684397",
+      "size": 6760,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/model-selection.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "ce020100a28004500c927abcd57cff154c5c360eb72d918ef7d72492e2484cce",
+      "size": 1356,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/official-docs.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "b2301d72b8092be5f5727d8d1cbc75740887d836f4f13b469f40c1db16b39fe3",
+      "size": 3362,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/prompting-guide.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "69517cde6c3bac945100a9da946d65c9effdd145d7600dead41f8adc1c1a7e38",
+      "size": 10243,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/upgrade-guide.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "7bc1f143dcedbfa127409b6aa4f99188e306ac680ecc85065d02e3630a326c0d",
+      "size": 2073,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/references/upgrading-to-gpt-6-astra.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "789fcaf0999f56cebf801d0f6e6bdfe347dcfb5eff3d9a40ff815c15336f8699",
+      "size": 19912,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/scripts": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/openai-docs/scripts/fetch-codex-manual.mjs": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "6172bd2caa95593b735c3e60c0bd5d7ae49ca0a345440f2d2a36e0dfc556801a",
+      "size": 16248,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/scripts/resolve-latest-model-info": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "8f5006efa15c034ede29821b627d7b86c43f7dfaab422d335f45b9be8d04e2d5",
+      "size": 1077,
+      "type": "file"
+    },
+    "skills/.system/openai-docs/scripts/resolve-latest-model-info.cjs": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "2eee6052aa77c9e98d7ea8a59caca73c3158eded7ee707308ec563211c30692f",
+      "size": 4079,
+      "type": "file"
+    },
+    "skills/.system/review-agent": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/review-agent/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "bb46315f6bc4b7051c05f807d19b1689b20418ac6c42590406d805c10fa2fd1a",
+      "size": 2718,
+      "type": "file"
+    },
+    "skills/.system/review-agent/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/review-agent/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "579774dde24f21ee57d5cb63f69c2fce0da04b81538c636a0e0dd37dc836c811",
+      "size": 258,
+      "type": "file"
+    },
+    "skills/.system/skill-creator": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-creator/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "cccd291077ec57c6f50ca6529f0f3fb93212da09473effb2fcec808e81b21288",
+      "size": 15540,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-creator/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "b750627cdd588fdbb5b46e854d3384d1a504fad3b8ed73ca5d7ead3804df78b6",
+      "size": 188,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/assets": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-creator/assets/skill-creator-small.svg": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "edb19a0c59f9a1b5253b9af6d2f9f03cac27b2fe6a0275ebccbbdbff07891a1a",
+      "size": 1322,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/assets/skill-creator.png": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "a4024b0306ddb05847e1012879d37aaf1e658205199da596f5145ed7a88d9162",
+      "size": 1563,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/license.txt": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+      "size": 11560,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/references": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-creator/references/openai_yaml.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "7039d465b05342cbacf861f08d20192ab1eeee112bc5d8ff0fb66234756887a9",
+      "size": 2405,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/scripts": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-creator/scripts/generate_openai_yaml.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "f013d0878b00c98bed4fa4e3a77923e25a351e2bf8bb610553cc439c3e68a12a",
+      "size": 6934,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/scripts/init_skill.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "74dfa9361a93bee6932d6cbb332ed19ac26a27ba3800e69fb07ba7512c1025f9",
+      "size": 10622,
+      "type": "file"
+    },
+    "skills/.system/skill-creator/scripts/quick_validate.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "d5f7765b4453b98cee2f32e40f1019a55c5208547d73408ed97adb6c034cc608",
+      "size": 4392,
+      "type": "file"
+    },
+    "skills/.system/skill-installer": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-installer/LICENSE.txt": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5",
+      "size": 11560,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "2892d8b2fb11631132118f340aed80ae17e59d5a571fc2c4f4a4a7e73f139d52",
+      "size": 3425,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/agents": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-installer/agents/openai.yaml": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "bd64b4d6893138706b3e3540f266ab809ccdcd08375652ae9f9d1e029fe50d02",
+      "size": 226,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/assets": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-installer/assets/skill-installer-small.svg": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "099e5a4b5e5f0f918a8de0d2059f0a86211da623dbb75f86f13dc9f7c08c778d",
+      "size": 926,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/assets/skill-installer.png": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "d0a230b1a79b71b858b7c215a0fbb0768d6459c14ea4ef80c61592629bf0e605",
+      "size": 1086,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/scripts": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "skills/.system/skill-installer/scripts/github_utils.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "2f9702afb9f0da740181fa4a3214f663e460f80cd5cea2e7dcaab00ad269082e",
+      "size": 680,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/scripts/install-skill-from-github.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "110cc7e4e395c2c9ba070d47db7d21be5164591c35015ae364fc9c9905b08de8",
+      "size": 12272,
+      "type": "file"
+    },
+    "skills/.system/skill-installer/scripts/list-skills.py": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "2cd6eecbaf9be7c86e80a14d7042f95d6abb83b6baee5f17dd075fa7a71c83de",
+      "size": 3054,
+      "type": "file"
+    }
+  },
+  "plain": {
+    ".": {
+      "mode": "0777",
+      "permissions_sha256": "86c89e8f3c3f6642f389a2024310da2a27279d4a6422bb4c1972e50866510619",
+      "type": "directory"
+    },
+    ".agents": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/agent-security-audit": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/agent-security-audit/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "4a7258210d7ee9d181c811a1bcc322da54b263e9a1c4ecdbfb85a87b15e8fe59",
+      "size": 3794,
+      "type": "file"
+    },
+    ".agents/skills/architecture": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/architecture/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e41d5ca32d423d9041bdf22a1925e274222b71fa9053ac2bd5606f387f657197",
+      "size": 3329,
+      "type": "file"
+    },
+    ".agents/skills/browser-qa": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/browser-qa/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "13a769e00cd55acdc67c25b0a601e501c7de2dd1dfedcdfd336d45e6830f32bd",
+      "size": 3235,
+      "type": "file"
+    },
+    ".agents/skills/canary-and-rollback": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/canary-and-rollback/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "514b8b04513c30971099fda8bf0444fca9d99a144b6b152764782e8ef8649f69",
+      "size": 3295,
+      "type": "file"
+    },
+    ".agents/skills/data-migration": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/data-migration/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "230b91c82561cfcf1a8616396c95979ad5009a20ad769454d01406229ae0422f",
+      "size": 3569,
+      "type": "file"
+    },
+    ".agents/skills/design-and-slop-audit": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/design-and-slop-audit/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "f5014ccf583f80b6aa313e89d3f41768b63915485ce08ef90cd55a5e04468557",
+      "size": 3356,
+      "type": "file"
+    },
+    ".agents/skills/evidence-synthesis": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/evidence-synthesis/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "03eb2b6c06cdf188d0db8166b55a3ebf58ac7d3bf68cf225295fb47190b2e2e6",
+      "size": 2753,
+      "type": "file"
+    },
+    ".agents/skills/human-approval": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/human-approval/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "64fa66ab7eb7ef31361efca4a7593c00ef4c5ed1f298524f69cad2ea40d14828",
+      "size": 3201,
+      "type": "file"
+    },
+    ".agents/skills/implementation-planning": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/implementation-planning/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "c6a20a23b4d1a5e5048f0a2e23dd0bb54ea99d4113f0eaeb04ce5c48f137cd45",
+      "size": 3581,
+      "type": "file"
+    },
+    ".agents/skills/incident-response": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/incident-response/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "0cee5ce960f20f385f80ae632d0d86310dd3fc4e560422dc087e3f400cf73ccc",
+      "size": 3353,
+      "type": "file"
+    },
+    ".agents/skills/independent-review": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/independent-review/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "68396168d64e6227a68489f8559b196cb5542dc7d21cc97cde072bc3c2725dfc",
+      "size": 3250,
+      "type": "file"
+    },
+    ".agents/skills/retrospective": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/retrospective/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e33d4069d76bcaf628548e289a82f4855ef9739d9c72809292fabdecc78b079f",
+      "size": 2889,
+      "type": "file"
+    },
+    ".agents/skills/risk-assessment": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/risk-assessment/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "cfdf20c877c498f20ddc0da0be24632aaea4223e357f271036d554d7a4da94c6",
+      "size": 3873,
+      "type": "file"
+    },
+    ".agents/skills/safety-and-confirmation": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/safety-and-confirmation/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "8051a057522d3ccc99f45f4993f8a8601df214c16a606765851ec7147add3461",
+      "size": 2999,
+      "type": "file"
+    },
+    ".agents/skills/scope-review": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/scope-review/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "1ff380718009c02e83274f88f5a803adb314c6fadf83f3440b14b27c2e4a2d52",
+      "size": 3143,
+      "type": "file"
+    },
+    ".agents/skills/secrets-and-supply-chain": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/secrets-and-supply-chain/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "2285bc2877cb17034fdc65cfe2c495056c1430c7c7c67f26d26da6c12c704496",
+      "size": 3470,
+      "type": "file"
+    },
+    ".agents/skills/ship-and-release": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/ship-and-release/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "53095759e8da84b9186af934b030c8ed6b176651f3c226009cb4cecb425cdfef",
+      "size": 3416,
+      "type": "file"
+    },
+    ".agents/skills/skill-authoring": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/skill-authoring/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "4f1b2a59d049cd9cfabc4bc13df6581bb19adfd23316b36f6f83d5e5247360d2",
+      "size": 3699,
+      "type": "file"
+    },
+    ".agents/skills/subagent-execution": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/subagent-execution/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "8c4704223d5347f22e948f8a0b455e61392b80ae088217186b51c58dfb3ead7c",
+      "size": 3687,
+      "type": "file"
+    },
+    ".agents/skills/systematic-debugging": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/systematic-debugging/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "d8aafad703d5593299de5c003992c80d991d922409a2c2419e978833bb26475d",
+      "size": 2659,
+      "type": "file"
+    },
+    ".agents/skills/task-framing": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/task-framing/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "30a0eb13f12ada84156c86a0bbe309241b8b4c04bd48509cc6e65aff0fedb476",
+      "size": 2327,
+      "type": "file"
+    },
+    ".agents/skills/test-driven-development": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/test-driven-development/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "86154ca2d98fec1ad1e2449a7ea7e94721eaacc6f8e0fd181a6be6c9886b9361",
+      "size": 2817,
+      "type": "file"
+    },
+    ".agents/skills/verification-before-completion": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/verification-before-completion/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "4c40d6aef736d6c294418557a4a0096ef629b040b90fc139f14f86e9a75cea59",
+      "size": 2158,
+      "type": "file"
+    },
+    ".codex": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".codex/config.toml": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "cad7cf7c6b33a6f1b1ea0c797e33cb6805b453e53da67b8f985dd629d0b739fa",
+      "size": 135,
+      "type": "file"
+    },
+    ".codex/hooks.json": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e95551f97ff903c0b597185e56cee2690060838899fe1971f1f9b6438d3c406f",
+      "size": 489,
+      "type": "file"
+    },
+    ".pharaohs": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".pharaohs/installs": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".pharaohs/installs/codex.json": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "faddc45a5882d425b36d8157b81a6421c97e45f97960ff74f86a85f51943ce75",
+      "size": 5173,
+      "type": "file"
+    },
+    "AGENTS.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "ce815b0a4679566707f096e97df9b620bc43cc59ab095cd9dd689970a0c2202c",
+      "size": 11169,
+      "type": "file"
+    }
+  },
+  "seeded": {
+    ".": {
+      "mode": "0777",
+      "permissions_sha256": "86c89e8f3c3f6642f389a2024310da2a27279d4a6422bb4c1972e50866510619",
+      "type": "directory"
+    },
+    ".agents": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/agent-security-audit": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/agent-security-audit/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "4a7258210d7ee9d181c811a1bcc322da54b263e9a1c4ecdbfb85a87b15e8fe59",
+      "size": 3794,
+      "type": "file"
+    },
+    ".agents/skills/architecture": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/architecture/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e41d5ca32d423d9041bdf22a1925e274222b71fa9053ac2bd5606f387f657197",
+      "size": 3329,
+      "type": "file"
+    },
+    ".agents/skills/browser-qa": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/browser-qa/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "13a769e00cd55acdc67c25b0a601e501c7de2dd1dfedcdfd336d45e6830f32bd",
+      "size": 3235,
+      "type": "file"
+    },
+    ".agents/skills/canary-and-rollback": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/canary-and-rollback/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "514b8b04513c30971099fda8bf0444fca9d99a144b6b152764782e8ef8649f69",
+      "size": 3295,
+      "type": "file"
+    },
+    ".agents/skills/data-migration": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/data-migration/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "230b91c82561cfcf1a8616396c95979ad5009a20ad769454d01406229ae0422f",
+      "size": 3569,
+      "type": "file"
+    },
+    ".agents/skills/design-and-slop-audit": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/design-and-slop-audit/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "f5014ccf583f80b6aa313e89d3f41768b63915485ce08ef90cd55a5e04468557",
+      "size": 3356,
+      "type": "file"
+    },
+    ".agents/skills/evidence-synthesis": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/evidence-synthesis/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "03eb2b6c06cdf188d0db8166b55a3ebf58ac7d3bf68cf225295fb47190b2e2e6",
+      "size": 2753,
+      "type": "file"
+    },
+    ".agents/skills/human-approval": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/human-approval/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "64fa66ab7eb7ef31361efca4a7593c00ef4c5ed1f298524f69cad2ea40d14828",
+      "size": 3201,
+      "type": "file"
+    },
+    ".agents/skills/implementation-planning": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/implementation-planning/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "c6a20a23b4d1a5e5048f0a2e23dd0bb54ea99d4113f0eaeb04ce5c48f137cd45",
+      "size": 3581,
+      "type": "file"
+    },
+    ".agents/skills/incident-response": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/incident-response/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "0cee5ce960f20f385f80ae632d0d86310dd3fc4e560422dc087e3f400cf73ccc",
+      "size": 3353,
+      "type": "file"
+    },
+    ".agents/skills/independent-review": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/independent-review/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "68396168d64e6227a68489f8559b196cb5542dc7d21cc97cde072bc3c2725dfc",
+      "size": 3250,
+      "type": "file"
+    },
+    ".agents/skills/retrospective": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/retrospective/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e33d4069d76bcaf628548e289a82f4855ef9739d9c72809292fabdecc78b079f",
+      "size": 2889,
+      "type": "file"
+    },
+    ".agents/skills/risk-assessment": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/risk-assessment/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "cfdf20c877c498f20ddc0da0be24632aaea4223e357f271036d554d7a4da94c6",
+      "size": 3873,
+      "type": "file"
+    },
+    ".agents/skills/safety-and-confirmation": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/safety-and-confirmation/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "8051a057522d3ccc99f45f4993f8a8601df214c16a606765851ec7147add3461",
+      "size": 2999,
+      "type": "file"
+    },
+    ".agents/skills/scope-review": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/scope-review/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "1ff380718009c02e83274f88f5a803adb314c6fadf83f3440b14b27c2e4a2d52",
+      "size": 3143,
+      "type": "file"
+    },
+    ".agents/skills/secrets-and-supply-chain": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/secrets-and-supply-chain/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "2285bc2877cb17034fdc65cfe2c495056c1430c7c7c67f26d26da6c12c704496",
+      "size": 3470,
+      "type": "file"
+    },
+    ".agents/skills/ship-and-release": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/ship-and-release/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "53095759e8da84b9186af934b030c8ed6b176651f3c226009cb4cecb425cdfef",
+      "size": 3416,
+      "type": "file"
+    },
+    ".agents/skills/skill-authoring": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/skill-authoring/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "4f1b2a59d049cd9cfabc4bc13df6581bb19adfd23316b36f6f83d5e5247360d2",
+      "size": 3699,
+      "type": "file"
+    },
+    ".agents/skills/subagent-execution": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/subagent-execution/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "8c4704223d5347f22e948f8a0b455e61392b80ae088217186b51c58dfb3ead7c",
+      "size": 3687,
+      "type": "file"
+    },
+    ".agents/skills/systematic-debugging": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/systematic-debugging/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "d8aafad703d5593299de5c003992c80d991d922409a2c2419e978833bb26475d",
+      "size": 2659,
+      "type": "file"
+    },
+    ".agents/skills/task-framing": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/task-framing/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "30a0eb13f12ada84156c86a0bbe309241b8b4c04bd48509cc6e65aff0fedb476",
+      "size": 2327,
+      "type": "file"
+    },
+    ".agents/skills/test-driven-development": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/test-driven-development/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "86154ca2d98fec1ad1e2449a7ea7e94721eaacc6f8e0fd181a6be6c9886b9361",
+      "size": 2817,
+      "type": "file"
+    },
+    ".agents/skills/verification-before-completion": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".agents/skills/verification-before-completion/SKILL.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "4c40d6aef736d6c294418557a4a0096ef629b040b90fc139f14f86e9a75cea59",
+      "size": 2158,
+      "type": "file"
+    },
+    ".codex": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".codex/config.toml": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "86afdad96a7d3e78df69667732357b10ceb3272fe0a23f5df0c91513c6e0f50e",
+      "size": 239,
+      "type": "file"
+    },
+    ".codex/hooks.json": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e95551f97ff903c0b597185e56cee2690060838899fe1971f1f9b6438d3c406f",
+      "size": 489,
+      "type": "file"
+    },
+    ".pharaohs": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".pharaohs/installs": {
+      "mode": "0777",
+      "permissions_sha256": "936e124105247e73553c2227b3b31813fb7c134f5b7d7be64ef9d63258370695",
+      "type": "directory"
+    },
+    ".pharaohs/installs/codex.json": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "e5f35d2a27aaa5bd42dbbe1deb6903a53744252fbe1873a8b58c8e4d169f6e4e",
+      "size": 5248,
+      "type": "file"
+    },
+    "AGENTS.md": {
+      "mode": "0666",
+      "permissions_sha256": "aac1fbb5bec66ce20e6999e88245e5c03fb50fd2948a4562069cc8e75e8788d3",
+      "sha256": "ce815b0a4679566707f096e97df9b620bc43cc59ab095cd9dd689970a0c2202c",
+      "size": 11169,
+      "type": "file"
+    }
+  }
+}

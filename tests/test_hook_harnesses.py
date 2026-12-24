@@ -222,8 +222,12 @@ class CommonBehaviourTests(unittest.TestCase):
                 self.assertEqual(json.loads(out)["permissionDecision"], "allow")
                 self.assertEqual((err, code), ("", 0))
                 continue
-            self.assertEqual((out, code), ("", 0), harness)
-            self.assertIn("high risk", err, harness)
+            if harness == "codex":
+                self.assertIn("high risk", json.loads(out)["systemMessage"])
+                self.assertEqual(err, "")
+            else:
+                self.assertEqual((out, code), ("", 0), harness)
+                self.assertIn("high risk", err, harness)
 
     def test_malformed_input_fails_closed_in_strict(self) -> None:
         for harness in hooks.SHIMS:

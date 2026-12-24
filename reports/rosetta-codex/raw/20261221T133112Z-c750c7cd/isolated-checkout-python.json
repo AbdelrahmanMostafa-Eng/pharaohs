@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "<temp>\\runtime\\python\\Scripts\\python.exe",
+    "-I",
+    "-c",
+    "from pharaohs import __version__; print(__version__)"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "1.0.0rc1\n"
+}

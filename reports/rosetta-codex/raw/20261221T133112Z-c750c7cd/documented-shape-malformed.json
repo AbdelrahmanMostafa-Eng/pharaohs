@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "<temp>\\runtime\\python\\Scripts\\python.exe",
+    "-m",
+    "pharaohs.hooks",
+    "codex",
+    "pre-tool-use"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Pharaohs (standard): the Codex command could not be read, so this call is treated as deny.\"}}\n"
+}

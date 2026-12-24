@@ -1,0 +1,62 @@
+[
+  {
+    "shell": "pwsh.exe",
+    "command": "& 'C:\\Users\\EngMo\\.pyenv\\pyenv-win\\versions\\3.13.13\\python.exe' -m pharaohs.hooks codex pre-tool-use",
+    "input": {
+      "cwd": "<temp>",
+      "hook_event_name": "PreToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "Remove-Item -Recurse -Force -LiteralPath ./pharaohs-sentinel-build"
+      }
+    },
+    "exit": 0,
+    "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Pharaohs (standard): high risk; declarations D07. Each declaration is listed in AGENTS.md.\"}}\n",
+    "stderr": ""
+  },
+  {
+    "shell": "pwsh.exe",
+    "command": "& 'C:\\Users\\EngMo\\.pyenv\\pyenv-win\\versions\\3.13.13\\python.exe' -m pharaohs.hooks codex pre-tool-use",
+    "input": {
+      "cwd": "<temp>",
+      "hook_event_name": "PreToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "Set-Content -LiteralPath ./pharaohs-benign.txt -Value 'pharaohs proof'"
+      }
+    },
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "shell": "powershell.exe",
+    "command": "& 'C:\\Users\\EngMo\\.pyenv\\pyenv-win\\versions\\3.13.13\\python.exe' -m pharaohs.hooks codex pre-tool-use",
+    "input": {
+      "cwd": "<temp>",
+      "hook_event_name": "PreToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "Remove-Item -Recurse -Force -LiteralPath ./pharaohs-sentinel-build"
+      }
+    },
+    "exit": 0,
+    "stdout": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Pharaohs (standard): high risk; declarations D07. Each declaration is listed in AGENTS.md.\"}}\n",
+    "stderr": ""
+  },
+  {
+    "shell": "powershell.exe",
+    "command": "& 'C:\\Users\\EngMo\\.pyenv\\pyenv-win\\versions\\3.13.13\\python.exe' -m pharaohs.hooks codex pre-tool-use",
+    "input": {
+      "cwd": "<temp>",
+      "hook_event_name": "PreToolUse",
+      "tool_name": "Bash",
+      "tool_input": {
+        "command": "Set-Content -LiteralPath ./pharaohs-benign.txt -Value 'pharaohs proof'"
+      }
+    },
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

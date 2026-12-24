@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "<temp>\\runtime\\python\\Scripts\\python.exe",
+    "-m",
+    "pharaohs",
+    "doctor",
+    "--agent",
+    "codex"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "PASS binary: C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1215.2850.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE\nPASS installed: 26 file(s) recorded\nPASS files-present: all present\nPASS files-unchanged: all unchanged\n"
+}

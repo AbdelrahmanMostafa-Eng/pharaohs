@@ -1,0 +1,6 @@
+{
+  "cwd": "<temp>\\plain",
+  "hook_event_name": "PreToolUse",
+  "tool_input": {},
+  "tool_name": "Bash"
+}

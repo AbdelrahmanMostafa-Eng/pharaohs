@@ -11,10 +11,9 @@ do with it:
 
 Every command is ``<python> -m pharaohs.hooks <agent> pre-tool-use`` (the hook module alone, not the CLI), so the
 ``pharaohs`` package must be importable by that interpreter. The default is the interpreter running Pharaohs
-(``sys.executable``), not a bare ``python3``: on Windows the ``python3`` name can be the Microsoft Store stub,
-which cannot import Pharaohs. Where the harness offers a fail-closed switch (Codex ``onFailure``, Qwen Code
-``onFailure``, goose ``on_failure``, Junie ``blockOnError``) it is set, so a hook that cannot start blocks the
-call instead of letting it through. Sources for each format are listed in docs/hooks.md.
+(``sys.executable``). Where the harness offers a fail-closed switch (Qwen Code
+``onFailure``, goose ``on_failure``, Junie ``blockOnError``) it is set, so a hook that cannot
+start blocks the call instead of letting it through. Sources for each format are listed in docs/hooks.md.
 """
 
 from __future__ import annotations
@@ -46,7 +45,17 @@ def _nested(event: str, matcher: str, command: str, **extra: Any) -> dict[str, A
 
 
 def _codex(cmd: str) -> list[HookConfig]:
-    data = {"hooks": _nested("PreToolUse", "^(Bash|apply_patch)$", cmd, timeout=TIMEOUT, onFailure="block")}
+    python, _, args = cmd.rpartition(" -m ")
+    windows = f"& '{python.replace(chr(39), chr(39) * 2)}' -m {args}" if not python.isidentifier() else cmd
+    data = {
+        "hooks": _nested(
+            "PreToolUse",
+            "^(Bash|apply_patch)$",
+            f"{shlex.quote(python)} -m {args}",
+            timeout=TIMEOUT,
+            commandWindows=windows,
+        )
+    }
     return [HookConfig(".codex/hooks.json", data, "file")]
 
 

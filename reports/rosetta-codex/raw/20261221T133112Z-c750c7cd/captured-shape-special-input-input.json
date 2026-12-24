@@ -1,0 +1,14 @@
+{
+  "cwd": "<temp>\\plain",
+  "hook_event_name": "PreToolUse",
+  "model": "gpt-6.3-astra",
+  "permission_mode": "default",
+  "session_id": "01a298cd-56b6-7c62-96d0-57cb08fc0de6",
+  "tool_input": {
+    "command": "Set-Content -LiteralPath '<temp>/plain/pharaohs-benign.txt' -Value 'pharaohs proof'\n# quotes: ' \" Unicode: café مثال"
+  },
+  "tool_name": "Bash",
+  "tool_use_id": "exec-6072f621-541c-46b7-b0b8-1da465c054eb",
+  "transcript_path": "<temp>\\codex-home\\sessions\\2026\\12\\21\\rollout-2026-12-21T16-32-03-01a298cd-56b6-7c62-96d0-57cb08fc0de6.jsonl",
+  "turn_id": "01a298cd-5b31-7b63-9332-ed245d3766b6"
+}

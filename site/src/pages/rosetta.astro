@@ -35,7 +35,7 @@ const floor = matrix.floor as { name: string; harness: string; label: string; re
 
   <Register n="01" title="What the badges mean" id="badges" band>
     <dl class="key">
-      <div><dt><span class="badge badge-verified">verified</span></dt><dd>A clean-session test passed: install, a model session that hits the hook, and an uninstall that leaves nothing behind. None has passed yet; Claude Code is closest, and the model step needs an account.</dd></div>
+      <div><dt><span class="badge badge-verified">verified</span></dt><dd>The adapter passed its clean-session checks for install, live model behavior, and uninstall.</dd></div>
       <div><dt><span class="badge badge-documented">documented</span></dt><dd>The adapter writes files in the formats the agent's official documentation describes, and a manual checklist exists. Not yet proven in a live session.</dd></div>
       <div><dt><span class="badge badge-generic">generic</span></dt><dd>Only the portable pieces: <code>AGENTS.md</code>, the skills and the CLI. No agent-specific file is written.</dd></div>
     </dl>
@@ -54,7 +54,11 @@ const floor = matrix.floor as { name: string; harness: string; label: string; re
             <span class="mono note">level {h.level}</span>
             {h.hook_support && <span class="mono note">deny → {h.hook_support.deny}</span>}
           </div>
-          <p class="note ag-why">{h.level_basis.charAt(0).toUpperCase() + h.level_basis.slice(1)}. {h.label !== "generic" && <>Why not verified: {h.reason}.</>}</p>
+          <p class="note ag-why">
+            {h.level_basis.charAt(0).toUpperCase() + h.level_basis.slice(1)}.
+            {h.label === "verified" && <> The clean-session test passed.</>}
+            {h.label === "documented" && <> Why not verified: {h.reason}.</>}
+          </p>
           <details class="ag-cmds">
             <summary>Install and remove</summary>
             <div class="ag-grid">

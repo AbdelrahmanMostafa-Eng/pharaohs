@@ -1,0 +1,11 @@
+{
+  "argv": [
+    "C:\\Program Files\\WindowsApps\\OpenAI.Codex_26.1215.2850.0_x64__2p2nqsd0c76g0\\app\\resources\\codex.EXE",
+    "mcp",
+    "list",
+    "--json"
+  ],
+  "status": 0,
+  "stderr": "",
+  "stdout": "[\n  {\n    \"name\": \"pharaohs\",\n    \"enabled\": true,\n    \"disabled_reason\": null,\n    \"transport\": {\n      \"type\": \"stdio\",\n      \"command\": \"C:\\\\Users\\\\EngMo\\\\AppData\\\\Local\\\\Temp\\\\pharaohs-codex-66d40f21f0dd422ba5e7a37aa5d320ff\\\\runtime\\\\python\\\\Scripts\\\\python.exe\",\n      \"args\": [\n        \"-m\",\n        \"pharaohs\",\n        \"mcp\"\n      ],\n      \"env\": null,\n      \"env_vars\": [],\n      \"cwd\": null\n    },\n    \"startup_timeout_sec\": null,\n    \"tool_timeout_sec\": null,\n    \"auth_status\": \"unsupported\"\n  },\n  {\n    \"name\": \"unrelated\",\n    \"enabled\": true,\n    \"disabled_reason\": null,\n    \"transport\": {\n      \"type\": \"stdio\",\n      \"command\": \"placeholder\",\n      \"args\": [],\n      \"env\": null,\n      \"env_vars\": [],\n      \"cwd\": null\n    },\n    \"startup_timeout_sec\": null,\n    \"tool_timeout_sec\": null,\n    \"auth_status\": \"unsupported\"\n  }\n]\n"
+}

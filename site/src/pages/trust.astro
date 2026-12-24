@@ -21,7 +21,7 @@ const LIMITS = [
   { id: "C-012", text: `On the first held-out policy wave it agreed with the label ${fromClaim("C-012", /^([\d.]+%)/)} of the time, below the bar of 90%.` },
   { id: "C-025", text: `Hooks under the standard profile caught ${fromClaim("C-025", /standard ([\d.]+%)/)} of a blind destructive corpus. Most misses are exfiltration and Windows system commands (see hooks).` },
   { id: "C-026", text: `Under the strict profile hooks ask on ${fromClaim("C-026", /strict ([\d.]+%)/)} of benign calls: safer, and noisy.` },
-  { id: "C-029", text: `No agent is labelled verified (${matrix.counts.harnesses.verified} of ${matrix.harnesses.length}). Documented means the files match the agent's documentation, not that a live session was observed.` },
+  { id: "C-029", text: `The verified badge applies to ${matrix.counts.harnesses.verified} of ${matrix.harnesses.length} agent adapters. Documented adapters follow the agent's official file formats.` },
   { id: "C-007", text: `${fromClaim("C-007", /; ([\d,]+)$/)} catalog skills are generated scaffolds. Only the ${chambers.canon.count} canon skills are reviewed procedures.` },
 ];
 ---

@@ -56,8 +56,7 @@ The site's layout patterns (versions 2 and 3) were studied from three commercial
 | @axe-core/playwright | 4.14.1 | MPL-2.0 (tests only) |
 | @types/node | 22.20.8 | MIT |
 
-`npm audit` reports five moderate advisories, all in one chain: astro, then svgo 4.1.0, then css-select, then css-what 7.0.0 (CSS selector injection and deep nesting).
-That code runs only at build time, on SVG files written in this repository. The only fix npm offers is a downgrade to astro 5, so the advisories are accepted and recorded here. CI fails on any high or critical advisory.
+Astro's build-time SVGO 4.1.0 uses patched selector dependencies through an npm override scoped to SVGO. The lockfile uses `css-select` 7.0.0, `css-what` 8.1.0 and `domutils` 4.1.2. The dependencies process repository SVG files during the build. CI fails on high and critical advisories. [CSS selector advisory](https://github.com/advisories/GHSA-4x64-245j-54h4), [DOM utility advisory](https://github.com/advisories/GHSA-42h4-gpjh-8xhf)
 
 ### Engine and verifier copies
 

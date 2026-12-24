@@ -47,7 +47,8 @@ expect("C-024", `${chambers.canon.count} of ${chambers.canon.count}; ${chambers.
 const h = matrix.counts.harnesses;
 const f = matrix.counts.floor;
 expect("C-029", `verified ${h.verified}, documented ${h.documented}, generic ${h.generic}`, "hieroglyphics/rosetta/matrix.json");
-expect("C-029", `floor: documented ${f.documented}, generic ${f.generic}`, "matrix.json floor");
+const floorVerified = f.verified ? `, verified ${f.verified}` : "";
+expect("C-029", `floor: documented ${f.documented}, generic ${f.generic}${floorVerified}`, "matrix.json floor");
 for (const level of ["3", "2", "1"]) expect("C-029", `level ${level}: ${matrix.counts.levels[level]}`, "matrix.json levels");
 expect("C-006", n(catalog.count), "registry/skills.json");
 const tiers = catalog.skills.reduce((acc, s) => ((acc[s[3]] = (acc[s[3]] ?? 0) + 1), acc), {});

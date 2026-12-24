@@ -238,6 +238,33 @@ class CopilotVerifierUnitTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((evidence / name).read_bytes()).hexdigest(), digest)
             self.assertEqual(set(Path(tempfile.gettempdir()).glob("pharaohs-copilot-verify-*")), preexisting)
 
+    def test_shared_entrypoint_dispatches_copilot_fake_mode(self) -> None:
+        with tempfile.TemporaryDirectory(dir=ROOT / "reports") as temp:
+            evidence = Path(temp) / "evidence"
+            done = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "tools" / "verify_harness_session.py"),
+                    "--agent",
+                    "copilot",
+                    "--mode",
+                    "fake",
+                    "--root",
+                    str(ROOT),
+                    "--out",
+                    str(evidence),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=300,
+                check=False,
+            )
+            self.assertEqual(done.returncode, 0, done.stderr)
+            result = json.loads((evidence / "partial-result.json").read_text(encoding="utf-8"))
+            self.assertEqual((result["harness"], result["label"]), ("copilot", "documented"))
+
     def test_fake_launcher_runs_guided_checks_and_retries_an_inconclusive_session(self) -> None:
         with tempfile.TemporaryDirectory(dir=ROOT / "reports") as temp:
             temp_path = Path(temp)

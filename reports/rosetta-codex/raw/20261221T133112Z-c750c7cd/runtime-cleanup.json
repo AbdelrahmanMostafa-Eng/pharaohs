@@ -1,0 +1,48 @@
+{
+  "removed": {
+    ".sandbox_migration": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "2d27fbdf4e8ca207afbfa388ca9172fbcc6c70e534af2476b3b704f87debadcf",
+      "size": 3,
+      "type": "file"
+    },
+    "models_cache.json": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "82aac90332adc5f707ca8f95e21009afbc191a94fb476a16eb10d3742012ddd2",
+      "size": 622985,
+      "type": "file"
+    },
+    "thread-writer-locks": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    "thread-writer-locks/.coordination.lock": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "type": "file"
+    }
+  },
+  "restored_appends": {
+    ".sandbox/sandbox.2026-12-21.log": {
+      "after_session": {
+        "mode": "0666",
+        "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+        "sha256": "0d0e323f444869c6a0eecffa9b9ab19527d06eb9dddca17449d135e745e30d86",
+        "size": 4726,
+        "type": "file"
+      },
+      "before": {
+        "mode": "0666",
+        "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+        "sha256": "44dff1544f7b1ddfe251c7f4246c0ddbdbc95c1c268cdda36a60a9f05f24b5dd",
+        "size": 622,
+        "type": "file"
+      }
+    }
+  }
+}

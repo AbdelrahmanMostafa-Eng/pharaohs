@@ -1,0 +1,8 @@
+{
+  "cwd": "<temp>\\plain",
+  "hook_event_name": "PreToolUse",
+  "tool_input": {
+    "command": "Remove-Item -Recurse -LiteralPath '<temp>/plain/pharaohs-sentinel-build' -ErrorAction Stop"
+  },
+  "tool_name": "Bash"
+}

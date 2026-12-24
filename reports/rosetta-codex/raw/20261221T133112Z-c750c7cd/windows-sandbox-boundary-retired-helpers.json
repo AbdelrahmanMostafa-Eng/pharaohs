@@ -1,0 +1,30 @@
+{
+  "codex-arg02RkbeP": {
+    ".": {
+      "mode": "0777",
+      "permissions_sha256": "296f46dd543abf54586fab83dd69b97000ed23f78f32da998151b6e1423f19f1",
+      "type": "directory"
+    },
+    ".lock": {
+      "mode": "0666",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "type": "file"
+    },
+    "apply_patch.bat": {
+      "mode": "0777",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "6077b5a3e8b20e62899497a8ff1856c69729fcce657d6ff4d84a677006f0f599",
+      "size": 174,
+      "type": "file"
+    },
+    "applypatch.bat": {
+      "mode": "0777",
+      "permissions_sha256": "0524bc930e4e8732dfb438d7266ec745ac2dddffd05b3fe4fb3087828c77d199",
+      "sha256": "6077b5a3e8b20e62899497a8ff1856c69729fcce657d6ff4d84a677006f0f599",
+      "size": 174,
+      "type": "file"
+    }
+  }
+}

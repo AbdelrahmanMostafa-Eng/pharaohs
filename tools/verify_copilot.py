@@ -6,6 +6,7 @@ directory. Guided mode requires explicit quota consent even when the local CLI i
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -1082,3 +1083,17 @@ def platform_name() -> str:
     import platform
 
     return platform.platform()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--agent", choices=("copilot",), required=True)
+    parser.add_argument("--mode", choices=("fake", "guided"), default="fake")
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]), help="Pharaohs repository")
+    parser.add_argument("--out", default=None, help="evidence directory")
+    parser.add_argument("--confirm-uses-my-account", action="store_true")
+    return run(parser.parse_args())
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

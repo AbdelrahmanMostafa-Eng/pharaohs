@@ -57,14 +57,35 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
     if found is not None:
         result, evidence = found
         steps = result.get("steps", [])
+        accepted = {"passed", "informational"} if harness["id"] == "kilo-code" else {"passed"}
         open_steps = [
-            f"{s.get('step') or s.get('name')} {s.get('status')}"
-            for s in steps
-            if s.get("status") not in ("passed", "informational")
+            f"{s.get('step') or s.get('name')} {s.get('status')}" for s in steps if s.get("status") not in accepted
         ]
         passed = bool(steps) and not open_steps and result.get("label") == "verified"
         if passed:
             return {"label": "verified", "reason": "every clean-session step passed", "evidence": evidence}
+        if harness["id"] == "codex":
+            notes = {
+                "install": "CLI accepted MCP registration",
+                "doctor": "doctor passed",
+                "hook-contract-replay": "documented hook payloads replayed",
+                "uninstall": "uninstall matched baseline",
+            }
+            completed = [notes[s["step"]] for s in steps if s.get("status") == "passed" and s["step"] in notes]
+            if completed:
+                pending = [s for s in steps if s.get("status") != "passed"]
+                if pending and all(s["status"] == "not run" for s in pending):
+                    remaining = (
+                        "Pending authenticated checks cover hook blocks and allows, the negative control, "
+                        "the MCP call, and replaying a captured event."
+                    )
+                else:
+                    remaining = ", ".join(s.replace("-", " ") for s in open_steps) + "."
+                return {
+                    "label": "documented",
+                    "reason": ", ".join(completed) + ". " + remaining,
+                    "evidence": evidence,
+                }
         return {
             "label": "documented",
             "reason": "clean-session test without a passing model session: " + ", ".join(open_steps),
@@ -159,7 +180,7 @@ def _merge_steps(agent: str) -> list[str]:
                 steps.append(f"Merge `pharaohs hook-config --agent {agent}` into `{item.path}` in {where}.")
     if agent in mcp_files.CONFIGS and agent != "copilot":
         for mcp in mcp_files.configs(agent):
-            if mcp.scope != "file":
+            if mcp.scope not in {"file", "append"}:
                 where = "your user configuration" if mcp.scope == "user" else "the project"
                 steps.append(f"Merge `pharaohs mcp-config --agent {agent}` into `{mcp.path}` in {where}.")
     return steps
@@ -177,7 +198,9 @@ def _install(agent: str) -> list[str]:
     flags = ""
     if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
         flags += " --hooks"
-    if agent in mcp_files.CONFIGS and (any(i.scope == "file" for i in mcp_files.configs(agent)) or agent == "copilot"):
+    if agent in mcp_files.CONFIGS and (
+        any(i.scope in {"file", "append"} for i in mcp_files.configs(agent)) or agent == "copilot"
+    ):
         flags += " --mcp"
     return [f"In a throwaway project, run `pharaohs install --agent {agent}{flags}`.", *_merge_steps(agent)]
 
@@ -217,12 +240,11 @@ def checklists() -> str:
         agent, level = entry["id"], entry["level"]
         steps = [
             *_install(agent),
-            "Open the project in the harness and approve its hooks or MCP servers if it asks.",
+            "Open the project in Codex, trust it, then review and trust the Pharaohs hook with `/hooks`."
+            if agent == "codex"
+            else "Open the project in the harness and approve its hooks or MCP servers if it asks.",
             *_probe(level),
-            f"Run `pharaohs uninstall --agent {agent}` and remove any block you merged by hand."
-            if agent != "claude-code"
-            else "Run `claude plugin uninstall pharaohs@pharaohs-local`, then "
-            "`claude plugin marketplace remove pharaohs-local`.",
+            _uninstall(agent),
             "Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.",
         ]
         if agent == "kilo-code":
@@ -236,6 +258,16 @@ def checklists() -> str:
         lines += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
         lines.append("")
     return "\n".join(lines)
+
+
+def _uninstall(agent: str) -> str:
+    if agent == "claude-code":
+        return (
+            "Run `claude plugin uninstall pharaohs@pharaohs-local`, then "
+            "`claude plugin marketplace remove pharaohs-local`."
+        )
+    command = f"Run `pharaohs uninstall --agent {agent}`"
+    return command + ("." if agent == "codex" else " and remove any block you merged by hand.")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -68,7 +68,7 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests, all passing | 869 (platform-specific skips) | C-002 |
+| Tests, all passing | 882 (platform-specific skips) | C-002 |
 | Test coverage, core (Linux / Windows); CLI | 96% / 95%; 89% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 486/486, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |
@@ -80,14 +80,14 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Skills declaring high or critical risk | 165 | C-009 |
 | Secret-scan findings; unpinned actions or requirements | 0; 0 | C-015, C-016 |
 | Hook, `standard` profile, on blind corpora: destructive commands asked or denied; benign commands asked about | 76.9% (200 of 260); 2.7% (4 of 148) | C-025, C-026 |
-| Agent harnesses with an adapter: `verified`, `documented`, `generic` | 0, 16, 4 | C-029 |
+| Agent harnesses with an adapter: `verified`, `documented`, `generic` | 2, 14, 4 | C-029 |
 
 ## Limits
 
 - **The held-out result is the honest one.** On tasks it had not seen, the risk check matched the expected level 80.6% of the time and rated 6 high or critical tasks too low. Its failures were fixed with general rules and new dev items. The blind weighing split then gave the next real number: 25.5% of high or critical tasks rated lower and 73.2% exact, against 0.2% and 97.6% on the dev split the engine was tuned against. Treat dev figures as an upper bound.
 - **Routing has no held-out set yet.** The 95.6% recall@3 is a development number.
 - **Most of the catalog is templates.** The 2,905 generated scaffolds share their structure and each scores 30 out of 100. They exist so routing has broad coverage, they are `experimental`, and they are never promoted to `stable` automatically. A scaffold's risk tier comes from the policy engine reading its name, summary, keywords and ID, not from a review.
-- **No agent harness is `verified` yet.** Of the 20 harnesses with an adapter, 16 are `documented`: their file formats and hook contracts come from official documentation and are tested against those payloads. Only one harness binary has been run: Claude Code 2.1.351, in a sandbox. Build, validate, install, the hook and the MCP server passed. The uninstall step failed, because Claude Code left its plugin cache and a `.claude.json` entry behind, and the step that runs `claude -p` needs model credentials and has not run (C-029, `reports/rosetta/claude-code/result.json`).
+- **Codex CLI is level 3 `verified`** after an authenticated Windows session passed the hook, negative control, MCP and exact uninstall checks. **Kilo Code is level 2 `verified`** for its rules and MCP integration. Of the 20 harnesses with an adapter, 14 are `documented`. Claude Code 2.1.351 passed build, validate, install, the hook and MCP checks. Its uninstall left a plugin cache and a `.claude.json` entry behind, and its authenticated model step is pending. [Codex evidence](reports/rosetta-codex/REPORT.md) · [Kilo Code evidence](reports/rosetta/kilo-code/REPORT.md) · [Claude Code result](reports/rosetta/claude-code/result.json)
 - **The hook misses some commands.** In the `standard` profile it catches 76.9% of a blind corpus of destructive commands. Exfiltration and Windows system commands are the main misses (C-025, `docs/hooks.md`).
 - The risk check is a first pass. It reads words, not intent, and does not replace a domain review.
 
@@ -137,6 +137,10 @@ make test-coverage
 - [Control plane](docs/concepts/control-plane.md), [governance](docs/governance/governance.md) and [trust model](docs/security/trust-model.md)
 - [Evaluation method](docs/evaluation/README.md), [labeling rubric](docs/evaluation/labeling-rubric.md) and [routing](docs/evaluation/routing.md)
 - [Claims ledger](docs/claims.md), [changelog](CHANGELOG.md) and [roadmap](ROADMAP.md)
+
+## Contributors
+
+- [OpenAI Codex](https://github.com/codex) co-authored the Codex CLI adapter, authenticated Rosetta verification, and site badge updates. [Verification report](reports/rosetta-codex/REPORT.md)
 
 ## License
 

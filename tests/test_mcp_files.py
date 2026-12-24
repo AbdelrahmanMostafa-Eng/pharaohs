@@ -78,7 +78,8 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(scope["copilot"], "merge")
         for agent in ("windsurf", "kiro", "junie", "warp", "continue", "roo-code"):
             self.assertEqual(scope[agent], "file", agent)
-        for agent in ("codex", "gemini-cli", "qwen-code", "amp", "opencode", "zed", "kilo-code"):
+        self.assertEqual(scope["codex"], "append")
+        for agent in ("gemini-cli", "qwen-code", "amp", "opencode", "zed", "kilo-code"):
             self.assertEqual(scope[agent], "merge", agent)
         for agent in ("goose", "cline"):
             self.assertEqual(scope[agent], "user", agent)
@@ -102,8 +103,8 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(list(self.project.iterdir()), [])
 
     def test_merge_scoped_files_are_never_written(self) -> None:
-        adapters.registry()["codex"].install(ROOT, self.project, mcp=True)
-        self.assertFalse((self.project / ".codex" / "config.toml").exists())
+        adapters.registry()["gemini-cli"].install(ROOT, self.project, mcp=True)
+        self.assertFalse((self.project / ".gemini" / "settings.json").exists())
 
 
 class CliTests(unittest.TestCase):
@@ -113,7 +114,7 @@ class CliTests(unittest.TestCase):
             self.assertEqual(cli.main(["mcp-config", "--agent", "codex"]), 0)
         payload = json.loads(out.getvalue())
         self.assertEqual(payload["files"][0]["path"], ".codex/config.toml")
-        self.assertEqual(payload["files"][0]["scope"], "merge")
+        self.assertEqual(payload["files"][0]["scope"], "append")
         self.assertIn("[mcp_servers.pharaohs]", payload["files"][0]["content"])
 
 
