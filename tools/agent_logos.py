@@ -6,6 +6,7 @@ Simple Icons (https://simpleicons.org) publishes brand marks as single 24x24 pat
 trademarks of their owners; the site shows them only to name the agent beside them. An agent with no mark in the
 package gets no entry, and the site shows its initial instead: no mark is drawn by hand.
 """
+
 from __future__ import annotations
 
 import json
