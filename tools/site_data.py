@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 SITE = ROOT / "site"
 DATA = SITE / "src" / "data"
 ENGINE = SITE / "api" / "_engine"
@@ -108,7 +110,7 @@ def _install_steps() -> dict[str, dict[str, list[str]]]:
 
 
 def matrix() -> dict[str, Any]:
-    from generate_matrix import _install, _uninstall
+    from tools.generate_matrix import _install, _uninstall
 
     source = _load("hieroglyphics/rosetta/matrix.json")
     steps = _install_steps()

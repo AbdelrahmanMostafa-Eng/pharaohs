@@ -276,6 +276,45 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await ctx.close();
 }
 
+// 3d. Agents carry their own marks; the Back to top seal comes and goes with the reading; the header keeps its glass
+// through a page change.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 760 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "load" });
+  const marks = await page.evaluate(() => {
+    const items = [...document.querySelectorAll(".mq-list:not([aria-hidden]) li")];
+    return { items: items.length, seals: items.filter((li) => li.querySelector(".ag-logo")).length, drawn: items.filter((li) => li.querySelector(".ag-logo svg path")).length, names: items.map((li) => li.textContent.trim()).filter((t) => !t).length };
+  });
+  check("each agent in the strip has a seal, with its own mark where one is published", marks.items > 0 && marks.seals === marks.items && marks.drawn >= 11 && marks.names === 0, JSON.stringify(marks));
+  const seal = () => page.evaluate(() => { const el = document.querySelector("[data-to-top]"); return el ? { vis: getComputedStyle(el).visibility, p: Number(el.style.getPropertyValue("--p") || 0) } : { vis: "missing", p: 0 }; });
+  const atTop = await seal();
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }));
+  await page.waitForTimeout(500);
+  const mid = await seal();
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await page.waitForTimeout(500);
+  const end = await seal();
+  check("Back to top is hidden at the top, shows with its ring part-filled mid-page, and steps aside at the footer", atTop.vis === "hidden" && mid.vis === "visible" && mid.p > 0.2 && mid.p < 0.7 && end.vis === "hidden", JSON.stringify({ atTop, mid, end }));
+  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  await page.click("[data-to-top]", { timeout: 3000 }).catch(() => {});
+  await page.waitForFunction(() => scrollY < 2, null, { timeout: 4000 }).catch(() => {});
+  check("Back to top takes the reader to the top", await page.evaluate(() => scrollY < 2), String(await page.evaluate(() => scrollY)));
+  const vt = await page.evaluate(async () => {
+    if (!document.startViewTransition) return null;
+    const t = document.startViewTransition(() => {});
+    await t.ready;
+    const g = getComputedStyle(document.documentElement, "::view-transition-group(site-head)");
+    const n = getComputedStyle(document.documentElement, "::view-transition-new(site-head)");
+    const out = { blur: g.backdropFilter, fit: n.objectFit };
+    await t.finished;
+    return out;
+  });
+  check("the header keeps its glass through a page change, and its snapshot is not stretched", vt !== null && /blur/.test(vt.blur) && vt.fit === "none", JSON.stringify(vt));
+  await ctx.close();
+}
+
 // 4. JavaScript off: precomputed examples via :target, no form.
 {
   const ctx = await browser.newContext({ javaScriptEnabled: false });

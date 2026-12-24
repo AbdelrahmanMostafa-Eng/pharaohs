@@ -147,6 +147,31 @@ function navPill(): void {
   addEventListener("resize", () => place(lit ?? home, true));
 }
 
+// ---------------------------------------------------------------- back to top
+// The seal shows past the first screen, its ring follows how far the page has been read, and it steps aside while
+// the footer's own Back to top is on screen. Without JavaScript it stays hidden and the footer link remains.
+{
+  const up = document.querySelector<HTMLElement>("[data-to-top]");
+  if (up) {
+    const foot = document.querySelector(".site-foot .foot-top");
+    let footSeen = false;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      up.style.setProperty("--p", max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : "0");
+      up.classList.toggle("shown", scrollY > innerHeight * 0.6 && !footSeen);
+    };
+    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
+    addEventListener("scroll", queue, { passive: true });
+    addEventListener("resize", queue);
+    if (foot && "IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => { footSeen = entries.some((e) => e.isIntersecting); queue(); }).observe(foot);
+    }
+    update();
+  }
+}
+
 // ---------------------------------------------------------------- motion
 // Everything below is presentation. It runs only when the reader has not asked for reduced motion; without it, or
 // without JavaScript, every element is shown in place. Styles are set through the CSSOM (allowed by the CSP).
@@ -168,7 +193,6 @@ if (!still) {
     spotlight();
   }
 }
-topBtn();
 
 /** Elements below the first screen fade up as they enter; signs are carved in when they first show. */
 function reveal(): void {
@@ -251,28 +275,6 @@ function scrolling(): void {
     };
     requestAnimationFrame(decay);
   }
-}
-
-/** A "Back to top" button that fades and slides in once the page is scrolled past about one and a half
-   viewports, and scrolls straight back to the top. The scroll honours html { scroll-behavior: smooth }, so it
-   is smooth under no preference and instant under prefers-reduced-motion: reduce. The button stays out of the
-   footer's way: hidden on phones and once the reader is back at the bottom. */
-function topBtn(): void {
-  const btn = document.querySelector<HTMLElement>("[data-top-btn]");
-  if (!btn) return;
-  const nearBottom = innerHeight * 0.5;
-  let ticking = false;
-  const frame = () => {
-    ticking = false;
-    const y = scrollY;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    btn.classList.toggle("show", y > innerHeight * 1.5 && y < max - nearBottom);
-  };
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
-  }, { passive: true });
-  frame();
-  btn.addEventListener("click", () => { window.scrollTo({ top: 0 }); });
 }
 
 /** Figures count up from zero when they come into view. The real value stays readable to assistive technology. */

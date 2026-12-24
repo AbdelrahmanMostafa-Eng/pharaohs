@@ -45,8 +45,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "tools"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from pharaohs.adapters import claude_code  # noqa: E402
 from pharaohs.scan import redact_text  # noqa: E402
@@ -699,7 +699,7 @@ def interactive_steps(cfg: Path, audit: Path, project: Path, auth: str, command:
 
 def page_commands() -> tuple[list[str], list[str]]:
     """The install and uninstall commands the Rosetta page shows for Claude Code."""
-    import generate_matrix
+    from tools import generate_matrix
 
     def commands(text: str) -> list[str]:
         return [c for c in re.findall(r"`([^`]+)`", text) if c.startswith(("pharaohs ", "claude "))]

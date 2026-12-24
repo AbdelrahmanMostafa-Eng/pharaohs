@@ -38,6 +38,7 @@ import sys
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from functools import cache
 from pathlib import Path
 from typing import Any, TextIO
@@ -217,15 +218,24 @@ def _disabled(env: Mapping[str, str], hook: str) -> bool:
 
 
 Answer = Callable[[Decision], tuple[str, str, int]]
+Audit = Callable[[Mapping[str, Any], Decision], None]
 
 
 def _run(
-    raw: str, env: Mapping[str, str], read: Callable[[dict[str, Any]], str | None], answer: Answer, can_ask: bool
+    raw: str,
+    env: Mapping[str, str],
+    read: Callable[[dict[str, Any]], str | None],
+    answer: Answer,
+    can_ask: bool,
+    *,
+    audit: Audit | None = None,
+    default_decision: Decision | None = None,
 ) -> tuple[str, str, int]:
     """Read the hook input, judge it and answer. Anything that cannot be read fails closed by profile."""
     if _disabled(env, "pre-tool-use"):
         return "", "", 0
     profile = resolve_profile(env.get("PHARAOHS_HOOK_PROFILE"))
+    payload: dict[str, Any] = {}
     try:
         payload = json.loads(raw)
         if not isinstance(payload, dict):
@@ -237,8 +247,16 @@ def _run(
         decision = _failure(profile, "the hook input could not be read", can_ask)
     else:
         if text is None:
-            return "", "", 0
-        decision = decide(text, profile, can_ask=can_ask)
+            if default_decision is None:
+                return "", "", 0
+            decision = default_decision
+        else:
+            decision = decide(text, profile, can_ask=can_ask)
+    if audit is not None:
+        try:
+            audit(payload, decision)
+        except (OSError, TypeError, ValueError):
+            decision = _failure(profile, "the audit log could not be written", can_ask)
     return answer(decision)
 
 
@@ -440,6 +458,12 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
     action = decision.action
     if action == "ask" and not shim.can_ask:
         action = "deny"
+    if shim.answer == "permission":
+        permission = "allow" if action == "warn" else action
+        body: dict[str, str] = {"permissionDecision": permission}
+        if action in ("ask", "deny", "warn"):
+            body["permissionDecisionReason"] = decision.reason
+        return json.dumps(body, ensure_ascii=False), "", 0
     if action == "allow":
         return "", "", 0
     if action == "warn":
@@ -450,14 +474,43 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
         body = {"hookEventName": "PreToolUse", "permissionDecision": action}
         body["permissionDecisionReason"] = decision.reason
         return json.dumps({"hookSpecificOutput": body}), "", 0
-    if shim.answer == "permission":
-        return json.dumps({"permissionDecision": action, "permissionDecisionReason": decision.reason}), "", 0
     word = shim.deny_word if action == "deny" else action
     return json.dumps({"decision": word, "reason": decision.reason}), "", 0
 
 
+def _copilot_audit(payload: Mapping[str, Any], decision: Decision, env: Mapping[str, str]) -> None:
+    destination = env.get("PHARAOHS_HOOK_AUDIT_FILE")
+    if not destination:
+        return
+    tool, _ = _arguments(payload)
+    redacted = json.dumps("[REDACTED]", ensure_ascii=False)
+    event = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "event": payload.get("hook_event_name") or "preToolUse",
+        "tool": tool or None,
+        "decision": "allow" if decision.action == "warn" else decision.action,
+        "declaration_ids": list(decision.declarations),
+        "arguments_sha256": hashlib.sha256(redacted.encode("utf-8")).hexdigest(),
+        "arguments_redacted": redacted,
+    }
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(event, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
+
+
 def _shim_handler(shim: Shim) -> Callable[[str, Mapping[str, str]], tuple[str, str, int]]:
     def handle(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
+        if shim.answer == "permission":
+            return _run(
+                raw,
+                env,
+                lambda p: shim_subject(shim, *_arguments(p)),
+                lambda decision: _answer(shim, decision),
+                shim.can_ask,
+                audit=lambda payload, decision: _copilot_audit(payload, decision, env),
+                default_decision=Decision("allow", None, (), "Pharaohs: this tool is not assessed."),
+            )
         return _run(raw, env, lambda p: shim_subject(shim, *_arguments(p)), lambda d: _answer(shim, d), shim.can_ask)
 
     return handle
@@ -535,8 +588,19 @@ def main(
     try:
         raw = stdin.read() if stdin is not None else sys.stdin.buffer.read().decode("utf-8", errors="replace")
         out, message, code = handler(raw, os.environ if env is None else env)
-    except Exception:  # a hook that crashes exits 1, which every harness treats as "run the tool"
-        out, message, code = "", "Pharaohs: the hook failed, so this call is blocked.", 2
+    except Exception:  # keep unexpected faults fail-safe; Copilot requires a JSON decision on stdout
+        if len(args) == 2 and args[0] == "copilot":
+            environment = os.environ if env is None else env
+            decision = _failure(resolve_profile(environment.get("PHARAOHS_HOOK_PROFILE")), "the hook failed")
+            try:
+                _copilot_audit({}, decision, environment)
+            except (OSError, TypeError, ValueError):
+                decision = _failure(
+                    resolve_profile(environment.get("PHARAOHS_HOOK_PROFILE")), "the audit log could not be written"
+                )
+            out, message, code = _answer(SHIMS["copilot"], decision)
+        else:
+            out, message, code = "", "Pharaohs: the hook failed, so this call is blocked.", 2
     if out:
         print(out, file=stdout or sys.stdout)
     if message:
