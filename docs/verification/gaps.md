@@ -28,10 +28,11 @@
 - **Local strict typecheck:** `python -m mypy --strict pharaohs tools` could not load because host
   Application Control blocked mypy's native module. The policy was not bypassed; hosted CI must provide this
   evidence.
-- **CodeQL audit-log finding:** the alert detail identifies the source as the AWS-shaped test fixture in
+- **CodeQL audit-log finding:** the alert detail identified the source as the AWS-shaped test fixture in
   `tests/test_hooks.py` and the sink as the Copilot audit writer. The fixture was replaced with a neutral
   synthetic marker in both hook test files; redaction assertions remain unchanged. No suppression or production
-  logging change was made. CodeQL reanalysis on the merged head is still required before clearing this gap.
+  logging change was made. The CodeQL check passed on head `a1f4e2fa`; the alert API still points to its older
+  instance at `e135ca3`, so the historical alert record has not yet refreshed.
 - **Site dependency audit:** the prior Windows failure was on head `e135ca3` with `domutils@3.2.2`. Merging
   current `main` updated the site lockfile; after `npm ci`, local `npm audit --audit-level=high` found zero
   vulnerabilities. The updated Windows CI result is still required.
