@@ -12,9 +12,9 @@
   produces no repository-hook audit event. That user-level registration is confined to the isolated home and
   is removed before the negative control.
 - The opt-in audit JSONL stores a timestamp, event and tool name, effective decision, declaration IDs, SHA-256 of
-  arguments, and a redacted argument shape. Every argument value and key is replaced by generated placeholders;
-  task text is not stored. It is disabled unless `PHARAOHS_HOOK_AUDIT_FILE` is set. The hash is still derived
-  from the original arguments and may permit matching guesses for low-entropy inputs.
+  the redacted argument shape, and that shape only. Every argument value and key is replaced by generated
+  placeholders; task text and an exact-argument fingerprint are not stored. It is disabled unless
+  `PHARAOHS_HOOK_AUDIT_FILE` is set.
 - No `reports/rosetta/copilot/result.json` was produced, the generated matrix was not hand-edited, and no badge
   change is justified. The combined CLI / VS Code / cloud row cannot honestly be split or upgraded by the
   existing generator without a generator/schema change.

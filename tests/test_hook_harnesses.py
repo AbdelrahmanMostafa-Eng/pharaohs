@@ -143,7 +143,13 @@ class CopilotTests(unittest.TestCase):
         self.assertEqual(record["tool"], "bash")
         self.assertEqual(record["decision"], "allow")
         self.assertEqual(record["declaration_ids"], [])
-        encoded = json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        redacted = json.dumps(
+            {"field_0": "[REDACTED]", "field_1": {"field_0": "[REDACTED]"}},
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        encoded = redacted.encode("utf-8")
         self.assertEqual(record["arguments_sha256"], hashlib.sha256(encoded).hexdigest())
         self.assertEqual(
             json.loads(record["arguments_redacted"]),

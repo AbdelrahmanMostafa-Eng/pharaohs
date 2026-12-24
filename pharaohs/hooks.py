@@ -428,17 +428,17 @@ def _copilot_audit(payload: Mapping[str, Any], decision: Decision, env: Mapping[
     if not destination:
         return
     tool, arguments = _arguments(payload)
-    encoded = json.dumps(arguments, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    redacted = json.dumps(
+        _redacted_argument_shape(arguments), sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    )
     event = {
         "timestamp": datetime.now(UTC).isoformat(),
         "event": payload.get("hook_event_name") or "preToolUse",
         "tool": tool or None,
         "decision": "allow" if decision.action == "warn" else decision.action,
         "declaration_ids": list(decision.declarations),
-        "arguments_sha256": hashlib.sha256(encoded.encode("utf-8")).hexdigest(),
-        "arguments_redacted": json.dumps(
-            _redacted_argument_shape(arguments), sort_keys=True, separators=(",", ":"), ensure_ascii=False
-        ),
+        "arguments_sha256": hashlib.sha256(redacted.encode("utf-8")).hexdigest(),
+        "arguments_redacted": redacted,
     }
     path = Path(destination)
     path.parent.mkdir(parents=True, exist_ok=True)
