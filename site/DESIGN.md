@@ -179,3 +179,15 @@ Accents follow ancient pigments, and each accent has **one job**:
 - No inline `<script>`. The CSP forbids it, and `scripts/check-dist.mjs` fails the build on any inline script or inline event handler.
 - No third-party requests at runtime, no analytics and no external fonts.
 - Every example works with JavaScript off, through precomputed engine output and `:target`.
+
+## Agents' logos, Back to top, and page changes (version 3.2)
+
+- **Agents' logos** come from Simple Icons (CC0) through `tools/agent_logos.py`. They are drawn in the ink colour on a seal, so they follow the theme and sit with the hieroglyphs.
+  - An agent with no published logo gets its initial on the same seal. Never draw a logo by hand.
+  - Check each icon's title and source before mapping it: Simple Icons' "amp" is the AMP web project, not the Amp agent.
+  - The logos are their owners' trademarks; the Rosetta page says so.
+- **Back to top** is a seal cut from the footer slab. It sits inside the footer landmark, so it takes the slab's colours in both themes.
+  - Its ring is `stroke-dashoffset` driven by `--p`, which the script sets through the CSSOM (not a `style` attribute, which the CSP forbids).
+  - Hidden means `visibility: hidden`, so it is out of the tab order too.
+- **View transitions:** a named element's snapshot is drawn on its own, so its `backdrop-filter` has nothing behind it. The header's transition group carries the blur instead.
+  - The snapshots use `object-fit: none`, so a change in width cross-fades rather than stretching the text.

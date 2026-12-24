@@ -47,6 +47,7 @@ const cards: { href: string; sign: GlyphName; title: string; body: string; foot:
   { href: "/trust/", sign: "eye", title: "Trust", foot: "limits · roadmap · changelog",
     body: "The trust model, the known limits and the roadmap, including the results that fail our own bar." },
 ];
+import AgentLogo from "../components/AgentLogo.astro";
 ---
 <Base title="Weigh the task before the agent acts" description={`Pharaohs checks a coding agent's task for risk before it acts, holds the agent to ${d.count} declarations, and keeps a hash-chained ledger of what was planned, authorized, verified and released.`}>
   <section class="register hero" aria-label="Pharaohs">
@@ -81,8 +82,8 @@ const cards: { href: string; sign: GlyphName; title: string; body: string; foot:
       <p><a href="/rosetta/">How far each one enforces the declarations</a></p>
     </div>
     <div class="mq-track" data-marquee>
-      <ul class="mq-list" role="list">{agents.map((a) => <li>{a}<Glyph name="star" /></li>)}</ul>
-      <ul class="mq-list" role="list" aria-hidden="true">{agents.map((a) => <li>{a}<Glyph name="star" /></li>)}</ul>
+      <ul class="mq-list" role="list">{agents.map((a) => <li><span class="mq-a"><AgentLogo name={a} />{a}</span><Glyph name="star" /></li>)}</ul>
+      <ul class="mq-list" role="list" aria-hidden="true">{agents.map((a) => <li><span class="mq-a"><AgentLogo name={a} />{a}</span><Glyph name="star" /></li>)}</ul>
     </div>
   </section>
 
