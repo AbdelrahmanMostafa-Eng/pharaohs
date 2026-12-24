@@ -33,15 +33,18 @@ SLUGS = {
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
-        print(__doc__.strip().splitlines()[2], file=sys.stderr)
+        print((__doc__ or "").strip().splitlines()[2], file=sys.stderr)
         return 2
     package = Path(argv[1])
     version = json.loads((package / "package.json").read_text(encoding="utf-8"))["version"]
-    logos = {}
+    logos: dict[str, dict[str, str]] = {}
     for agent, slug in SLUGS.items():
         svg = (package / "icons" / f"{slug}.svg").read_text(encoding="utf-8")
-        title = re.search(r"<title>(.*?)</title>", svg).group(1)
-        path = re.search(r'<path d="([^"]+)"', svg).group(1)
+        title_m = re.search(r"<title>(.*?)</title>", svg)
+        path_m = re.search(r'<path d="([^"]+)"', svg)
+        if title_m is None or path_m is None:
+            raise SystemExit(f"{slug}: no <title> or <path d> in the icon")
+        title, path = title_m.group(1), path_m.group(1)
         if not re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9.,\- e]+", path):
             raise SystemExit(f"{slug}: unexpected characters in the path data")
         logos[agent] = {"slug": slug, "title": title, "path": path}
