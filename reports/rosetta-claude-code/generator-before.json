@@ -1,0 +1,30 @@
+{
+  "source": "hieroglyphics/rosetta/matrix.json at base commit (working tree unchanged)",
+  "sha256": "ec22806f28431f59f8f6db8a84f1bcbf3a7d304d813a571b35360d6a603af82b",
+  "counts": {
+    "harnesses": {
+      "verified": 2,
+      "documented": 14,
+      "generic": 4
+    },
+    "floor": {
+      "verified": 1,
+      "documented": 10,
+      "generic": 22
+    },
+    "levels": {
+      "3": 9,
+      "2": 8,
+      "1": 3
+    }
+  },
+  "claude-code": {
+    "label": "documented",
+    "level": 3,
+    "reason": "clean-session test without a passing model session: model-session not run, uninstall failed",
+    "evidence": {
+      "result": "reports/rosetta/claude-code/result.json",
+      "sha256": "1b715a8cfc0cd189ffb2799ebdc1f9140451b526cd95c0acf42f712f0d2e849d"
+    }
+  }
+}

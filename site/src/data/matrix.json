@@ -36,8 +36,7 @@
         "claude plugin install pharaohs@pharaohs-local"
       ],
       "uninstall": [
-        "claude plugin uninstall pharaohs@pharaohs-local",
-        "claude plugin marketplace remove pharaohs-local"
+        "pharaohs uninstall --agent claude-code --output ../pharaohs-market"
       ],
       "capabilities": {
         "skills_dir": ".claude/skills",

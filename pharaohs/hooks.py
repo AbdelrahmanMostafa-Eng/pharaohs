@@ -20,14 +20,22 @@ tool with no command, a file tool with no path, a patch with no file headers) an
 than ``MAX_TEXT``. A harness that cannot ask gets a deny in place of an ask. Windows paths (``C:\\x\\.env``) are
 judged as their POSIX form. An unknown profile name is treated as ``strict``. ``PHARAOHS_HOOK_DISABLE`` takes a comma
 separated list of hook names (``pre-tool-use``) to switch off.
+
+``PHARAOHS_CLAUDE_HOOK_AUDIT`` names a file to which the Claude Code hook appends one JSON line per decision, for
+verification runs. It is off unless set. A row holds the tool name, the decision, the risk level, the declarations,
+the profile, a SHA-256 of the arguments and a copy of them with every secret the scanner finds replaced; the
+arguments are left out of the row when anything credential-like is still found in it. Auditing never changes a
+decision, and a failure to write the row is ignored.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import sys
+import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache
@@ -178,6 +186,8 @@ def _files(verb: str, args: Any, keys: Sequence[str]) -> str:
     return "\n".join(f"{verb} {path}" for path in found)
 
 
+# On Windows the PowerShell tool is Claude Code's primary shell; its commands are judged like Bash commands.
+_CLAUDE_SHELLS = ("Bash", "PowerShell")
 _CLAUDE_FILES = {"Read": "read", "Write": "write", "Edit": "edit", "MultiEdit": "edit", "NotebookEdit": "edit"}
 
 
@@ -186,7 +196,7 @@ def subject(tool: str, tool_input: Any) -> str | None:
 
     Raises ``Unreadable`` when a tool the hook judges arrives without the argument it needs.
     """
-    if tool == "Bash":
+    if tool in _CLAUDE_SHELLS:
         return _shell(tool_input, ("command",))
     if tool in _CLAUDE_FILES:
         return _files(_CLAUDE_FILES[tool], tool_input, ("file_path", "notebook_path"))
@@ -247,12 +257,68 @@ def _claude_answer(decision: Decision) -> tuple[str, str, int]:
     return json.dumps(output), "", 0
 
 
+CLAUDE_AUDIT = "PHARAOHS_CLAUDE_HOOK_AUDIT"
+
+
+def _audit_claude(location: str, payload: Mapping[str, Any], decision: Decision, profile: str) -> None:
+    """Append one row describing ``decision``. Best effort: an audit must never change what the hook answers."""
+    try:
+        from .scan import redact_text, scan_text
+
+        tool_input = payload.get("tool_input")
+        canonical = json.dumps(tool_input, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        redacted, _findings = redact_text(canonical)
+        row: dict[str, Any] = {
+            "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "event": payload.get("hook_event_name") if isinstance(payload.get("hook_event_name"), str) else None,
+            "tool": payload.get("tool_name") if isinstance(payload.get("tool_name"), str) else None,
+            "decision": decision.action,
+            "level": decision.level,
+            "declarations": list(decision.declarations),
+            "profile": profile,
+            "arguments_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+            "arguments_redacted": redacted,
+        }
+        for key in ("session_id", "agent_id", "agent_type", "permission_mode"):
+            if isinstance(payload.get(key), str):
+                row[key] = payload[key]
+        row["plugin_root"] = str(Path(__file__).resolve().parents[2])
+        text = json.dumps(row, ensure_ascii=False)
+        if scan_text(text, "Claude Code hook audit"):
+            row["arguments_redacted"] = "[withheld: credential-like text]"
+            text = json.dumps(row, ensure_ascii=False)
+        with Path(location).open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(text + "\n")
+    except Exception:  # the audit is evidence only; the decision stands whatever happens here
+        pass
+
+
 def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
     """Claude Code ``PreToolUse``: JSON on stdin, ``hookSpecificOutput.permissionDecision`` on stdout, exit 0.
 
     Allow prints nothing, so Claude Code's own permission rules still apply. Warn prints a ``systemMessage`` only.
     """
-    return _run(raw, env, lambda p: subject(str(p.get("tool_name", "")), p.get("tool_input")), _claude_answer, True)
+    location = env.get(CLAUDE_AUDIT)
+    payload: dict[str, Any] = {}
+    nothing = Decision("allow", None, (), "nothing to judge")
+    state = {"judged": False}
+
+    def read(data: dict[str, Any]) -> str | None:
+        payload.update(data)
+        text = subject(str(data.get("tool_name", "")), data.get("tool_input"))
+        state["judged"] = text is not None
+        return text
+
+    def answer(decision: Decision) -> tuple[str, str, int]:
+        state["judged"] = True
+        if location:
+            _audit_claude(location, payload, decision, resolve_profile(env.get("PHARAOHS_HOOK_PROFILE")))
+        return _claude_answer(decision)
+
+    out = _run(raw, env, read, answer, True)
+    if location and payload and not state["judged"] and not _disabled(env, "pre-tool-use"):
+        _audit_claude(location, payload, nothing, resolve_profile(env.get("PHARAOHS_HOOK_PROFILE")))
+    return out
 
 
 # Other harnesses. Each shim names the harness's tools by kind and how it reads an answer; the research behind

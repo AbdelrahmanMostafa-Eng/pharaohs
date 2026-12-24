@@ -12,7 +12,7 @@
   "pharaohs export --agent codex --root . --output /tmp/pharaohs-codex": "16609658996829cdf7899833c3915034e21c82c1aed7415364cf8449ef80d8f4",
   "pharaohs index .": "e1038e87751c11a6269ff5942f01d6c6c339c4f63f95e13b5c9f79d878d2d104",
   "pharaohs inspect software-engineering.systematic-debugging --root .": "3a23d123e4d2b80265a7ca80dff5113b5dbca66b738fa55ad6d499046abc8204",
-  "pharaohs plugin --agent claude-code --output ../pharaohs-market": "32106ca0f9e38b8da33c68a9152bfdc691b08393ab1e8f1c0b33f78b40561d56",
+  "pharaohs plugin --agent claude-code --output ../pharaohs-market": "f20e772584b9426a391363de8735154e67cd0347f282b5fc615b8cdc2ed5e3ef",
   "pharaohs quality . --json": "6d35ac5cc5dad90275a85c19793d4f17308ad0dcd7c07f2b106dd07610f9774d",
   "pharaohs route 'create a safe research report with citations' --root . --human": "1c34b8125decab68905a56a75716216e1f99cec094567ace02ac571dd0a2e9a4",
   "pharaohs scan --diff 'HEAD~1'": "44cceae0e96e2214f5bd540f6c1a2272552485a174d26394fd111f9d20a3c7b7",

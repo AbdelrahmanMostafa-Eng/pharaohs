@@ -67,6 +67,13 @@ def inline_cli():
     return sorted(commands, key=lambda command: (command[1] == "skill", command[1:3] != ("skill", "new"), command))
 
 
+def touches_claude_config(args):
+    """Commands that run `claude` and read or change Claude Code's configuration."""
+    return (args[0] == "uninstall" and "--output" in args) or (
+        args[0] == "doctor" and "--agent" in args and args[args.index("--agent") + 1] == "claude-code"
+    )
+
+
 def replay(*, inline=False):
     samples = {}
     with tempfile.TemporaryDirectory() as temp, contextlib.chdir(temp):
@@ -141,7 +148,7 @@ def replay(*, inline=False):
                 args.extend(["--root", str(ROOT)])
             if args[0] in {"weighing", "declarations"}:
                 args[args.index(".")] = str(ROOT)
-            if args[0] == "plugin":
+            if args[0] == "plugin" or (args[0] == "uninstall" and "--output" in args):
                 args[args.index("--output") + 1] = "pharaohs-market"
             if args[0] in {"install", "uninstall"}:
                 agent = args[args.index("--agent") + 1]
@@ -165,11 +172,26 @@ def replay(*, inline=False):
                     )
                 if "--harnesses" in args:
                     stack.enter_context(patch.object(os, "environ", {"CLAUDE_CONFIG_DIR": str(root), "PATH": ""}))
+                if touches_claude_config(args):
+                    # Never the real Claude Code: the fake CLI, in a configuration folder made for this replay.
+                    claude_env = {
+                        "CLAUDE_CONFIG_DIR": str(root / "claude-config"),
+                        "PHARAOHS_CLAUDE": json.dumps(
+                            [sys.executable, str(ROOT / "tests/fixtures/fake_claude_cli.py")]
+                        ),
+                        "PATH": os.environ.get("PATH", ""),
+                        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+                    }
+                    stack.enter_context(patch.object(os, "environ", claude_env))
                 try:
                     status = main(args)
                 except SystemExit as exc:
                     status = exc.code
-            expected_status = int(args[:2] in (["skill", "check"], ["skill", "promote"]))
+            # In a configuration folder without the plugin, the plugin doctor reports it missing.
+            expected_status = int(
+                args[:2] in (["skill", "check"], ["skill", "promote"])
+                or args[:3] == ["doctor", "--agent", "claude-code"]
+            )
             if (status or 0) != expected_status:
                 raise AssertionError((command, status, stream.getvalue()[-480:]))
             value = stream.getvalue().replace(str(root), "PROJECT").replace(root.as_posix(), "PROJECT")

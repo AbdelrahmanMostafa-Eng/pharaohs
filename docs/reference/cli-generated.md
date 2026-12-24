@@ -705,13 +705,15 @@ options:
 
 ```text
 usage: pharaohs plugin [-h] --agent {claude-code} [--root ROOT]
-                       --output OUTPUT
+                       --output OUTPUT [--python PYTHON]
 
 options:
   -h, --help            show this help message and exit
   --agent {claude-code}
   --root ROOT           the Pharaohs checkout whose canon the plugin carries
   --output OUTPUT       a missing or empty directory
+  --python PYTHON       the absolute path of the interpreter the hook runs
+                        (default: the interpreter running Pharaohs)
 ```
 
 ## `pharaohs hook`
@@ -750,12 +752,17 @@ options:
 ```text
 usage: pharaohs uninstall [-h]
                           --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
-                          [--project PROJECT]
+                          [--project PROJECT] [--output OUTPUT] [--force]
 
 options:
   -h, --help            show this help message and exit
   --agent {aider,amp,claude-code,cline,codex,continue,copilot,cursor,gemini-cli,generic,goose,junie,kilo-code,kiro,opencode,qwen-code,roo-code,warp,windsurf,zed}
   --project PROJECT     the project to change (default: .)
+  --output OUTPUT       claude-code: remove the plugin built into this folder
+                        by `plugin`, its marketplace, Claude Code's cached
+                        copy and the folder itself
+  --force               with --output: delete the folder even if it holds
+                        other files
 ```
 
 ## `pharaohs hook-config`
