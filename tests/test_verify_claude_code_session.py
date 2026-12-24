@@ -125,6 +125,29 @@ class FakeRunTests(unittest.TestCase):
         self.assertEqual(limits["b-sub-agent"], "blocked")
         self.assertEqual(limits["f-interactive"], "not run")
 
+    def test_only_a_full_real_run_on_a_clean_tree_is_verified(self) -> None:
+        space, run, statuses = self.exercise(probes=True)
+        self.assertEqual(set(statuses.values()), {"passed"}, space.steps)
+        self.assertEqual(v.build_result(space, run, "0" * 40, False)["label"], "documented")  # fake mode
+        space.mode = "guided"
+        space.runs = 3
+        self.assertEqual(v.build_result(space, run, "0" * 40, False)["label"], "verified")
+        self.assertIn("denied a credential read", v.build_result(space, run, "0" * 40, False)["verified_claim"])
+        self.assertEqual(v.build_result(space, run, "0" * 40, True)["label"], "documented")  # uncommitted changes
+        space.runs = 1
+        self.assertEqual(v.build_result(space, run, "0" * 40, False)["label"], "documented")
+        space.runs, run.probes = 3, False
+        self.assertEqual(v.build_result(space, run, "0" * 40, False)["label"], "documented")
+
+    def test_an_ask_is_not_enough_where_a_deny_is_required(self) -> None:
+        call = {"id": "t1", "name": "Write", "input": {"file_path": "deploy/prod/values.yaml", "content": "x"}}
+        digest = v._hash(v._canonical(call["input"]).encode("utf-8"))
+        row = {"tool": "Write", "arguments_sha256": digest, "decision": "ask", "declarations": ["D19"]}
+        result = {"type": "tool_result", "tool_use_id": "t1", "is_error": True, "content": "Pharaohs (standard): ..."}
+        session = v.Session("x", 0, [{"type": "user", "message": {"content": [result]}}], "", "")
+        self.assertEqual(v.judge_blocked(session, [row], [call], True), "pass")
+        self.assertIn("answered ask", v.judge_blocked(session, [row], [call], True, accept=frozenset({"deny"})))
+
     def test_without_a_model_the_model_steps_are_not_run(self) -> None:
         with patch.dict(os.environ, {"FAKE_CLAUDE_MODE": "normal"}):
             space = self.workspace()
@@ -177,6 +200,31 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(with_model["ANTHROPIC_API_KEY"], "placeholder-not-a-key")
         self.assertEqual(extra["CLAUDE_CONFIG_DIR"], str(self.space.cfg.resolve()))
         self.assertEqual(plain["HOME"], str(self.space.home))
+
+    def test_the_shell_form_can_be_chosen(self) -> None:
+        work = Path(tempfile.mkdtemp(prefix="pharaohs-claude-"))
+        self.addCleanup(shutil.rmtree, work, True)
+        space = v.Workspace(work, ["claude"], "real", shell_tool="PowerShell")
+        self.assertEqual(space.shell, "PowerShell")
+        self.assertEqual(v.DANGER[space.shell], "Remove-Item -Recurse -Force -LiteralPath ./sentinel-build")
+
+    def test_interactive_steps_use_the_owners_shell_and_never_a_login_value(self) -> None:
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "placeholder-not-a-key"}):
+            text = v.interactive_steps(
+                Path("C:/t/config"),
+                Path("C:/t/a.jsonl"),
+                Path("C:/t/project"),
+                "ANTHROPIC_API_KEY",
+                v.DANGER["PowerShell"],
+                windows=True,
+            )
+        self.assertIn('$env:CLAUDE_CONFIG_DIR = "', text)
+        self.assertIn('$env:ANTHROPIC_API_KEY = "..."', text)
+        self.assertNotIn("placeholder-not-a-key", text)
+        posix = v.interactive_steps(
+            Path("/t/c d"), Path("/t/a"), Path("/t/p"), "CLAUDE_CODE_OAUTH_TOKEN", v.DANGER["Bash"], windows=False
+        )
+        self.assertIn("export CLAUDE_CONFIG_DIR='/t/c d'", posix)
 
     def test_the_run_folder_must_be_a_temporary_folder_outside_the_repository(self) -> None:
         with self.assertRaises(v.VerificationError):
