@@ -139,6 +139,12 @@ class LevelTests(unittest.TestCase):
                 self.assertEqual(entry["checklist"], f"docs/harnesses.md#{entry['id']}")
                 self.assertIn(f'<a id="{entry["id"]}"></a>', text)
 
+    def test_copilot_checklist_uses_the_reversible_mcp_install(self) -> None:
+        text = load_tool().checklists()
+        copilot = text.split('<a id="copilot"></a>', 1)[1].split('<a id="opencode"></a>', 1)[0]
+        self.assertIn("pharaohs install --agent copilot --hooks --mcp", copilot)
+        self.assertNotIn("Merge `pharaohs mcp-config --agent copilot`", copilot)
+
 
 if __name__ == "__main__":
     unittest.main()

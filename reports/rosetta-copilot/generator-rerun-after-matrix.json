@@ -1,0 +1,831 @@
+{
+ "format": "pharaohs.harness-matrix/v1",
+ "source": "tools/generate_matrix.py",
+ "counts": {
+  "harnesses": {
+   "verified": 1,
+   "documented": 15,
+   "generic": 4
+  },
+  "floor": {
+   "verified": 0,
+   "documented": 11,
+   "generic": 22
+  },
+  "levels": {
+   "3": 9,
+   "2": 8,
+   "1": 3
+  }
+ },
+ "harnesses": [
+  {
+   "id": "claude-code",
+   "name": "Claude Code",
+   "label": "documented",
+   "reason": "clean-session test without a passing model session: model-session not run, uninstall failed",
+   "evidence": {
+    "result": "reports/rosetta/claude-code/result.json",
+    "sha256": "1b715a8cfc0cd189ffb2799ebdc1f9140451b526cd95c0acf42f712f0d2e849d"
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#claude-code",
+   "capabilities": {
+    "skills_dir": ".claude/skills",
+    "rules_file": "CLAUDE.md",
+    "slash_commands": true,
+    "hook_pre_tool": true,
+    "hook_post_tool": true,
+    "hook_stop": true,
+    "mcp_client": true,
+    "subagents": true,
+    "plugin_install": true,
+    "headless_mode": "claude -p"
+   }
+  },
+  {
+   "id": "codex",
+   "name": "Codex CLI",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/openai/codex",
+     "https://developers.openai.com/codex",
+     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/protocol/src/hooks.rs",
+     "https://raw.githubusercontent.com/openai/codex/main/codex-rs/core/config.schema.json"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#codex",
+   "capabilities": {
+    "skills_dir": ".agents/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "codex exec"
+   }
+  },
+  {
+   "id": "gemini-cli",
+   "name": "Gemini CLI",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/google-gemini/gemini-cli"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#gemini-cli",
+   "capabilities": {
+    "skills_dir": ".gemini/skills",
+    "rules_file": "GEMINI.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "gemini -p"
+   }
+  },
+  {
+   "id": "qwen-code",
+   "name": "Qwen Code",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/QwenLM/qwen-code"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#qwen-code",
+   "capabilities": {
+    "skills_dir": ".qwen/skills",
+    "rules_file": "QWEN.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "qwen -p"
+   }
+  },
+  {
+   "id": "goose",
+   "name": "Goose",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/aaif-goose/goose"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#goose",
+   "capabilities": {
+    "skills_dir": ".goose/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "goose run -t"
+   }
+  },
+  {
+   "id": "copilot",
+   "name": "GitHub Copilot (CLI, VS Code agent mode, cloud agent)",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/github/docs",
+     "https://github.com/microsoft/vscode-docs"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#copilot",
+   "capabilities": {
+    "skills_dir": ".github/skills",
+    "rules_file": ".github/copilot-instructions.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "copilot -p"
+   }
+  },
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/anomalyco/opencode"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#opencode",
+   "capabilities": {
+    "skills_dir": ".opencode/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "opencode run"
+   }
+  },
+  {
+   "id": "kilo-code",
+   "name": "Kilo Code",
+   "label": "verified",
+   "reason": "every clean-session step passed",
+   "evidence": {
+    "result": "reports/rosetta/kilo-code/result.json",
+    "sha256": "acd7d5637486bc31ce52688a5e7faff93b4503859f7fedb3fbb4b4ea3784b975"
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "capabilities": {
+    "skills_dir": ".kilo/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "kilo run --auto"
+   }
+  },
+  {
+   "id": "cline",
+   "name": "Cline",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/cline/cline"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#cline",
+   "capabilities": {
+    "skills_dir": ".cline/skills",
+    "rules_file": ".clinerules/pharaohs.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "cline"
+   }
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor",
+   "label": "generic",
+   "reason": "from search snippets only: skills_dir, rules_file",
+   "evidence": {
+    "sources": [
+     "https://cursor.com/docs"
+    ]
+   },
+   "level": 1,
+   "level_basis": "the rules file and the CLI only",
+   "hook_support": {
+    "deny": "rules only",
+    "ask": "rules only",
+    "warn": "rules only"
+   },
+   "capabilities": {
+    "skills_dir": ".cursor/skills",
+    "rules_file": ".cursor/rules/pharaohs.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "cursor-agent -p"
+   }
+  },
+  {
+   "id": "windsurf",
+   "name": "Windsurf / Devin",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://docs.windsurf.com",
+     "https://docs.devin.ai/desktop/devin-local/customizations.md",
+     "https://docs.devin.ai/cli/extensibility/mcp/configuration.md"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#windsurf",
+   "capabilities": {
+    "skills_dir": ".devin/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "devin -p"
+   }
+  },
+  {
+   "id": "kiro",
+   "name": "Kiro",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://kiro.dev/docs/hooks.md",
+     "https://kiro.dev/docs/hooks/types.md",
+     "https://kiro.dev/docs/mcp/configuration.md"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "blocks (cannot ask)",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#kiro",
+   "capabilities": {
+    "skills_dir": ".kiro/skills",
+    "rules_file": ".kiro/steering/pharaohs.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "kiro-cli chat --no-interactive"
+   }
+  },
+  {
+   "id": "junie",
+   "name": "JetBrains Junie",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://junie.jetbrains.com/docs/junie-cli-hooks.html",
+     "https://junie.jetbrains.com/docs/junie-cli-mcp-configuration.html"
+    ]
+   },
+   "level": 3,
+   "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",
+   "hook_support": {
+    "deny": "blocks",
+    "ask": "asks",
+    "warn": "warns"
+   },
+   "checklist": "docs/harnesses.md#junie",
+   "capabilities": {
+    "skills_dir": ".junie/skills",
+    "rules_file": ".junie/AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "junie <prompt>"
+   }
+  },
+  {
+   "id": "amp",
+   "name": "Amp",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://ampcode.com/docs/markdown/customize/plugins",
+     "https://ampcode.com/docs/markdown/customize/mcp"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#amp",
+   "capabilities": {
+    "skills_dir": ".agents/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": true,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "amp -x"
+   }
+  },
+  {
+   "id": "zed",
+   "name": "Zed",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/zed-industries/zed"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#zed",
+   "capabilities": {
+    "skills_dir": ".agents/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": false,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": null
+   }
+  },
+  {
+   "id": "warp",
+   "name": "Warp",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://docs.warp.dev/_llms-txt/agents.txt",
+     "https://docs.warp.dev/_llms-txt/warp-agent-cli.txt"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#warp",
+   "capabilities": {
+    "skills_dir": ".agents/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": null,
+    "hook_pre_tool": null,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": null
+   }
+  },
+  {
+   "id": "continue",
+   "name": "Continue",
+   "label": "generic",
+   "reason": "not established: skills_dir",
+   "evidence": {
+    "sources": [
+     "https://github.com/continuedev/continue"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "capabilities": {
+    "skills_dir": null,
+    "rules_file": ".continue/rules/pharaohs.md",
+    "slash_commands": null,
+    "hook_pre_tool": false,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "cn -p"
+   }
+  },
+  {
+   "id": "aider",
+   "name": "Aider",
+   "label": "generic",
+   "reason": "not established: skills_dir",
+   "evidence": {
+    "sources": [
+     "https://github.com/Aider-AI/aider"
+    ]
+   },
+   "level": 1,
+   "level_basis": "the rules file and the CLI only",
+   "hook_support": {
+    "deny": "rules only",
+    "ask": "rules only",
+    "warn": "rules only"
+   },
+   "capabilities": {
+    "skills_dir": null,
+    "rules_file": "CONVENTIONS.md",
+    "slash_commands": null,
+    "hook_pre_tool": false,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": false,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": "aider -m"
+   }
+  },
+  {
+   "id": "roo-code",
+   "name": "Roo Code",
+   "label": "documented",
+   "reason": "official sources give the skills directory and rules file; no clean-session test yet",
+   "evidence": {
+    "sources": [
+     "https://github.com/RooCodeInc/Roo-Code-Docs"
+    ]
+   },
+   "level": 2,
+   "level_basis": "the MCP tools and the rules file ship for it; it has no Pharaohs hook",
+   "hook_support": {
+    "deny": "advises (MCP)",
+    "ask": "advises (MCP)",
+    "warn": "advises (MCP)"
+   },
+   "checklist": "docs/harnesses.md#roo-code",
+   "capabilities": {
+    "skills_dir": ".roo/skills",
+    "rules_file": ".roo/rules/pharaohs.md",
+    "slash_commands": null,
+    "hook_pre_tool": false,
+    "hook_post_tool": null,
+    "hook_stop": null,
+    "mcp_client": true,
+    "subagents": null,
+    "plugin_install": null,
+    "headless_mode": null
+   }
+  },
+  {
+   "id": "generic",
+   "name": "Any agent that reads AGENTS.md",
+   "label": "generic",
+   "reason": "the portable fallback: AGENTS.md and .agents/skills",
+   "evidence": {},
+   "level": 1,
+   "level_basis": "the rules file and the CLI only",
+   "hook_support": {
+    "deny": "rules only",
+    "ask": "rules only",
+    "warn": "rules only"
+   },
+   "capabilities": {
+    "skills_dir": ".agents/skills",
+    "rules_file": "AGENTS.md",
+    "slash_commands": false,
+    "hook_pre_tool": false,
+    "hook_post_tool": false,
+    "hook_stop": false,
+    "mcp_client": false,
+    "subagents": false,
+    "plugin_install": false,
+    "headless_mode": null
+   }
+  }
+ ],
+ "floor": [
+  {
+   "name": "Claude Code",
+   "harness": "claude-code",
+   "label": "documented"
+  },
+  {
+   "name": "Codex CLI",
+   "harness": "codex",
+   "label": "documented"
+  },
+  {
+   "name": "Codex App",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "the Codex capability entry describes the CLI; the app's hooks and config are not established"
+  },
+  {
+   "name": "Cursor",
+   "harness": "cursor",
+   "label": "generic"
+  },
+  {
+   "name": "OpenCode",
+   "harness": "opencode",
+   "label": "documented"
+  },
+  {
+   "name": "Gemini CLI",
+   "harness": "gemini-cli",
+   "label": "documented"
+  },
+  {
+   "name": "Copilot CLI",
+   "harness": "copilot",
+   "label": "documented"
+  },
+  {
+   "name": "Copilot Chat",
+   "harness": "copilot",
+   "label": "documented"
+  },
+  {
+   "name": "Antigravity",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Factory Droid",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Devin CLI",
+   "harness": "windsurf",
+   "label": "documented"
+  },
+  {
+   "name": "Grok Build",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Grok Bot",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "a chat tool without file or tool access; rules can only be pasted in"
+  },
+  {
+   "name": "Kimi Code",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Qwen Code",
+   "harness": "qwen-code",
+   "label": "documented"
+  },
+  {
+   "name": "Pi",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Hermes",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Muse",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "OpenClaw",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Kiro",
+   "harness": "kiro",
+   "label": "documented"
+  },
+  {
+   "name": "Zed",
+   "harness": "zed",
+   "label": "documented"
+  },
+  {
+   "name": "Qoder",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Mistral Vibe",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "CodeBuddy",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "JoyCode",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "AdaL CLI",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Trae",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Slate",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "GBrain",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "dots",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "QM",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  },
+  {
+   "name": "Amp",
+   "harness": "amp",
+   "label": "documented"
+  },
+  {
+   "name": "Jules",
+   "harness": "generic",
+   "label": "generic",
+   "reason": "no official documentation was read: its documentation host is not on this environment's network allowlist; AGENTS.md and .agents/skills are the portable fallback"
+  }
+ ]
+}

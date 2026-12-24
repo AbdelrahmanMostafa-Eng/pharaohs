@@ -10,20 +10,20 @@
   },
   {
     "id": "C-002",
-    "claim": "Tests in the suite",
-    "value": "861 (unittest discovery)",
-    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 861 tests`)",
+    "claim": "Tests in the suite, all passing",
+    "value": "882 (platform-specific skips)",
+    "command": "`python -m unittest discover -s tests` (test step: `Ran 882 tests`; skip count varies by platform)",
     "status": "measured",
-    "measured_at": "`46e0392` + `11d3213` integration",
+    "measured_at": "`9fed3e25`",
     "used_in": "README; site: Home"
   },
   {
     "id": "C-003",
     "claim": "Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`)",
-    "value": "95%",
-    "command": "`make test-coverage` (TOTAL row)",
+    "value": "Linux: 95%; Windows: 95%",
+    "command": "`make test-coverage` (TOTAL row; values are platform-specific)",
     "status": "measured",
-    "measured_at": "[`32075e0`](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/actions/runs/51381200516/job/158751123390)",
+    "measured_at": "`3bb2f78`",
     "used_in": "README; site: Home"
   },
   {

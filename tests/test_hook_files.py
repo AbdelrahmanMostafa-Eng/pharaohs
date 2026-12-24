@@ -22,12 +22,30 @@ class ConfigTests(unittest.TestCase):
     def test_each_command_runs_the_matching_shim(self) -> None:
         for agent in hook_files.CONFIGS:
             items = hook_files.configs(agent, python="py")
+            if agent == "copilot":
+                entry = items[0].data["hooks"]["preToolUse"][0]
+                self.assertEqual(entry["bash"], "py -m pharaohs.hooks copilot pre-tool-use")
+                self.assertEqual(entry["powershell"], "& 'py' -m pharaohs.hooks copilot pre-tool-use")
+                continue
             commands = [
                 text for item in items for key, text in _strings(item.data) if key in {"command", "bash", "powershell"}
             ]
             self.assertTrue(commands, agent)
             for command in commands:
                 self.assertEqual(command, f"py -m pharaohs.hooks {agent} pre-tool-use")
+
+    def test_copilot_quotes_windows_interpreter_as_one_literal(self) -> None:
+        entry = hook_files.configs("copilot", python="C:\\Program Files\\Python\\python.exe")[0].data["hooks"][
+            "preToolUse"
+        ][0]
+        self.assertEqual(
+            entry["powershell"],
+            "& 'C:\\Program Files\\Python\\python.exe' -m pharaohs.hooks copilot pre-tool-use",
+        )
+        injected = hook_files.configs("copilot", python="python'; Write-Output bad; '")[0].data["hooks"]["preToolUse"][
+            0
+        ]
+        self.assertIn("''; Write-Output bad; ''", injected["powershell"])
 
     def test_the_matcher_covers_every_tool_the_shim_judges(self) -> None:
         import re
