@@ -14,7 +14,7 @@
     "value": "882 (platform-specific skips)",
     "command": "`python -m unittest discover -s tests` (test step: `Ran 882 tests`; skip count varies by platform)",
     "status": "measured",
-    "measured_at": "`aede725a`",
+    "measured_at": "`9fed3e25`",
     "used_in": "README; site: Home"
   },
   {
@@ -23,7 +23,7 @@
     "value": "Linux: 96%; Windows: 95%",
     "command": "`make test-coverage` (TOTAL row; values are platform-specific)",
     "status": "measured",
-    "measured_at": "`aede725a`",
+    "measured_at": "`9fed3e25`",
     "used_in": "README; site: Home"
   },
   {
