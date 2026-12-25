@@ -389,6 +389,42 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await ctx.close();
 }
 
+// 4c. Home opens on a portrait of Anubis on his own stage, and the live weighing follows it. The portrait is served
+// from this site, loads first, and is seen on the first screen at desktop and phone widths; its backdrop is the
+// stage's own colour, so no edge of the photograph can be seen; the weighing card is the next section, whole.
+{
+  for (const [width, height] of [[1280, 800], [1024, 768], [390, 844]]) {
+    const ctx = await browser.newContext({ viewport: { width, height } });
+    const page = await ctx.newPage();
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    const hero = await page.evaluate(async () => {
+      const img = document.querySelector(".hero picture img");
+      if (!img) return { found: false };
+      await img.decode().catch(() => {});
+      const r = img.getBoundingClientRect();
+      const c = document.createElement("canvas");
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const px = [...g.getImageData(Math.round(img.naturalWidth * 0.12), 4, 1, 1).data];
+      const bg = getComputedStyle(img.closest(".hero")).backgroundColor.match(/\d+/g).map(Number);
+      return { found: true, loaded: img.complete && img.naturalWidth > 0, sameOrigin: new URL(img.currentSrc).origin === location.origin,
+        alt: img.alt, sized: img.hasAttribute("width") && img.hasAttribute("height"), eager: img.loading !== "lazy" && img.getAttribute("fetchpriority") === "high",
+        top: Math.round(r.top), h: Math.round(r.height), vh: innerHeight, px, bg,
+        homeInHero: !!document.querySelector(".hero #home"), nextHasHome: !!img.closest(".hero").nextElementSibling?.querySelector("#home"),
+        // The muzzle and whiskers end about 90% across the picture; the intro's text must begin to the right of them.
+        muzzle: Math.round(r.left + r.width * 0.9), introLeft: (() => { const t = document.createRange(); t.selectNodeContents(document.querySelector(".stage-intro")); return Math.round(Math.min(...[...t.getClientRects()].map((x) => x.left))); })(),
+        stageLeft: Math.round(img.closest(".hero").getBoundingClientRect().left), figLeft: Math.round(r.left) };
+    });
+    check(`${width}px: Home opens on the Anubis portrait, served from this site`, hero.found && hero.loaded && hero.sameOrigin && /Anubis/.test(hero.alt) && hero.sized && hero.eager, JSON.stringify(hero));
+    check(`${width}px: the portrait is seen on the first screen`, hero.found && hero.top < hero.vh * 0.6 && hero.h > (width > 600 ? 420 : 260), JSON.stringify({ top: hero.top, h: hero.h }));
+    check(`${width}px: the portrait's backdrop is the stage's colour, so no edge shows`, hero.found && hero.px[3] === 255 && hero.px.slice(0, 3).every((v, i) => Math.abs(v - hero.bg[i]) <= 6), JSON.stringify({ px: hero.px, bg: hero.bg }));
+    if (width > 832) check(`${width}px: the portrait stands clear of the intro and inside the stage`, hero.found && hero.introLeft - hero.muzzle >= 16 && hero.figLeft >= hero.stageLeft, JSON.stringify({ muzzle: hero.muzzle, introLeft: hero.introLeft, figLeft: hero.figLeft, stageLeft: hero.stageLeft }));
+    check(`${width}px: the live weighing is the next section, out of the hero`, hero.found && !hero.homeInHero && hero.nextHasHome, JSON.stringify(hero));
+    await ctx.close();
+  }
+}
+
 // 5. Every ledger vector through the browser verifier, against the manifest.
 {
   const page = await browser.newPage();
