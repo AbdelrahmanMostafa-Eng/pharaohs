@@ -13,7 +13,7 @@ Commands assume the repository root, Python 3.11 or newer, and `PYTHONPATH=.` (o
 | ID | Claim | Value | Reproduce with | Status | Measured at | Used in |
 |---|---|---|---|---|---|---|
 | C-001 | Runtime dependencies | 0 | `python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project'].get('dependencies', []))"` | measured | `845e4de` | README; site: Home |
-| C-002 | Tests in the suite | 982 (1 skipped in the local coverage run) | `python -m coverage run -m unittest discover -s tests -q` (`Ran 982 tests`) | measured | 1.0.0 branch with `main` at `dbb94d4` merged, 2026-12-25 | README; site: Home |
+| C-002 | Tests in the suite | 983 (1 skipped in the local coverage run) | `python -m coverage run -m unittest discover -s tests -q` (`Ran 983 tests`) | measured | 1.0.0 branch with `main` at `dbb94d4` merged, 2026-12-25 | README; site: Home |
 | C-003 | Line and branch coverage of the core (excludes `cli.py`, `__main__.py`, `_legacy.py`) | Linux: 95%; Windows: 95% | `make test-coverage` (TOTAL row; values are platform-specific) | measured | `3bb2f78` | README; site: Home |
 | C-004 | Coverage of `pharaohs/cli.py` alone | 89% | `make test-coverage`, then `python -m coverage report --include=pharaohs/cli.py --omit=pharaohs/__main__.py` (an explicit `--omit` replaces the configured one) | measured | `0267266` | README |
 | C-005 | `ruff check`, `ruff format --check` and `mypy --strict` findings (package and `tools/`) | 0 | `python -m ruff check . && python -m ruff format --check . && python -m mypy --strict pharaohs tools` | measured | `d114dcc` | README |

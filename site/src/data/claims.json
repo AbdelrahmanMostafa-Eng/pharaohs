@@ -11,8 +11,8 @@
   {
     "id": "C-002",
     "claim": "Tests in the suite",
-    "value": "982 (1 skipped in the local coverage run)",
-    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 982 tests`)",
+    "value": "983 (1 skipped in the local coverage run)",
+    "command": "`python -m coverage run -m unittest discover -s tests -q` (`Ran 983 tests`)",
     "status": "measured",
     "measured_at": "1.0.0 branch with `main` at `dbb94d4` merged, 2026-12-25",
     "used_in": "README; site: Home"
