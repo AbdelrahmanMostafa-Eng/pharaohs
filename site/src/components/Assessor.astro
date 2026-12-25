@@ -1,10 +1,13 @@
 ---
 import Glyph from "./Glyph.astro";
+import Balance from "./Balance.astro";
+import ScalesSay from "./ScalesSay.astro";
+import AssessorResults from "./AssessorResults.astro";
 import Arrow from "./Arrow.astro";
 import examplesJson from "../data/examples.json";
 import glyphs from "../data/glyphs.json";
 import { chambers } from "../lib/data";
-import { renderResult, type Assessment, type Route } from "../lib/render";
+import type { Assessment, Route } from "../lib/render";
 
 interface Props { compact?: boolean; id?: string }
 const { compact = false, id = "assessor" } = Astro.props;
@@ -18,15 +21,23 @@ const ExamplesHeading = compact ? "h2" : "h3";
   {hasLede && <div class="a-lede" id={`${id}-lede`}><slot name="lede" /></div>}
   <div class="a-panel">
     {compact ? (
-      <div class="a-bar">
-        <Glyph name="scales" />
-        <span class="a-bar-t">pharaohs assess</span>
-        <span class="a-bar-live">live engine</span>
-      </div>
+      <>
+        <div class="a-bar">
+          <Glyph name="scales" />
+          <span class="a-bar-t">pharaohs assess</span>
+          <span class="a-bar-live">live engine</span>
+        </div>
+        <div class="a-balance">
+          <Balance />
+          <p class="pan-labels" aria-hidden="true"><span>the task</span><span>the {chambers.declarations.count} declarations</span></p>
+          <ScalesSay verdict={!compact} />
+        </div>
+      </>
     ) : (
       <div class="a-balance">
-        <div class="scale-plate"><Glyph name="scales" class="scale-glyph" /><span class="scale-cap" aria-hidden="true">{glyphs.scales.gardiner} · {glyphs.scales.depicts}</span></div>
+        <div class="scale-plate"><Balance /><span class="scale-cap" aria-hidden="true">{glyphs.scales.gardiner} · {glyphs.scales.depicts}</span></div>
         <p class="pan-labels" aria-hidden="true"><span>the task</span><span>the {chambers.declarations.count} declarations</span></p>
+        <ScalesSay verdict={!compact} />
       </div>
     )}
     <div class="a-input">
@@ -39,39 +50,39 @@ const ExamplesHeading = compact ? "h2" : "h3";
           <span class="counter mono" data-counter aria-live="off">0 / 2,000</span>
         </div>
       </form>
-      <p class="assess-note note">
-        Runs the real engine (<code>pharaohs/policy</code>) in a server function: no model, no third-party call, nothing logged or stored.
-        It is a first-pass heuristic, not a verdict on your project.
-      </p>
+      {!compact && (
+        <p class="assess-note note">
+          Runs the real engine (<code>pharaohs/policy</code>) in a server function: no model, no third-party call, nothing logged or stored.
+          It is a first-pass heuristic, not a verdict on your project.
+        </p>
+      )}
       <p class="assess-fallback note" data-fallback hidden></p>
       <noscript><p class="note">JavaScript is off, so the live check is unavailable. The examples are the engine's real output, computed when the site was built.</p></noscript>
     </div>
+    {compact && <AssessorResults id={id} compact />}
     <nav class="a-examples examples" aria-label="Examples">
       <ExamplesHeading class="examples-h">Examples <span class="note">computed with <code>pharaohs assess</code> at build time</span></ExamplesHeading>
       <ol role="list">
         {examples.map((e, i) => (
-          <li><a href={`#${id}-ex-${i}`} data-example={i} data-level={e.assessment.risk_level}>
+          <li><a href={`#${id}-ex-${i}`} data-example={i} data-level={e.assessment.risk_level} title={compact ? e.task : undefined}>
             <span class={`lvl lvl-${e.assessment.risk_level}`}>{e.assessment.risk_level}</span><span class="ex-task">{e.task}</span>
           </a></li>
         ))}
       </ol>
     </nav>
     {compact && (
+      <p class="assess-note note a-note">
+        The real engine (<code>pharaohs/policy</code>) in a server function: no model, no third-party call, nothing logged or stored.
+        A first-pass heuristic, not a verdict on your project.
+      </p>
+    )}
+    {compact && (
       <ol class="a-steps" aria-label="What Pharaohs does with a task">
         <li>assess</li><li>declare</li><li>record</li><li>verify</li>
       </ol>
     )}
   </div>
-  <div class="a-results results">
-    {examples.map((e, i) => (
-      <article class="result example" id={`${id}-ex-${i}`} data-level={e.assessment.risk_level} tabindex="-1">
-        <Fragment set:html={renderResult(e.task, e.assessment, compact ? undefined : e.route, { compact })} />
-      </article>
-    ))}
-    <article class="result live" data-live hidden tabindex="-1"></article>
-    <div class="visually-hidden" role="status" aria-live="polite" data-announce></div>
-    <ol class="ledger-strip mono" data-strip aria-label="Entries appended this visit" hidden></ol>
-  </div>
+  {!compact && <AssessorResults id={id} />}
 </section>
 <script>
   import "../scripts/assessor";

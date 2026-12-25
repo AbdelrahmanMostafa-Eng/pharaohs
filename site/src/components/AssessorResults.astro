@@ -1,0 +1,20 @@
+---
+// The assessor's results: every example as real engine output from build time, the live answer, the announcement
+// and the strip of ledger entries. Home places these inside its card; the playground places them below the scales.
+import examplesJson from "../data/examples.json";
+import { renderResult, type Assessment, type Route } from "../lib/render";
+
+interface Props { id: string; compact?: boolean }
+const { id, compact = false } = Astro.props;
+const examples = examplesJson as unknown as { task: string; assessment: Assessment; route: Route }[];
+---
+<div class="a-results results" id={`${id}-results`}>
+  {examples.map((e, i) => (
+    <article class="result example" id={`${id}-ex-${i}`} data-level={e.assessment.risk_level} tabindex="-1">
+      <Fragment set:html={renderResult(e.task, e.assessment, compact ? undefined : e.route, { compact })} />
+    </article>
+  ))}
+  <article class="result live" data-live hidden tabindex="-1"></article>
+  <div class="visually-hidden" role="status" aria-live="polite" data-announce></div>
+  <ol class="ledger-strip mono" data-strip aria-label="Entries appended this visit" hidden></ol>
+</div>

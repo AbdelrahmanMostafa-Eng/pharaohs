@@ -1,0 +1,17 @@
+---
+// What the scales say: one line per level, shown by the current level (CSS), and on the playground the verdict of
+// the result shown, filled in by assessor.ts. That copy is hidden from screen readers, which read the verdict in
+// the result itself. The heart is the task; the feather is the declarations it is held to.
+interface Props { verdict?: boolean }
+const { verdict = false } = Astro.props;
+const SAY = [
+  ["low", "The heart is in balance with the feather."],
+  ["medium", "The heart is a little heavier than the feather."],
+  ["high", "The heart is heavier than the feather."],
+  ["critical", "The heart outweighs the feather. Ammit waits."],
+] as const;
+---
+<p class="bal-say" data-say>
+  {SAY.map(([l, line]) => <span class={`say say-${l}`}><span class={`lvl lvl-${l}`}>{l}</span> <span class="say-line">{line}</span></span>)}
+  {verdict && <span class="say-verdict" data-say-verdict aria-hidden="true"></span>}
+</p>

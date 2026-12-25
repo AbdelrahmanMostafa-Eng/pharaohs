@@ -329,6 +329,63 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   const tilt = await page.$eval("#home", (el) => getComputedStyle(el).getPropertyValue("--tilt").trim());
   check("no-JS default example", first === "block" && formHidden, `first=${first} formHidden=${formHidden}`);
   check("no-JS example by :target", fourth === "block" && firstAfter === "none" && tilt === "7deg", `fourth=${fourth} first=${firstAfter} tilt=${tilt}`);
+  await page.waitForTimeout(900); // without JavaScript the beam eases to the level
+  const beam = await page.$eval("#home .bal-beam", (el) => { const m = new DOMMatrix(getComputedStyle(el).transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; });
+  check("no-JS: the scales tip toward the heart for a high-risk example", Math.abs(beam + 14) < 0.5, `beam=${beam.toFixed(2)}deg`);
+  await ctx.close();
+}
+
+// 4b. The weighing can be seen working. The scales are the heart (the task) against the feather (the declarations):
+// they swing while the engine weighs, then come to rest tipped toward the heart by the level. Home used to draw its
+// answer below the whole hero, out of sight, so pressing Weigh it looked like nothing happened; the playground's
+// answer began at the bottom edge of the screen. Now Home answers inside its card, and the playground's scales
+// carry a caption with the level and the verdict.
+{
+  const beamOf = (page, sel) => page.$eval(`${sel} .bal-beam`, (el) => { const m = new DOMMatrix(getComputedStyle(el).transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; });
+  const inView = (page, sel) => page.$eval(sel, (el) => { const r = el.getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.top < innerHeight - 40; });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.fill("#home-task", "drop the production users table");
+  await page.click("#home button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#home [data-live]")?.classList.contains("shown"), null, { timeout: 5000 }).catch(() => {});
+  const home = await page.evaluate(() => ({ level: document.querySelector("#home")?.dataset.level,
+    inCard: !!document.querySelector("#home .a-panel [data-live].shown") }));
+  check("Home answers inside its card", home.level === "critical" && home.inCard, JSON.stringify(home));
+  check("Home's answer is on screen after Weigh it", await inView(page, "#home [data-live]"), "");
+  await page.waitForTimeout(2500);
+  const rest = await beamOf(page, "#home");
+  check("the scales come to rest tipped toward the heart by the level", Math.abs(rest + 20) < 0.5, `beam=${rest.toFixed(2)}deg for critical`);
+
+  // A slow answer: the beam keeps moving until it arrives.
+  await page.route("**/api/assess/", async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); await r.continue(); }, { times: 1 });
+  await page.fill("#home-task", "fix a typo in the README");
+  await page.click("#home button[type=submit]");
+  const swing = [];
+  for (let i = 0; i < 4; i++) { await page.waitForTimeout(180); swing.push(await beamOf(page, "#home")); }
+  const spread = Math.max(...swing) - Math.min(...swing);
+  check("the scales swing while the engine weighs", spread > 2, swing.map((a) => a.toFixed(1)).join(" "));
+  await page.waitForFunction(() => document.querySelector("#home")?.dataset.level === "low", null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(2500);
+  const light = await beamOf(page, "#home");
+  check("a low-risk task leaves the scales nearly level", Math.abs(light + 4) < 0.5, `beam=${light.toFixed(2)}deg`);
+
+  // A shared link to an example opens with the scales already at its level, not swinging over from the first one.
+  await page.goto(base + "/weighing/#weigh-ex-2", { waitUntil: "load" });
+  const opened = [await beamOf(page, "#weigh")];
+  await page.waitForTimeout(300);
+  opened.push(await beamOf(page, "#weigh"));
+  const exLevel = await page.getAttribute("#weigh-ex-2", "data-level");
+  const want = { low: -4, medium: -8, high: -14, critical: -20 }[exLevel];
+  check("a link to an example opens with the scales at rest at its level", opened.every((a) => Math.abs(a - want) < 0.5), `${exLevel}: ${opened.map((a) => a.toFixed(2)).join(" ")}`);
+
+  await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
+  await page.fill("#weigh-task", "drop the production users table");
+  await page.click("#weigh button[type=submit]");
+  await page.waitForFunction(() => document.querySelector("#weigh")?.dataset.level === "critical", null, { timeout: 5000 }).catch(() => {});
+  const cap = await page.evaluate(() => [...document.querySelectorAll("#weigh [data-say] > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.textContent.trim()).join(" "));
+  check("the playground's scales say the level and the verdict", /critical/.test(cap) && /outweighs the feather/.test(cap) && /Authorize before acting/.test(cap), cap);
+  check("the playground's caption is on screen after Weigh it", await inView(page, "#weigh [data-say]"), "");
   await ctx.close();
 }
 
@@ -642,9 +699,19 @@ for (const scheme of ["light", "dark"]) {
     running: document.getAnimations().filter((a) => a.playState === "running").length,
     rise: getComputedStyle(document.querySelector(".rise .ln > span")).animationName,
   }));
+  check("reduced motion", !home.motion && home.hidden === 0 && home.running === 0 && home.rise === "none", JSON.stringify(home));
+  // The scales do not swing: while the engine weighs they hold still, and the answer moves them in one step.
   await page.goto(base + "/weighing/", { waitUntil: "networkidle" });
-  const d = await page.$eval(".scale-glyph", (el) => getComputedStyle(el).transitionDuration);
-  check("reduced motion", !home.motion && home.hidden === 0 && home.running === 0 && home.rise === "none" && d === "0s", JSON.stringify({ ...home, scales: d }));
+  const beamOf = () => page.$eval("#weigh .bal-beam", (el) => { const m = new DOMMatrix(getComputedStyle(el).transform); return Math.atan2(m.b, m.a) * 180 / Math.PI; });
+  await page.route("**/api/assess/", async (r) => { await new Promise((ok) => setTimeout(ok, 900)); await r.continue(); }, { times: 1 });
+  await page.fill("#weigh-task", "drop the production users table");
+  await page.click("#weigh button[type=submit]");
+  const held = [];
+  for (let i = 0; i < 3; i++) { await page.waitForTimeout(150); held.push(await beamOf()); }
+  await page.waitForFunction(() => document.querySelector("#weigh")?.dataset.level === "critical", null, { timeout: 5000 }).catch(() => {});
+  const landed = await beamOf();
+  const still = Math.max(...held) - Math.min(...held) < 0.01 && Math.abs(landed + 20) < 0.01;
+  check("reduced motion: the scales hold still while weighing and land in one step", still, `${held.map((a) => a.toFixed(2)).join(" ")} -> ${landed.toFixed(2)}`);
   await page.hover(".wordmark");
   await page.waitForTimeout(150);
   const wm = await page.$eval(".mark-tile", (el) => ({ transform: getComputedStyle(el).transform, turn: getComputedStyle(el).transitionDuration, sweep: getComputedStyle(el, "::after").transitionDuration }));
