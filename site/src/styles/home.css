@@ -2,8 +2,58 @@
    statement, stat cards, process) and Icessia (the dark closing band, card footers). */
 @layer components {
   /* ------------------------------------------------------------------ hero */
+  /* The stage: Anubis, photographed against a warm charcoal backdrop that is this band's own colour (#504d4a, read
+     from the picture), so the photograph has no edge. The band keeps its colours in both themes, like a photograph;
+     the text on it is ivory (8:1 on the stage). The portrait faces the intro at the top right; the headline sits low
+     on the left, over the shoulder where the picture has already faded into the stage. */
   .hero { position: relative; }
-  .hero > .wrap { display: block; padding-top: clamp(1.5rem, 3vw, 2.25rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .hero.stage { --stage: #504d4a; --ink: #f4efe4; --ink-2: #cfc7b8; --soft: 1px solid rgb(244 239 228 / 0.14); --panel: rgb(23 21 19 / 0.5);
+    margin-inline: clamp(0.5rem, 1.2vw, 1rem); border: 0; border-radius: var(--r-lg); background: var(--stage); color: var(--ink); overflow: clip; isolation: isolate; }
+  .hero.stage > .wrap::before, .hero.stage > .wrap::after, .weigh-home > .wrap::before, .weigh-home > .wrap::after { display: none; }
+  .hero.stage > .wrap { border-inline: 0; }
+  .stage-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); grid-template-rows: auto auto minmax(4rem, 1fr) auto auto;
+    grid-template-areas: "strip strip" ". intro" ". ." "name name" "labels actions"; min-height: clamp(38rem, calc(100svh - 6.5rem), 54rem);
+    padding-top: clamp(1.25rem, 2.5vw, 2rem); padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+  .stage-grid .hero-strip { grid-area: strip; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); position: relative; z-index: 2; }
+  /* The portrait stands just left of the intro column, whatever the width, so his muzzle never runs under the text:
+     its right edge is the column's left edge, moved right by part of the picture's own empty margin (3% of its width). */
+  .stage-figure { position: absolute; z-index: 0; bottom: 0; right: calc(clamp(1rem, 3vw, 2.5rem) + 21rem); height: calc(100% - 3.25rem);
+    max-width: calc(100% - 21rem - 2 * clamp(1rem, 3vw, 2.5rem)); aspect-ratio: 880 / 1168; translate: 3% 0; pointer-events: none; }
+  .stage-figure img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+  .stage-intro { grid-area: intro; position: relative; z-index: 1; margin: 0; font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); max-width: 34ch; justify-self: end; }
+  .stage-intro em { color: var(--ink); font-style: normal; font-weight: 500; }
+  .hero h1.stage-name { grid-area: name; position: relative; z-index: 1; max-width: none; margin: 0; font-size: clamp(2.7rem, 1rem + 4.8vw, 6.2rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--ink);
+    text-shadow: 0 2px 28px rgb(23 21 19 / 0.6); }
+  .hero h1.stage-name em { color: var(--gilt-hi); }
+  .stage-labels { grid-area: labels; position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem clamp(1.25rem, 3vw, 2.75rem); align-self: end; margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+  .stage-labels a { color: var(--ink-2); text-decoration: none; padding-block: 0.35rem; border-bottom: 1px solid transparent; transition: color var(--fast), border-color var(--fast); }
+  .stage-labels a:hover { color: var(--ink); border-bottom-color: var(--gilt-mid); }
+  .stage-grid .hero-actions { grid-area: actions; position: relative; z-index: 1; justify-content: flex-end; align-self: end; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  .stage .btn-light { background: var(--ink); border-color: var(--ink); color: #1a1816; }
+  .stage .btn-light:hover { background: #fffaf0; border-color: #fffaf0; color: #1a1816; }
+  .stage .btn-ink, .stage .btn-ink:hover { background-color: #161412; border-color: #161412; color: var(--ink); }
+  .stage .btn-ink .chip { background: var(--ink); color: #161412; }
+  @media (prefers-reduced-motion: no-preference) {
+    :root.motion .stage-figure img { animation: stage-in 1600ms var(--ease-out) both; }
+  }
+  @keyframes stage-in { from { opacity: 0.25; transform: translateY(1.75rem) scale(1.025); } }
+  /* A phone: the portrait first, the headline over its faded foot, then the intro, the buttons and the labels. */
+  @media (max-width: 52rem) {
+    .stage-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "strip" "figure" "name" "intro" "actions" "labels"; min-height: 0; }
+    .stage-figure { grid-area: figure; position: relative; right: auto; bottom: auto; translate: none; justify-self: center; width: min(100%, 26rem); max-width: none; height: auto; margin-top: -0.5rem; }
+    .hero h1.stage-name { margin-top: -5.5rem; font-size: clamp(2.5rem, 1.2rem + 6vw, 3.6rem); }
+    .stage-intro { justify-self: start; margin-top: 1.25rem; }
+    .stage-grid .hero-actions { justify-content: flex-start; margin-top: 1.5rem; }
+    .stage-labels { margin-top: 1.5rem; }
+  }
+
+  /* The weighing, right under the stage: the live card that used to share the hero. */
+  .weigh-home > .wrap { display: block; padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  .weigh-home { border-top: 0; }
+  .weigh-title { font-size: clamp(2.2rem, 1.3rem + 2.8vw, 3.6rem); line-height: 1; letter-spacing: -0.035em; max-width: 14ch; }
+  .weigh-home .lede { font-size: var(--step-0); line-height: 1.55; margin-top: 1.25rem; max-width: 44ch; color: var(--ink-2); }
+  .weigh-home .cmd.cmd-pill { margin: 1.6rem 0 0; }
   .hero-strip { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; max-width: none; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
     padding-bottom: 1.1rem; margin-bottom: clamp(2.5rem, 6vw, 4.75rem); border-bottom: var(--soft); }
   .hero-strip span:last-child { justify-self: end; }
@@ -19,10 +69,6 @@
   .cmd.cmd-pill .copy { flex: none; }
   .cmd.cmd-pill .cmd-head { display: contents; }
 
-  .hero h1 { font-size: clamp(3rem, 1.4rem + 5.4vw, 6.6rem); line-height: 0.96; letter-spacing: -0.045em; max-width: 11ch; }
-  .hero h1 em { color: var(--ink-2); }
-  .hero .lede { font-size: var(--step-1); line-height: 1.5; margin-top: 1.6rem; max-width: 44ch; color: var(--ink-2); }
-  .hero .lede em { color: var(--ink); font-style: normal; font-weight: 500; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2.1rem; }
   .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-top: 1.9rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
   .hero-meta span + span::before { content: "/"; margin-right: 1.4rem; }
