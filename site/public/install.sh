@@ -59,8 +59,8 @@ main() {
 
   # Stage the checked file beside its final place, prove it runs, then rename it over any old copy in one step.
   mkdir -p "$INSTALL_DIR"
-  staged="$INSTALL_DIR/.pharaohs.new.$$"
-  cp "$tmp/$asset" "$staged"
+  staged="$(mktemp "$INSTALL_DIR/.pharaohs.XXXXXX")" || fail "cannot write to $INSTALL_DIR"
+  cat "$tmp/$asset" >"$staged"
   chmod 755 "$staged"
   installed="$("$staged" --version)" || fail "the downloaded executable did not run on this system; nothing was installed"
   if [ -L "$INSTALL_DIR/pharaohs" ]; then
@@ -87,7 +87,11 @@ download() { # url destination
   if command -v curl >/dev/null 2>&1; then
     curl --proto "$proto" --tlsv1.2 -fsSL "$1" -o "$2" || return 1
   elif command -v wget >/dev/null 2>&1; then
-    wget -q "$1" -O "$2" || return 1
+    if [ "$proto" = "=https" ] && wget --help 2>&1 | grep -q -- '--https-only'; then
+      wget -q --https-only "$1" -O "$2" || return 1
+    else # BusyBox and old wget lack --https-only; the start URL is still HTTPS
+      wget -q "$1" -O "$2" || return 1
+    fi
   else
     fail "neither curl nor wget is installed"
   fi

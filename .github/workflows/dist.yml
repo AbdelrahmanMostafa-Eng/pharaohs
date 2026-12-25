@@ -143,12 +143,36 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: |
+          $key = 'HKCU:\Environment'
           $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765'
           $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin5'
-          $env:PHARAOHS_NO_MODIFY_PATH = '1'
           Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
           & (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe') --version
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          $after = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($after -notlike "*$($env:PHARAOHS_INSTALL_DIR)*") { throw "Windows PowerShell 5.1 did not add the folder: $after" }
+          if ($after -notlike '*%USERPROFILE%\pharaohs-path-probe*') { throw "Windows PowerShell 5.1 expanded or dropped a PATH entry: $after" }
+          if ((Get-Item $key).GetValueKind('Path') -ne 'ExpandString') { throw 'the user Path is no longer REG_EXPAND_SZ' }
+          # Upgrade while an agent holds the executable open (its MCP server, fed by a pipe that stays open): the
+          # running copy is renamed aside, the new one takes its place, and no second PATH entry is added.
+          $exe = Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe'
+          $server = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "while (`$true) { Start-Sleep 1 } | & '$exe' mcp"
+          Start-Sleep -Seconds 5
+          if (-not (Get-Process -Name pharaohs -ErrorAction SilentlyContinue)) { throw 'the MCP server did not stay running' }
+          Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
+          & $exe --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Stop-Process -Name pharaohs -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          $again = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if (($again -split ';' | Where-Object { $_ -eq $env:PHARAOHS_INSTALL_DIR }).Count -ne 1) { throw "the folder is on the PATH more than once: $again" }
+          # A tampered download is refused through "iex" too, as an error this session can catch.
+          $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765/tampered'
+          $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin5-tampered'
+          $refused = $false
+          try { Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression } catch { $refused = $_.ToString() -like '*checksum mismatch*'; Write-Host "refused: $_" }
+          if (-not $refused) { throw 'the installer accepted a download that does not match SHA256SUMS' }
+          if (Test-Path (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe')) { throw 'a refused download was installed' }
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

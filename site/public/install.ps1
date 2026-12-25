@@ -13,7 +13,8 @@
 #   PHARAOHS_DOWNLOAD_URL    a folder holding the release files, for mirrors and tests
 #
 # Everything runs in its own script block: an error is thrown, not "exit", so a window running it through
-# "iex" stays open to show the message, and none of the installer's settings or variables stay behind.
+# "iex" stays open to show the message, and none of the installer's variables stay behind. The one lasting
+# change to the session is that TLS 1.2 joins the protocols it may use.
 
 & {
     $ErrorActionPreference = 'Stop'
@@ -63,19 +64,27 @@
         # Stage the checked file beside its final place, prove it runs, then move it over any old copy.
         New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
         $Target = Join-Path $InstallDir 'pharaohs.exe'
+        $Old = Join-Path $InstallDir '.pharaohs.old.exe'
         $Staged = Join-Path $InstallDir '.pharaohs.new.exe'
+        Remove-Item -LiteralPath $Old -Force -ErrorAction SilentlyContinue  # left by an upgrade while it ran
         Copy-Item -LiteralPath $Download -Destination $Staged -Force
         $Installed = & $Staged --version
         if ($LASTEXITCODE -ne 0) { Fail 'the downloaded executable did not run on this system; nothing was installed' }
+        # A running pharaohs.exe (an agent's MCP server, say) cannot be overwritten, but it can be renamed.
+        if (Test-Path -LiteralPath $Target) {
+            try { Move-Item -LiteralPath $Target -Destination $Old -Force }
+            catch { Fail "could not replace $Target; close the programs using it and run the installer again" }
+        }
         Move-Item -LiteralPath $Staged -Destination $Target -Force
         $Staged = $null
+        Remove-Item -LiteralPath $Old -Force -ErrorAction SilentlyContinue  # still running: removed next time
         Say "installed $Installed to $Target"
 
         # The user PATH is read and written raw, as REG_EXPAND_SZ, so entries such as %JAVA_HOME%\bin keep working.
         $Key = 'HKCU:\Environment'
         $UserPath = [string](Get-Item -LiteralPath $Key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
-        $Wanted = $InstallDir.TrimEnd('\')
-        $OnPath = @($UserPath -split ';' | Where-Object { $_ -and ($_.TrimEnd('\') -ieq $Wanted) }).Count -gt 0
+        $Wanted = [Environment]::ExpandEnvironmentVariables($InstallDir).TrimEnd('\')
+        $OnPath = @($UserPath -split ';' | Where-Object { $_ -and ([Environment]::ExpandEnvironmentVariables($_).TrimEnd('\') -ieq $Wanted) }).Count -gt 0
         if ($OnPath) {
             # Already there.
         } elseif ($env:PHARAOHS_NO_MODIFY_PATH -eq '1') {
