@@ -156,14 +156,18 @@ jobs:
           # Upgrade while an agent holds the executable open (its MCP server, fed by a pipe that stays open): the
           # running copy is renamed aside, the new one takes its place, and no second PATH entry is added.
           $exe = Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe'
-          $server = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile', '-Command', "while (`$true) { Start-Sleep 1 } | & '$exe' mcp"
+          $start = New-Object System.Diagnostics.ProcessStartInfo $exe, 'mcp'
+          $start.UseShellExecute = $false
+          $start.RedirectStandardInput = $true
+          $server = [System.Diagnostics.Process]::Start($start)
           Start-Sleep -Seconds 5
-          if (-not (Get-Process -Name pharaohs -ErrorAction SilentlyContinue)) { throw 'the MCP server did not stay running' }
+          if ($server.HasExited) { throw "the MCP server did not stay running (exit $($server.ExitCode))" }
           Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
+          if ($server.HasExited) { throw 'the upgrade stopped the running MCP server' }
           & $exe --version
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          Stop-Process -Name pharaohs -Force -ErrorAction SilentlyContinue
-          Stop-Process -Id $server.Id -Force -ErrorAction SilentlyContinue
+          $server.StandardInput.Close()
+          if (-not $server.WaitForExit(15000)) { $server.Kill() }
           $again = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
           if (($again -split ';' | Where-Object { $_ -eq $env:PHARAOHS_INSTALL_DIR }).Count -ne 1) { throw "the folder is on the PATH more than once: $again" }
           # A tampered download is refused through "iex" too, as an error this session can catch.
