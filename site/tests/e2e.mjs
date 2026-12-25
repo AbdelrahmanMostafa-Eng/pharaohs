@@ -284,9 +284,9 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await page.goto(base + "/", { waitUntil: "load" });
   const marks = await page.evaluate(() => {
     const items = [...document.querySelectorAll(".mq-list:not([aria-hidden]) li")];
-    return { items: items.length, seals: items.filter((li) => li.querySelector(".ag-logo")).length, drawn: items.filter((li) => li.querySelector(".ag-logo svg path")).length, names: items.map((li) => li.textContent.trim()).filter((t) => !t).length };
+    return { items: items.length, seals: items.filter((li) => li.querySelector(".ag-logo")).length, drawn: items.filter((li) => li.querySelector(".ag-logo svg path, .ag-logo .ag-mask")).length, names: items.map((li) => li.textContent.trim()).filter((t) => !t).length };
   });
-  check("each agent in the strip has a seal, with its own mark where one is published", marks.items > 0 && marks.seals === marks.items && marks.drawn >= 11 && marks.names === 0, JSON.stringify(marks));
+  check("each agent in the strip has a seal with its own mark", marks.items > 0 && marks.seals === marks.items && marks.drawn === marks.items && marks.names === 0, JSON.stringify(marks));
   const seal = () => page.evaluate(() => { const el = document.querySelector("[data-to-top]"); return el ? { vis: getComputedStyle(el).visibility, p: Number(el.style.getPropertyValue("--p") || 0) } : { vis: "missing", p: 0 }; });
   const atTop = await seal();
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }));

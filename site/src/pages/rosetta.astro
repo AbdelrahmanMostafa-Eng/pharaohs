@@ -19,6 +19,10 @@ const byLevel = (n: number) => fromClaim("C-029", new RegExp(`level ${n}: (\\d+)
 const stdCatch = fromClaim("C-025", /standard ([\d.]+%)/);
 const floor = matrix.floor as { name: string; harness: string; label: string; reason?: string }[];
 import AgentLogo from "../components/AgentLogo.astro";
+import logoData from "../data/agent-logos.json";
+const logoSets = logoData.sources.filter((s) => s.includes("("));
+const logoSites = logoData.sources.filter((s) => !s.includes("(")).map((s) => s.replace(/^www\./, ""));
+const logoSources = new Intl.ListFormat("en", { type: "conjunction" }).format([...logoSets, ...(logoSites.length ? [`the agents' own sites (${logoSites.join(", ")})`] : [])]);
 ---
 <Base title="Rosetta" description={`Install Pharaohs into ${matrix.harnesses.length} coding agents. Each row says how far the agent enforces the declarations, and none is labelled verified without a passing clean-session test.`} og="rosetta">
   <PageTitle glyph="cartouche" kicker={`${matrix.harnesses.length} agents with an adapter · ${floor.length} in the reference floor`} title="One set of declarations, many agents">
@@ -71,7 +75,7 @@ import AgentLogo from "../components/AgentLogo.astro";
         </li>
       ))}
     </ul>
-    <p class="note logo-credit">Each agent's logo is its owner's trademark, shown only to name it; the drawings come from Simple Icons (CC0). An agent with no logo there shows its initial.</p>
+    <p class="note logo-credit">Each agent's logo is its owner's trademark, shown only to name it. The drawings come from {logoSources}. An agent with no published logo shows its initial.</p>
   </Register>
 
   <Register n="03" title="The reference floor" id="floor" band>
