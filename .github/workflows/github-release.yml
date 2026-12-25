@@ -116,7 +116,7 @@ jobs:
           # Create the tag at the commit that was built. If it appeared while the build ran, it must name that
           # same commit: gh release create would otherwise attach these files to whatever the tag names.
           if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null; then
-            named="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)"
+            named="$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$TAG" --jq .sha)"
             if [ "$named" != "$GITHUB_SHA" ]; then
               echo "::error::tag $TAG names $named, not the commit that was built ($GITHUB_SHA)"
               exit 1
