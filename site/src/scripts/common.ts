@@ -283,12 +283,17 @@ function scrolling(): void {
   // altogether while it is off screen.
   let visible = true;
   let decaying = false;
-  const decay = () => {
-    boost += (1 - boost) * 0.06;
+  let then = 0;
+  // The speed-up fades by time, not by frame (a time constant of 270 ms, about 6% a frame at 60 Hz), so it settles
+  // within about 2 s however fast the screen refreshes.
+  const decay = (now: number) => {
+    const dt = then ? Math.min(100, now - then) : 16.7;
+    then = now;
+    boost = 1 + (boost - 1) * Math.exp(-dt / 270);
     if (boost < 1.003) boost = 1;
     for (const a of track?.getAnimations() ?? []) a.playbackRate = boost;
     if (boost > 1) requestAnimationFrame(decay);
-    else decaying = false;
+    else { decaying = false; then = 0; }
   };
   if (track && "IntersectionObserver" in window) {
     new IntersectionObserver((entries) => {
@@ -408,19 +413,21 @@ function cursor(): void {
 /** Buttons lean toward the pointer while it is over them, and spring back when it leaves. */
 function magnetic(): void {
   for (const el of document.querySelectorAll<HTMLElement>("[data-magnetic]")) {
-    let px = 0, py = 0, queued = false;
+    let px = 0, py = 0, queued = false, inside = false;
     const apply = () => {
       queued = false;
+      if (!inside) return; // a frame queued just before the pointer left
       const r = el.getBoundingClientRect();
       el.classList.add("pull");
       el.style.setProperty("--mx", `${((px - r.left - r.width / 2) * 0.22).toFixed(1)}px`);
       el.style.setProperty("--my", `${((py - r.top - r.height / 2) * 0.3).toFixed(1)}px`);
     };
     el.addEventListener("pointermove", (e) => {
-      px = e.clientX; py = e.clientY;
+      px = e.clientX; py = e.clientY; inside = true;
       if (!queued) { queued = true; requestAnimationFrame(apply); }
     }, { passive: true });
     el.addEventListener("pointerleave", () => {
+      inside = false;
       el.classList.remove("pull");
       el.style.setProperty("--mx", "0px");
       el.style.setProperty("--my", "0px");

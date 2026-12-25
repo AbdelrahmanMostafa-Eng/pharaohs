@@ -200,8 +200,8 @@
     transition: transform 600ms var(--ease-spring), border-color var(--med), box-shadow var(--med); }
   .ag-logo svg { width: 52%; height: 52%; fill: currentColor; }
   .ag-mono > span { font: 600 0.62em/1 var(--mono); letter-spacing: 0; }
-  .ag-mask { width: 52%; height: 52%; background: currentColor; mask: center / contain no-repeat; }
-  .ag-mask[data-mask="agents-md"] { mask-image: url("/marks/agents-md.png"); }
+  .ag-mask { width: 52%; height: 52%; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+  .ag-mask[data-mask="agents-md"] { -webkit-mask-image: url("/marks/agents-md.png"); mask-image: url("/marks/agents-md.png"); }
   :root .mq-a { display: inline-flex; align-items: center; gap: 0.5em; }
   :root .mq-a .ag-logo { width: 1.6em; height: 1.6em; }
   :root .mq-track:hover .mq-list li:hover .ag-logo { transform: rotate(-8deg) scale(1.06); border-color: var(--gold); }
