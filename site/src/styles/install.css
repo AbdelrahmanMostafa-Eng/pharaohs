@@ -1,0 +1,63 @@
+/* Install tabs and the install page. Without JavaScript every system is listed in turn under its own heading. */
+@layer components {
+  .osx { display: grid; gap: 1.1rem; min-width: 0; }
+  .os-panels { display: grid; gap: 1.6rem; min-width: 0; }
+  .os-panel, .install-next, .install-next > *, .install-hero > * { min-width: 0; }
+  .os-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; margin: 0 0 0.6rem; font-family: var(--text); font-size: var(--step-0); font-weight: 650; letter-spacing: -0.01em; }
+  .os-h span { color: var(--ink-2); font-size: var(--step--1); font-weight: 450; }
+  .osx.live .os-h { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .os-notes { display: grid; gap: 0.45rem; margin: 0.9rem 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: var(--step--1); line-height: 1.5; }
+  .os-notes li { position: relative; padding-left: 1.15rem; }
+  .os-notes li::before { content: ""; position: absolute; left: 0.1rem; top: 0.62em; width: 0.42rem; height: 0.42rem; border-radius: 50%; border: 1.5px solid var(--gold); }
+
+  /* The segmented control: a pill of tabs with a dark ink that slides under the selected one. */
+  .os-bar { position: relative; display: inline-flex; flex-wrap: wrap; justify-self: start; gap: 0.15rem; max-width: 100%; padding: 0.3rem; border: var(--soft); border-radius: var(--pill);
+    background: color-mix(in srgb, var(--band) 70%, transparent); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06); }
+  .os-tab { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.5rem 1.05rem; border: 0; border-radius: var(--pill); background: transparent;
+    color: var(--ink-2); font: inherit; font-size: 0.9rem; font-weight: 560; letter-spacing: -0.005em; cursor: pointer; transition: color 360ms var(--ease-out), background-color var(--fast); }
+  .os-tab:hover { color: var(--ink); }
+  .os-tab[aria-selected="true"] { background: var(--ink); color: var(--ground); }
+  .os-bar.ink-on .os-tab[aria-selected="true"] { background: transparent; }
+  .os-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .os-dot { display: none; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+  .os-tab[data-found] .os-dot { display: inline-block; }
+  .os-ink { position: absolute; z-index: 0; top: 0; left: 0; width: var(--ink-w, 0); height: var(--ink-h, 0); border-radius: var(--pill); background: var(--ink); opacity: 0;
+    transform: translate(var(--ink-x, 0), var(--ink-y, 0)); box-shadow: 0 6px 16px -8px rgb(0 0 0 / 0.5); pointer-events: none; }
+  @media (max-width: 30rem) { .os-tab { padding-inline: 0.8rem; font-size: 0.85rem; } }
+  .os-bar.ink-on .os-ink { opacity: 1; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .os-bar.ink-on .os-ink { transition: transform 620ms var(--ease-spring), width 620ms var(--ease-spring), height 620ms var(--ease-spring), opacity 200ms ease; }
+    .osx.live .os-panel:not([hidden]) { animation: os-in 560ms var(--ease-out) both; }
+    .osx.live .os-panel:not([hidden]) .os-notes li { animation: os-in 640ms var(--ease-out) both; animation-delay: 90ms; }
+    .osx.live .os-panel:not([hidden]) .os-notes li + li { animation-delay: 160ms; }
+    @keyframes os-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  }
+
+  /* The install page */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .install-next { transition: box-shadow 600ms var(--ease-out), transform 600ms var(--ease-out); }
+    .install-next:hover { box-shadow: var(--lift-2); transform: translateY(-3px); }
+  }
+  .install-hero { display: grid; gap: 2rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 62rem) { .install-hero { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+  .install-next { display: grid; gap: 0.9rem; padding: 1.4rem; border: var(--soft); border-radius: var(--r-lg); background: var(--panel); box-shadow: var(--lift); }
+  .install-next h3 { margin: 0; font-size: var(--step-0); font-weight: 650; }
+  .install-next p { margin: 0; color: var(--ink-2); font-size: var(--step--1); }
+  .plat { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  .plat th, .plat td { padding: 0.75rem 0.9rem 0.75rem 0; border-bottom: var(--soft); text-align: left; vertical-align: top; }
+  .plat th { color: var(--ink-2); font-weight: 560; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .plat code { font-size: 0.8em; word-break: break-all; }
+  .plat-wrap { overflow-x: auto; }
+  .verify-grid { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 56rem) { .verify-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .steps-n { counter-reset: step; display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+  .steps-n > li { counter-increment: step; display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.9rem; align-items: start; }
+  .steps-n > li::before { content: counter(step, decimal-leading-zero); display: grid; place-items: center; width: 2.2rem; aspect-ratio: 1; border: 1px solid var(--gold); border-radius: 50%;
+    color: var(--gold); font-family: var(--mono); font-size: 0.72rem; }
+  .steps-n > li > div { min-width: 0; }
+  .steps-n p { margin: 0.2rem 0 0.6rem; }
+}
+
+/* Long paths in the settings list break anywhere rather than run past a narrow screen. */
+.ruled code.path { overflow-wrap: anywhere; }

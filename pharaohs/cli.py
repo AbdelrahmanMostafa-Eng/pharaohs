@@ -16,6 +16,7 @@ from typing import Any, Never
 
 from . import __version__, adapters
 from ._identity import NAME
+from ._resources import bundled_root, canon_root, catalog_root, is_checkout
 from .evaluation import confusion_markdown, evaluate_all, load_scenarios
 from .evidence import EvidenceLedger
 from .intelligence import coverage, duplicate_summary, find_overlaps, relationship_report
@@ -484,7 +485,7 @@ def _run_validate(args: argparse.Namespace) -> int:
 
 
 def _run_skills(args: argparse.Namespace) -> int:
-    root = _root(args.path)
+    root = catalog_root(args.path)
     records, issues = _load_records(root)
     payload = []
     for record in records:
@@ -572,7 +573,7 @@ def _route_risk(query: str, selected: Sequence[Any], root: Path | None = None) -
 
 
 def _run_search(args: argparse.Namespace) -> int:
-    root = _root(args.root)
+    root = catalog_root(args.root)
     records, issues = _load_records(root)
     candidates = search(records, args.query, limit=10_000, harness=args.harness)
     matches = search(records, args.query, args.limit, harness=args.harness, include_scaffolds=args.include_scaffolds)
@@ -635,6 +636,8 @@ def route_payload(
 def _run_route(args: argparse.Namespace) -> int:
     if len(args.query) > 131_072:
         raise ValueError("task exceeds the 131072-character limit")
+    # No bundle fallback here: route's effective risk takes the routed skills into account, so routing over the
+    # bundled canon would change a project's risk answer. Search and the MCP server do fall back.
     root = _root(args.root)
     records, _issues = _load_records(root)
     payload = route_payload(
@@ -681,7 +684,7 @@ def _run_route(args: argparse.Namespace) -> int:
 
 
 def _run_inspect(args: argparse.Namespace) -> int:
-    root = _root(args.root)
+    root = catalog_root(args.root)
     records, _issues = discover(root)
     record = next(
         (
@@ -839,10 +842,12 @@ def _run_hook_config(args: argparse.Namespace) -> int:
     from .adapters import hook_files
 
     python = args.python or hook_files.DEFAULT_PYTHON
-    files = [
-        {"path": item.path, "scope": item.scope, "content": item.data}
-        for item in hook_files.configs(args.agent, python)
-    ]
+    try:
+        configs = hook_files.configs(args.agent, python)
+    except ValueError as error:
+        print(f"hook-config: {error}, or pass --python with an interpreter that has Pharaohs", file=sys.stderr)
+        return 2
+    files = [{"path": item.path, "scope": item.scope, "content": item.data} for item in configs]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0
 
@@ -857,9 +862,12 @@ def _run_mcp_config(args: argparse.Namespace) -> int:
     from .adapters import mcp_files
 
     python = args.python or mcp_files.DEFAULT_PYTHON
-    files = [
-        {"path": item.path, "scope": item.scope, "content": item.text} for item in mcp_files.configs(args.agent, python)
-    ]
+    try:
+        configs = mcp_files.configs(args.agent, python)
+    except ValueError as error:
+        print(f"mcp-config: {error}, or pass --python with an interpreter that has Pharaohs", file=sys.stderr)
+        return 2
+    files = [{"path": item.path, "scope": item.scope, "content": item.text} for item in configs]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
     return 0
 
@@ -869,7 +877,7 @@ def _run_plugin(args: argparse.Namespace) -> int:
 
     output = Path(args.output)
     try:
-        written = claude_code.build(_root(args.root), output, args.python)
+        written = claude_code.build(canon_root(args.root), output, args.python)
     except adapters.AdapterError as error:
         print(f"plugin: {_printable(str(error))}", file=sys.stderr)
         return 2
@@ -907,7 +915,7 @@ def _run_install(args: argparse.Namespace) -> int:
         return 2
     try:
         if args.command == "install":
-            root = _root(args.root)
+            root = canon_root(args.root)
             result = adapter.install(root, project, hooks=args.hooks, mcp=args.mcp)
             print(f"Installed {len(result.written)} file(s) for {args.agent} in {project}")
             for name in result.already:
@@ -917,8 +925,9 @@ def _run_install(args: argparse.Namespace) -> int:
                     f"  {other} also reads these skills and now loads them twice; run "
                     f"`{NAME} uninstall --agent {other}` then `{NAME} install --agent {other}` to share them"
                 )
-            hook_paths = {item.path for item in adapter.render_hooks()}
-            mcp_paths = {item.path for item in adapter.render_mcp()}
+            # The files' paths do not depend on the interpreter, so any name will do (the zipapp has none to give).
+            hook_paths = {item.path for item in adapter.render_hooks(python="python")}
+            mcp_paths = {item.path for item in adapter.render_mcp(python="python")}
             for path in result.skipped:
                 verb = "hook-config" if path in hook_paths else "mcp-config" if path in mcp_paths else "export"
                 print(
@@ -933,7 +942,7 @@ def _run_install(args: argparse.Namespace) -> int:
                 print(f"  kept (edited since install): {_printable(path)}")
             if kept:
                 print("  the install record keeps listing these until you remove them and uninstall again")
-    except adapters.AdapterError as error:
+    except (adapters.AdapterError, ValueError) as error:
         print(f"{args.command}: {_printable(str(error))}", file=sys.stderr)
         return 2
     return 0
@@ -950,9 +959,9 @@ def _print_manual_blocks(args: argparse.Namespace, adapter: adapters.Adapter, ro
     }
     groups: list[tuple[str, list[tuple[str, str]]]] = []
     if args.hooks and args.agent in hook_files.CONFIGS:
-        groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent)]))
+        groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent, "python")]))
     if args.mcp and args.agent in mcp_files.CONFIGS:
-        groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
+        groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent, "python")]))
     for verb, files in groups:
         for path, scope in files:
             if scope in {"file", "append"} or path in owned:
@@ -1358,7 +1367,7 @@ def _run_intelligence(args: argparse.Namespace) -> int:
 
 
 def _run_export(args: argparse.Namespace) -> int:
-    root = _root(args.root)
+    root = catalog_root(args.root)
     output = Path(args.output).resolve()
     output.mkdir(parents=True, exist_ok=True)
     records = _records(root)
@@ -1556,7 +1565,7 @@ def _dispatch(args: argparse.Namespace) -> int:
 
         root = _root(args.root)
         try:
-            payload = lookup(args.identifier, root, _load_records(root)[0])
+            payload = lookup(args.identifier, root, _load_records(catalog_root(args.root))[0])
         except (OSError, ValueError) as exc:
             print(f"explain: {exc}", file=sys.stderr)
             return 1
@@ -1614,7 +1623,9 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "mcp":
         from .mcp import serve
 
-        return serve(Path(args.root))
+        mcp_root = Path(args.root)
+        # Away from a checkout, route over the bundled canon as well as any skills installed in the project.
+        return serve(mcp_root, skills=None if is_checkout(mcp_root.resolve()) else bundled_root() / "skills")
     if args.command == "plugin":
         return _run_plugin(args)
     if args.command == "hook-config":

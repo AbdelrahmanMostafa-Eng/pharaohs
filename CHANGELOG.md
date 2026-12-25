@@ -2,7 +2,49 @@
 
 All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documented here.
 
-## 1.0.0rc1 - Unreleased - Renamed to Pharaohs
+## 1.0.0 - Unreleased - One command on any computer
+
+### Install
+
+- **One command, no Python needed:** `curl -LsSf https://pharaohs-agents.vercel.app/install.sh | sh` on macOS and Linux, and `irm https://pharaohs-agents.vercel.app/install.ps1 | iex` in PowerShell on Windows.
+  - They download one executable from the newest GitHub release, refuse it unless it matches the release's `SHA256SUMS`, and install it for the user only: no sudo, no administrator rights, no telemetry. The checked file is staged beside its final place and must run before it replaces an older copy, so a bad download leaves the old install working.
+  - `install.sh` runs inside one function called on its last line, so a download cut off half way runs nothing. curl, and wget where it has `--https-only`, keep to HTTPS unless you name a mirror. It leaves the shell profile alone.
+  - `install.ps1` runs in its own script block and throws instead of calling `exit`, so `irm | iex` never closes the window. It adds its folder to the user `PATH` unless `PHARAOHS_NO_MODIFY_PATH=1`, writing the value raw so entries such as `%JAVA_HOME%\bin` stay unexpanded, and it can upgrade a `pharaohs.exe` that an agent is running.
+  - `tests/test_installers.py` runs `install.sh` against a local server, including a tampered download, a missing checksum entry and a download that does not run. The Distributions workflow runs both scripts against the real executables, `install.ps1` under PowerShell 7 and Windows PowerShell 5.1, and checks the tampered case and the `PATH` value on Windows.
+- **Standalone executables:** `tools/build_binary.py` builds a single file with PyInstaller (pinned by hash in `requirements/binary.txt`) for Linux x86_64 and arm64, macOS arm64 and Intel, and Windows x86_64, and smoke-tests each from an empty project.
+- **Claude Code marketplace:** the repository root is one. `/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs`, then `/plugin install pharaohs@pharaohs`. `tools/build_marketplace.py --check` keeps it fresh in CI.
+  - It keeps the fail-closed hook that `main` gained with the Rosetta verification work (pull request 23: exec form, `onFailure: "block"`, PowerShell matched, a launcher that loads only its own copy), but names `python3` from the `PATH`, because a published plugin cannot know where each user's interpreter is. Where Python is `python` or `py`, as on many Windows machines, `pharaohs plugin --agent claude-code` builds a local copy pinned to an absolute interpreter. `tests/test_marketplace.py` checks both forms.
+- **Python:** `pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs` installs 1.0.0 with the canon.
+
+### Fixed
+
+- **Away from a checkout, the package now works in full.** In 1.0.0rc1 the installed wheel could assess a task but `install` failed, needing `docs/architecture/sprint.md` from a checkout, and `search` found nothing. The zipapp could not even assess.
+  - Package data is read through `importlib.resources`, so it works from a folder, a wheel, a zip archive and an executable.
+  - The package carries the canon and the inputs of the generated rules (`pharaohs/resources/bundle`, written by `tools/build_bundle.py`, checked fresh in CI).
+  - `tests/test_standalone.py` checks assess, install and uninstall, search, the hook and the MCP server from an empty folder, as an installed package and as the zipapp. Six of its ten checks failed before the fix.
+- **macOS paths:** macOS ships `/var` and `/tmp` as links into `/private`, so project policy refused every path under them, including all temporary folders (15 errors in the first macOS CI run, 51523843905). A link at the top of the filesystem owned by the administrator is now accepted; any other link is still refused, and on Windows, where every file reports that owner, every link and junction still is.
+- **A request could stall the risk check (found by CodeQL).** The pattern that decides whether a forbidden request asks for nothing else held words that join into other words of its list ("it" + "here", "i" + "there"), so a long run of such joins was split every possible way: each repetition doubled the time, 0.6 s at twenty and 9 s at twenty-four. Each word must now end at a word boundary; `tests/test_policy_properties.py` holds the case, and the evaluation still scores 486 of 486.
+- **Hook and MCP commands from the executable:** the files `install --hooks` and `hook-config` write call `<interpreter> -m pharaohs.hooks AGENT EVENT`. In the executable the interpreter is the executable, which now accepts that form and `-m pharaohs mcp`; the zipapp, which no other interpreter can import, refuses to write them instead of writing a command that cannot run. Hook commands quote the interpreter, whose default home under the user's profile may hold a space. `tests/test_entry.py` and the binary smoke test run the written command.
+
+### Release and CI
+
+- **`github-release.yml`**, run by the owner, checks that the tag matches the version, that it does not already name another commit, and that notes exist in `.github/release-notes/`, builds everything through `dist.yml`, writes `SHA256SUMS`, records signed build provenance for every file, and creates the GitHub release. Nothing is published to PyPI or npm.
+- **CI runs on macOS** as well as Linux and Windows, on Python 3.11, 3.12 and 3.13.
+
+### Site
+
+- **An Install page** with one command per system, the Claude Code plugin, the platforms, how to check a download and how to remove it. Install joins the header.
+- **Install tabs** on Home and the Install page open on the visitor's system, remember a choice, follow the ARIA tabs pattern, and slide a dark ink under the selected tab. Without JavaScript every system is listed.
+- **Motion:** scroll reveals settle with a slight rise and scale, on opacity and transform alone so the GPU runs them.
+- **A page at rest costs nothing.** Measured with Chrome's CPU slowed four times, Home spent 1,202 ms of every 3 s at rest on script, style and paint; it now spends 4 ms. Rosetta, Canon and Install fell from 98–143 ms to 0–1 ms, and Home's frames over 50 ms while scrolling from 11 to 0 (`reports/site/idle-cost.md`). The causes, each fixed:
+  - the marquee's speed-up loop ran every frame for as long as the page was open. It now runs only while a scroll has sped the strip up, and the strip pauses off screen;
+  - the cursor ring kept its frame loop after it had caught up with the pointer. It stops once it arrives and starts on the next move;
+  - the assessor's live dot pulsed a box-shadow, which repainted it every frame. The halo is now its own layer that grows and fades;
+  - reveals and the install panel faded through a blur filter, which repaints while it changes;
+  - the reading line, the header, the Back to top seal and the Home statement each had a scroll handler of their own. They share one frame now, which reads the page before writing to it, and the page's height is measured only when it changes. Magnetic buttons and card light write once per frame instead of on every pointer event.
+  - `site/tests/e2e.mjs` checks that Home, Rosetta, Canon and Install request no animation frames once they settle, and loop no animation that repaints.
+
+## 1.0.0rc1 - 2026-12-24 - Renamed to Pharaohs
 
 ### Site version 3.2: agents' own logos, a Back to top seal, and the header through page changes
 

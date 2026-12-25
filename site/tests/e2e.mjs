@@ -284,9 +284,9 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
   await page.goto(base + "/", { waitUntil: "load" });
   const marks = await page.evaluate(() => {
     const items = [...document.querySelectorAll(".mq-list:not([aria-hidden]) li")];
-    return { items: items.length, seals: items.filter((li) => li.querySelector(".ag-logo")).length, drawn: items.filter((li) => li.querySelector(".ag-logo svg path")).length, names: items.map((li) => li.textContent.trim()).filter((t) => !t).length };
+    return { items: items.length, seals: items.filter((li) => li.querySelector(".ag-logo")).length, drawn: items.filter((li) => li.querySelector(".ag-logo svg path, .ag-logo .ag-mask")).length, names: items.map((li) => li.textContent.trim()).filter((t) => !t).length };
   });
-  check("each agent in the strip has a seal, with its own mark where one is published", marks.items > 0 && marks.seals === marks.items && marks.drawn >= 11 && marks.names === 0, JSON.stringify(marks));
+  check("each agent in the strip has a seal with its own mark", marks.items > 0 && marks.seals === marks.items && marks.drawn === marks.items && marks.names === 0, JSON.stringify(marks));
   const seal = () => page.evaluate(() => { const el = document.querySelector("[data-to-top]"); return el ? { vis: getComputedStyle(el).visibility, p: Number(el.style.getPropertyValue("--p") || 0) } : { vis: "missing", p: 0 }; });
   const atTop = await seal();
   await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight * 0.4, behavior: "instant" }));
@@ -468,6 +468,37 @@ for (const scheme of ["light", "dark"]) {
   const vh = await page.evaluate(() => innerHeight);
   check("quick search stays on a same-page result with reduced motion", top >= -5 && top < vh, `#d03 top=${Math.round(top)} viewport=${vh}`);
   await ctx.close();
+}
+
+// 6c. A page at rest costs nothing: once the pointer has stopped and the page has settled, no script keeps asking
+// for animation frames, and any animation that loops forever changes only transform or opacity, which the browser
+// composites without repainting. The marquee's speed-up loop and the cursor ring's trail used to run every frame for
+// as long as the page was open, and a box-shadow pulse repainted Home on every frame.
+{
+  for (const path of ["/", "/rosetta/", "/canon/", "/install/"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.__frames = 0;
+      window.requestAnimationFrame = (cb) => { window.__frames++; return raf(cb); };
+    });
+    const page = await ctx.newPage();
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, 900);
+    await page.mouse.move(700, 420, { steps: 5 });
+    await page.waitForTimeout(3500);
+    const before = await page.evaluate(() => window.__frames);
+    await page.waitForTimeout(1500);
+    const frames = (await page.evaluate(() => window.__frames)) - before;
+    const painting = await page.evaluate(() => document.getAnimations()
+      .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity)
+      .flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k)))
+      .filter((k) => !["offset", "computedOffset", "easing", "composite", "transform", "opacity", "translate", "scale", "rotate"].includes(k)));
+    check(`${path} asks for no animation frames at rest`, frames === 0, `${frames} frames in 1.5 s`);
+    check(`${path} loops only composited animations`, painting.length === 0, [...new Set(painting)].join(", "));
+    await ctx.close();
+  }
 }
 
 // 6d. Nothing is cut off on a 320px screen: every visible block of text (and every table and code block) ends inside

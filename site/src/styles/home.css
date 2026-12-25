@@ -43,7 +43,7 @@
   .mq-track:hover .mq-list li:hover .glyph { transform: rotate(72deg); }
   @media (prefers-reduced-motion: no-preference) {
     .mq-track { animation: marquee 60s linear infinite; }
-    .mq-track:hover { animation-play-state: paused; }
+    .mq-track:hover, .mq-track.off { animation-play-state: paused; }
   }
   @media (prefers-reduced-motion: reduce) {
     .mq-track { width: auto; flex-wrap: wrap; padding-inline: var(--margin); }

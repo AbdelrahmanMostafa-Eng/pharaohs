@@ -16,23 +16,33 @@ echo '{"tool_name":"Bash","tool_input":{"command":"ls -la"}}' | pharaohs hook cl
 
 The first command rates the task CRITICAL, with a high-assurance workflow, and lists the 11 controls it needs. The second answers Claude Code's `PreToolUse` hook with `deny`. The third prints nothing, which lets the command run.
 
-**Status:** release candidate `1.0.0rc1`. It is not yet published on PyPI; install it from source. Every number below is recorded, with the command that reproduces it, in [`docs/claims.md`](docs/claims.md).
+**Status:** `1.0.0`. Install it with one command on macOS, Linux or Windows, with Python from the repository, or as a Claude Code plugin; it is not on PyPI. Every number below is recorded, with the command that reproduces it, in [`docs/claims.md`](docs/claims.md).
 
 ## Install
 
-Python 3.11 or newer.
+**macOS and Linux** (no Python needed):
 
 ```bash
-git clone https://github.com/AbdelrahmanMostafa-Eng/pharaohs.git
-cd pharaohs
-python -m venv .venv
+curl -LsSf https://pharaohs-agents.vercel.app/install.sh | sh
 ```
 
-Activate the environment (`.venv\Scripts\activate` on Windows, `. .venv/bin/activate` elsewhere), then:
+**Windows** (PowerShell 5.1 or 7, no Python or administrator rights needed):
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://pharaohs-agents.vercel.app/install.ps1 | iex"
+```
+
+Both download one executable from the newest [release](https://github.com/AbdelrahmanMostafa-Eng/pharaohs/releases), refuse it unless it matches the release's `SHA256SUMS`, and install it for your user only. They send no telemetry, and `install.sh` leaves your shell profile alone.
+
+**Any system with Python 3.11+** (no runtime dependencies):
 
 ```bash
-python -m pip install .
+pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs
 ```
+
+**Claude Code**, from inside it: `/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs`, then `/plugin install pharaohs@pharaohs`.
+
+Then, in a project, `pharaohs install --agent codex --hooks` (or `cursor`, `gemini-cli` and 17 more) writes the rules and the canon skills, plus the hook file where the agent has one. On Claude Code the plugin registers the hook, and `pharaohs install --agent claude-code` adds the rules and skills to a project. [`docs/how-to/install.md`](docs/how-to/install.md) covers checking a download, the installer settings, uninstalling and building from source.
 
 The install provides the `pharaohs` command and two aliases, `skill` and `skill-md`. The command from before the rename still works for the 1.0.x releases and prints a deprecation notice; see the migration table in [`CHANGELOG.md`](CHANGELOG.md).
 
@@ -68,7 +78,7 @@ Each row links to its entry in the claims ledger. "dev" marks a number measured 
 | Claim | Value | Ledger |
 |---|---|---|
 | Runtime dependencies | 0 | C-001 |
-| Tests in the suite | 942 (1 skipped in the local coverage run) | C-002 |
+| Tests in the suite | 983 (1 skipped in the local coverage run) | C-002 |
 | Test coverage, core (Linux / Windows); CLI | 95% / 95%; 89% | C-003, C-004 |
 | `ruff`, `ruff format` and `mypy --strict` findings | 0 | C-005 |
 | Policy evaluation, dev corpus | 486/486, 100% exact level agreement, 0 high or critical tasks rated lower | C-011 |

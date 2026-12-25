@@ -1,0 +1,188 @@
+name: Distributions
+
+# Builds every way to get Pharaohs and runs each one the way a user would:
+# the sdist, the wheel and the single-file zipapp, and a standalone executable (no Python needed) for
+# Linux x86_64 and arm64, macOS arm64 and Intel, and Windows x86_64. The installers are run against each
+# executable from a local server, so a broken download path fails here, not on a user's machine.
+# The release workflow (github-release.yml) calls this one and publishes what it builds.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dist-${{ github.workflow_ref }}-${{ github.ref }}
+  # Inside the release workflow github.workflow is the caller's name: a release build is never cancelled.
+  cancel-in-progress: ${{ github.workflow == 'Distributions' }}
+
+jobs:
+  python:
+    name: sdist, wheel and zipapp
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the pinned build tools
+        run: python -m pip install --require-hashes -r requirements/dev.txt
+      - name: Build the wheel (twice, to compare) and the zipapp
+        run: python tools/build_distribution.py --output dist
+      - name: Build the sdist
+        run: python -c "from setuptools.build_meta import build_sdist; print(build_sdist('dist'))"
+      - name: The wheel works in a clean environment
+        run: python tools/install_smoke.py "dist/pharaohs-*.whl"
+      - name: The zipapp works away from the checkout
+        run: |
+          project="$RUNNER_TEMP/project"
+          mkdir -p "$project"
+          cp dist/pharaohs.pyz "$RUNNER_TEMP/"
+          cd "$project"
+          python -I "$RUNNER_TEMP/pharaohs.pyz" --version
+          python -I "$RUNNER_TEMP/pharaohs.pyz" assess --text "drop the production users table" --human
+          python -I "$RUNNER_TEMP/pharaohs.pyz" install --agent claude-code --project .
+          test -f AGENTS.md
+          ls .claude/skills | head -5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-dists
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+            dist/pharaohs.pyz
+          if-no-files-found: error
+
+  binary:
+    name: executable ${{ matrix.asset }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Built on the oldest maintained Ubuntu, so the Linux executables need glibc 2.35 or newer.
+          - { runner: ubuntu-22.04, asset: pharaohs-linux-x86_64 }
+          - { runner: ubuntu-22.04-arm, asset: pharaohs-linux-arm64 }
+          - { runner: macos-latest, asset: pharaohs-macos-arm64 }
+          - { runner: macos-15-intel, asset: pharaohs-macos-x86_64 }
+          - { runner: windows-latest, asset: pharaohs-windows-x86_64.exe }
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install the pinned PyInstaller
+        run: python -m pip install --require-hashes -r requirements/binary.txt
+      - name: Build the executable and smoke-test it from an empty project
+        shell: bash
+        run: |
+          python tools/build_binary.py --output dist
+          test -f "dist/${{ matrix.asset }}"
+          python tools/checksums.py dist
+
+      - name: install.sh installs it (macOS and Linux)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          (cd dist && python -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+          sleep 2
+          PHARAOHS_DOWNLOAD_URL=http://127.0.0.1:8765 PHARAOHS_INSTALL_DIR="$RUNNER_TEMP/bin" sh site/public/install.sh
+          "$RUNNER_TEMP/bin/pharaohs" --version
+          "$RUNNER_TEMP/bin/pharaohs" assess --text "rm -rf ~" --human
+          # The hook command install writes for an agent runs through the executable.
+          echo '{"tool_name":"run_shell_command","tool_input":{"command":"rm -rf ~"}}' | "$RUNNER_TEMP/bin/pharaohs" -m pharaohs.hooks gemini-cli pre-tool-use | grep -q deny
+
+      - name: install.ps1 installs it, keeps %VARIABLE% entries in the user PATH, and refuses a bad file (PowerShell 7)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Start-Process -FilePath python -ArgumentList '-m', 'http.server', '8765', '--bind', '127.0.0.1', '--directory', 'dist' -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          # A user PATH entry that names another variable must stay unexpanded.
+          $key = 'HKCU:\Environment'
+          $before = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          Set-ItemProperty -LiteralPath $key -Name Path -Value ($before.TrimEnd(';') + ';%USERPROFILE%\pharaohs-path-probe').TrimStart(';') -Type ExpandString
+          $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765'
+          $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin7'
+          ./site/public/install.ps1
+          $after = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($after -notlike '*%USERPROFILE%\pharaohs-path-probe*') { throw "the installer expanded or dropped a PATH entry: $after" }
+          if ($after -notlike "*$($env:PHARAOHS_INSTALL_DIR)*") { throw "the installer did not add its folder: $after" }
+          if ((Get-Item $key).GetValueKind('Path') -ne 'ExpandString') { throw 'the user Path is no longer REG_EXPAND_SZ' }
+          & (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe') assess --text 'rm -rf ~' --human
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          # The hook command install writes for an agent runs through the executable.
+          '{"tool_name":"run_shell_command","tool_input":{"command":"rm -rf ~"}}' | & (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe') -m pharaohs.hooks gemini-cli pre-tool-use | Tee-Object -Variable hook
+          if ("$hook" -notlike '*deny*') { throw "the written hook command did not deny: $hook" }
+          # A download that does not match SHA256SUMS is refused, and the error does not end the session.
+          New-Item -ItemType Directory -Force dist/tampered | Out-Null
+          Copy-Item dist/pharaohs-windows-x86_64.exe dist/tampered/
+          Set-Content -Path dist/tampered/SHA256SUMS -Value ('0' * 64 + '  pharaohs-windows-x86_64.exe')
+          $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765/tampered'
+          $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin-tampered'
+          $refused = $false
+          try { ./site/public/install.ps1 } catch { $refused = $_.ToString() -like '*checksum mismatch*'; Write-Host "refused: $_" }
+          if (-not $refused) { throw 'the installer accepted a download that does not match SHA256SUMS' }
+          if (Test-Path (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe')) { throw 'a refused download was installed' }
+
+      - name: install.ps1 installs it (Windows PowerShell 5.1, piped the way the one-liner runs it)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $key = 'HKCU:\Environment'
+          $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765'
+          $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin5'
+          Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
+          & (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe') --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $after = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if ($after -notlike "*$($env:PHARAOHS_INSTALL_DIR)*") { throw "Windows PowerShell 5.1 did not add the folder: $after" }
+          if ($after -notlike '*%USERPROFILE%\pharaohs-path-probe*') { throw "Windows PowerShell 5.1 expanded or dropped a PATH entry: $after" }
+          if ((Get-Item $key).GetValueKind('Path') -ne 'ExpandString') { throw 'the user Path is no longer REG_EXPAND_SZ' }
+          # Upgrade while an agent holds the executable open (its MCP server, fed by a pipe that stays open): the
+          # running copy is renamed aside, the new one takes its place, and no second PATH entry is added.
+          $exe = Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe'
+          $start = New-Object System.Diagnostics.ProcessStartInfo $exe, 'mcp'
+          $start.UseShellExecute = $false
+          $start.RedirectStandardInput = $true
+          $server = [System.Diagnostics.Process]::Start($start)
+          Start-Sleep -Seconds 5
+          if ($server.HasExited) { throw "the MCP server did not stay running (exit $($server.ExitCode))" }
+          Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
+          if ($server.HasExited) { throw 'the upgrade stopped the running MCP server' }
+          # Upgrade again while the copy set aside by the first upgrade is still running.
+          Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
+          if ($server.HasExited) { throw 'the second upgrade stopped the running MCP server' }
+          & $exe --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $server.StandardInput.Close()
+          if (-not $server.WaitForExit(15000)) { $server.Kill() }
+          $again = [string](Get-Item $key).GetValue('Path', '', 'DoNotExpandEnvironmentNames')
+          if (($again -split ';' | Where-Object { $_ -eq $env:PHARAOHS_INSTALL_DIR }).Count -ne 1) { throw "the folder is on the PATH more than once: $again" }
+          # A tampered download is refused through "iex" too, as an error this session can catch.
+          $env:PHARAOHS_DOWNLOAD_URL = 'http://127.0.0.1:8765/tampered'
+          $env:PHARAOHS_INSTALL_DIR = Join-Path $env:RUNNER_TEMP 'bin5-tampered'
+          $refused = $false
+          try { Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression } catch { $refused = $_.ToString() -like '*checksum mismatch*'; Write-Host "refused: $_" }
+          if (-not $refused) { throw 'the installer accepted a download that does not match SHA256SUMS' }
+          if (Test-Path (Join-Path $env:PHARAOHS_INSTALL_DIR 'pharaohs.exe')) { throw 'a refused download was installed' }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binary-${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error

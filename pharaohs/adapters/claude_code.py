@@ -32,6 +32,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from .. import __version__
+from .._resources import resource, walk
 from . import AdapterError, RenderedFile, canon_skills
 
 PLUGIN = "pharaohs"
@@ -43,6 +44,9 @@ DATA_DIR = re.sub(r"[^A-Za-z0-9_-]", "-", PLUGIN_ID)
 # Claude Code's primary shell on Windows, where a hook that matches only Bash never fires.
 MATCHER = "Bash|PowerShell|Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|WebFetch"
 HOOK_ARGS = ("${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py", "claude-code", "pre-tool-use")
+# The interpreter the marketplace published in the repository names: it is installed on machines no build has seen,
+# so it cannot pin an absolute path. Exec form resolves it from PATH; with none, onFailure "block" stops the call.
+PORTABLE_PYTHON = "python3"
 MINIMUM_CLAUDE = (2, 1, 295)  # the first release that honours onFailure "block" on command hooks
 BUILD_RECORD = ".pharaohs-build.json"
 BUILD_FORMAT = "pharaohs.claude-code-build/v1"
@@ -166,11 +170,19 @@ def _json(data: object) -> bytes:
 
 
 def _library() -> list[RenderedFile]:
+    if getattr(sys, "frozen", False):
+        raise AdapterError(
+            "the standalone executable cannot copy its own Python source into a plugin; build the plugin with the "
+            "Python package (pip, pipx or pharaohs.pyz), or use the marketplace on GitHub"
+        )
     files: list[RenderedFile] = []
-    for path in sorted(PACKAGE.rglob("*")):
-        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
-            relative = path.relative_to(PACKAGE).as_posix()
-            files.append(RenderedFile(f"lib/pharaohs/{relative}", path.read_bytes()))
+    # Walked through importlib.resources, so `pharaohs plugin` works from the zipapp too. The bundle stays out:
+    # the plugin carries the canon in its own skills/ folder.
+    for relative, node in walk(resource()):
+        parts = relative.split("/")
+        if "__pycache__" in parts or relative.endswith(".pyc") or relative.startswith("resources/bundle/"):
+            continue
+        files.append(RenderedFile(f"lib/pharaohs/{relative}", node.read_bytes()))
     return files
 
 
@@ -182,9 +194,35 @@ def interpreter(python: str | None = None) -> str:
     return os.path.abspath(value)
 
 
-def render_plugin(root: Path, python: str | None = None) -> list[RenderedFile]:
-    """Every file of the plugin, with paths relative to the plugin directory."""
-    executable = interpreter(python)
+def _portable_readme() -> str:
+    """README for the published marketplace: the local README's opening and profiles, with its own install,
+    interpreter and removal sections."""
+    opening, rest = README.split("## Install\n", 1)
+    profiles = "## Profiles\n" + rest.split("## Profiles\n", 1)[1].split("## Remove\n", 1)[0]
+    return (
+        opening
+        + "## Install\n\n```\n"
+        + "/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs\n"
+        + "/plugin install pharaohs@pharaohs\n```\n\n"
+        + f"The hook and the MCP server run `{PORTABLE_PYTHON}` from your `PATH` (3.11 or newer) and need nothing "
+        + "else: the plugin bundles its own copy of Pharaohs under `lib/`. They work offline and write no files. "
+        + 'The hook needs Claude Code 2.1.295 or newer. It is registered with `onFailure: "block"`, so with no '
+        + f"`{PORTABLE_PYTHON}` on the `PATH` (common on Windows, where Python is often `python` or `py`) every tool "
+        + "call the hook judges is blocked. There, build a local copy pinned to your interpreter instead: install "
+        + "Pharaohs and run `pharaohs plugin --agent claude-code --output DIR`.\n\n"
+        + profiles
+        + "## Remove\n\n```\n/plugin uninstall pharaohs@pharaohs\n/plugin marketplace remove pharaohs\n```\n"
+    )
+
+
+def render_plugin(root: Path, python: str | None = None, *, portable: bool = False) -> list[RenderedFile]:
+    """Every file of the plugin, with paths relative to the plugin directory.
+
+    ``portable`` names ``PORTABLE_PYTHON`` instead of an absolute interpreter, for the marketplace published in the
+    repository (tools/build_marketplace.py). Everything else, the fail-closed hook included, stays the same.
+    """
+    executable = PORTABLE_PYTHON if portable else interpreter(python)
+    readme = _portable_readme() if portable else README
     manifest = {
         "name": PLUGIN,
         "version": plugin_version(),
@@ -204,7 +242,7 @@ def render_plugin(root: Path, python: str | None = None) -> list[RenderedFile]:
     mcp = {"mcpServers": {PLUGIN: {"command": executable, "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_mcp.py"]}}}
     files = [
         RenderedFile(".claude-plugin/plugin.json", _json(manifest)),
-        RenderedFile("README.md", README.encode("utf-8")),
+        RenderedFile("README.md", readme.encode("utf-8")),
         RenderedFile("hooks/hooks.json", _json(hooks)),
         RenderedFile(".mcp.json", _json(mcp)),
         RenderedFile("scripts/pharaohs_hook.py", HOOK_SCRIPT.encode("utf-8")),

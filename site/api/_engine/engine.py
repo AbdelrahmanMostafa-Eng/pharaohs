@@ -244,9 +244,11 @@ _STEP_WORD = _compile(r"\b(?:before|after|once|prior|instead|so|order|soon|until
 # Sentences before a go-ahead that it can reach back to. Counted in whole sentences, not pieces: a plan of short
 # steps ("review the diff before merging") must not push the prohibition out of reach.
 _GO_AHEAD_REACH = 8
+# Each word ends at a word boundary, so a run of letters is read as filler words in one way only: without it "it" +
+# "here" and "i" + "there" both spelled "ithere", and a long run of such joins was tried every possible way.
 _FILLER_ONLY = _compile(
-    r"^(?:\W|please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
-    r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)*$"
+    r"^(?:\W|(?:please|pls|just|only|and|then|also|so|ok|okay|the|a|an|it|this|that|anything|everything|any|"
+    r"nothing|from|branch|here|there|yet|now|today|again|ever|at\s+all|for\s+now|i|we|you)\b)*$"
 )
 _TASK_TYPES = (
     ("bugfix", _compile(r"\b(?:debug|bug|fix|regression|broken|crash|error)\w*")),

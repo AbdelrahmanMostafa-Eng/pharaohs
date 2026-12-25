@@ -1,14 +1,20 @@
 ---
-// The agent's own mark beside its name (from Simple Icons, CC0; the marks remain their owners' trademarks), drawn in
-// the ink colour on a small seal. An agent with no published mark gets its initial on the same seal, never a drawing
-// made up to look like its logo. Decorative: the name next to it is the text.
+// The agent's own mark beside its name, drawn in the ink colour on a small seal. The shapes come from Simple Icons
+// (CC0), Lobe Icons (MIT) or the agent's own site, through tools/agent_logos.py; every mark stays its owner's trademark.
+// A mark published only as a picture (AGENTS.md) is used as a mask, so it takes the ink colour too. An agent with no
+// published mark gets its initial on the same seal, never a drawing made up to look like its logo.
+// Decorative: the name next to it is the text.
 import data from "../data/agent-logos.json";
 interface Props { name: string; }
+interface Mark { viewBox?: string; rule?: "evenodd" | "nonzero"; paths?: string[]; mask?: string; }
 const { name } = Astro.props;
 const key = name.replace(/ \(.*\)$/, "");
-const logo = (data.logos as Record<string, { path: string; title: string }>)[key];
+const logo = (data.logos as Record<string, Mark>)[key];
 const initial = key.replace(/^Any agent.*/, "*").replace(/^JetBrains /, "").charAt(0);
+const maskName = logo?.mask?.replace(/^.*\/|\.png$/g, "");
 ---
-{logo
-  ? <span class="ag-logo" data-logo={key} aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d={logo.path} /></svg></span>
-  : <span class="ag-logo ag-mono" aria-hidden="true"><span>{initial === "*" ? "✳" : initial}</span></span>}
+{logo?.paths
+  ? <span class="ag-logo" data-logo={key} aria-hidden="true"><svg viewBox={logo.viewBox} fill-rule={logo.rule} clip-rule={logo.rule} focusable="false">{logo.paths.map((d) => <path d={d} />)}</svg></span>
+  : logo?.mask
+    ? <span class="ag-logo" data-logo={key} aria-hidden="true"><span class="ag-mask" data-mask={maskName}></span></span>
+    : <span class="ag-logo ag-mono" aria-hidden="true"><span>{initial === "*" ? "✳" : initial}</span></span>}

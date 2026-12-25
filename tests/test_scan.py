@@ -7,6 +7,7 @@ literal that the scanner (or any other secret scanner) would report.
 from __future__ import annotations
 
 import contextlib
+import errno
 import io
 import json
 import os
@@ -617,7 +618,12 @@ class ThirdReviewTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = _git_repo(directory)
             name = os.fsdecode(b"caf\xe9.txt")
-            (root / name).write_text(f"id = {_aws_key_id()}\n", encoding="utf-8", newline="\n")
+            try:
+                (root / name).write_text(f"id = {_aws_key_id()}\n", encoding="utf-8", newline="\n")
+            except OSError as error:  # macOS (APFS) refuses names that are not UTF-8
+                if error.errno != errno.EILSEQ:
+                    raise
+                self.skipTest("this file system refuses names that are not UTF-8")
             _git(root, "add", ".")
             report = scan_paths([root])
         self.assertEqual(len(report.findings), 1)

@@ -1,9 +1,11 @@
 import contextlib
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from pharaohs.cli import main
 from pharaohs.cli_tools import initialize
@@ -111,3 +113,63 @@ class InvariantTests(unittest.TestCase):
                 with contextlib.redirect_stdout(stream):
                     self.assertEqual(main([*args, "--json"]), 0)
                 self.assertEqual(json.loads(stream.getvalue())[key], value)
+
+
+@unittest.skipIf(os.name == "nt", "the top-level aliases are a POSIX layout")
+class SystemAliasTests(unittest.TestCase):
+    """macOS ships /var, /tmp and /etc as links into /private; its temporary folders live under /var."""
+
+    def test_a_top_level_system_link_is_not_a_planted_link(self):
+        top = Path(Path.cwd().anchor) / "var"
+        real = Path.is_symlink
+        with mock.patch.object(Path, "is_symlink", lambda self: self == top or real(self)):
+            self.assertEqual(local_path(str(top / "folders" / "x")), top / "folders" / "x")
+
+    def test_a_link_below_the_top_level_is_still_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            linked = Path(directory) / "inner"
+            real = Path.is_symlink
+            with (
+                mock.patch.object(Path, "is_symlink", lambda self: self == linked or real(self)),
+                self.assertRaisesRegex(ValueError, "linked path is unsupported"),
+            ):
+                local_path(str(linked / "x"))
+
+    def test_a_top_level_link_someone_else_made_is_refused(self):
+        top = Path(Path.cwd().anchor) / "var"
+        real_link, real_lstat = Path.is_symlink, Path.lstat
+        owned = mock.Mock(st_uid=1000)
+        with (
+            mock.patch.object(Path, "is_symlink", lambda self: self == top or real_link(self)),
+            mock.patch.object(Path, "lstat", lambda self: owned if self == top else real_lstat(self)),
+            self.assertRaisesRegex(ValueError, "linked path is unsupported"),
+        ):
+            local_path(str(top / "x"))
+
+
+class WindowsLinkTests(unittest.TestCase):
+    """On Windows every file reports owner 0, so no link or junction counts as a system alias there."""
+
+    def refused(self, windows: bool) -> bool:
+        """A top-level link whose owner reads as 0, as every file does on Windows, with the Windows rule on or off."""
+        top = Path(Path.cwd().anchor) / "proj"
+        real_link, real_lstat = Path.is_symlink, Path.lstat
+        root_owned = os.stat_result((0o120777, 0, 0, 1, 0, 0, 0, 0, 0, 0))  # a link, owner 0
+        with (
+            mock.patch.object(Path, "is_symlink", lambda self: self == top or real_link(self)),
+            mock.patch.object(Path, "lstat", lambda self: root_owned if self == top else real_lstat(self)),
+            mock.patch("pharaohs.project_policy.WINDOWS", windows),
+        ):
+            try:
+                local_path(str(top / "x"))
+            except ValueError as error:
+                return "linked path is unsupported" in str(error)
+        return False
+
+    def test_a_top_level_junction_on_windows_is_refused(self):
+        self.assertTrue(self.refused(windows=True))
+
+    @unittest.skipIf(os.name == "nt", "the system-alias rule is POSIX only")
+    def test_the_same_link_off_windows_is_a_system_alias(self):
+        # Shows the test above can fail: without the Windows rule, owner 0 is taken for macOS's /var.
+        self.assertFalse(self.refused(windows=False))

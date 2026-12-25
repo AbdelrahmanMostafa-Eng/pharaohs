@@ -1,0 +1,132 @@
+name: GitHub release
+
+# The owner runs this: Actions -> "GitHub release" -> Run workflow, with the tag (for example v1.0.0), or by
+# pushing that tag. It builds everything through dist.yml, writes SHA256SUMS, records signed build provenance
+# for every file, and creates the GitHub release with the notes in .github/release-notes/<tag>.md.
+# It publishes nothing to PyPI or npm: that stays in release.disabled.yml, behind the owner's own setup.
+#
+# Rollback: delete the release and its tag on GitHub. Nothing is published anywhere else.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create, such as v1.0.0. It must match the version in pharaohs/__init__.py."
+        required: true
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: github-release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: tag, version and notes agree
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - id: check
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import os, re, subprocess, sys
+          from pathlib import Path
+          tag = os.environ["TAG"].strip()
+          if not re.fullmatch(r"v\d+\.\d+\.\d+((a|b|rc)\d+)?", tag):
+              sys.exit(f"{tag!r} is not a release tag such as v1.0.0 or v1.1.0rc1")
+          # A tag that already exists must name this very commit: a release never moves an existing tag.
+          remote = f"https://github.com/{os.environ['REPOSITORY']}.git"
+          listed = subprocess.run(
+              ["git", "ls-remote", "--tags", remote, f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}"],
+              capture_output=True, text=True, check=True,
+          ).stdout.split()
+          shas = dict(zip(listed[1::2], listed[0::2]))
+          existing = shas.get(f"refs/tags/{tag}^{{}}") or shas.get(f"refs/tags/{tag}")
+          if existing and existing != os.environ["GITHUB_SHA"]:
+              sys.exit(f"tag {tag} already names commit {existing}, not {os.environ['GITHUB_SHA']}; pick a new version")
+          version = re.search(r'__version__ = "([^"]+)"', Path("pharaohs/__init__.py").read_text(encoding="utf-8")).group(1)
+          if tag != f"v{version}":
+              sys.exit(f"tag {tag!r} does not match the package version {version!r}; expected v{version}")
+          notes = Path(".github/release-notes") / f"{tag}.md"
+          if not notes.is_file():
+              sys.exit(f"missing release notes: {notes}")
+          prerelease = "true" if re.search(r"(a|b|rc|dev)\d*$", version) else "false"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"tag={tag}\nversion={version}\nprerelease={prerelease}\n")
+          print(f"releasing {tag} (pre-release: {prerelease})")
+          PY
+
+  dist:
+    needs: check
+    uses: ./.github/workflows/dist.yml
+    permissions:
+      contents: read
+
+  publish:
+    name: create the release
+    needs: [check, dist]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the tag and the release
+      id-token: write # sign the provenance
+      attestations: write # store it
+      artifact-metadata: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: release
+          merge-multiple: true
+      - name: Write SHA256SUMS
+        run: |
+          ls -l release
+          python tools/checksums.py release
+      - name: Record build provenance for every file
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # pinned as in release.disabled.yml
+        with:
+          subject-path: release/*
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check.outputs.tag }}
+          VERSION: ${{ needs.check.outputs.version }}
+          PRERELEASE: ${{ needs.check.outputs.prerelease }}
+        run: |
+          # Create the tag at the commit that was built. If it appeared while the build ran, it must name that
+          # same commit: gh release create would otherwise attach these files to whatever the tag names.
+          if ! gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null; then
+            named="$(gh api "repos/$GITHUB_REPOSITORY/commits/tags/$TAG" --jq .sha)"
+            if [ "$named" != "$GITHUB_SHA" ]; then
+              echo "::error::tag $TAG names $named, not the commit that was built ($GITHUB_SHA)"
+              exit 1
+            fi
+          fi
+          flags=()
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); else flags+=(--latest); fi
+          gh release create "$TAG" release/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --title "Pharaohs $VERSION" \
+            --notes-file ".github/release-notes/$TAG.md" \
+            "${flags[@]}"

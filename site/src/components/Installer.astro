@@ -1,0 +1,59 @@
+---
+// One install command per system, as tabs that open on the visitor's own system. Without JavaScript every system
+// is listed in turn under its own heading; the script turns the list into tabs (os-tabs.ts).
+import Command from "./Command.astro";
+import { REPO } from "../lib/data";
+import "../styles/install.css";
+
+interface Props { id?: string }
+const { id = "get" } = Astro.props;
+const origin = (Astro.site ?? new URL("http://localhost:4321")).origin;
+const SYSTEMS = [
+  {
+    key: "macos", label: "macOS", sub: "Apple silicon and Intel", cmd: "Terminal",
+    lines: [`curl -LsSf ${origin}/install.sh | sh`],
+    notes: ["Puts one executable in ~/.local/bin. No sudo, no Python needed, and your shell profile is left alone.",
+      "Refuses the download unless it matches the release's SHA256SUMS."],
+  },
+  {
+    key: "linux", label: "Linux", sub: "x86_64 and arm64", cmd: "Shell",
+    lines: [`curl -LsSf ${origin}/install.sh | sh`],
+    notes: ["Puts one executable in ~/.local/bin. No sudo and no Python needed. Needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12 and later).",
+      "Refuses the download unless it matches the release's SHA256SUMS."],
+  },
+  {
+    key: "windows", label: "Windows", sub: "PowerShell 5.1 or 7", cmd: "PowerShell",
+    lines: [`powershell -ExecutionPolicy ByPass -c "irm ${origin}/install.ps1 | iex"`],
+    notes: ["Puts pharaohs.exe in your user profile and adds it to your user PATH. No administrator rights, no Python needed.",
+      "Refuses the download unless it matches the release's SHA256SUMS."],
+  },
+  {
+    key: "python", label: "Python", sub: "any system with Python 3.11+", cmd: "Any terminal",
+    lines: [`pipx install git+${REPO}`],
+    notes: ["Builds from the repository into its own environment. Plain pip works too: python -m pip install git+" + REPO + ".",
+      "No runtime dependencies: the package uses only the standard library."],
+  },
+];
+---
+<div class="osx" id={id} data-os-tabs>
+  <div class="os-bar" hidden data-os-bar>
+    <span class="os-ink" aria-hidden="true"></span>
+    {SYSTEMS.map((s) => (
+      <button type="button" class="os-tab" id={`${id}-tab-${s.key}`} aria-controls={`${id}-${s.key}`} data-os={s.key}>
+        <span class="os-l">{s.label}</span><span class="os-dot" aria-hidden="true"></span><span class="visually-hidden os-yours" hidden>(your system)</span>
+      </button>
+    ))}
+  </div>
+  <div class="os-panels">
+    {SYSTEMS.map((s) => (
+      <section class="os-panel" id={`${id}-${s.key}`} data-os-panel={s.key} aria-labelledby={`${id}-h-${s.key}`}>
+        <h3 class="os-h" id={`${id}-h-${s.key}`}>{s.label} <span>{s.sub}</span></h3>
+        <Command lines={s.lines} label={s.cmd} />
+        <ul class="os-notes" role="list">{s.notes.map((n) => <li>{n}</li>)}</ul>
+      </section>
+    ))}
+  </div>
+</div>
+<script>
+  import "../scripts/os-tabs";
+</script>

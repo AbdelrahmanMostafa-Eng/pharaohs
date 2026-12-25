@@ -18,13 +18,17 @@ start blocks the call instead of letting it through. Sources for each format are
 
 from __future__ import annotations
 
+import os
 import shlex
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from .. import _resources
+
 DEFAULT_PYTHON = sys.executable
+WINDOWS = os.name == "nt"
 TIMEOUT = 30  # seconds; Gemini CLI takes milliseconds
 
 
@@ -37,6 +41,13 @@ class HookConfig:
 
 def _command(agent: str, python: str) -> str:
     return f"{python} -m pharaohs.hooks {agent} pre-tool-use"
+
+
+def _quote(python: str) -> str:
+    """The interpreter as a shell reads it. The executable lives under the user's profile, which may hold a space."""
+    if WINDOWS:  # cmd and sh both read double quotes; a Windows path cannot contain one
+        return f'"{python}"' if any(ch in python for ch in " &()^;,=") else python
+    return shlex.quote(python)
 
 
 def _nested(event: str, matcher: str, command: str, **extra: Any) -> dict[str, Any]:
@@ -126,6 +137,9 @@ CONFIGS: dict[str, Callable[[str], list[HookConfig]]] = {
 
 def configs(agent: str, python: str = DEFAULT_PYTHON) -> list[HookConfig]:
     """The hook registrations for ``agent``. Raises KeyError for a harness without a shim."""
+    if python == DEFAULT_PYTHON:
+        _resources.require_importable("a hook command")
     if agent == "copilot":
-        return _copilot(python)
-    return CONFIGS[agent](_command(agent, python))
+        return _copilot(python)  # quotes the path for bash and for PowerShell itself
+    # Codex gets the bare path: it writes a POSIX and a PowerShell form and quotes each itself.
+    return CONFIGS[agent](_command(agent, python if agent == "codex" else _quote(python)))

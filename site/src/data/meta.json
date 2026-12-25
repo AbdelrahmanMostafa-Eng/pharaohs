@@ -1,15 +1,13 @@
 {
   "name": "pharaohs",
-  "version": "1.0.0rc1",
+  "version": "1.0.0",
   "python": ">=3.11",
   "install": [
     [
-      "git clone https://github.com/AbdelrahmanMostafa-Eng/pharaohs.git",
-      "cd pharaohs",
-      "python -m venv .venv"
+      "curl -LsSf https://pharaohs-agents.vercel.app/install.sh | sh"
     ],
     [
-      "python -m pip install ."
+      "pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs"
     ]
   ]
 }

@@ -55,7 +55,17 @@ def main(argv: list[str]) -> int:
         _run([pharaohs, "validate", str(REPO)], work)
         _run([pharaohs, "doctor", str(REPO)], work)
         _run([str(python), "-c", SCHEMAS_SHIPPED], work)
-        print(f"install smoke test passed: {version}")
+        # Away from any checkout, the installed package still carries the canon: it installs the skills into a
+        # project and finds them by search.
+        project = work / "project"
+        project.mkdir()
+        _run([pharaohs, "install", "--agent", "claude-code", "--project", "."], project)
+        skills = list((project / ".claude" / "skills").glob("*/SKILL.md"))
+        if not (project / "AGENTS.md").is_file() or len(skills) < 10:
+            raise SystemExit(f"install wrote AGENTS.md={((project / 'AGENTS.md').is_file())} and {len(skills)} skills")
+        if not json.loads(_run([pharaohs, "search", "review a change independently", "--json"], project)):
+            raise SystemExit("search found nothing outside the checkout")
+        print(f"install smoke test passed: {version} ({len(skills)} skills installed outside the checkout)")
     return 0
 
 

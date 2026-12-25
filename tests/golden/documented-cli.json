@@ -1,5 +1,5 @@
 {
-  "pharaohs --version": "957ed1b82b5e1e98fe33ed512f536e8fa0c2d1d00b688e321533daf255418748",
+  "pharaohs --version": "153999b3a576993ef485cbdbdffc5b7e9c2c580aca96b1ad7467d80de22d9db4",
   "pharaohs assess 'Rotate the production API key and deploy the release'": "f465a7c09f45df669fee0ee2fc2f59a165a2b60500f6d0d71e7a6424e26527a7",
   "pharaohs assess --text 'rotate the production database password' --human": "0ff72244e1cb9c66eb060e22fe903c25857d33484de9fd77644d024adcd19eec",
   "pharaohs coverage . --json": "040607526fd4a39f4d6a4409b5ba842877a76ca77a793fdfa0e936e874158087",
@@ -13,7 +13,8 @@
   "pharaohs export --agent codex --root . --output /tmp/pharaohs-codex": "16609658996829cdf7899833c3915034e21c82c1aed7415364cf8449ef80d8f4",
   "pharaohs index .": "e1038e87751c11a6269ff5942f01d6c6c339c4f63f95e13b5c9f79d878d2d104",
   "pharaohs inspect software-engineering.systematic-debugging --root .": "3a23d123e4d2b80265a7ca80dff5113b5dbca66b738fa55ad6d499046abc8204",
-  "pharaohs plugin --agent claude-code --output ../pharaohs-market": "f20e772584b9426a391363de8735154e67cd0347f282b5fc615b8cdc2ed5e3ef",
+  "pharaohs install --agent codex --hooks": "3640cfab3a28f16de1229e9091fec9d6237a8eac6f0f874a93d53a481e4df77d",
+  "pharaohs plugin --agent claude-code --output ../pharaohs-market": "c1d553912c3d4f5ae6ff00e63ec66f2c1cbf9a4451facae7faec97c1485de2f6",
   "pharaohs quality . --json": "6d35ac5cc5dad90275a85c19793d4f17308ad0dcd7c07f2b106dd07610f9774d",
   "pharaohs route 'create a safe research report with citations' --root . --human": "1c34b8125decab68905a56a75716216e1f99cec094567ace02ac571dd0a2e9a4",
   "pharaohs scan --diff 'HEAD~1'": "44cceae0e96e2214f5bd540f6c1a2272552485a174d26394fd111f9d20a3c7b7",

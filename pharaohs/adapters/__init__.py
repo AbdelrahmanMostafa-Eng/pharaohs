@@ -20,6 +20,8 @@ import tempfile
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from importlib.resources import files
+from importlib.resources.abc import Traversable
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -28,7 +30,7 @@ from ..schema import load_schema, validate_payload
 from ..skilllib.frontmatter import read_skill_file
 from . import hook_files, mcp_files
 
-RESOURCES = Path(__file__).resolve().parent.parent / "resources"
+RESOURCES = files("pharaohs") / "resources"  # importlib.resources: works inside the zipapp too
 DATA = RESOURCES / "rosetta" / "capabilities.json"
 SCHEMA = RESOURCES / "schemas" / "harness-capabilities.schema.json"
 CANON = Path("hieroglyphics") / "canon" / "canon.json"
@@ -95,7 +97,7 @@ class RenderedFile:
         return hashlib.sha256(self.content).hexdigest()
 
 
-def load_harnesses(path: Path = DATA) -> dict[str, Harness]:
+def load_harnesses(path: Path | Traversable = DATA) -> dict[str, Harness]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     findings = validate_payload(payload, load_schema(SCHEMA))
     if findings:
@@ -963,6 +965,6 @@ class Adapter:
         return checks
 
 
-def registry(path: Path = DATA) -> dict[str, Adapter]:
+def registry(path: Path | Traversable = DATA) -> dict[str, Adapter]:
     """One adapter per harness, sorted by ID."""
     return {key: Adapter(harness) for key, harness in sorted(load_harnesses(path).items())}

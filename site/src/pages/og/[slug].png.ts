@@ -12,6 +12,7 @@ const CARDS: Record<string, [string, string, GlyphName]> = {
   rosetta: ["One set of declarations, many agents", "rosetta · install per agent", "cartouche"],
   docs: ["Documentation", "rendered from the repository", "papyrus"],
   trust: ["Trust, limits and roadmap", "what to rely on", "eye"],
+  install: ["One command, any computer", "install pharaohs · macOS, Linux, Windows", "boat"],
   "social-preview": ["Weigh the task before the agent acts.", "github.com/AbdelrahmanMostafa-Eng/pharaohs", "scales"],
 };
 

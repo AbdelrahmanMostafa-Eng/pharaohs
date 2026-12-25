@@ -1,0 +1,108 @@
+---
+import Base from "../layouts/Base.astro";
+import PageTitle from "../components/PageTitle.astro";
+import Register from "../components/Register.astro";
+import Command from "../components/Command.astro";
+import Installer from "../components/Installer.astro";
+import Arrow from "../components/Arrow.astro";
+import { REPO, chambers, meta } from "../lib/data";
+import matrix from "../data/matrix.json";
+import "../styles/install.css";
+
+const latest = `${REPO}/releases/latest/download`;
+const slug = REPO.replace("https://github.com/", "");
+const PLATFORMS = [
+  { os: "macOS", chip: "Apple silicon", file: "pharaohs-macos-arm64", note: "" },
+  { os: "macOS", chip: "Intel", file: "pharaohs-macos-x86_64", note: "" },
+  { os: "Linux", chip: "x86_64", file: "pharaohs-linux-x86_64", note: "glibc 2.35 or newer" },
+  { os: "Linux", chip: "arm64", file: "pharaohs-linux-arm64", note: "glibc 2.35 or newer" },
+  { os: "Windows", chip: "x86_64", file: "pharaohs-windows-x86_64.exe", note: "Windows 11 on Arm should run it through its x64 emulation; not tested" },
+  { os: "Any", chip: `Python ${meta.python.replace(">=", "")}+`, file: "pharaohs.pyz", note: "One file: python pharaohs.pyz --version. It writes no hook commands; for those, use the executable or pipx. The wheel and sdist are attached too." },
+];
+const SETTINGS = [
+  { name: "PHARAOHS_VERSION", text: "A release tag such as v1.0.0. The default is the newest release." },
+  { name: "PHARAOHS_INSTALL_DIR", text: "Where the executable goes. The default is", paths: ["~/.local/bin", "%LOCALAPPDATA%\\Programs\\pharaohs"], tail: "on Windows." },
+  { name: "PHARAOHS_NO_MODIFY_PATH", text: "Windows only: set it to 1 to leave your PATH alone." },
+  { name: "PHARAOHS_DOWNLOAD_URL", text: "A folder holding the release files, for a mirror or an offline copy." },
+];
+const agents = matrix.harnesses.length;
+---
+<Base title="Install" description="Install Pharaohs with one command on macOS, Linux or Windows, check the download, and add it to your coding agent." og="install">
+  <PageTitle glyph="boat" kicker="macOS, Linux, Windows or anywhere Python runs" title="Install Pharaohs">
+    <p>One command installs a single executable that needs no Python. The installer checks the file against the release's
+    checksums first and puts it in a folder you own: no administrator rights, no telemetry.</p>
+  </PageTitle>
+
+  <Register n="01" title="Get it" id="get-it" band big>
+    <div class="install-hero">
+      <Installer id="get" />
+      <aside class="install-next" aria-labelledby="next-h">
+        <h3 id="next-h">Then, in a project</h3>
+        <p>Write the rules and the {chambers.canon.count} canon skills for your agent; add <code>--hooks</code> where the agent has its own hook file. <a href="/rosetta/">Rosetta</a> has the command for each of the {agents} agents. On Claude Code, the plugin below registers the hook.</p>
+        <Command lines={["pharaohs install --agent codex --hooks"]} label="Add it to Codex CLI" />
+        <Command lines={['pharaohs assess --text "git push --force origin main" --human']} label="Try it: prints the level, changes nothing" />
+      </aside>
+    </div>
+  </Register>
+
+  <Register n="02" title="Claude Code plugin" accent="from GitHub" id="plugin">
+    <div class="verify-grid">
+      <div>
+        <p>The repository is also a Claude Code marketplace. The plugin registers the risk hook, the read-only MCP tools, a slash command and the canon skills, and brings its own copy of the package: the hook needs only Python {meta.python.replace(">=", "")} or newer.</p>
+        <p class="note">Claude Code's own settings files are never edited; the plugin registers the hook itself, and removing the plugin removes it.</p>
+        <p class="note">The hook runs <code>python3</code> 3.11 or newer from your PATH and blocks the calls it judges when it cannot start. Where Python is <code>python</code> or <code>py</code>, as on many Windows machines, install Pharaohs and run <code>pharaohs plugin --agent claude-code --output ../pharaohs-market</code> for a copy pinned to your interpreter.</p>
+      </div>
+      <Command lines={[`/plugin marketplace add ${slug}`, "/plugin install pharaohs@pharaohs"]} label="Inside Claude Code" />
+    </div>
+  </Register>
+
+  <Register n="03" title="Platforms" id="platforms" band>
+    <div class="plat-wrap" tabindex="0" role="region" aria-label="Platforms, scrollable">
+      <table class="plat">
+        <thead><tr><th scope="col">System</th><th scope="col">Chip</th><th scope="col">File in the release</th><th scope="col">Notes</th></tr></thead>
+        <tbody>{PLATFORMS.map((p) => <tr><td>{p.os}</td><td>{p.chip}</td><td><code>{p.file}</code></td><td>{p.note}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <p class="note mt-1">Each release also carries <code>SHA256SUMS</code> and a signed build provenance for every file. <a href={`${REPO}/releases`}>All releases<Arrow /></a></p>
+  </Register>
+
+  <Register n="04" title="Check what you downloaded" id="verify">
+    <ol class="steps-n" role="list">
+      <li><div>
+        <p>Download the file for your system and the release's checksums.</p>
+        <Command lines={[`curl -LO ${latest}/SHA256SUMS`, `curl -LO ${latest}/pharaohs-linux-x86_64`]} label="Download (macOS and Linux)" />
+      </div></li>
+      <li><div>
+        <p>Compare the file with its line in <code>SHA256SUMS</code>. On macOS use <code>shasum -a 256 -c</code> in place of <code>sha256sum -c</code>; on Windows, PowerShell's <code>Get-FileHash</code> prints the hash to compare.</p>
+        <Command lines={["grep ' pharaohs-linux-x86_64$' SHA256SUMS | sha256sum -c"]} label="Check the checksum" />
+      </div></li>
+      <li><div>
+        <p>Check that GitHub built the file from this repository, with the release workflow, using the <a href="https://cli.github.com/">GitHub CLI</a>.</p>
+        <Command lines={[`gh attestation verify pharaohs-linux-x86_64 --repo ${slug}`]} label="Check the build provenance" />
+      </div></li>
+    </ol>
+  </Register>
+
+  <Register n="05" title="Settings and removal" id="settings" band>
+    <div class="verify-grid">
+      <div>
+        <p>The installers read these environment variables.</p>
+        <ul class="ruled" role="list">
+          {SETTINGS.map((s) => (
+            <li>
+              <code>{s.name}</code><br />{s.text}
+              {s.paths && <> <code class="path">{s.paths[0]}</code>, or <code class="path">{s.paths[1]}</code> {s.tail}</>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p>To remove Pharaohs from a project, then from the computer:</p>
+        <Command lines={["pharaohs uninstall --agent claude-code"]} label="In the project" />
+        <Command lines={["rm ~/.local/bin/pharaohs"]} label="macOS and Linux" />
+        <Command lines={['Remove-Item -Recurse "$env:LOCALAPPDATA\\Programs\\pharaohs"']} label="Windows PowerShell" />
+        <p class="note">On Windows, also remove that folder from your user PATH in Settings, Environment Variables.</p>
+      </div>
+    </div>
+  </Register>
+</Base>

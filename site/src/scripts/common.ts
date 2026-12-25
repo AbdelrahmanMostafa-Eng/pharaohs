@@ -147,6 +147,24 @@ function navPill(): void {
   addEventListener("resize", () => place(lit ?? home, true));
 }
 
+// ---------------------------------------------------------------- one frame per scroll
+// Every scroll-driven part registers here. In each frame all of them read the page first and then write, so the
+// browser lays the page out at most once; the scroll length is measured only when the page changes size.
+const scrollParts: { read?: () => void; write: () => void }[] = [];
+let scrollQueued = false;
+let maxScroll = 0;
+const measureScroll = () => { maxScroll = Math.max(0, document.documentElement.scrollHeight - innerHeight); };
+const scrollFrame = () => {
+  scrollQueued = false;
+  for (const part of scrollParts) part.read?.();
+  for (const part of scrollParts) part.write();
+};
+const queueScroll = () => { if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(scrollFrame); } };
+addEventListener("scroll", queueScroll, { passive: true });
+addEventListener("resize", () => { measureScroll(); queueScroll(); });
+if ("ResizeObserver" in window) new ResizeObserver(() => { measureScroll(); queueScroll(); }).observe(document.body);
+measureScroll();
+
 // ---------------------------------------------------------------- back to top
 // The seal shows past the first screen, its ring follows how far the page has been read, and it steps aside while
 // the footer's own Back to top is on screen. Without JavaScript it stays hidden and the footer link remains.
@@ -155,18 +173,15 @@ function navPill(): void {
   if (up) {
     const foot = document.querySelector(".site-foot .foot-top");
     let footSeen = false;
-    let frame = 0;
+    let shownP = "";
     const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      up.style.setProperty("--p", max > 0 ? Math.min(1, Math.max(0, scrollY / max)).toFixed(4) : "0");
+      const p = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)).toFixed(3) : "0";
+      if (p !== shownP) { shownP = p; up.style.setProperty("--p", p); }
       up.classList.toggle("shown", scrollY > innerHeight * 0.6 && !footSeen);
     };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
-    addEventListener("scroll", queue, { passive: true });
-    addEventListener("resize", queue);
+    scrollParts.push({ write: update });
     if (foot && "IntersectionObserver" in window) {
-      new IntersectionObserver((entries) => { footSeen = entries.some((e) => e.isIntersecting); queue(); }).observe(foot);
+      new IntersectionObserver((entries) => { footSeen = entries.some((e) => e.isIntersecting); queueScroll(); }).observe(foot);
     }
     update();
   }
@@ -196,7 +211,7 @@ if (!still) {
 
 /** Elements below the first screen fade up as they enter; signs are carved in when they first show. */
 function reveal(): void {
-  const groups = ".figures > *, .chambers > li, .sprint > li, .install-cards > *, .frieze li";
+  const groups = ".figures > *, .chambers > li, .sprint > li, .install-cards > *, .frieze li, .install-hero > *, .steps-n > li, .verify-grid > *";
   const singles = ".register-head, .register-body > p, .about-label, .about-foot, .closing-card, .title-facts, .marquee-head, .result-grid, .ruled > li";
   const fold = innerHeight * 0.92;
   const io = new IntersectionObserver((entries) => {
@@ -251,30 +266,42 @@ function scrolling(): void {
   const head = document.querySelector<HTMLElement>("[data-head]");
   const track = document.querySelector<HTMLElement>("[data-marquee]");
   let last = scrollY;
-  let ticking = false;
   let boost = 1;
   const frame = () => {
-    ticking = false;
     const y = scrollY;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    if (bar) bar.style.transform = `scaleX(${maxScroll > 0 ? Math.min(1, y / maxScroll).toFixed(4) : 0})`;
     head?.classList.toggle("scrolled", y > 24);
     const speed = Math.min(Math.abs(y - last), 80);
-    boost = Math.max(boost, 1 + speed / 12);
     last = y;
+    if (track && visible && speed > 0) {
+      boost = Math.max(boost, 1 + speed / 12);
+      if (!decaying) { decaying = true; requestAnimationFrame(decay); }
+    }
   };
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
-  }, { passive: true });
-  frame();
-  if (track) {
-    const decay = () => {
-      boost += (1 - boost) * 0.06;
-      for (const a of track.getAnimations()) a.playbackRate = boost;
-      requestAnimationFrame(decay);
-    };
-    requestAnimationFrame(decay);
+  scrollParts.push({ write: frame });
+  // The marquee runs on the compositor; script touches it only while a scroll has sped it up, and it stops
+  // altogether while it is off screen.
+  let visible = true;
+  let decaying = false;
+  let then = 0;
+  // The speed-up fades by time, not by frame (a time constant of 270 ms, about 6% a frame at 60 Hz), so it settles
+  // within about 2 s however fast the screen refreshes.
+  const decay = (now: number) => {
+    const dt = then ? Math.min(100, now - then) : 16.7;
+    then = now;
+    boost = 1 + (boost - 1) * Math.exp(-dt / 270);
+    if (boost < 1.003) boost = 1;
+    for (const a of track?.getAnimations() ?? []) a.playbackRate = boost;
+    if (boost > 1) requestAnimationFrame(decay);
+    else { decaying = false; then = 0; }
+  };
+  if (track && "IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      visible = entries.some((e) => e.isIntersecting);
+      track.classList.toggle("off", !visible);
+    }).observe(track);
   }
+  frame();
 }
 
 /** Figures count up from zero when they come into view. The real value stays readable to assistive technology. */
@@ -323,18 +350,19 @@ function words(): void {
   const box = document.querySelector<HTMLElement>("[data-words]");
   if (!box) return;
   const list = [...box.querySelectorAll<HTMLElement>(".w")];
-  let ticking = false;
-  const frame = () => {
-    ticking = false;
-    const r = box.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - r.top) / (innerHeight * 0.55)));
+  let lit = -1;
+  let top = 0;
+  const read = () => { top = box.getBoundingClientRect().top; };
+  const write = () => {
+    const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - top) / (innerHeight * 0.55)));
     const on = Math.round(p * list.length);
+    if (on === lit) return;
+    lit = on;
     list.forEach((w, i) => w.classList.toggle("on", i < on));
   };
-  addEventListener("scroll", () => {
-    if (!ticking) { ticking = true; requestAnimationFrame(frame); }
-  }, { passive: true });
-  frame();
+  scrollParts.push({ read, write });
+  read();
+  write();
 }
 
 /** A dot on the pointer and a ring that trails it; the ring grows over links and names cards. */
@@ -348,12 +376,14 @@ function cursor(): void {
   document.body.append(dot, ring);
   let x = -100, y = -100, rx = -100, ry = -100;
   let started = false;
+  let moving = false;
   const clickable = "a, button, summary, label, [role=button], .frieze li";
   addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     x = e.clientX; y = e.clientY;
     dot.style.transform = `translate(${x}px, ${y}px)`;
-    if (!started) { started = true; rx = x; ry = y; root.classList.add("cursor-on"); requestAnimationFrame(follow); }
+    if (!started) { started = true; rx = x; ry = y; root.classList.add("cursor-on"); }
+    if (!moving) { moving = true; requestAnimationFrame(follow); }
     const t = e.target as Element | null;
     const text = !!t?.closest("textarea, input, select");
     root.classList.toggle("cursor-text", text);
@@ -372,21 +402,32 @@ function cursor(): void {
   function follow() {
     rx += (x - rx) * 0.18;
     ry += (y - ry) * 0.18;
-    ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    requestAnimationFrame(follow);
+    const settled = Math.abs(x - rx) < 0.2 && Math.abs(y - ry) < 0.2;
+    if (settled) { rx = x; ry = y; }
+    ring.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;
+    if (settled) moving = false;
+    else requestAnimationFrame(follow);
   }
 }
 
 /** Buttons lean toward the pointer while it is over them, and spring back when it leaves. */
 function magnetic(): void {
   for (const el of document.querySelectorAll<HTMLElement>("[data-magnetic]")) {
-    el.addEventListener("pointermove", (e) => {
+    let px = 0, py = 0, queued = false, inside = false;
+    const apply = () => {
+      queued = false;
+      if (!inside) return; // a frame queued just before the pointer left
       const r = el.getBoundingClientRect();
       el.classList.add("pull");
-      el.style.setProperty("--mx", `${((e.clientX - r.left - r.width / 2) * 0.22).toFixed(1)}px`);
-      el.style.setProperty("--my", `${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`);
-    });
+      el.style.setProperty("--mx", `${((px - r.left - r.width / 2) * 0.22).toFixed(1)}px`);
+      el.style.setProperty("--my", `${((py - r.top - r.height / 2) * 0.3).toFixed(1)}px`);
+    };
+    el.addEventListener("pointermove", (e) => {
+      px = e.clientX; py = e.clientY; inside = true;
+      if (!queued) { queued = true; requestAnimationFrame(apply); }
+    }, { passive: true });
     el.addEventListener("pointerleave", () => {
+      inside = false;
       el.classList.remove("pull");
       el.style.setProperty("--mx", "0px");
       el.style.setProperty("--my", "0px");
@@ -397,10 +438,16 @@ function magnetic(): void {
 /** A soft light follows the pointer across a card. */
 function spotlight(): void {
   for (const el of document.querySelectorAll<HTMLElement>(".card")) {
-    el.addEventListener("pointermove", (e) => {
+    let px = 0, py = 0, queued = false;
+    const apply = () => {
+      queued = false;
       const r = el.getBoundingClientRect();
-      el.style.setProperty("--sx", `${e.clientX - r.left}px`);
-      el.style.setProperty("--sy", `${e.clientY - r.top}px`);
-    });
+      el.style.setProperty("--sx", `${(px - r.left).toFixed(0)}px`);
+      el.style.setProperty("--sy", `${(py - r.top).toFixed(0)}px`);
+    };
+    el.addEventListener("pointermove", (e) => {
+      px = e.clientX; py = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(apply); }
+    }, { passive: true });
   }
 }

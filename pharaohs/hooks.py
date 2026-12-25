@@ -40,6 +40,7 @@ from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from functools import cache
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -56,7 +57,7 @@ TABLE: dict[str, dict[str, str]] = {
 }
 ON_ERROR = {"minimal": "warn", "standard": "ask", "strict": "deny"}
 MAX_TEXT = 256 * 1024  # characters; assessing more could outlast the harness's hook timeout, which fails open
-_INDEX = Path(__file__).resolve().parent / "policy" / "declarations_index.json"
+_INDEX = files("pharaohs.policy") / "declarations_index.json"  # importlib.resources: zipapp-safe
 
 
 class Unreadable(ValueError):

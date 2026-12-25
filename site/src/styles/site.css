@@ -416,7 +416,9 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     /* Reveal on scroll: only elements below the first screen are hidden, so nothing visible flashes. */
-    :root.motion .rv { opacity: 0; transform: translateY(32px); transition: opacity var(--slow) var(--ease-out), transform var(--slow) var(--ease-out); transition-delay: var(--d, 0ms); }
+    /* Opacity and transform only: both run on the compositor, where a blur would repaint every frame. */
+    :root.motion .rv { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.985);
+      transition: opacity var(--slow) var(--ease-out), transform 1100ms var(--ease-out); transition-delay: var(--d, 0ms); }
     :root.motion .rv.in { opacity: 1; transform: none; }
     /* Signs are carved in: the outline is drawn, then filled. */
     :root.motion .glyph.inscribe use { stroke-dasharray: 1 1; stroke-dashoffset: 1; fill-opacity: 0; }
@@ -460,7 +462,7 @@
     :root, :root .invert-safe { color-scheme: light; --ground: #fff; --band: #f2f2f2; --panel: #fff; --ink: #000; --ink-2: #404040; --rule: #b5b5b5; --line: #d9d9d9;
       --blue: #1f3fae; --green: #1d6a47; --red: #b02a14; --gold: #74560f; --on-red: #fff; --lift: none; --lift-2: none; --glow: transparent; }
     *, *::before, *::after { transition: none !important; } /* no colour fading in from the screen theme */
-    .rv { opacity: 1 !important; transform: none !important; }
+    .rv { opacity: 1 !important; transform: none !important; filter: none !important; }
     .glyph use { animation: none !important; stroke-dasharray: none !important; fill-opacity: 1 !important; }
     pre, table, figure, .card { break-inside: avoid; }
   }
