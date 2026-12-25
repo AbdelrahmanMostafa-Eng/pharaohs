@@ -393,34 +393,122 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
 // from this site, loads first, and is seen on the first screen at desktop and phone widths; its backdrop is the
 // stage's own colour, so no edge of the photograph can be seen; the weighing card is the next section, whole.
 {
-  for (const [width, height] of [[1280, 800], [1024, 768], [390, 844]]) {
-    const ctx = await browser.newContext({ viewport: { width, height } });
+  // How a colour reads against what lies behind a box (in page coordinates, so a box below the first screen is read
+  // too): a screenshot of the box taken with the glyphs made transparent, then the
+  // share of its pixels under 3:1 and 4.5:1 and the lowest ratio (WCAG relative luminance).
+  const behind = async (page, rect, rgb) => {
+    const buf = await page.screenshot({ clip: rect, fullPage: true });
+    return page.evaluate(async ([b64, fg]) => {
+      const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      const L = (r, gg, b) => 0.2126 * lin(r) + 0.7152 * lin(gg) + 0.0722 * lin(b);
+      const lf = L(...fg);
+      let min = 99, under3 = 0, under45 = 0;
+      for (let i = 0; i < d.length; i += 4) { const lb = L(d[i], d[i + 1], d[i + 2]); const k = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05); min = Math.min(min, k); under3 += k < 3; under45 += k < 4.5; }
+      const n = d.length / 4;
+      return { min: +min.toFixed(2), under3: +(under3 / n * 100).toFixed(2), under45: +(under45 / n * 100).toFixed(2) };
+    }, [buf.toString("base64"), rgb]);
+  };
+  for (const [width, height, scheme] of [[1280, 800, "light"], [1280, 800, "dark"], [1024, 768, "light"], [390, 844, "light"]]) {
+    const at = `${width}px ${scheme}`;
+    const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
     const page = await ctx.newPage();
     await page.goto(base + "/", { waitUntil: "networkidle" });
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))));
     const hero = await page.evaluate(async () => {
       const img = document.querySelector(".hero picture img");
       if (!img) return { found: false };
       await img.decode().catch(() => {});
       const r = img.getBoundingClientRect();
+      const nw = img.naturalWidth, nh = img.naturalHeight;
       const c = document.createElement("canvas");
-      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.width = nw; c.height = nh;
       const g = c.getContext("2d");
       g.drawImage(img, 0, 0);
-      const px = [...g.getImageData(Math.round(img.naturalWidth * 0.12), 4, 1, 1).data];
+      // Backdrop points left of the headdress, right of the brow and beside the neck; and the whole top row, which
+      // must be clear so that no ear is cut flat against an edge.
+      const px = [[0.12, 0.1], [0.88, 0.18], [0.12, 0.32]].map(([x, y]) => [...g.getImageData(Math.round(nw * x), Math.round(nh * y), 1, 1).data]);
+      const top = g.getImageData(0, 0, nw, 1).data;
+      let topAlpha = 0;
+      for (let i = 3; i < top.length; i += 4) topAlpha = Math.max(topAlpha, top[i]);
       const bg = getComputedStyle(img.closest(".hero")).backgroundColor.match(/\d+/g).map(Number);
-      return { found: true, loaded: img.complete && img.naturalWidth > 0, sameOrigin: new URL(img.currentSrc).origin === location.origin,
+      // The painted picture, not its box: it is contained in the box and stands on the box's bottom edge.
+      const k = Math.min(r.width / nw, r.height / nh);
+      const ph = nh * k, pw = nw * k, pl = r.left + (r.width - pw) / 2;
+      return { found: true, loaded: img.complete && nw > 0, sameOrigin: new URL(img.currentSrc).origin === location.origin,
         alt: img.alt, sized: img.hasAttribute("width") && img.hasAttribute("height"), eager: img.loading !== "lazy" && img.getAttribute("fetchpriority") === "high",
-        top: Math.round(r.top), h: Math.round(r.height), vh: innerHeight, px, bg,
+        top: Math.round(r.bottom - ph), h: Math.round(ph), vh: innerHeight, px, topAlpha, bg,
         homeInHero: !!document.querySelector(".hero #home"), nextHasHome: !!img.closest(".hero").nextElementSibling?.querySelector("#home"),
         // The muzzle and whiskers end about 90% across the picture; the intro's text must begin to the right of them.
-        muzzle: Math.round(r.left + r.width * 0.9), introLeft: (() => { const t = document.createRange(); t.selectNodeContents(document.querySelector(".stage-intro")); return Math.round(Math.min(...[...t.getClientRects()].map((x) => x.left))); })(),
-        stageLeft: Math.round(img.closest(".hero").getBoundingClientRect().left), figLeft: Math.round(r.left) };
+        muzzle: Math.round(pl + pw * 0.9), introLeft: (() => { const t = document.createRange(); t.selectNodeContents(document.querySelector(".stage-intro")); return Math.round(Math.min(...[...t.getClientRects()].map((x) => x.left))); })(),
+        stageLeft: Math.round(img.closest(".hero").getBoundingClientRect().left), figLeft: Math.round(pl) };
     });
-    check(`${width}px: Home opens on the Anubis portrait, served from this site`, hero.found && hero.loaded && hero.sameOrigin && /Anubis/.test(hero.alt) && hero.sized && hero.eager, JSON.stringify(hero));
-    check(`${width}px: the portrait is seen on the first screen`, hero.found && hero.top < hero.vh * 0.6 && hero.h > (width > 600 ? 420 : 260), JSON.stringify({ top: hero.top, h: hero.h }));
-    check(`${width}px: the portrait's backdrop is the stage's colour, so no edge shows`, hero.found && hero.px[3] === 255 && hero.px.slice(0, 3).every((v, i) => Math.abs(v - hero.bg[i]) <= 6), JSON.stringify({ px: hero.px, bg: hero.bg }));
-    if (width > 832) check(`${width}px: the portrait stands clear of the intro and inside the stage`, hero.found && hero.introLeft - hero.muzzle >= 16 && hero.figLeft >= hero.stageLeft, JSON.stringify({ muzzle: hero.muzzle, introLeft: hero.introLeft, figLeft: hero.figLeft, stageLeft: hero.stageLeft }));
-    check(`${width}px: the live weighing is the next section, out of the hero`, hero.found && !hero.homeInHero && hero.nextHasHome, JSON.stringify(hero));
+    check(`${at}: Home opens on the Anubis portrait, served from this site`, hero.found && hero.loaded && hero.sameOrigin && /Anubis/.test(hero.alt) && hero.sized && hero.eager, JSON.stringify(hero));
+    check(`${at}: the portrait is seen on the first screen`, hero.found && hero.top < hero.vh * 0.6 && hero.h > (width > 600 ? 420 : 260), JSON.stringify({ top: hero.top, h: hero.h }));
+    check(`${at}: the portrait's backdrop is the stage's colour and its top edge is clear, so no edge shows`,
+      hero.found && hero.px.every((p) => p[3] === 255 && p.slice(0, 3).every((v, i) => Math.abs(v - hero.bg[i]) <= 6)) && hero.topAlpha <= 8, JSON.stringify({ px: hero.px, bg: hero.bg, topAlpha: hero.topAlpha }));
+    if (width > 832) check(`${at}: the portrait stands clear of the intro and inside the stage`, hero.found && hero.introLeft - hero.muzzle >= 16 && hero.figLeft >= hero.stageLeft, JSON.stringify({ muzzle: hero.muzzle, introLeft: hero.introLeft, figLeft: hero.figLeft, stageLeft: hero.stageLeft }));
+    check(`${at}: the live weighing is the next section, out of the hero`, hero.found && !hero.homeInHero && hero.nextHasHome, JSON.stringify(hero));
+
+    // The headline (large text, 3:1) and the chamber links (small text, 4.5:1) must read against the picture behind
+    // them, wherever it lies under them: the box of every line, measured with the glyphs made transparent.
+    const boxes = await page.evaluate(() => {
+      const rgb = (el) => getComputedStyle(el).color.match(/\d+/g).slice(0, 3).map(Number);
+      const box = (el) => { const t = document.createRange(); t.selectNodeContents(el); const rs = [...t.getClientRects()]; const l = Math.min(...rs.map((x) => x.left)), tp = Math.min(...rs.map((x) => x.top));
+        return { x: Math.floor(l + scrollX), y: Math.floor(tp + scrollY), width: Math.ceil(Math.max(...rs.map((x) => x.right)) - l), height: Math.ceil(Math.max(...rs.map((x) => x.bottom)) - tp) }; };
+      const lines = [...document.querySelectorAll(".stage-name .ln > span")].map((s) => ({ rect: box(s), rgb: rgb(s.firstElementChild ?? s), large: true, name: s.textContent }));
+      const links = [...document.querySelectorAll(".stage-labels a")].map((a) => ({ rect: box(a), rgb: rgb(a), large: false, name: a.textContent }));
+      // The glyphs go transparent, not the elements hidden: the floor shadow hangs from the headline and is part of
+      // what lies behind the words. The links ease their colour, so the easing is switched off first.
+      for (const el of document.querySelectorAll(".stage-name .ln > span, .stage-name em, .stage-labels a")) { el.style.transition = "none"; el.style.color = "transparent"; }
+      return [...lines, ...links];
+    });
+    const weak = [];
+    for (const b of boxes) {
+      const m = await behind(page, b.rect, b.rgb);
+      if (b.large ? m.under3 > 0 : m.under45 > 0) weak.push(`${b.name.trim()}: ${JSON.stringify(m)}`);
+    }
+    await page.evaluate(() => { for (const el of document.querySelectorAll(".stage-name .ln > span, .stage-name em, .stage-labels a")) { el.style.color = ""; el.style.transition = ""; } });
+    check(`${at}: the headline and the chamber links read against the picture behind them`, boxes.length >= 6 && weak.length === 0, weak.join("; "));
+
+    // Every control on the stage shows a focus ring that stands out from the stage (3:1).
+    await page.keyboard.press("Tab");
+    const rings = await page.evaluate(() => {
+      const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+      const L = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+      const ratio = (a, b) => (Math.max(L(a), L(b)) + 0.05) / (Math.min(L(a), L(b)) + 0.05);
+      const bg = getComputedStyle(document.querySelector(".hero")).backgroundColor.match(/\d+/g).slice(0, 3).map(Number);
+      return [...document.querySelectorAll(".hero a[href], .hero button, .hero [tabindex]")].filter((el) => el.getClientRects().length).map((el) => {
+        el.focus();
+        const s = getComputedStyle(el);
+        return { el: el.textContent.trim().slice(0, 20), visible: el.matches(":focus-visible"), style: s.outlineStyle, width: parseFloat(s.outlineWidth), ratio: +ratio(s.outlineColor.match(/[\d.]+/g).slice(0, 3).map(Number), bg).toFixed(2) };
+      });
+    });
+    check(`${at}: every control on the stage shows a focus ring that stands out from it`, rings.length >= 6 && rings.every((r) => r.visible && r.style !== "none" && r.width >= 2 && r.ratio >= 3), JSON.stringify(rings.filter((r) => !(r.visible && r.style !== "none" && r.width >= 2 && r.ratio >= 3))));
+    await ctx.close();
+  }
+  // With reduced motion the headline's lines do not rise in, and must still be two lines with a space between them.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    const name = await page.evaluate(() => { const h = document.querySelector(".stage-name"); return { text: h?.textContent.replace(/\s+/g, " ").trim(), tops: [...(h?.querySelectorAll(".ln") ?? [])].map((l) => Math.round(l.getBoundingClientRect().top)) }; });
+    check("with reduced motion the headline keeps its two lines and the space between them", /task before/.test(name.text ?? "") && name.tops.length === 2 && name.tops[1] > name.tops[0], JSON.stringify(name));
+    // The floating header bar overlaps the top of the stage; the strip of small type there must start below it.
+    const under = [];
+    for (let w = 320; w <= 1920; w += w < 1100 ? 20 : 120) {
+      await page.setViewportSize({ width: w, height: 800 });
+      const r = await page.evaluate(() => {
+        const bar = document.querySelector(".head-bar").getBoundingClientRect().bottom;
+        const t = document.createRange(); t.selectNodeContents(document.querySelector(".hero-strip"));
+        return { bar, text: Math.min(...[...t.getClientRects()].filter((x) => x.width).map((x) => x.top)) };
+      });
+      if (r.text < r.bar + 2) under.push(`${w}px: text at ${r.text.toFixed(1)}, bar ends ${r.bar.toFixed(1)}`);
+    }
+    check("the header bar never covers the strip at the top of the stage, 320px to 1920px", under.length === 0, under.slice(0, 6).join("; "));
     await ctx.close();
   }
 }
