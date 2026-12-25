@@ -6,6 +6,11 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 ### Site
 
+- **Home opens on Anubis.** The first screen is now a portrait of Anubis, the god who weighed the heart, on a warm charcoal stage, laid out like an editorial portrait page.
+  - The headline sits low on the left, over the shoulder where the picture fades into the stage. The intro stands where he is looking, at the top right. Links to the chambers and two buttons run along the foot.
+  - The stage is the photograph's own backdrop colour, so the picture has no visible edge. Its colours stay the same in both themes, as a photograph's would. The portrait always stands just left of the intro, so his muzzle never runs under the text.
+  - The live weighing card moved, whole, into the section right below the stage.
+  - The portrait is an AI-generated image (see the credits page). It is served from this site as AVIF and WebP at three widths; the AVIF files are 29 to 87 KB.
 - **The risk check shows its answer where you are looking.** On Home the answer was drawn below the whole hero, out of view, so pressing Weigh it looked like nothing happened; on the playground it began at the bottom edge of the screen.
   - Home now answers inside its card, right under the form. The thesis starts level with the card, and the example chips sit two to a row.
   - The playground's scales carry a caption with the level and the verdict.
