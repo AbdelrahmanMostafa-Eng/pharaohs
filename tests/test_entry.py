@@ -81,7 +81,7 @@ class QuotedInterpreterTests(unittest.TestCase):
                 text = json.dumps([item.data for item in hook_files.configs(agent, python=launcher)])
                 command = next(c for c in json.loads(text) for c in _commands(c))
                 done = subprocess.run(
-                    ["sh", "-c", command], input=shell_call, capture_output=True, text=True, check=False
+                    ["sh", "-c", command], input=shell_call, capture_output=True, encoding="utf-8", check=False
                 )
                 self.assertIn("deny", done.stdout + done.stderr, f"{agent}: {command}: {done.stderr}")
 
