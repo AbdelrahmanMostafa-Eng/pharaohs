@@ -2,7 +2,27 @@
 
 All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documented here.
 
-## 1.0.0 - Unreleased - One command on any computer
+## Unreleased - The weighing of the heart
+
+### Site
+
+- **The risk check shows its answer where you are looking.** On Home the answer was drawn below the whole hero, out of view, so pressing Weigh it looked like nothing happened; on the playground it began at the bottom edge of the screen.
+  - Home now answers inside its card, right under the form. The thesis starts level with the card, and the example chips sit two to a row.
+  - The playground's scales carry a caption with the level and the verdict.
+- **The weighing of the heart.** The fixed scales glyph is now a drawn balance: the task as the heart on one pan, the declarations as the feather of Maat on the other.
+  - The beam tips toward the heart by the level (low 4, medium 8, high 14, critical 20 degrees), and the pans hang plumb. The caption reads, for example, "The heart outweighs the feather. Ammit waits."
+  - The scales swing while the engine weighs and settle on its answer, on a damped spring that stops at rest, so a page at rest still asks for no frames. With reduced motion they hold still and move in one step. A link to an example opens with the scales at its level.
+  - Without JavaScript the examples still tip the scales, through `:target`.
+  - The glow behind the playground's scales is now a ruled frame in the level's colour.
+- **The cursor can always be seen.**
+  - Inside the search dialog, which sits above the drawn cursor, the system pointer now shows.
+  - The ring has a thin edge, so it stays visible on dark buttons.
+  - A card scrolled under a still pointer shows its label.
+  - A newly opened page draws the cursor where the pointer was, before it moves.
+  - A touch or a pen hands the system pointer back.
+- `site/tests/e2e.mjs` checks each of these: the answer on screen, the beam's angle at rest and its swing while waiting, reduced motion, shared links, and the cursor cases. The reduced-motion check pointed at the removed glyph; it now checks that the scales hold still.
+
+## 1.0.0 - 2026-12-25 - One command on any computer
 
 ### Install
 
