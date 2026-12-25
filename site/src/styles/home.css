@@ -2,18 +2,23 @@
    statement, stat cards, process) and Icessia (the dark closing band, card footers). */
 @layer components {
   /* ------------------------------------------------------------------ hero */
-  /* The stage: Anubis, photographed against a warm charcoal backdrop that is this band's own colour (#504d4a, read
-     from the picture), so the photograph has no edge. The band keeps its colours in both themes, like a photograph;
-     the text on it is ivory (8:1 on the stage). The portrait faces the intro at the top right; the headline sits low
-     on the left, over the shoulder where the picture has already faded into the stage. */
+  /* The stage: Anubis, pictured against a warm charcoal backdrop that is this band's own colour (#504d4a, read from
+     the picture), so the picture has no edge. The band keeps its colours in both themes, as a picture would; the text
+     on it is ivory (7.3:1 on the stage). The portrait faces the intro at the top right; the headline sits low on the
+     left, over his shoulder and collar, where a floor shadow dims the picture enough for the words to read. */
   .hero { position: relative; }
   .hero.stage { --stage: #504d4a; --ink: #f4efe4; --ink-2: #cfc7b8; --soft: 1px solid rgb(244 239 228 / 0.14); --panel: rgb(23 21 19 / 0.5);
     margin-inline: clamp(0.5rem, 1.2vw, 1rem); border: 0; border-radius: var(--r-lg); background: var(--stage); color: var(--ink); overflow: clip; isolation: isolate; }
   .hero.stage > .wrap::before, .hero.stage > .wrap::after, .weigh-home > .wrap::before, .weigh-home > .wrap::after { display: none; }
   .hero.stage > .wrap { border-inline: 0; }
+  /* The focus ring is gold on the stage: the site's blue ring would vanish on the charcoal (1.05:1). */
+  .hero.stage :focus-visible { outline-color: var(--gilt-hi); }
+  .hero.stage .hero-strip .live::before { background: #8fd9a8; }
+  /* Each headline line is a block in every motion setting, not only while it rises in. */
+  .stage-name .ln { display: block; }
   .stage-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); grid-template-rows: auto auto minmax(4rem, 1fr) auto auto;
     grid-template-areas: "strip strip" ". intro" ". ." "name name" "labels actions"; min-height: clamp(38rem, calc(100svh - 6.5rem), 54rem);
-    padding-top: clamp(1.25rem, 2.5vw, 2rem); padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+    padding-top: clamp(2.1rem, 2.5vw, 2.25rem); padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
   .stage-grid .hero-strip { grid-area: strip; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); position: relative; z-index: 2; }
   /* The portrait stands just left of the intro column, whatever the width, so his muzzle never runs under the text:
      its right edge is the column's left edge, moved right by part of the picture's own empty margin (3% of its width). */
@@ -23,24 +28,34 @@
   .stage-intro { grid-area: intro; position: relative; z-index: 1; margin: 0; font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); max-width: 34ch; justify-self: end; }
   .stage-intro em { color: var(--ink); font-style: normal; font-weight: 500; }
   .hero h1.stage-name { grid-area: name; position: relative; z-index: 1; max-width: none; margin: 0; font-size: clamp(2.7rem, 1rem + 4.8vw, 6.2rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--ink);
-    text-shadow: 0 2px 28px rgb(23 21 19 / 0.6); }
+    justify-self: start; }
+  /* The floor shadow: it hangs from the headline, so it follows the words at every size. It begins 7rem above them,
+     runs down past the chamber links to the stage's foot and out to its left edge, and fades out 10rem right of the
+     words; it dims the picture as well as the backdrop, so no edge appears. Under it the gold of the collar is dim
+     enough for the headline (3:1) and the small links (4.5:1); the face and the right of the collar keep their light. */
+  .hero h1.stage-name::before { content: ""; position: absolute; z-index: -1; top: -7rem; bottom: -30rem; left: -100vw; right: -10rem; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgb(30 28 26 / 0.3) 3.5rem, rgb(30 28 26 / 0.58) 7rem, rgb(30 28 26 / 0.84) 10.5rem, rgb(30 28 26 / 0.92) 14.5rem);
+    mask-image: linear-gradient(to right, #000 calc(100% - 12rem), transparent); }
   .hero h1.stage-name em { color: var(--gilt-hi); }
   .stage-labels { grid-area: labels; position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem clamp(1.25rem, 3vw, 2.75rem); align-self: end; margin-top: clamp(1.5rem, 3vw, 2.25rem);
     font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
   .stage-labels a { color: var(--ink-2); text-decoration: none; padding-block: 0.35rem; border-bottom: 1px solid transparent; transition: color var(--fast), border-color var(--fast); }
   .stage-labels a:hover { color: var(--ink); border-bottom-color: var(--gilt-mid); }
   .stage-grid .hero-actions { grid-area: actions; position: relative; z-index: 1; justify-content: flex-end; align-self: end; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  /* The two pills: Install it, the one to press, in ivory at the far right; Read the method dark beside it. */
   .stage .btn-light { background: var(--ink); border-color: var(--ink); color: #1a1816; }
   .stage .btn-light:hover { background: #fffaf0; border-color: #fffaf0; color: #1a1816; }
-  .stage .btn-ink, .stage .btn-ink:hover { background-color: #161412; border-color: #161412; color: var(--ink); }
-  .stage .btn-ink .chip { background: var(--ink); color: #161412; }
+  .stage .btn-light .chip { background: #161412; color: var(--ink); }
+  .stage .btn-quiet { background-color: #161412; border-color: rgb(244 239 228 / 0.3); color: var(--ink); }
+  .stage .btn-quiet:hover { background-color: #161412; border-color: rgb(244 239 228 / 0.6); color: var(--ink); }
   @media (prefers-reduced-motion: no-preference) {
     :root.motion .stage-figure img { animation: stage-in 1600ms var(--ease-out) both; }
   }
   @keyframes stage-in { from { opacity: 0.25; transform: translateY(1.75rem) scale(1.025); } }
   /* A phone: the portrait first, the headline over its faded foot, then the intro, the buttons and the labels. */
   @media (max-width: 52rem) {
-    .stage-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "strip" "figure" "name" "intro" "actions" "labels"; min-height: 0; }
+    .stage-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "strip" "figure" "name" "intro" "actions" "labels"; min-height: 0; padding-top: 2.1rem; }
+    .hero h1.stage-name::before { display: none; }
     .stage-figure { grid-area: figure; position: relative; right: auto; bottom: auto; translate: none; justify-self: center; width: min(100%, 26rem); max-width: none; height: auto; margin-top: -0.5rem; }
     .hero h1.stage-name { margin-top: -5.5rem; font-size: clamp(2.5rem, 1.2rem + 6vw, 3.6rem); }
     .stage-intro { justify-self: start; margin-top: 1.25rem; }

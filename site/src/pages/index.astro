@@ -24,7 +24,7 @@ const c = matrix.counts.harnesses;
 const py = meta.python.replace(">=", "");
 const agents = matrix.harnesses.map((h) => h.name.replace(/ \(.*\)$/, ""));
 // The portrait fills about half the stage on a desktop and most of the width on a phone.
-const figureSizes = "(max-width: 52rem) 94vw, min(46vw, 40rem)";
+const figureSizes = "(max-width: 52rem) min(94vw, 26rem), min(46vw, 40rem)";
 const tryIt = 'pharaohs assess --text "git push --force origin main" --human';
 
 // The statement: words, with a sign beside the thing it stands for. The first sentence is the lead.
@@ -67,13 +67,13 @@ import Installer from "../components/Installer.astro";
         Pharaohs reads what a coding agent is about to do, rates the risk from low to critical, and holds it to {d.count} plain
         declarations, such as <em>I have not force-pushed a shared branch</em>. Each step goes into a ledger a reviewer can verify.
       </p>
-      <h1 class="stage-name rise"><span class="ln"><span>Weigh the task</span></span><span class="ln"><span><em>before the agent acts.</em></span></span></h1>
+      <h1 class="stage-name rise"><span class="ln"><span>Weigh the task</span></span> <span class="ln"><span><em>before the agent acts.</em></span></span></h1>
       <nav class="stage-labels fade-up d3" aria-label="What Pharaohs does">
         <a href="/weighing/">Risk checks</a><a href="/declarations/">{d.count} declarations</a><a href="/ledger/">The ledger</a><a href="/rosetta/">{matrix.harnesses.length} agents</a>
       </nav>
       <div class="hero-actions fade-up d3">
-        <a class="btn btn-light" href="/docs/method/" data-magnetic>Read the method</a>
-        <a class="btn btn-ink" href="#install" data-magnetic>Install it<span class="chip"><Arrow /></span></a>
+        <a class="btn btn-quiet" href="/docs/method/" data-magnetic>Read the method</a>
+        <a class="btn btn-light" href="#install" data-magnetic>Install it<span class="chip"><Arrow /></span></a>
       </div>
     </div>
   </section>

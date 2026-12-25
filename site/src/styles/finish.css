@@ -108,10 +108,6 @@
   .mega-feature .mf-glyph use { stroke-width: 6; }
   .mega-feature:hover .mf-glyph { opacity: 0.4; }
 
-  /* Behind the Home check, the scales (U38) as a large gold engraving that the card sits in front of. */
-  .hero-engraving { position: absolute; z-index: -1; right: clamp(-4rem, -2vw, 0rem); top: clamp(6rem, 9vw, 8.5rem); height: min(46rem, 62vw); color: var(--gilt-mid); opacity: 0.4; fill: none; pointer-events: none; }
-  .hero-engraving use { stroke-width: 3; }
-  @media (max-width: 60rem) { .hero-engraving { top: auto; bottom: 2rem; right: -6rem; height: 26rem; opacity: 0.22; } }
 
   /* The facts under the Home buttons: each led by a small gold lozenge, so a wrapped line never starts with a
      separator. */
@@ -171,7 +167,7 @@
   @layer components {
     /* Carving: the sign's line runs in gold, then it fills with ink and the gold leaves. */
     :root.motion .glyph.inscribe.in use { animation-name: inscribe-gilt; }
-    :root.motion .page-title .pt-watermark.inscribe.in use, :root.motion .hero .hero-engraving.inscribe.in use { animation-name: engrave; animation-duration: 2600ms; }
+    :root.motion .page-title .pt-watermark.inscribe.in use { animation-name: engrave; animation-duration: 2600ms; }
     /* Once a seal's sign is carved, its gold rim runs round once. */
     :root.motion .sign-tile:has(.glyph.inscribe.in)::after { animation: rim-once 1.8s 0.9s var(--ease-out) both; }
     :is(.card, .mega-list a, .about-label, .pt-sign, .doc-sign):hover :is(.sign-tile, .mg-tile)::after { animation: rim-spin 2.6s linear infinite; }

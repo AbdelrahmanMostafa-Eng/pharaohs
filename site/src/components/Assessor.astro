@@ -14,8 +14,8 @@ const { compact = false, id = "assessor" } = Astro.props;
 const examples = examplesJson as unknown as { task: string; assessment: Assessment; route: Route }[];
 const first = examples[0]!;
 const hasLede = Astro.slots.has("lede");
-// Home has no register heading above the assessor, so its examples heading sits one level higher.
-const ExamplesHeading = compact ? "h2" : "h3";
+// Both pages set the assessor under a section heading (h2), so its examples heading is an h3.
+const ExamplesHeading = "h3";
 ---
 <section class:list={["assessor", { compact, "has-lede": hasLede }]} id={id} data-assessor data-level={first.assessment.risk_level} aria-label={hasLede ? undefined : "Risk check"} aria-labelledby={hasLede ? `${id}-lede` : undefined}>
   {hasLede && <div class="a-lede" id={`${id}-lede`}><slot name="lede" /></div>}
