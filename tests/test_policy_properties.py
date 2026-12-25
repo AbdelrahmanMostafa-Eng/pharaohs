@@ -96,6 +96,24 @@ class BoundedTimeTests(unittest.TestCase):
                 with self.subTest(lead=lead, run=run[:4]):
                     self._assert_fast(text, f"{lead} + {run[:4]}")
 
+    def test_filler_words_cannot_be_split_two_ways(self):
+        """CodeQL (1.0.0): the filler list held words that join into other words of the list ("it" + "here" and "i" +
+        "there" both spell "ithere"), so a run of such joins that failed at its end was tried every possible way:
+        each repetition doubled the time, 0.6 s at twenty. Each word must now end at a word boundary."""
+        from pharaohs.policy.engine import _FILLER_ONLY
+
+        for unit in ("ithere", "anythen", "thenow", "atheany"):
+            text = unit * 24 + "x"
+            with self.subTest(unit=unit):
+                started = time.perf_counter()
+                _FILLER_ONLY.match(text)
+                elapsed = time.perf_counter() - started
+                self.assertLess(elapsed, self.BUDGET_SECONDS, f"{unit} x 24: {elapsed:.3f}s")
+        self.assertIsNotNone(_FILLER_ONLY.match("please, just it here again for now"))
+        self.assertIsNotNone(_FILLER_ONLY.match("  and then,  at   all "))
+        self.assertIsNone(_FILLER_ONLY.match("ithere"))
+        self.assertIsNone(_FILLER_ONLY.match("just delete it"))
+
     def test_long_negation_runs_are_linear(self):
         """Gate 1 reviews 2 to 4: overlapping negation scopes, chained subordinate clauses, repeated rule hits and
         many sentences each made assess quadratic (30 KB took 17.6 s; 126 KB of "no tests drop the db " took 53 s).
