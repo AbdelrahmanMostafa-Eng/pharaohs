@@ -365,7 +365,10 @@ function words(): void {
   write();
 }
 
-/** A dot on the pointer and a ring that trails it; the ring grows over links and names cards. */
+/** A dot on the pointer and a ring that trails it; the ring grows over links and names cards. The system pointer is
+ * hidden only while the drawn one can be seen: a modal dialog sits in the top layer above it, so the system pointer
+ * comes back there, and on touch or pen, and in text fields. What lies beneath is looked at again as the page
+ * scrolls under a still pointer, and a page opened from another keeps the cursor where the pointer was left. */
 function cursor(): void {
   const dot = document.createElement("div");
   const ring = document.createElement("div");
@@ -374,19 +377,21 @@ function cursor(): void {
   dot.setAttribute("aria-hidden", "true");
   ring.setAttribute("aria-hidden", "true");
   document.body.append(dot, ring);
+  const KEY = "pharaohs-cursor";
   let x = -100, y = -100, rx = -100, ry = -100;
-  let started = false;
+  let mouse = false; // the last pointer to move was a mouse
+  let modal = false; // a modal dialog is open
   let moving = false;
+  let beneath: Element | null = null;
   const clickable = "a, button, summary, label, [role=button], .frieze li";
-  addEventListener("pointermove", (e) => {
-    if (e.pointerType !== "mouse") return;
-    x = e.clientX; y = e.clientY;
+  const sync = () => root.classList.toggle("cursor-on", mouse && !modal);
+  const jump = () => {
+    rx = x; ry = y;
     dot.style.transform = `translate(${x}px, ${y}px)`;
-    if (!started) { started = true; rx = x; ry = y; root.classList.add("cursor-on"); }
-    if (!moving) { moving = true; requestAnimationFrame(follow); }
-    const t = e.target as Element | null;
-    const text = !!t?.closest("textarea, input, select");
-    root.classList.toggle("cursor-text", text);
+    ring.style.transform = `translate(${x}px, ${y}px)`;
+  };
+  const hover = (t: Element | null) => {
+    root.classList.toggle("cursor-text", !!t?.closest("textarea, input, select"));
     const card = t?.closest<HTMLElement>("[data-cursor]");
     const link = !card && !!t?.closest(clickable);
     ring.classList.toggle("label", !!card);
@@ -394,11 +399,50 @@ function cursor(): void {
     dot.classList.toggle("label", !!card);
     dot.classList.toggle("link", link);
     if (card) ring.dataset.label = card.dataset.cursor ?? "";
+  };
+  addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") { if (mouse) { mouse = false; sync(); } return; }
+    x = e.clientX; y = e.clientY;
+    if (!mouse) { mouse = true; jump(); sync(); }
+    dot.style.transform = `translate(${x}px, ${y}px)`;
+    root.classList.remove("cursor-out");
+    if (!moving) { moving = true; requestAnimationFrame(follow); }
+    hover(e.target as Element | null);
   }, { passive: true });
   addEventListener("pointerdown", () => ring.classList.add("down"));
   addEventListener("pointerup", () => ring.classList.remove("down"));
   document.addEventListener("pointerleave", () => root.classList.add("cursor-out"));
   document.addEventListener("pointerenter", () => root.classList.remove("cursor-out"));
+  // The page moves under a still pointer: a card that arrives beneath it gets its label, a link that leaves loses it.
+  scrollParts.push({
+    read: () => { beneath = mouse && !modal ? document.elementFromPoint(x, y) : null; },
+    write: () => { if (beneath) hover(beneath); },
+  });
+  const watchModal = () => {
+    modal = [...document.querySelectorAll("dialog")].some((d) => d.open);
+    sync();
+  };
+  for (const d of document.querySelectorAll("dialog")) {
+    new MutationObserver(watchModal).observe(d, { attributes: true, attributeFilter: ["open"] });
+  }
+  // Leaving the page: remember where the pointer is, so the next page can draw the cursor there before it moves.
+  addEventListener("pagehide", () => {
+    if (!mouse || root.classList.contains("cursor-out")) return;
+    try { sessionStorage.setItem(KEY, JSON.stringify({ x, y, t: Date.now() })); } catch { /* storage refused */ }
+  });
+  // Back from the history cache the pointer may be anywhere, often on the browser's own buttons: wait for it to move.
+  addEventListener("pageshow", (e) => { if (e.persisted) { mouse = false; sync(); } });
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(KEY) ?? "null") as { x: number; y: number; t: number } | null;
+    sessionStorage.removeItem(KEY);
+    if (saved && Date.now() - saved.t < 8000 && saved.x >= 0 && saved.y >= 0 && saved.x < innerWidth && saved.y < innerHeight) {
+      x = saved.x; y = saved.y;
+      mouse = true;
+      jump();
+      sync();
+      hover(document.elementFromPoint(x, y));
+    }
+  } catch { /* storage refused or unreadable: the cursor shows on the first move */ }
   function follow() {
     rx += (x - rx) * 0.18;
     ry += (y - ry) * 0.18;

@@ -395,13 +395,16 @@
   /* The custom cursor (fine pointers only, added by common.ts): a dot on the pointer and a ring that follows it,
      grows over anything clickable and names cards. The system cursor returns over form fields. */
   .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 60; border-radius: 50%; opacity: 0; }
-  .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--ink); transition: opacity var(--fast), width var(--fast), height var(--fast), margin var(--fast); }
+  /* A thin halo of the ground colour keeps both marks visible on dark fills (buttons, the open card) as on the page. */
+  .cursor-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--ink); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ground) 75%, transparent); transition: opacity var(--fast), width var(--fast), height var(--fast), margin var(--fast); }
   .cursor-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); display: grid; place-items: center;
-    transition: opacity var(--fast), width 320ms var(--ease-out), height 320ms var(--ease-out), margin 320ms var(--ease-out), background-color 320ms, border-color 320ms; }
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ground) 40%, transparent);
+    transition: opacity var(--fast), width 320ms var(--ease-out), height 320ms var(--ease-out), margin 320ms var(--ease-out), background-color 320ms, border-color 320ms, box-shadow 320ms; }
   .cursor-ring::after { content: attr(data-label); font-family: var(--mono); font-size: 0.62rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ground); opacity: 0; transition: opacity var(--fast); }
   :root.cursor-on .cursor-dot, :root.cursor-on .cursor-ring { opacity: 1; }
-  :root.cursor-on .cursor-ring.link { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: color-mix(in srgb, var(--ink) 9%, transparent); border-color: transparent; }
-  :root.cursor-on .cursor-ring.label { width: 78px; height: 78px; margin: -39px 0 0 -39px; background: var(--ink); border-color: var(--ink); }
+  :root.cursor-on .cursor-ring.link { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: color-mix(in srgb, var(--ink) 9%, transparent); border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ground) 65%, transparent); }
+  :root.cursor-on .cursor-ring.label { width: 78px; height: 78px; margin: -39px 0 0 -39px; background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ground) 60%, transparent), 0 10px 24px -12px rgb(0 0 0 / 0.4); }
   :root.cursor-on .cursor-ring.label::after { opacity: 1; }
   :root.cursor-on .cursor-dot.link, :root.cursor-on .cursor-dot.label { width: 0; height: 0; margin: 0; }
   :root.cursor-on .cursor-ring.down { width: 28px; height: 28px; margin: -14px 0 0 -14px; }

@@ -501,6 +501,73 @@ for (const scheme of ["light", "dark"]) {
   }
 }
 
+// 6c. The cursor can always be seen. The site hides the system pointer and draws its own dot and ring, so any place
+// where those are covered, faint or out of date leaves the reader with no pointer at all: the search dialog sits in
+// the top layer above them, the link ring was a 9% tint that vanished on a dark button, a card scrolled under a still
+// pointer kept the plain ring, and a newly opened page drew nothing until the mouse moved.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.mouse.move(600, 420, { steps: 4 });
+  const under = (x, y) => page.evaluate(([x, y]) => {
+    const el = document.elementFromPoint(x, y);
+    const ring = document.querySelector(".cursor-ring");
+    return { on: document.documentElement.classList.contains("cursor-on"), native: el ? getComputedStyle(el).cursor : "",
+      ring: ring?.className ?? "", edge: ring ? getComputedStyle(ring).boxShadow : "none" };
+  }, [x, y]);
+
+  await page.keyboard.press("/");
+  await page.waitForSelector(".qs[open]");
+  const box = await page.locator(".qs[open]").boundingBox();
+  const qx = box.x + box.width / 2, qy = box.y + Math.min(box.height - 20, 140);
+  await page.mouse.move(qx, qy, { steps: 4 });
+  await page.waitForTimeout(150);
+  const inDialog = await under(qx, qy);
+  check("the pointer shows inside the search dialog", inDialog.native !== "none" && !inDialog.on, JSON.stringify(inDialog));
+  await page.keyboard.press("Escape");
+  await page.mouse.move(620, 430, { steps: 3 });
+  await page.waitForTimeout(150);
+  check("the drawn cursor comes back once the dialog closes", (await under(620, 430)).on, "");
+
+  const cta = await page.locator(".head-cta").boundingBox();
+  const cx = cta.x + 30, cy = cta.y + cta.height / 2;
+  await page.mouse.move(cx, cy, { steps: 4 });
+  await page.waitForTimeout(400);
+  const onDark = await under(cx, cy);
+  check("the link ring has an edge that shows on a dark button", /link/.test(onDark.ring) && onDark.edge !== "none", JSON.stringify(onDark));
+
+  const card = page.locator("a.card[data-cursor]").first();
+  await card.scrollIntoViewIfNeeded();
+  await page.evaluate(() => scrollBy(0, -window.innerHeight));
+  await page.waitForTimeout(200);
+  const cb = await card.boundingBox();
+  const sx = cb.x + 40;
+  await page.mouse.move(sx, 300, { steps: 3 });
+  await page.waitForTimeout(200);
+  await page.evaluate((dy) => scrollBy(0, dy), cb.y - 300 + 20);
+  await page.waitForTimeout(400);
+  const scrolled = await under(sx, 300);
+  check("a card scrolled under a still pointer shows its label", /label/.test(scrolled.ring), JSON.stringify(scrolled));
+
+  await page.evaluate(() => document.dispatchEvent(new PointerEvent("pointermove", { pointerType: "touch", clientX: 10, clientY: 10, bubbles: true })));
+  check("a touch or pen hands the system pointer back", !(await under(10, 10)).on, "");
+  await page.mouse.move(600, 420, { steps: 2 });
+
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(300);
+  const link = page.locator(".site-head a[href^='/']:not([href='/']):not([data-qs-open]):visible").first();
+  const lb = await link.boundingBox();
+  const lx = Math.round(lb.x + 10), ly = Math.round(lb.y + lb.height / 2);
+  await page.mouse.move(lx, ly, { steps: 3 });
+  await Promise.all([page.waitForURL((u) => u.pathname !== "/"), page.mouse.click(lx, ly)]);
+  await page.waitForLoadState("networkidle");
+  const opened = await page.evaluate(() => ({ on: document.documentElement.classList.contains("cursor-on"),
+    at: document.querySelector(".cursor-dot")?.style.transform ?? "" }));
+  check("a newly opened page draws the cursor where the pointer was, before it moves", opened.on && opened.at === `translate(${lx}px, ${ly}px)`, JSON.stringify({ ...opened, lx, ly }));
+  await ctx.close();
+}
+
 // 6d. Nothing is cut off on a 320px screen: every visible block of text (and every table and code block) ends inside
 // the screen or inside a box that scrolls sideways. A section clips what overflows it, so a wide element there would
 // otherwise lose the end of its lines without any scroll bar (the docs pages did, before their grid could shrink).
