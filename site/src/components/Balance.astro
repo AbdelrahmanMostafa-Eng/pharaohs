@@ -1,0 +1,53 @@
+---
+// The weighing of the heart, drawn for the risk check. The task is the heart (the ib vessel, Gardiner F34) on the left
+// pan; the declarations are the feather of Maat (H6) on the right. The beam tips toward the heart by the level the
+// engine returns, and the pans hang plumb from its ends. CSS tips it from the page's data-level (so it works without
+// JavaScript); assessor.ts then drives --beam with a spring, swinging it while the engine weighs.
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+// Ticks for each level on the arc above the pivot, at the angle the pointer reaches for that level.
+const ticks = [
+  { level: "low", deg: -4 },
+  { level: "medium", deg: -8 },
+  { level: "high", deg: -14 },
+  { level: "critical", deg: -20 },
+];
+const pivot = { x: 180, y: 58 };
+const at = (deg: number, r: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return { x: +(pivot.x + r * Math.cos(a)).toFixed(2), y: +(pivot.y + r * Math.sin(a)).toFixed(2) };
+};
+---
+<svg class:list={["balance", cls]} viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+  <g class="bal-fixed">
+    <path class="bal-arc" d={`M${at(-24, 40).x} ${at(-24, 40).y} A40 40 0 0 1 ${at(4, 40).x} ${at(4, 40).y}`} />
+    {ticks.map((t) => {
+      const a = at(t.deg, 36), b = at(t.deg, 44);
+      return <line class={`bal-tick tick-${t.level}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />;
+    })}
+    <path class="bal-post" d="M176 70V206M184 70V206" />
+    <path class="bal-cap" d="M168 74h24M171 70c3-6 15-6 18 0" />
+    <path class="bal-plinth" d="M150 206h60M140 214h80M128 222h104" />
+  </g>
+  <g class="bal-beam">
+    <path class="bal-pointer" d="M180 58V24M176 28l4-6 4 6" />
+    <path class="bal-bar" d="M50 58H310M50 53v10M310 53v10" />
+    <circle class="bal-pin" cx="180" cy="58" r="4" />
+    <g class="bal-pan bal-pan-l">
+      <path class="bal-cord" d="M52 58L22 128M52 58L82 128" />
+      <path class="bal-dish" d="M16 128H88Q52 150 16 128Z" />
+      <g class="bal-heart">
+        <path d="M43 127C36 121 36 106 43 102C47 100 57 100 61 102C68 106 68 121 61 127Z" />
+        <path d="M47 101V95H57V101M44 94H60M43 108C38 108 37 114 41 116M61 108C66 108 67 114 63 116" />
+      </g>
+    </g>
+    <g class="bal-pan bal-pan-r">
+      <path class="bal-cord" d="M308 58L278 128M308 58L338 128" />
+      <path class="bal-dish" d="M272 128H344Q308 150 272 128Z" />
+      <g class="bal-feather">
+        <path d="M305 127C300 110 300 94 305 82C308 74 318 72 321 78C316 82 312 92 311 127Z" />
+        <path d="M308 127C306 110 306 94 312 80" />
+      </g>
+    </g>
+  </g>
+</svg>

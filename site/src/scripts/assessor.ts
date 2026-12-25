@@ -7,6 +7,52 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 const LEVELS = new Set(["low", "medium", "high", "critical"]);
 const TIMEOUT = 12_000; // the function may run for 10 seconds
 const strs = (x: unknown) => Array.isArray(x) && x.every((v) => typeof v === "string");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** How far the beam tips toward the heart (degrees, negative is toward the left pan) at each level: twice the CSS
+ * --tilt, so the drawing agrees with or without JavaScript. */
+const BEAM: Record<string, number> = { low: -4, medium: -8, high: -14, critical: -20 };
+
+/** The scales as a damped spring. While the engine weighs, the target swings from side to side, as a balance does
+ * before it settles; once the answer comes, the beam settles on the level and the loop stops, so a page at rest asks
+ * for no frames. */
+function scales(svg: SVGSVGElement | null, start: string) {
+  let angle = BEAM[start] ?? 0, speed = 0, target = angle, swinging = false, frame = 0, last = 0, turn = 0;
+  const draw = () => svg?.style.setProperty("--beam", `${angle.toFixed(2)}deg`);
+  const step = (now: number) => {
+    const dt = last ? Math.min(0.034, (now - last) / 1000) : 1 / 60;
+    last = now;
+    if (swinging && now >= turn) { target = target > -6 ? -15 : 4; turn = now + 460; }
+    speed += (-52 * (angle - target) - 6.2 * speed) * dt; // stiffness and damping: a few swings, then rest
+    angle += speed * dt;
+    if (!swinging && Math.abs(angle - target) < 0.03 && Math.abs(speed) < 0.05) {
+      angle = target; speed = 0; frame = 0; last = 0;
+      draw();
+      return;
+    }
+    draw();
+    frame = requestAnimationFrame(step);
+  };
+  const run = () => { if (!frame) frame = requestAnimationFrame(step); };
+  draw();
+  return {
+    /** Stand at a level at once, with no swing (the page opening on a result). */
+    set(level: string) { angle = target = BEAM[level] ?? 0; speed = 0; swinging = false; draw(); },
+    /** Come to rest at a level. */
+    tip(level: string) {
+      target = BEAM[level] ?? 0;
+      swinging = false;
+      if (still || !svg) { angle = target; speed = 0; draw(); return; }
+      if (angle !== target || speed !== 0) run();
+    },
+    /** Swing until tip() is called. */
+    swing() {
+      if (still || !svg) return;
+      swinging = true;
+      turn = 0;
+      run();
+    },
+  };
+}
 
 /** True when the answer has every field the result card reads, so a half answer is never drawn. */
 function isAssessment(x: unknown): x is Assessment {
@@ -48,11 +94,15 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
 
   form.hidden = false;
   root.classList.add("js");
+  const balance = scales(root.querySelector<SVGSVGElement>(".balance"), root.dataset.level ?? "low");
+  const sayVerdict = root.querySelector<HTMLElement>("[data-say-verdict]");
 
   const show = (el: HTMLElement, level: string) => {
     for (const r of [...examples, live]) r.classList.toggle("shown", r === el);
     live.hidden = el !== live;
     root.dataset.level = level;
+    balance.tip(level);
+    if (sayVerdict) sayVerdict.textContent = el.querySelector(".verdict-line")?.textContent ?? "";
     root.classList.remove("settled");
     void root.offsetWidth; // restart the stamp animation
     root.classList.add("settled");
@@ -109,6 +159,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     fallback.hidden = true;
+    balance.swing();
     const init: RequestInit = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -134,6 +185,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
       append(answer.risk_level, task);
     } catch (error) {
       if (error instanceof FetchError && error.kind === "aborted") return;
+      balance.tip(root.dataset.level ?? "low"); // no answer: the scales go back to the result still shown
       const retry = document.createElement("button");
       retry.type = "button";
       retry.className = "a-retry";
@@ -155,6 +207,7 @@ for (const root of document.querySelectorAll<HTMLElement>("[data-assessor]")) {
   let id = "";
   try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* a malformed hash selects nothing */ }
   const target = id ? document.getElementById(id) : null;
-  if (target && examples.includes(target)) show(target, target.dataset.level ?? "low");
-  else show(examples[0]!, examples[0]!.dataset.level ?? "low");
+  const opening = target && examples.includes(target) ? target : examples[0]!;
+  balance.set(opening.dataset.level ?? "low");
+  show(opening, opening.dataset.level ?? "low");
 }

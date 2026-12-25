@@ -1,6 +1,6 @@
 @layer components {
   /* ------------------------------------------------------------ the scales */
-  /* The playground's scales: the U38 sign, tilted by the level of the current result. */
+  /* The scales' level: --tilt per level, read by the drawn balance (twice it, toward the heart) and by tests. */
   .assessor { --tilt: 0deg; }
   .assessor[data-level="low"] { --tilt: 2deg; }
   .assessor[data-level="medium"] { --tilt: 4deg; }
@@ -11,10 +11,45 @@
   .assessor:not(.js):has(.example:target[data-level="high"]) { --tilt: 7deg; }
   .assessor:not(.js):has(.example:target[data-level="critical"]) { --tilt: 10deg; }
   .scale-plate { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--r-lg); background: var(--panel); border: var(--soft); box-shadow: var(--lift); overflow: hidden; }
-  .scale-plate::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--lvl-c) 10%, transparent), transparent 70%); transition: background var(--settle); }
-  .scale-glyph { position: relative; width: 46%; height: auto; color: var(--ink); transform: rotate(calc(-1 * var(--tilt))); transform-origin: 50% 20%; transition: transform var(--settle) var(--ease-settle); }
-  .scale-glyph use { stroke-width: 10; }
-  .scale-cap { position: absolute; left: 1.1rem; bottom: 0.9rem; font-family: var(--text); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  /* A ruled inner frame, like a cartouche's border, takes the level's colour (no glow). */
+  .scale-plate::before { content: ""; position: absolute; inset: 0.7rem; border: 1px solid color-mix(in srgb, var(--lvl-c) 28%, var(--rule)); border-radius: calc(var(--r-lg) - 0.45rem); pointer-events: none; transition: border-color var(--settle); }
+  .scale-plate .balance { position: relative; width: 84%; }
+
+  /* The weighing of the heart (Balance.astro). --beam turns the beam about its pin; each pan turns back by the same
+     angle about its hook, so it hangs plumb. Without JavaScript the angle follows the level and eases there; with
+     JavaScript assessor.ts sets --beam from a spring on every frame of a swing, so no transition sits on top. */
+  .balance { --beam: calc(var(--tilt) * -2); display: block; width: 100%; height: auto; overflow: visible; color: var(--ink); }
+  .balance path, .balance line, .balance circle { fill: none; stroke: currentColor; stroke-width: 1.6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .bal-beam { transform: rotate(var(--beam)); transform-box: view-box; transform-origin: 180px 58px; }
+  .bal-pan { transform: rotate(calc(var(--beam) * -1)); transform-box: view-box; }
+  .bal-pan-l { transform-origin: 52px 58px; }
+  .bal-pan-r { transform-origin: 308px 58px; }
+  .assessor:not(.js) .bal-beam, .assessor:not(.js) .bal-pan { transition: transform var(--settle) var(--ease-settle); }
+  .balance .bal-arc { stroke: var(--line); }
+  .balance .bal-tick { stroke: var(--ink-2); opacity: 0.4; transition: opacity var(--med), stroke var(--med); }
+  .balance .bal-pointer { stroke: var(--lvl-c); transition: stroke var(--settle); }
+  .balance .bal-pin { fill: var(--panel); }
+  .balance .bal-dish { fill: color-mix(in srgb, var(--ink) 6%, transparent); }
+  .balance .bal-heart path:first-child { fill: color-mix(in srgb, var(--lvl-c) 22%, var(--panel)); transition: fill var(--settle); }
+  .balance .bal-feather path { stroke: var(--gold); }
+  .balance .bal-feather path:first-child { fill: color-mix(in srgb, var(--gold) 24%, var(--panel)); }
+  .assessor[data-level="low"] .tick-low, .assessor[data-level="medium"] .tick-medium,
+  .assessor[data-level="high"] .tick-high, .assessor[data-level="critical"] .tick-critical { stroke: var(--lvl-c); opacity: 1; }
+  .assessor:not(.js):has(.example:target) .bal-tick { opacity: 0.4; stroke: var(--ink-2); }
+  .assessor:not(.js):has(.example:target[data-level="low"]) .tick-low, .assessor:not(.js):has(.example:target[data-level="medium"]) .tick-medium,
+  .assessor:not(.js):has(.example:target[data-level="high"]) .tick-high, .assessor:not(.js):has(.example:target[data-level="critical"]) .tick-critical { stroke: var(--lvl-c); opacity: 1; }
+  /* What the scales say: one line per level, shown by the current level, and the verdict of the result shown. */
+  .bal-say { margin: 0.6rem auto 0; max-width: 34rem; text-align: center; font-size: var(--step--1); line-height: 1.5; color: var(--ink-2); }
+  .bal-say .lvl { margin-right: 0.3rem; vertical-align: 0.05em; }
+  .say { display: none; }
+  .assessor[data-level="low"] .say-low, .assessor[data-level="medium"] .say-medium,
+  .assessor[data-level="high"] .say-high, .assessor[data-level="critical"] .say-critical { display: inline; }
+  .assessor:not(.js):has(.example:target) .say { display: none; }
+  .assessor:not(.js):has(.example:target[data-level="low"]) .say-low, .assessor:not(.js):has(.example:target[data-level="medium"]) .say-medium,
+  .assessor:not(.js):has(.example:target[data-level="high"]) .say-high, .assessor:not(.js):has(.example:target[data-level="critical"]) .say-critical { display: inline; }
+  .say-verdict { display: block; margin-top: 0.2rem; color: var(--ink); font-weight: 600; }
+  .say-verdict:empty { display: none; }
+  .scale-cap { position: absolute; left: 1.6rem; bottom: 1.35rem; font-family: var(--text); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
   .pan-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: var(--step--1); color: var(--ink-2); padding-inline: 4%; margin-top: 0.75rem; max-width: none; }
 
   .assessor { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: clamp(1.5rem, 3vw, 2.5rem);
@@ -38,9 +73,9 @@
 
   /* Home: the thesis on the left, the check as a terminal card on the right (after Tessera): a title bar, the
      form, the examples and a numbered footer, on a soft glow. */
-  .assessor.has-lede { grid-template-areas:
-      "lede lede lede lede lede lede panel panel panel panel panel panel"
-      "res res res res res res res res res res res res"; align-items: center; }
+  .assessor.has-lede { grid-template-areas: "lede lede lede lede lede lede panel panel panel panel panel panel"; align-items: start; }
+  /* The card is taller than the thesis, so the thesis starts level with the card rather than halfway down it. */
+  .assessor.has-lede .a-lede { align-self: start; padding-top: clamp(0.5rem, 3vh, 2.5rem); }
   .assessor.has-lede .a-panel { grid-area: panel; position: relative; display: grid; background: var(--panel); border: var(--soft); border-radius: var(--r-lg); box-shadow: var(--lift-2); }
   .assessor.has-lede .a-panel > * { grid-area: auto; min-width: 0; }
   .a-bar { display: flex; align-items: center; gap: 0.65rem; padding: 0.7rem 0.8rem 0.7rem 0.9rem; border-bottom: var(--soft); }
@@ -55,10 +90,20 @@
     background: color-mix(in srgb, var(--lvl-c) 35%, transparent); opacity: 0; pointer-events: none; }
   @media (prefers-reduced-motion: no-preference) { .a-bar-live::after { animation: pulse 2.4s ease-in-out infinite; } }
   @keyframes pulse { 0% { transform: scale(1); opacity: 0.9; } 70%, 100% { transform: scale(2.4); opacity: 0; } }
-  .assessor.has-lede .a-input { padding: 1.25rem 1.25rem 0; }
+  /* Home's card weighs in place: the scales under the title bar, then the form, the examples and the answer. */
+  .assessor.has-lede .a-balance { padding: 0.85rem 1.25rem 0; }
+  .assessor.has-lede .balance { height: clamp(6.75rem, 11vw, 8.5rem); }
+  .assessor.has-lede .pan-labels { margin-top: 0.1rem; font-size: 0.72rem; padding-inline: 2%; }
+  .assessor.has-lede .bal-say { margin-top: 0.35rem; font-size: 0.8rem; }
+  .assessor.has-lede .a-input { padding: 0.9rem 1.25rem 1rem; border-top: var(--soft); margin-top: 0.85rem; }
+  .assessor.has-lede .assess-label { font-size: 0.9rem; margin-bottom: 0.4rem; }
+  .assessor.has-lede .assess-form textarea { min-height: 3.4rem; height: 3.4rem; padding: 0.6rem 0.85rem; font-size: 0.9rem; }
+  .assessor.has-lede .assess-actions { margin-top: 0.6rem; }
+  .assessor.has-lede .a-note { padding: 0 1.25rem 1rem; margin: 0; font-size: 0.75rem; }
   .assessor.has-lede .assess-form textarea { background: var(--ground); border-color: var(--line); }
   .assessor.has-lede .assess-form textarea:focus { border-color: var(--ink); }
-  .assessor.has-lede .a-examples { padding: 1.1rem 1.25rem 1.25rem; }
+  .assessor.has-lede .a-examples { padding: 0.9rem 1.25rem 0.85rem; border-top: var(--soft); }
+  .assessor.has-lede .examples-h .note { display: inline; margin-left: 0.25rem; }
   .assessor.has-lede .examples-h { font-size: 0.8rem; }
   .assessor.has-lede .examples ol { border-top: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .assessor.has-lede .examples li { border: 0; max-width: 100%; min-width: 0; }
@@ -67,17 +112,23 @@
   .assessor.has-lede .examples a:hover { background: var(--panel); border-color: var(--ink); transform: translateY(-2px); box-shadow: var(--lift); }
   .assessor.has-lede .examples .lvl { font-size: 0.7rem; padding: 0.05rem 0.45rem; }
   .assessor.has-lede .examples a { max-width: 100%; }
-  .assessor.has-lede .ex-task { max-width: 24ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .assessor.has-lede .ex-task { max-width: 15ch; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .a-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: var(--soft); font-family: var(--mono); font-size: 0.7rem; color: var(--ink-2); counter-reset: step; padding: 0; margin: 0; list-style: none; }
   .a-steps li { counter-increment: step; display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 0.9rem; max-width: none; }
   .a-steps li + li { border-left: var(--soft); }
   .a-steps li::before { content: counter(step); display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--band); color: var(--ink); font-size: 0.66rem; flex: none; }
   .a-steps li:first-child::before { background: var(--ink); color: var(--ground); }
-  .assessor.has-lede .a-results { margin-top: clamp(0.5rem, 2vw, 1.5rem); }
+  .assessor.has-lede .a-results { margin-top: 0; padding: 1rem 1.25rem 1.1rem; border-top: var(--soft); }
+  .assessor.has-lede .verdict { gap: 0.75rem; }
+  .assessor.has-lede .stamp { min-width: 0; padding: 0.3rem 0.95rem; font-size: var(--step-1); }
+  .assessor.has-lede .verdict-line { font-size: var(--step-1); }
+  .assessor.has-lede .task-echo { font-size: 0.82rem; padding: 0.55rem 0.75rem; margin-top: 0.6rem; }
+  .assessor.has-lede .result .note { font-size: 0.8rem; margin-top: 0.5rem; }
   @media (max-width: 60rem) {
     /* One column: the input comes before the scales on the playground. */
     .assessor { grid-template-columns: minmax(0, 1fr); grid-template-areas: "inp" "bal" "res" "ex"; }
-    .assessor.has-lede { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lede" "panel" "res"; }
+    .assessor.has-lede { grid-template-columns: minmax(0, 1fr); grid-template-areas: "lede" "panel"; }
+    .assessor.has-lede .a-lede { align-self: center; padding-top: 0; }
     .a-balance { margin: 0 auto; width: 100%; max-width: 26rem; }
   }
   @media (max-width: 30rem) { .a-steps li { padding: 0.65rem 0.5rem; gap: 0.35rem; } .a-steps li::before { display: none; } }
