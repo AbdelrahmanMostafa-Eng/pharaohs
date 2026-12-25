@@ -819,7 +819,7 @@ def _run_hook_config(args: argparse.Namespace) -> int:
     try:
         configs = hook_files.configs(args.agent, python)
     except ValueError as error:
-        print(f"hook-config: {error}", file=sys.stderr)
+        print(f"hook-config: {error}, or pass --python with an interpreter that has Pharaohs", file=sys.stderr)
         return 2
     files = [{"path": item.path, "scope": item.scope, "content": item.data} for item in configs]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
@@ -839,7 +839,7 @@ def _run_mcp_config(args: argparse.Namespace) -> int:
     try:
         configs = mcp_files.configs(args.agent, python)
     except ValueError as error:
-        print(f"mcp-config: {error}", file=sys.stderr)
+        print(f"mcp-config: {error}, or pass --python with an interpreter that has Pharaohs", file=sys.stderr)
         return 2
     files = [{"path": item.path, "scope": item.scope, "content": item.text} for item in configs]
     print(json.dumps({"agent": args.agent, "files": files}, indent=2))
@@ -880,8 +880,9 @@ def _run_install(args: argparse.Namespace) -> int:
                     f"  {other} also reads these skills and now loads them twice; run "
                     f"`{NAME} uninstall --agent {other}` then `{NAME} install --agent {other}` to share them"
                 )
-            hook_paths = {item.path for item in adapter.render_hooks()}
-            mcp_paths = {item.path for item in adapter.render_mcp()}
+            # The files' paths do not depend on the interpreter, so any name will do (the zipapp has none to give).
+            hook_paths = {item.path for item in adapter.render_hooks(python="python")}
+            mcp_paths = {item.path for item in adapter.render_mcp(python="python")}
             for path in result.skipped:
                 verb = "hook-config" if path in hook_paths else "mcp-config" if path in mcp_paths else "export"
                 print(
@@ -913,9 +914,9 @@ def _print_manual_blocks(args: argparse.Namespace, adapter: adapters.Adapter, ro
     }
     groups: list[tuple[str, list[tuple[str, str]]]] = []
     if args.hooks and args.agent in hook_files.CONFIGS:
-        groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent)]))
+        groups.append(("hook-config", [(c.path, c.scope) for c in hook_files.configs(args.agent, "python")]))
     if args.mcp and args.agent in mcp_files.CONFIGS:
-        groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent)]))
+        groups.append(("mcp-config", [(c.path, c.scope) for c in mcp_files.configs(args.agent, "python")]))
     for verb, files in groups:
         for path, scope in files:
             if scope in {"file", "append"} or path in owned:

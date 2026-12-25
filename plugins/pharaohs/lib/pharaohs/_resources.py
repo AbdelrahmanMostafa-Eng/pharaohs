@@ -101,7 +101,7 @@ def require_importable(what: str) -> None:
     if in_zipapp():
         raise ValueError(
             f"the zipapp cannot write {what}: an agent's interpreter cannot import Pharaohs from inside the archive. "
-            "Install the executable or the package (pipx), or pass --python with an interpreter that has Pharaohs"
+            "Install the executable or the package (pipx) for that"
         )
 
 

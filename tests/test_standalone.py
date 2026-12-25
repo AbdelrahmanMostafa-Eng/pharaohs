@@ -150,10 +150,17 @@ class Zipapp(_Standalone, unittest.TestCase):
         return [sys.executable, "-I", str(self.archive)]
 
     def test_refuses_to_write_a_hook_no_agent_could_run(self) -> None:
-        done = self.run_cli("install", "--agent", "gemini-cli", "--hooks", "--project", ".")
+        done = self.run_cli("install", "--agent", "codex", "--hooks", "--project", ".")
         self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         self.assertIn("zipapp cannot write a hook command", done.stderr)
-        self.assertFalse((self.project / ".gemini").exists())
+        self.assertNotIn("--python", done.stderr)  # install has no such option
+        self.assertEqual(list(self.project.iterdir()), [])  # refused before anything was written
+
+    def test_installs_for_an_agent_with_hooks_when_none_are_asked_for(self) -> None:
+        for agent in ("codex", "gemini-cli", "kilo-code"):
+            (self.project / agent).mkdir()
+            done = self.run_cli("install", "--agent", agent, "--project", agent)
+            self.assertEqual(done.returncode, 0, agent + ": " + done.stdout + done.stderr)
 
 
 if __name__ == "__main__":
