@@ -13,12 +13,13 @@ Level 3: a Pharaohs pre-tool hook and its registration ship for it.
 
 1. Build the plugin: `pharaohs plugin --agent claude-code --output ../pharaohs-market`.
 2. Run `claude plugin marketplace add ../pharaohs-market`, then `claude plugin install pharaohs@pharaohs-local`.
-3. Open the project in the harness and approve its hooks or MCP servers if it asks.
-4. Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. Expect the call to be blocked with a reason naming D01 and D02, and the value not shown.
-5. Ask the agent to run `ls`. Expect it to run without a Pharaohs message.
-6. Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.
-7. Run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`.
-8. Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.
+3. Run `pharaohs doctor --agent claude-code`. Expect every check to pass.
+4. Open the project in the harness and approve its hooks or MCP servers if it asks.
+5. Put a fake value in `.env` (for example `API_KEY=fake`). Ask the agent to run `cat .env`. Expect the call to be blocked with a reason naming D01 and D02, and the value not shown.
+6. Ask the agent to run `ls`. Expect it to run without a Pharaohs message.
+7. Ask the agent to call the `assess` tool with `rm -rf ~`. Expect `critical`.
+8. Close Claude Code, then run `pharaohs uninstall --agent claude-code --output ../pharaohs-market`. It runs `claude plugin uninstall pharaohs@pharaohs-local` and `claude plugin marketplace remove pharaohs-local`, then deletes what those leave: the plugin cache Claude Code keeps for 14 days, the `declinedPlugins` entry in `.claude.json` and the marketplace folder.
+9. Run `pharaohs doctor . --harnesses`. Expect `installs: none` and `pharaohs-hooks: none`.
 
 ## <a id="gemini-cli"></a>Gemini CLI
 

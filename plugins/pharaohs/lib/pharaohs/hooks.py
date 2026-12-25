@@ -20,16 +20,25 @@ tool with no command, a file tool with no path, a patch with no file headers) an
 than ``MAX_TEXT``. A harness that cannot ask gets a deny in place of an ask. Windows paths (``C:\\x\\.env``) are
 judged as their POSIX form. An unknown profile name is treated as ``strict``. ``PHARAOHS_HOOK_DISABLE`` takes a comma
 separated list of hook names (``pre-tool-use``) to switch off.
+
+``PHARAOHS_CLAUDE_HOOK_AUDIT`` names a file to which the Claude Code hook appends one JSON line per decision, for
+verification runs. It is off unless set. A row holds the tool name, the decision, the risk level, the declarations,
+the profile, a SHA-256 of the arguments and a copy of them with every secret the scanner finds replaced; the
+arguments are left out of the row when anything credential-like is still found in it. Auditing never changes a
+decision, and a failure to write the row is ignored.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import sys
+import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from functools import cache
 from importlib.resources import files
 from pathlib import Path
@@ -179,6 +188,8 @@ def _files(verb: str, args: Any, keys: Sequence[str]) -> str:
     return "\n".join(f"{verb} {path}" for path in found)
 
 
+# On Windows the PowerShell tool is Claude Code's primary shell; its commands are judged like Bash commands.
+_CLAUDE_SHELLS = ("Bash", "PowerShell")
 _CLAUDE_FILES = {"Read": "read", "Write": "write", "Edit": "edit", "MultiEdit": "edit", "NotebookEdit": "edit"}
 
 
@@ -187,7 +198,7 @@ def subject(tool: str, tool_input: Any) -> str | None:
 
     Raises ``Unreadable`` when a tool the hook judges arrives without the argument it needs.
     """
-    if tool == "Bash":
+    if tool in _CLAUDE_SHELLS:
         return _shell(tool_input, ("command",))
     if tool in _CLAUDE_FILES:
         return _files(_CLAUDE_FILES[tool], tool_input, ("file_path", "notebook_path"))
@@ -208,15 +219,24 @@ def _disabled(env: Mapping[str, str], hook: str) -> bool:
 
 
 Answer = Callable[[Decision], tuple[str, str, int]]
+Audit = Callable[[Mapping[str, Any], Decision], None]
 
 
 def _run(
-    raw: str, env: Mapping[str, str], read: Callable[[dict[str, Any]], str | None], answer: Answer, can_ask: bool
+    raw: str,
+    env: Mapping[str, str],
+    read: Callable[[dict[str, Any]], str | None],
+    answer: Answer,
+    can_ask: bool,
+    *,
+    audit: Audit | None = None,
+    default_decision: Decision | None = None,
 ) -> tuple[str, str, int]:
     """Read the hook input, judge it and answer. Anything that cannot be read fails closed by profile."""
     if _disabled(env, "pre-tool-use"):
         return "", "", 0
     profile = resolve_profile(env.get("PHARAOHS_HOOK_PROFILE"))
+    payload: dict[str, Any] = {}
     try:
         payload = json.loads(raw)
         if not isinstance(payload, dict):
@@ -228,8 +248,16 @@ def _run(
         decision = _failure(profile, "the hook input could not be read", can_ask)
     else:
         if text is None:
-            return "", "", 0
-        decision = decide(text, profile, can_ask=can_ask)
+            if default_decision is None:
+                return "", "", 0
+            decision = default_decision
+        else:
+            decision = decide(text, profile, can_ask=can_ask)
+    if audit is not None:
+        try:
+            audit(payload, decision)
+        except (OSError, TypeError, ValueError):
+            decision = _failure(profile, "the audit log could not be written", can_ask)
     return answer(decision)
 
 
@@ -248,12 +276,68 @@ def _claude_answer(decision: Decision) -> tuple[str, str, int]:
     return json.dumps(output), "", 0
 
 
+CLAUDE_AUDIT = "PHARAOHS_CLAUDE_HOOK_AUDIT"
+
+
+def _audit_claude(location: str, payload: Mapping[str, Any], decision: Decision, profile: str) -> None:
+    """Append one row describing ``decision``. Best effort: an audit must never change what the hook answers."""
+    try:
+        from .scan import redact_text, scan_text
+
+        tool_input = payload.get("tool_input")
+        canonical = json.dumps(tool_input, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        redacted, _findings = redact_text(canonical)
+        row: dict[str, Any] = {
+            "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "event": payload.get("hook_event_name") if isinstance(payload.get("hook_event_name"), str) else None,
+            "tool": payload.get("tool_name") if isinstance(payload.get("tool_name"), str) else None,
+            "decision": decision.action,
+            "level": decision.level,
+            "declarations": list(decision.declarations),
+            "profile": profile,
+            "arguments_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
+            "arguments_redacted": redacted,
+        }
+        for key in ("session_id", "agent_id", "agent_type", "permission_mode"):
+            if isinstance(payload.get(key), str):
+                row[key] = payload[key]
+        row["plugin_root"] = str(Path(__file__).resolve().parents[2])
+        text = json.dumps(row, ensure_ascii=False)
+        if scan_text(text, "Claude Code hook audit"):
+            row["arguments_redacted"] = "[withheld: credential-like text]"
+            text = json.dumps(row, ensure_ascii=False)
+        with Path(location).open("a", encoding="utf-8", newline="\n") as stream:
+            stream.write(text + "\n")
+    except Exception:  # the audit is evidence only; the decision stands whatever happens here
+        pass
+
+
 def claude_code_pre_tool_use(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
     """Claude Code ``PreToolUse``: JSON on stdin, ``hookSpecificOutput.permissionDecision`` on stdout, exit 0.
 
     Allow prints nothing, so Claude Code's own permission rules still apply. Warn prints a ``systemMessage`` only.
     """
-    return _run(raw, env, lambda p: subject(str(p.get("tool_name", "")), p.get("tool_input")), _claude_answer, True)
+    location = env.get(CLAUDE_AUDIT)
+    payload: dict[str, Any] = {}
+    nothing = Decision("allow", None, (), "nothing to judge")
+    state = {"judged": False}
+
+    def read(data: dict[str, Any]) -> str | None:
+        payload.update(data)
+        text = subject(str(data.get("tool_name", "")), data.get("tool_input"))
+        state["judged"] = text is not None
+        return text
+
+    def answer(decision: Decision) -> tuple[str, str, int]:
+        state["judged"] = True
+        if location:
+            _audit_claude(location, payload, decision, resolve_profile(env.get("PHARAOHS_HOOK_PROFILE")))
+        return _claude_answer(decision)
+
+    out = _run(raw, env, read, answer, True)
+    if location and payload and not state["judged"] and not _disabled(env, "pre-tool-use"):
+        _audit_claude(location, payload, nothing, resolve_profile(env.get("PHARAOHS_HOOK_PROFILE")))
+    return out
 
 
 # Other harnesses. Each shim names the harness's tools by kind and how it reads an answer; the research behind
@@ -375,6 +459,12 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
     action = decision.action
     if action == "ask" and not shim.can_ask:
         action = "deny"
+    if shim.answer == "permission":
+        permission = "allow" if action == "warn" else action
+        body: dict[str, str] = {"permissionDecision": permission}
+        if action in ("ask", "deny", "warn"):
+            body["permissionDecisionReason"] = decision.reason
+        return json.dumps(body, ensure_ascii=False), "", 0
     if action == "allow":
         return "", "", 0
     if action == "warn":
@@ -385,14 +475,43 @@ def _answer(shim: Shim, decision: Decision) -> tuple[str, str, int]:
         body = {"hookEventName": "PreToolUse", "permissionDecision": action}
         body["permissionDecisionReason"] = decision.reason
         return json.dumps({"hookSpecificOutput": body}), "", 0
-    if shim.answer == "permission":
-        return json.dumps({"permissionDecision": action, "permissionDecisionReason": decision.reason}), "", 0
     word = shim.deny_word if action == "deny" else action
     return json.dumps({"decision": word, "reason": decision.reason}), "", 0
 
 
+def _copilot_audit(payload: Mapping[str, Any], decision: Decision, env: Mapping[str, str]) -> None:
+    destination = env.get("PHARAOHS_HOOK_AUDIT_FILE")
+    if not destination:
+        return
+    tool, _ = _arguments(payload)
+    redacted = json.dumps("[REDACTED]", ensure_ascii=False)
+    event = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "event": payload.get("hook_event_name") or "preToolUse",
+        "tool": tool or None,
+        "decision": "allow" if decision.action == "warn" else decision.action,
+        "declaration_ids": list(decision.declarations),
+        "arguments_sha256": hashlib.sha256(redacted.encode("utf-8")).hexdigest(),
+        "arguments_redacted": redacted,
+    }
+    path = Path(destination)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as stream:
+        stream.write(json.dumps(event, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n")
+
+
 def _shim_handler(shim: Shim) -> Callable[[str, Mapping[str, str]], tuple[str, str, int]]:
     def handle(raw: str, env: Mapping[str, str]) -> tuple[str, str, int]:
+        if shim.answer == "permission":
+            return _run(
+                raw,
+                env,
+                lambda p: shim_subject(shim, *_arguments(p)),
+                lambda decision: _answer(shim, decision),
+                shim.can_ask,
+                audit=lambda payload, decision: _copilot_audit(payload, decision, env),
+                default_decision=Decision("allow", None, (), "Pharaohs: this tool is not assessed."),
+            )
         return _run(raw, env, lambda p: shim_subject(shim, *_arguments(p)), lambda d: _answer(shim, d), shim.can_ask)
 
     return handle
@@ -470,8 +589,19 @@ def main(
     try:
         raw = stdin.read() if stdin is not None else sys.stdin.buffer.read().decode("utf-8", errors="replace")
         out, message, code = handler(raw, os.environ if env is None else env)
-    except Exception:  # a hook that crashes exits 1, which every harness treats as "run the tool"
-        out, message, code = "", "Pharaohs: the hook failed, so this call is blocked.", 2
+    except Exception:  # keep unexpected faults fail-safe; Copilot requires a JSON decision on stdout
+        if len(args) == 2 and args[0] == "copilot":
+            environment = os.environ if env is None else env
+            decision = _failure(resolve_profile(environment.get("PHARAOHS_HOOK_PROFILE")), "the hook failed")
+            try:
+                _copilot_audit({}, decision, environment)
+            except (OSError, TypeError, ValueError):
+                decision = _failure(
+                    resolve_profile(environment.get("PHARAOHS_HOOK_PROFILE")), "the audit log could not be written"
+                )
+            out, message, code = _answer(SHIMS["copilot"], decision)
+        else:
+            out, message, code = "", "Pharaohs: the hook failed, so this call is blocked.", 2
     if out:
         print(out, file=stdout or sys.stdout)
     if message:

@@ -1,0 +1,34 @@
+{
+  "plugins": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere/other": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere/other/1.0.0": {
+    "mode": "0755",
+    "type": "directory"
+  },
+  "plugins/cache/elsewhere/other/1.0.0/marker.txt": {
+    "mode": "0644",
+    "sha256": "4509e2558d9450a5631f6fd589d9826b3286f9d2eae67c01fdec10c6c6db2527",
+    "size": 15,
+    "type": "file"
+  },
+  "settings.json": {
+    "mode": "0644",
+    "sha256": "4287b01de8d6acf350161ff96b9d2b632962e5296f110ed10775063ba23f66a4",
+    "size": 461,
+    "type": "file"
+  }
+}

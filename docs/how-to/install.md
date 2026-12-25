@@ -52,7 +52,7 @@ The repository is a Claude Code marketplace. Inside Claude Code:
 /plugin install pharaohs@pharaohs
 ```
 
-The plugin registers the risk hook, the read-only MCP tools, a slash command and the canon skills. It carries its own copy of the package, so its hook needs only Python 3.11 or newer.
+The plugin registers the risk hook, the read-only MCP tools, a slash command and the canon skills. It carries its own copy of the package, so its hook needs only `python3` (3.11 or newer) on the `PATH`. The hook blocks the tool calls it judges when it cannot run, so where Python is named `python` or `py` instead, as it often is on Windows, build a local copy pinned to your interpreter: install Pharaohs, then `pharaohs plugin --agent claude-code --output ../pharaohs-market`.
 
 ## Add it to a project
 

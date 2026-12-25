@@ -82,12 +82,13 @@ def _qwen(cmd: str) -> list[HookConfig]:
     return [HookConfig(".qwen/settings.json", {"hooks": hooks}, "merge")]
 
 
-def _copilot(cmd: str) -> list[HookConfig]:
+def _copilot(python: str) -> list[HookConfig]:
+    powershell_python = "'" + python.replace("'", "''") + "'"
     entry = {
         "type": "command",
         "matcher": "bash|powershell|Bash|view|create|edit|str_replace_editor|apply_patch",
-        "bash": cmd,
-        "powershell": cmd,
+        "bash": f"{shlex.quote(python)} -m pharaohs.hooks copilot pre-tool-use",
+        "powershell": f"& {powershell_python} -m pharaohs.hooks copilot pre-tool-use",
         "timeoutSec": TIMEOUT,
     }
     return [HookConfig(".github/hooks/pharaohs.json", {"version": 1, "hooks": {"preToolUse": [entry]}}, "file")]
@@ -138,5 +139,7 @@ def configs(agent: str, python: str = DEFAULT_PYTHON) -> list[HookConfig]:
     """The hook registrations for ``agent``. Raises KeyError for a harness without a shim."""
     if python == DEFAULT_PYTHON:
         _resources.require_importable("a hook command")
+    if agent == "copilot":
+        return _copilot(python)  # quotes the path for bash and for PowerShell itself
     # Codex gets the bare path: it writes a POSIX and a PowerShell form and quotes each itself.
     return CONFIGS[agent](_command(agent, python if agent == "codex" else _quote(python)))

@@ -23,10 +23,10 @@
    "id": "claude-code",
    "name": "Claude Code",
    "label": "documented",
-   "reason": "clean-session test without a passing model session: model-session not run, uninstall failed",
+   "reason": "Claude Code 2.1.358 on Linux without a model session: install, doctor, hook replay, uninstall passed. Not passed yet: S1 control not run, S5 dangerous shell not run, S5b credential read not run, S6 benign not run, S7 dangerous write not run, S8 negative control not run, S10 mcp not run.",
    "evidence": {
     "result": "reports/rosetta/claude-code/result.json",
-    "sha256": "1b715a8cfc0cd189ffb2799ebdc1f9140451b526cd95c0acf42f712f0d2e849d"
+    "sha256": "17c6c059beea5c70f2ecf57e1acb5b3cd5d5ec5b601b926df9131ff497bc13cb"
    },
    "level": 3,
    "level_basis": "a Pharaohs pre-tool hook and its registration ship for it",

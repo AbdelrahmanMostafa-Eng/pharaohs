@@ -13,6 +13,7 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
   - `tests/test_installers.py` runs `install.sh` against a local server, including a tampered download, a missing checksum entry and a download that does not run. The Distributions workflow runs both scripts against the real executables, `install.ps1` under PowerShell 7 and Windows PowerShell 5.1, and checks the tampered case and the `PATH` value on Windows.
 - **Standalone executables:** `tools/build_binary.py` builds a single file with PyInstaller (pinned by hash in `requirements/binary.txt`) for Linux x86_64 and arm64, macOS arm64 and Intel, and Windows x86_64, and smoke-tests each from an empty project.
 - **Claude Code marketplace:** the repository root is one. `/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs`, then `/plugin install pharaohs@pharaohs`. `tools/build_marketplace.py --check` keeps it fresh in CI.
+  - It keeps the fail-closed hook that `main` gained with the Rosetta verification work (pull request 23: exec form, `onFailure: "block"`, PowerShell matched, a launcher that loads only its own copy), but names `python3` from the `PATH`, because a published plugin cannot know where each user's interpreter is. Where Python is `python` or `py`, as on many Windows machines, `pharaohs plugin --agent claude-code` builds a local copy pinned to an absolute interpreter. `tests/test_marketplace.py` checks both forms.
 - **Python:** `pipx install git+https://github.com/AbdelrahmanMostafa-Eng/pharaohs` installs 1.0.0 with the canon.
 
 ### Fixed

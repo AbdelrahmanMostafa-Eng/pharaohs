@@ -32,7 +32,7 @@ Pharaohs grows by measured capability. A stage is done when its number moves and
 
 **Measure:** the number of `verified` labels in `hieroglyphics/rosetta/matrix.json`.
 
-**Target:** at least one. Claude Code is first, because `tools/verify_claude_code.py` already runs most steps. Two are open: the `claude -p` step needs model credentials, and the uninstall step fails because Claude Code leaves its plugin cache and a `.claude.json` entry behind. `verified` needs every step to pass.
+**Target:** at least one. For Claude Code, `tools/verify_harness_session.py --agent claude-code` passes every step that needs no model, uninstall included. One is open: the `claude -p` sessions need the owner's login (`docs/verification/claude-code-handoff.md`). `verified` needs every step to pass.
 
 **Work:** make uninstall clean, or document the residue as Claude Code's and change the step's pass condition with a test. Then run the full clean-sandbox test with the owner's login and commit the result file, so the matrix generator can label the harness `verified`. Then repeat for one harness without Claude Code's plugin system, such as Codex or Gemini CLI.
 

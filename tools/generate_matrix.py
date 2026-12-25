@@ -63,7 +63,9 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
         ]
         passed = bool(steps) and not open_steps and result.get("label") == "verified"
         if passed:
-            return {"label": "verified", "reason": "every clean-session step passed", "evidence": evidence}
+            claim = result.get("verified_claim")
+            reason = "every clean-session step passed" + (f": {claim}" if isinstance(claim, str) and claim else "")
+            return {"label": "verified", "reason": reason, "evidence": evidence}
         if harness["id"] == "codex":
             notes = {
                 "install": "CLI accepted MCP registration",
@@ -86,6 +88,10 @@ def _entry(harness: dict[str, Any]) -> dict[str, Any]:
                     "reason": ", ".join(completed) + ". " + remaining,
                     "evidence": evidence,
                 }
+        proven = result.get("proven")
+        if isinstance(proven, str) and proven:
+            remaining = ", ".join(s.replace("-", " ") for s in open_steps)
+            return {"label": "documented", "reason": f"{proven}. Not passed yet: {remaining}.", "evidence": evidence}
         return {
             "label": "documented",
             "reason": "clean-session test without a passing model session: " + ", ".join(open_steps),
@@ -178,7 +184,7 @@ def _merge_steps(agent: str) -> list[str]:
             if item.scope != "file":
                 where = "your user configuration" if item.scope == "user" else "the project"
                 steps.append(f"Merge `pharaohs hook-config --agent {agent}` into `{item.path}` in {where}.")
-    if agent in mcp_files.CONFIGS:
+    if agent in mcp_files.CONFIGS and agent != "copilot":
         for mcp in mcp_files.configs(agent):
             if mcp.scope not in {"file", "append"}:
                 where = "your user configuration" if mcp.scope == "user" else "the project"
@@ -194,11 +200,14 @@ def _install(agent: str) -> list[str]:
                 "Run `claude plugin marketplace add ../pharaohs-market`, then "
                 "`claude plugin install pharaohs@pharaohs-local`."
             ),
+            "Run `pharaohs doctor --agent claude-code`. Expect every check to pass.",
         ]
     flags = ""
     if agent in hook_files.CONFIGS and any(i.scope == "file" for i in hook_files.configs(agent)):
         flags += " --hooks"
-    if agent in mcp_files.CONFIGS and any(i.scope in {"file", "append"} for i in mcp_files.configs(agent)):
+    if agent in mcp_files.CONFIGS and (
+        any(i.scope in {"file", "append"} for i in mcp_files.configs(agent)) or agent == "copilot"
+    ):
         flags += " --mcp"
     return [f"In a throwaway project, run `pharaohs install --agent {agent}{flags}`.", *_merge_steps(agent)]
 
@@ -261,8 +270,10 @@ def checklists() -> str:
 def _uninstall(agent: str) -> str:
     if agent == "claude-code":
         return (
-            "Run `claude plugin uninstall pharaohs@pharaohs-local`, then "
-            "`claude plugin marketplace remove pharaohs-local`."
+            "Close Claude Code, then run `pharaohs uninstall --agent claude-code --output ../pharaohs-market`. It runs "
+            "`claude plugin uninstall pharaohs@pharaohs-local` and `claude plugin marketplace remove pharaohs-local`, "
+            "then deletes what those leave: the plugin cache Claude Code keeps for 14 days, the `declinedPlugins` "
+            "entry in `.claude.json` and the marketplace folder."
         )
     command = f"Run `pharaohs uninstall --agent {agent}`"
     return command + ("." if agent == "codex" else " and remove any block you merged by hand.")

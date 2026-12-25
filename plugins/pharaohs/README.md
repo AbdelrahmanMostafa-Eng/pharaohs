@@ -8,12 +8,11 @@ level and the profile you choose. The plugin also adds four read-only MCP tools 
 ## Install
 
 ```
-claude plugin marketplace add PATH-TO-THIS-MARKETPLACE
-claude plugin install pharaohs@pharaohs-local
+/plugin marketplace add AbdelrahmanMostafa-Eng/pharaohs
+/plugin install pharaohs@pharaohs
 ```
 
-The hook and the MCP server run `python3` (3.11 or newer) and need nothing else: the plugin bundles its own copy of
-Pharaohs under `lib/`. They work offline and write no files.
+The hook and the MCP server run `python3` from your `PATH` (3.11 or newer) and need nothing else: the plugin bundles its own copy of Pharaohs under `lib/`. They work offline and write no files. The hook needs Claude Code 2.1.295 or newer. It is registered with `onFailure: "block"`, so with no `python3` on the `PATH` (common on Windows, where Python is often `python` or `py`) every tool call the hook judges is blocked. There, build a local copy pinned to your interpreter instead: install Pharaohs and run `pharaohs plugin --agent claude-code --output DIR`.
 
 ## Profiles
 
@@ -26,6 +25,6 @@ replacing them.
 ## Remove
 
 ```
-claude plugin uninstall pharaohs@pharaohs-local
-claude plugin marketplace remove pharaohs-local
+/plugin uninstall pharaohs@pharaohs
+/plugin marketplace remove pharaohs
 ```

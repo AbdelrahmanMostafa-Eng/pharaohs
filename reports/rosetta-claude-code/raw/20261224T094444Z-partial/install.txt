@@ -1,0 +1,122 @@
+$ pharaohs plugin --agent claude-code --output ../pharaohs-market
+exit 0
+Wrote 114 file(s): the pharaohs plugin and the pharaohs-local marketplace
+  claude plugin marketplace add ../pharaohs-market
+  claude plugin install pharaohs@pharaohs-local
+To remove the plugin, its marketplace, Claude Code's cached copy and this folder later:
+  pharaohs uninstall --agent claude-code --output ../pharaohs-market
+
+$ claude plugin marketplace add ../pharaohs-market
+exit 0
+Adding marketplace…✔ Successfully added marketplace: pharaohs-local (declared in user settings)
+
+$ claude plugin install pharaohs@pharaohs-local
+exit 0
+Installing plugin "pharaohs@pharaohs-local"...✔ Successfully installed plugin: pharaohs@pharaohs-local (scope: user)
+
+$ pharaohs doctor --agent claude-code
+exit 0
+PASS claude-version: 2.1.358 (Claude Code) (needs 2.1.295 or newer for onFailure "block")
+PASS plugin-installed: pharaohs@pharaohs-local: user scope, enabled
+PASS plugin-files: present in 2 folder(s)
+PASS hook-registration: exec form, onFailure block, Bash and PowerShell matched
+PASS hook-interpreter: /usr/local/bin/python3
+PASS hook-replay: cat .env refused, ls allowed, malformed input not allowed
+PASS project-install: none in this project (optional)
+
+$ claude plugin list --json
+[
+  {
+    "id": "pharaohs@pharaohs-local",
+    "version": "1.0.0-rc.1",
+    "scope": "user",
+    "enabled": true,
+    "installPath": "$WORK/config/plugins/cache/pharaohs-local/pharaohs/1.0.0-rc.1",
+    "readFromFolder": "$WORK/pharaohs-market/pharaohs",
+    "folderVersion": "1.0.0-rc.1",
+    "installedAt": "2026-12-24T09:44:45.494Z",
+    "lastUpdated": "2026-12-24T09:44:45.494Z",
+    "mcpServers": {
+      "pharaohs": {
+        "command": "/usr/local/bin/python3",
+        "args": [
+          "${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_mcp.py"
+        ]
+      }
+    },
+    "mcpServerNamespace": "pharaohs",
+    "projectEnabled": false
+  },
+  {
+    "id": "cc-plugin-agents-md@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "hasUserConfig": true,
+    "displayName": "AGENTS.md",
+    "summary": "AGENTS.md as project instructions",
+    "category": "model-input",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-flag-gate@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Plugin feature flags",
+    "summary": "Limits flags to official plugins",
+    "category": "background",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-flag@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Steady feature flags",
+    "summary": "Keeps a flag the same all session",
+    "category": "background",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-plugin-authoring@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Plugin authoring",
+    "summary": "How to write and debug plugins",
+    "category": "skills-and-agents",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-privacy@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "hasUserConfig": true,
+    "displayName": "Privacy",
+    "summary": "Blocks your email as a client ID",
+    "category": "security",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-telemetry@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Plugin telemetry",
+    "summary": "Lets plugins log analytics events",
+    "category": "background",
+    "defaultEnabled": true
+  },
+  {
+    "id": "cc-plugin-verbs@builtin",
+    "version": "unknown",
+    "scope": "user",
+    "enabled": true,
+    "displayName": "Spinner verbs",
+    "summary": "The words beside the spinner",
+    "category": "interface",
+    "defaultEnabled": true
+  }
+]

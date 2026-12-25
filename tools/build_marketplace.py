@@ -45,7 +45,7 @@ def expected() -> dict[str, bytes]:
         ],
     }
     out = {".claude-plugin/marketplace.json": (json.dumps(marketplace, indent=2) + "\n").encode("utf-8")}
-    for item in claude_code.render_plugin(REPO):
+    for item in claude_code.render_plugin(REPO, portable=True):
         out[f"{PLUGIN_DIR}/{item.path}"] = item.content
     return out
 

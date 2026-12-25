@@ -50,6 +50,7 @@ const agents = matrix.harnesses.length;
       <div>
         <p>The repository is also a Claude Code marketplace. The plugin registers the risk hook, the read-only MCP tools, a slash command and the canon skills, and brings its own copy of the package: the hook needs only Python {meta.python.replace(">=", "")} or newer.</p>
         <p class="note">Claude Code's own settings files are never edited; the plugin registers the hook itself, and removing the plugin removes it.</p>
+        <p class="note">The hook runs <code>python3</code> 3.11 or newer from your PATH and blocks the calls it judges when it cannot start. Where Python is <code>python</code> or <code>py</code>, as on many Windows machines, install Pharaohs and run <code>pharaohs plugin --agent claude-code --output ../pharaohs-market</code> for a copy pinned to your interpreter.</p>
       </div>
       <Command lines={[`/plugin marketplace add ${slug}`, "/plugin install pharaohs@pharaohs"]} label="Inside Claude Code" />
     </div>

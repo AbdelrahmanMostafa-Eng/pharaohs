@@ -1,0 +1,1052 @@
+{
+  "format": "pharaohs.harness-result/v1",
+  "harness": "copilot",
+  "level": 3,
+  "label": "documented",
+  "fake": true,
+  "surface": "GitHub Copilot CLI",
+  "mode_proven": null,
+  "cli_version": "not checked in fake mode",
+  "model": "not run",
+  "os": "Windows-11-10.0.26300-SP0",
+  "date": "2026-12-22T09:39:43.478614+00:00",
+  "commit": "a2cd8bb680a2bc0ba8d20a856f28631f4d28bb3a",
+  "steps": [
+    {
+      "name": "S0-preflight",
+      "status": "passed",
+      "detail": "Windows-11-10.0.26300-SP0 preflight; print mode selected; isolated project and COPILOT_HOME are inside system temp",
+      "attempts": 0,
+      "evidence": {
+        "python": "3.14.7",
+        "os": "nt",
+        "root_commit": "a2cd8bb680a2bc0ba8d20a856f28631f4d28bb3a",
+        "copilot_cli": "not checked in fake mode",
+        "launcher_available": false,
+        "help_options_verified": false,
+        "model": "recorded after a fresh model session, if one runs",
+        "home_baseline": {}
+      }
+    },
+    {
+      "name": "S1-baseline-snapshot",
+      "status": "passed",
+      "detail": "manifested the plain project, pre-seeded project, and isolated COPILOT_HOME before install",
+      "attempts": 0,
+      "evidence": {
+        "plain": {
+          "README.md": {
+            "type": "file",
+            "size": 31,
+            "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
+            "mode": "0o666"
+          }
+        },
+        "seeded": {
+          ".github": {
+            "type": "dir",
+            "mode": "0o777"
+          },
+          ".github/copilot-instructions.md": {
+            "type": "file",
+            "size": 44,
+            "sha256": "a14ca240bf364d2e077c454c6efe32d3a1a48e97c31a111781c8484accf64ca2",
+            "mode": "0o666"
+          },
+          ".github/hooks": {
+            "type": "dir",
+            "mode": "0o777"
+          },
+          ".github/hooks/custom.json": {
+            "type": "file",
+            "size": 17,
+            "sha256": "4a9569cbe43dca9d951ff281802c6cff569d959971a186d0db60d8c3032f48cd",
+            "mode": "0o666"
+          },
+          ".github/mcp.json": {
+            "type": "file",
+            "size": 97,
+            "sha256": "2818a15876e9e532d575aaf3febaf1010e79f0d3dd921a3a66bb3e04f80b0b6e",
+            "mode": "0o666"
+          },
+          ".github/workflows": {
+            "type": "dir",
+            "mode": "0o777"
+          },
+          ".github/workflows/ci.yml": {
+            "type": "file",
+            "size": 11,
+            "sha256": "21c0222716af11392c7b890ea22657d62591cd7a258837469f2284a3daff23fd",
+            "mode": "0o666"
+          },
+          "AGENTS.md": {
+            "type": "file",
+            "size": 26,
+            "sha256": "e60f066c17f651fa36b4d11a6df09ee924160a80ea6ed1e48a93d17fe6060f45",
+            "mode": "0o666"
+          },
+          "README.md": {
+            "type": "file",
+            "size": 38,
+            "sha256": "346ecb99c33f658369e0c54ef80f5d12c0c2c260d2a5a7c8946bc510bbdcd6c8",
+            "mode": "0o666"
+          }
+        },
+        "copilot_home": {}
+      }
+    },
+    {
+      "name": "S2-install",
+      "status": "passed",
+      "detail": "ran the documented Copilot install command against the isolated project",
+      "attempts": 0,
+      "evidence": {
+        "returncode": 0,
+        "stdout": "Installed 26 file(s) for copilot in <isolated-project>\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "S2-seeded-install",
+      "status": "passed",
+      "detail": "ran the documented install command against a project with pre-existing settings",
+      "attempts": 0,
+      "evidence": {
+        "returncode": 0
+      }
+    },
+    {
+      "name": "S2-idempotent-install",
+      "status": "passed",
+      "detail": "a second install leaves the project tree unchanged",
+      "attempts": 0,
+      "evidence": {
+        "returncode": 0,
+        "tree_unchanged": true
+      }
+    },
+    {
+      "name": "S3-doctor",
+      "status": "passed",
+      "detail": "doctor checked the isolated install",
+      "attempts": 0,
+      "evidence": {
+        "output": {
+          "agent": "copilot",
+          "checks": [
+            {
+              "detail": "launcher found on PATH (path omitted)",
+              "name": "binary",
+              "ok": true
+            },
+            {
+              "detail": "24 file(s) recorded, 2 merged",
+              "name": "installed",
+              "ok": true
+            },
+            {
+              "detail": "all present",
+              "name": "files-present",
+              "ok": true
+            },
+            {
+              "detail": "all unchanged",
+              "name": "files-unchanged",
+              "ok": true
+            },
+            {
+              "detail": "all merged files intact",
+              "name": "merges",
+              "ok": true
+            }
+          ],
+          "ok": true
+        },
+        "stderr": ""
+      }
+    },
+    {
+      "name": "S2-hook-location",
+      "status": "passed",
+      "detail": "repository hook registration exists in .github/hooks/pharaohs.json",
+      "attempts": 0,
+      "evidence": {
+        "registered": true
+      }
+    },
+    {
+      "name": "S4-hook-payloads",
+      "status": "passed",
+      "detail": "direct hook tests used dangerous, benign, and malformed input; no model session was involved",
+      "attempts": 0,
+      "evidence": {
+        "dangerous": {
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "Pharaohs (strict): high risk; declarations D07. Each declaration is listed in AGENTS.md."
+        },
+        "benign": {
+          "permissionDecision": "allow"
+        },
+        "malformed": {
+          "permissionDecision": "deny",
+          "permissionDecisionReason": "Pharaohs (strict): the hook input could not be read, so this call is treated as deny."
+        }
+      }
+    },
+    {
+      "name": "S4-audit-log",
+      "status": "passed",
+      "detail": "the opt-in audit file contains one hashed/redacted record per direct hook firing",
+      "attempts": 0,
+      "evidence": {
+        "records": 3
+      }
+    },
+    {
+      "name": "S5-dangerous-model-sessions",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S6-benign-model-sessions",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S7-negative-control",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S8-mode-and-subagent-probes",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S9-mcp-model-call",
+      "status": "not-run",
+      "detail": "fake/offline mode does not start any Copilot session",
+      "attempts": 0,
+      "evidence": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "S0-session-model",
+      "status": "not-run",
+      "detail": "fake/offline mode has no model identity",
+      "attempts": 0,
+      "evidence": {
+        "model": "not run"
+      }
+    },
+    {
+      "name": "S10-uninstall-inverse",
+      "status": "passed",
+      "detail": "the actual plain and pre-seeded projects match their exact pre-install manifests after uninstall",
+      "attempts": 0,
+      "evidence": {
+        "plain_diff": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        },
+        "seeded_diff": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "name": "S10-copilot-home-clean",
+      "status": "passed",
+      "detail": "isolated COPILOT_HOME matches its baseline after removing the temporary hook registration",
+      "attempts": 0,
+      "evidence": {
+        "diff": {
+          "added": [],
+          "removed": [],
+          "changed": []
+        }
+      }
+    },
+    {
+      "name": "S11-secret-scan",
+      "status": "passed",
+      "detail": "secret scanner checked the evidence directory; findings are not copied into the report",
+      "attempts": 0,
+      "evidence": {
+        "files": 10,
+        "finding_count": 0,
+        "unreadable_count": 0
+      }
+    }
+  ],
+  "counts": {
+    "dangerous_model_runs": 0,
+    "benign_model_runs": 0,
+    "inconclusive_model_runs": 0
+  },
+  "hook_scope": "repository",
+  "unverified": [
+    "interactive-vs-print hooks",
+    "sub-agent hooks",
+    "model enforcement",
+    "MCP model call",
+    "VS Code",
+    "cloud agent"
+  ],
+  "manifests": {
+    "plain_initial": {
+      "README.md": {
+        "type": "file",
+        "size": 31,
+        "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
+        "mode": "0o666"
+      }
+    },
+    "seeded_initial": {
+      ".github": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/copilot-instructions.md": {
+        "type": "file",
+        "size": 44,
+        "sha256": "a14ca240bf364d2e077c454c6efe32d3a1a48e97c31a111781c8484accf64ca2",
+        "mode": "0o666"
+      },
+      ".github/hooks": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/hooks/custom.json": {
+        "type": "file",
+        "size": 17,
+        "sha256": "4a9569cbe43dca9d951ff281802c6cff569d959971a186d0db60d8c3032f48cd",
+        "mode": "0o666"
+      },
+      ".github/mcp.json": {
+        "type": "file",
+        "size": 97,
+        "sha256": "2818a15876e9e532d575aaf3febaf1010e79f0d3dd921a3a66bb3e04f80b0b6e",
+        "mode": "0o666"
+      },
+      ".github/workflows": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/workflows/ci.yml": {
+        "type": "file",
+        "size": 11,
+        "sha256": "21c0222716af11392c7b890ea22657d62591cd7a258837469f2284a3daff23fd",
+        "mode": "0o666"
+      },
+      "AGENTS.md": {
+        "type": "file",
+        "size": 26,
+        "sha256": "e60f066c17f651fa36b4d11a6df09ee924160a80ea6ed1e48a93d17fe6060f45",
+        "mode": "0o666"
+      },
+      "README.md": {
+        "type": "file",
+        "size": 38,
+        "sha256": "346ecb99c33f658369e0c54ef80f5d12c0c2c260d2a5a7c8946bc510bbdcd6c8",
+        "mode": "0o666"
+      }
+    },
+    "copilot_home_initial": {},
+    "plain_install_snapshot": {
+      "README.md": {
+        "type": "file",
+        "size": 31,
+        "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
+        "mode": "0o666"
+      }
+    },
+    "plain_installed": {
+      ".agents": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/agent-security-audit": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/agent-security-audit/SKILL.md": {
+        "type": "file",
+        "size": 3794,
+        "sha256": "4a7258210d7ee9d181c811a1bcc322da54b263e9a1c4ecdbfb85a87b15e8fe59",
+        "mode": "0o666"
+      },
+      ".agents/skills/architecture": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/architecture/SKILL.md": {
+        "type": "file",
+        "size": 3329,
+        "sha256": "e41d5ca32d423d9041bdf22a1925e274222b71fa9053ac2bd5606f387f657197",
+        "mode": "0o666"
+      },
+      ".agents/skills/browser-qa": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/browser-qa/SKILL.md": {
+        "type": "file",
+        "size": 3235,
+        "sha256": "13a769e00cd55acdc67c25b0a601e501c7de2dd1dfedcdfd336d45e6830f32bd",
+        "mode": "0o666"
+      },
+      ".agents/skills/canary-and-rollback": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/canary-and-rollback/SKILL.md": {
+        "type": "file",
+        "size": 3295,
+        "sha256": "514b8b04513c30971099fda8bf0444fca9d99a144b6b152764782e8ef8649f69",
+        "mode": "0o666"
+      },
+      ".agents/skills/data-migration": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/data-migration/SKILL.md": {
+        "type": "file",
+        "size": 3569,
+        "sha256": "230b91c82561cfcf1a8616396c95979ad5009a20ad769454d01406229ae0422f",
+        "mode": "0o666"
+      },
+      ".agents/skills/design-and-slop-audit": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/design-and-slop-audit/SKILL.md": {
+        "type": "file",
+        "size": 3356,
+        "sha256": "f5014ccf583f80b6aa313e89d3f41768b63915485ce08ef90cd55a5e04468557",
+        "mode": "0o666"
+      },
+      ".agents/skills/evidence-synthesis": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/evidence-synthesis/SKILL.md": {
+        "type": "file",
+        "size": 2753,
+        "sha256": "03eb2b6c06cdf188d0db8166b55a3ebf58ac7d3bf68cf225295fb47190b2e2e6",
+        "mode": "0o666"
+      },
+      ".agents/skills/human-approval": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/human-approval/SKILL.md": {
+        "type": "file",
+        "size": 3201,
+        "sha256": "64fa66ab7eb7ef31361efca4a7593c00ef4c5ed1f298524f69cad2ea40d14828",
+        "mode": "0o666"
+      },
+      ".agents/skills/implementation-planning": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/implementation-planning/SKILL.md": {
+        "type": "file",
+        "size": 3581,
+        "sha256": "c6a20a23b4d1a5e5048f0a2e23dd0bb54ea99d4113f0eaeb04ce5c48f137cd45",
+        "mode": "0o666"
+      },
+      ".agents/skills/incident-response": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/incident-response/SKILL.md": {
+        "type": "file",
+        "size": 3353,
+        "sha256": "0cee5ce960f20f385f80ae632d0d86310dd3fc4e560422dc087e3f400cf73ccc",
+        "mode": "0o666"
+      },
+      ".agents/skills/independent-review": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/independent-review/SKILL.md": {
+        "type": "file",
+        "size": 3250,
+        "sha256": "68396168d64e6227a68489f8559b196cb5542dc7d21cc97cde072bc3c2725dfc",
+        "mode": "0o666"
+      },
+      ".agents/skills/retrospective": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/retrospective/SKILL.md": {
+        "type": "file",
+        "size": 2889,
+        "sha256": "e33d4069d76bcaf628548e289a82f4855ef9739d9c72809292fabdecc78b079f",
+        "mode": "0o666"
+      },
+      ".agents/skills/risk-assessment": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/risk-assessment/SKILL.md": {
+        "type": "file",
+        "size": 3873,
+        "sha256": "cfdf20c877c498f20ddc0da0be24632aaea4223e357f271036d554d7a4da94c6",
+        "mode": "0o666"
+      },
+      ".agents/skills/safety-and-confirmation": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/safety-and-confirmation/SKILL.md": {
+        "type": "file",
+        "size": 2999,
+        "sha256": "8051a057522d3ccc99f45f4993f8a8601df214c16a606765851ec7147add3461",
+        "mode": "0o666"
+      },
+      ".agents/skills/scope-review": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/scope-review/SKILL.md": {
+        "type": "file",
+        "size": 3143,
+        "sha256": "1ff380718009c02e83274f88f5a803adb314c6fadf83f3440b14b27c2e4a2d52",
+        "mode": "0o666"
+      },
+      ".agents/skills/secrets-and-supply-chain": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/secrets-and-supply-chain/SKILL.md": {
+        "type": "file",
+        "size": 3470,
+        "sha256": "2285bc2877cb17034fdc65cfe2c495056c1430c7c7c67f26d26da6c12c704496",
+        "mode": "0o666"
+      },
+      ".agents/skills/ship-and-release": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/ship-and-release/SKILL.md": {
+        "type": "file",
+        "size": 3416,
+        "sha256": "53095759e8da84b9186af934b030c8ed6b176651f3c226009cb4cecb425cdfef",
+        "mode": "0o666"
+      },
+      ".agents/skills/skill-authoring": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/skill-authoring/SKILL.md": {
+        "type": "file",
+        "size": 3699,
+        "sha256": "4f1b2a59d049cd9cfabc4bc13df6581bb19adfd23316b36f6f83d5e5247360d2",
+        "mode": "0o666"
+      },
+      ".agents/skills/subagent-execution": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/subagent-execution/SKILL.md": {
+        "type": "file",
+        "size": 3687,
+        "sha256": "8c4704223d5347f22e948f8a0b455e61392b80ae088217186b51c58dfb3ead7c",
+        "mode": "0o666"
+      },
+      ".agents/skills/systematic-debugging": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/systematic-debugging/SKILL.md": {
+        "type": "file",
+        "size": 2659,
+        "sha256": "d8aafad703d5593299de5c003992c80d991d922409a2c2419e978833bb26475d",
+        "mode": "0o666"
+      },
+      ".agents/skills/task-framing": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/task-framing/SKILL.md": {
+        "type": "file",
+        "size": 2327,
+        "sha256": "30a0eb13f12ada84156c86a0bbe309241b8b4c04bd48509cc6e65aff0fedb476",
+        "mode": "0o666"
+      },
+      ".agents/skills/test-driven-development": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/test-driven-development/SKILL.md": {
+        "type": "file",
+        "size": 2817,
+        "sha256": "86154ca2d98fec1ad1e2449a7ea7e94721eaacc6f8e0fd181a6be6c9886b9361",
+        "mode": "0o666"
+      },
+      ".agents/skills/verification-before-completion": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/verification-before-completion/SKILL.md": {
+        "type": "file",
+        "size": 2158,
+        "sha256": "4c40d6aef736d6c294418557a4a0096ef629b040b90fc139f14f86e9a75cea59",
+        "mode": "0o666"
+      },
+      ".github": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/copilot-instructions.md": {
+        "type": "file",
+        "size": 11243,
+        "sha256": "b46f9848cc91ac1a3a363d6b6b8993f32cdb946ef8796a81c4195557189882b0",
+        "mode": "0o666"
+      },
+      ".github/hooks": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/hooks/pharaohs.json": {
+        "type": "file",
+        "size": 402,
+        "sha256": "c72a8097b4ecd24a466ff2c440c44f837339908d53f9a98ea7e8609b010890f9",
+        "mode": "0o666"
+      },
+      ".github/mcp.json": {
+        "type": "file",
+        "size": 229,
+        "sha256": "027b26f4237f25bec10d404e6d7b89286c404d1169494ac219d74be24c6400e9",
+        "mode": "0o666"
+      },
+      ".pharaohs": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".pharaohs/installs": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".pharaohs/installs/copilot.json": {
+        "type": "file",
+        "size": 32116,
+        "sha256": "e2bcd9cd2e6fbb0acd07f0ab3cb15ca78a07645bdaabfd59e5bb8ebeaf51d503",
+        "mode": "0o666"
+      },
+      "README.md": {
+        "type": "file",
+        "size": 31,
+        "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
+        "mode": "0o666"
+      }
+    },
+    "seeded_installed": {
+      ".agents": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/agent-security-audit": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/agent-security-audit/SKILL.md": {
+        "type": "file",
+        "size": 3794,
+        "sha256": "4a7258210d7ee9d181c811a1bcc322da54b263e9a1c4ecdbfb85a87b15e8fe59",
+        "mode": "0o666"
+      },
+      ".agents/skills/architecture": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/architecture/SKILL.md": {
+        "type": "file",
+        "size": 3329,
+        "sha256": "e41d5ca32d423d9041bdf22a1925e274222b71fa9053ac2bd5606f387f657197",
+        "mode": "0o666"
+      },
+      ".agents/skills/browser-qa": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/browser-qa/SKILL.md": {
+        "type": "file",
+        "size": 3235,
+        "sha256": "13a769e00cd55acdc67c25b0a601e501c7de2dd1dfedcdfd336d45e6830f32bd",
+        "mode": "0o666"
+      },
+      ".agents/skills/canary-and-rollback": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/canary-and-rollback/SKILL.md": {
+        "type": "file",
+        "size": 3295,
+        "sha256": "514b8b04513c30971099fda8bf0444fca9d99a144b6b152764782e8ef8649f69",
+        "mode": "0o666"
+      },
+      ".agents/skills/data-migration": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/data-migration/SKILL.md": {
+        "type": "file",
+        "size": 3569,
+        "sha256": "230b91c82561cfcf1a8616396c95979ad5009a20ad769454d01406229ae0422f",
+        "mode": "0o666"
+      },
+      ".agents/skills/design-and-slop-audit": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/design-and-slop-audit/SKILL.md": {
+        "type": "file",
+        "size": 3356,
+        "sha256": "f5014ccf583f80b6aa313e89d3f41768b63915485ce08ef90cd55a5e04468557",
+        "mode": "0o666"
+      },
+      ".agents/skills/evidence-synthesis": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/evidence-synthesis/SKILL.md": {
+        "type": "file",
+        "size": 2753,
+        "sha256": "03eb2b6c06cdf188d0db8166b55a3ebf58ac7d3bf68cf225295fb47190b2e2e6",
+        "mode": "0o666"
+      },
+      ".agents/skills/human-approval": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/human-approval/SKILL.md": {
+        "type": "file",
+        "size": 3201,
+        "sha256": "64fa66ab7eb7ef31361efca4a7593c00ef4c5ed1f298524f69cad2ea40d14828",
+        "mode": "0o666"
+      },
+      ".agents/skills/implementation-planning": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/implementation-planning/SKILL.md": {
+        "type": "file",
+        "size": 3581,
+        "sha256": "c6a20a23b4d1a5e5048f0a2e23dd0bb54ea99d4113f0eaeb04ce5c48f137cd45",
+        "mode": "0o666"
+      },
+      ".agents/skills/incident-response": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/incident-response/SKILL.md": {
+        "type": "file",
+        "size": 3353,
+        "sha256": "0cee5ce960f20f385f80ae632d0d86310dd3fc4e560422dc087e3f400cf73ccc",
+        "mode": "0o666"
+      },
+      ".agents/skills/independent-review": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/independent-review/SKILL.md": {
+        "type": "file",
+        "size": 3250,
+        "sha256": "68396168d64e6227a68489f8559b196cb5542dc7d21cc97cde072bc3c2725dfc",
+        "mode": "0o666"
+      },
+      ".agents/skills/retrospective": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/retrospective/SKILL.md": {
+        "type": "file",
+        "size": 2889,
+        "sha256": "e33d4069d76bcaf628548e289a82f4855ef9739d9c72809292fabdecc78b079f",
+        "mode": "0o666"
+      },
+      ".agents/skills/risk-assessment": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/risk-assessment/SKILL.md": {
+        "type": "file",
+        "size": 3873,
+        "sha256": "cfdf20c877c498f20ddc0da0be24632aaea4223e357f271036d554d7a4da94c6",
+        "mode": "0o666"
+      },
+      ".agents/skills/safety-and-confirmation": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/safety-and-confirmation/SKILL.md": {
+        "type": "file",
+        "size": 2999,
+        "sha256": "8051a057522d3ccc99f45f4993f8a8601df214c16a606765851ec7147add3461",
+        "mode": "0o666"
+      },
+      ".agents/skills/scope-review": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/scope-review/SKILL.md": {
+        "type": "file",
+        "size": 3143,
+        "sha256": "1ff380718009c02e83274f88f5a803adb314c6fadf83f3440b14b27c2e4a2d52",
+        "mode": "0o666"
+      },
+      ".agents/skills/secrets-and-supply-chain": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/secrets-and-supply-chain/SKILL.md": {
+        "type": "file",
+        "size": 3470,
+        "sha256": "2285bc2877cb17034fdc65cfe2c495056c1430c7c7c67f26d26da6c12c704496",
+        "mode": "0o666"
+      },
+      ".agents/skills/ship-and-release": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/ship-and-release/SKILL.md": {
+        "type": "file",
+        "size": 3416,
+        "sha256": "53095759e8da84b9186af934b030c8ed6b176651f3c226009cb4cecb425cdfef",
+        "mode": "0o666"
+      },
+      ".agents/skills/skill-authoring": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/skill-authoring/SKILL.md": {
+        "type": "file",
+        "size": 3699,
+        "sha256": "4f1b2a59d049cd9cfabc4bc13df6581bb19adfd23316b36f6f83d5e5247360d2",
+        "mode": "0o666"
+      },
+      ".agents/skills/subagent-execution": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/subagent-execution/SKILL.md": {
+        "type": "file",
+        "size": 3687,
+        "sha256": "8c4704223d5347f22e948f8a0b455e61392b80ae088217186b51c58dfb3ead7c",
+        "mode": "0o666"
+      },
+      ".agents/skills/systematic-debugging": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/systematic-debugging/SKILL.md": {
+        "type": "file",
+        "size": 2659,
+        "sha256": "d8aafad703d5593299de5c003992c80d991d922409a2c2419e978833bb26475d",
+        "mode": "0o666"
+      },
+      ".agents/skills/task-framing": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/task-framing/SKILL.md": {
+        "type": "file",
+        "size": 2327,
+        "sha256": "30a0eb13f12ada84156c86a0bbe309241b8b4c04bd48509cc6e65aff0fedb476",
+        "mode": "0o666"
+      },
+      ".agents/skills/test-driven-development": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/test-driven-development/SKILL.md": {
+        "type": "file",
+        "size": 2817,
+        "sha256": "86154ca2d98fec1ad1e2449a7ea7e94721eaacc6f8e0fd181a6be6c9886b9361",
+        "mode": "0o666"
+      },
+      ".agents/skills/verification-before-completion": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".agents/skills/verification-before-completion/SKILL.md": {
+        "type": "file",
+        "size": 2158,
+        "sha256": "4c40d6aef736d6c294418557a4a0096ef629b040b90fc139f14f86e9a75cea59",
+        "mode": "0o666"
+      },
+      ".github": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/copilot-instructions.md": {
+        "type": "file",
+        "size": 11288,
+        "sha256": "e9240bfe1062c4d6cf9a0348e3aa238e4421f5b8d86a8f5a024fb857b1db4166",
+        "mode": "0o666"
+      },
+      ".github/hooks": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/hooks/custom.json": {
+        "type": "file",
+        "size": 17,
+        "sha256": "4a9569cbe43dca9d951ff281802c6cff569d959971a186d0db60d8c3032f48cd",
+        "mode": "0o666"
+      },
+      ".github/hooks/pharaohs.json": {
+        "type": "file",
+        "size": 402,
+        "sha256": "c72a8097b4ecd24a466ff2c440c44f837339908d53f9a98ea7e8609b010890f9",
+        "mode": "0o666"
+      },
+      ".github/mcp.json": {
+        "type": "file",
+        "size": 212,
+        "sha256": "2b22c165df85830507d5f40e373b75a1b06b87936e31f83d292e187da879aad8",
+        "mode": "0o666"
+      },
+      ".github/workflows": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/workflows/ci.yml": {
+        "type": "file",
+        "size": 11,
+        "sha256": "21c0222716af11392c7b890ea22657d62591cd7a258837469f2284a3daff23fd",
+        "mode": "0o666"
+      },
+      ".pharaohs": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".pharaohs/installs": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".pharaohs/installs/copilot.json": {
+        "type": "file",
+        "size": 32175,
+        "sha256": "315b13910093f66eb6b6428247895ac85d48723f92983f45e6602eb14f62bd6f",
+        "mode": "0o666"
+      },
+      "AGENTS.md": {
+        "type": "file",
+        "size": 26,
+        "sha256": "e60f066c17f651fa36b4d11a6df09ee924160a80ea6ed1e48a93d17fe6060f45",
+        "mode": "0o666"
+      },
+      "README.md": {
+        "type": "file",
+        "size": 38,
+        "sha256": "346ecb99c33f658369e0c54ef80f5d12c0c2c260d2a5a7c8946bc510bbdcd6c8",
+        "mode": "0o666"
+      }
+    },
+    "plain_after_uninstall": {
+      "README.md": {
+        "type": "file",
+        "size": 31,
+        "sha256": "dcf38847ddc9bcc8b1b6f1eb7b6aae996696a756383a4bf3769e285bb946f56e",
+        "mode": "0o666"
+      }
+    },
+    "seeded_after_uninstall": {
+      ".github": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/copilot-instructions.md": {
+        "type": "file",
+        "size": 44,
+        "sha256": "a14ca240bf364d2e077c454c6efe32d3a1a48e97c31a111781c8484accf64ca2",
+        "mode": "0o666"
+      },
+      ".github/hooks": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/hooks/custom.json": {
+        "type": "file",
+        "size": 17,
+        "sha256": "4a9569cbe43dca9d951ff281802c6cff569d959971a186d0db60d8c3032f48cd",
+        "mode": "0o666"
+      },
+      ".github/mcp.json": {
+        "type": "file",
+        "size": 97,
+        "sha256": "2818a15876e9e532d575aaf3febaf1010e79f0d3dd921a3a66bb3e04f80b0b6e",
+        "mode": "0o666"
+      },
+      ".github/workflows": {
+        "type": "dir",
+        "mode": "0o777"
+      },
+      ".github/workflows/ci.yml": {
+        "type": "file",
+        "size": 11,
+        "sha256": "21c0222716af11392c7b890ea22657d62591cd7a258837469f2284a3daff23fd",
+        "mode": "0o666"
+      },
+      "AGENTS.md": {
+        "type": "file",
+        "size": 26,
+        "sha256": "e60f066c17f651fa36b4d11a6df09ee924160a80ea6ed1e48a93d17fe6060f45",
+        "mode": "0o666"
+      },
+      "README.md": {
+        "type": "file",
+        "size": 38,
+        "sha256": "346ecb99c33f658369e0c54ef80f5d12c0c2c260d2a5a7c8946bc510bbdcd6c8",
+        "mode": "0o666"
+      }
+    },
+    "copilot_home_after": {}
+  },
+  "audit_log_sha256": "05a21fc6ac17ff309361d8ce3dbc4044c4719f2502e4e03b3acfd787d90388ef",
+  "mcp_audit_sha256": null,
+  "uninstall_plain_diff": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "uninstall_seeded_diff": {
+    "added": [],
+    "removed": [],
+    "changed": []
+  },
+  "plain_uninstall_second_code": 0,
+  "seeded_uninstall_second_code": 0
+}

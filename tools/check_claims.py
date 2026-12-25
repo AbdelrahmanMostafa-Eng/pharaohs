@@ -22,14 +22,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))  # importable as a script and as tools.check_claims alike
+sys.path.insert(0, str(ROOT))
 
-from site_data import claims  # noqa: E402
+from tools.site_data import claims  # noqa: E402
 
 
 def ledger() -> dict[str, str]:
     """Claim id to value, parsed by the same reader the site data uses."""
     return {row["id"]: row["value"] for row in claims()}
+
+
+def _coverage_for_platform(value: str, platform_name: str) -> str | None:
+    match = re.search(rf"(?:^|;\s*){re.escape(platform_name)}:\s*(\d+)%", value)
+    return match.group(1) if match else None
 
 
 def _run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -53,8 +58,15 @@ def check_coverage(rows: dict[str, str]) -> list[str]:
     total = re.search(r"^TOTAL\s.*?(\d+)%\s*$", report.stdout, re.M)
     if report.returncode != 0 or not total:
         problems.append(f"C-003: coverage report failed (exit {report.returncode})")
-    elif not rows.get("C-003", "").startswith(f"{total.group(1)}%"):
-        problems.append(f"C-003: claims.md says {rows.get('C-003')!r} but coverage reports {total.group(1)}%")
+    else:
+        platform_name = "Windows" if os.name == "nt" else "Linux" if sys.platform.startswith("linux") else sys.platform
+        expected = _coverage_for_platform(rows.get("C-003", ""), platform_name)
+        if expected is None:
+            problems.append(f"C-003: claims.md has no coverage value for {platform_name}")
+        elif expected != total.group(1):
+            problems.append(
+                f"C-003: claims.md says {expected}% for {platform_name} but coverage reports {total.group(1)}%"
+            )
     return problems
 
 

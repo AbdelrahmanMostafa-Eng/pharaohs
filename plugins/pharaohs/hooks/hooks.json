@@ -3,12 +3,18 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Bash|Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|WebFetch",
+        "matcher": "Bash|PowerShell|Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|WebFetch",
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py\" claude-code pre-tool-use",
-            "timeout": 10
+            "command": "python3",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py",
+              "claude-code",
+              "pre-tool-use"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }

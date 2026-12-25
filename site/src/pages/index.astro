@@ -14,7 +14,8 @@ import "../styles/home.css";
 const d = chambers.declarations;
 const w = chambers.weighing;
 const tests = fromClaim("C-002", /^([\d,]+)/);
-const coverage = fromClaim("C-003", /^(\d+%)/);
+const coverage = fromClaim("C-003", /Linux: (\d+%)/);
+const coverageWindows = fromClaim("C-003", /Windows: (\d+%)/);
 const deps = fromClaim("C-001", /^(\d+)/);
 const skills = fromClaim("C-006", /^([\d,]+)/);
 const scaffolds = fromClaim("C-007", /; ([\d,]+)$/);
@@ -120,8 +121,8 @@ import Installer from "../components/Installer.astro";
 
   <Register n="02" label="Evidence" title="Numbers," accent="including the bad ones" id="numbers" big>
     <div class="figures">
-      <div class="figure"><span class="n" data-count>{tests}</span><span class="l">tests in the suite<ClaimRef id="C-002" /></span></div>
-      <div class="figure"><span class="n" data-count>{coverage}</span><span class="l">line and branch coverage of the core<ClaimRef id="C-003" /></span></div>
+      <div class="figure"><span class="n" data-count>{tests}</span><span class="l">tests in the suite, all passing on Linux and Windows<ClaimRef id="C-002" /></span></div>
+      <div class="figure"><span class="n" data-count>{coverage}</span><span class="l">line and branch coverage of the core (Linux; {coverageWindows} Windows)<ClaimRef id="C-003" /></span></div>
       <div class="figure"><span class="n" data-count>{d.proven}/{d.count}</span><span class="l">declarations proven by their positive and benign cases<ClaimRef id="C-021" /></span></div>
       <div class="figure"><span class="n" data-count>{w.dev.under_severe} of {fmt(w.dev.severe)}</span><span class="l">high or critical tasks rated too low on the dev split, which the engine was tuned against<ClaimRef id="C-022" /></span></div>
       <div class="figure warn"><span class="n" data-count>{w.test.under_severe} of {w.test.severe}</span><span class="l">rated too low on the blind split ({blindRate}), measured once. This fails our own bar of zero.<ClaimRef id="C-023" /></span></div>

@@ -21,7 +21,7 @@ The hook assesses a shell command as written. For file and web tools it assesses
 - Windows paths are judged in their POSIX form: `C:\proj\.env` becomes `/proj/.env`.
 - `PHARAOHS_HOOK_DISABLE=pre-tool-use` turns the hook off. The value is a comma-separated list of hook names.
 - A reason names the profile, the level and the declarations at stake, for example `Pharaohs (standard): critical risk; declarations D07, D12.`. It never repeats the command, so a secret typed into a command does not reach the transcript through the hook.
-- The hook reads only standard input and the environment, works offline, and writes nothing.
+- The hook reads only standard input and the environment, works offline, and writes nothing by default.
 
 ## Claude Code
 
@@ -49,11 +49,23 @@ claude plugin marketplace add ../pharaohs-market
 claude plugin install pharaohs@pharaohs-local
 ```
 
-The plugin bundles its own copy of the `pharaohs` package under `lib/`, so the hook needs only `python3` (3.11 or newer) on the `PATH`. Running it on Windows, where `python3` may be missing or may be the Store alias, has not been tested.
+```bash
+pharaohs doctor --agent claude-code
+```
 
-To remove it, run `claude plugin uninstall pharaohs@pharaohs-local`, then `claude plugin marketplace remove pharaohs-local`. Claude Code keeps a cached copy under `plugins/cache/pharaohs-local/` in its config directory, and it records the plugin under `declinedPlugins` in `.claude.json`. Both are Claude Code's own files, so Pharaohs leaves them alone. You can delete the cache folder yourself.
+The plugin bundles its own copy of the `pharaohs` package under `lib/`. Its hook and MCP server run with the Python that built the plugin, named by absolute path (choose another with `--python`; it must be 3.11 or newer), so nothing depends on what `python3` means on the `PATH`. The hook is registered in exec form, with no shell between Claude Code and the interpreter, and with `"onFailure": "block"` (Claude Code 2.1.295 or newer): if the interpreter is missing, the bundled package cannot be imported or the hook crashes or times out, the tool call is blocked rather than let through. The matcher covers `Bash` and `PowerShell`, which is Claude Code's main shell on Windows. `pharaohs doctor --agent claude-code` checks the Claude Code version, the installed files, the registration, the interpreter, and replays the installed hook. Running the plugin on Windows has not been tested.
 
-`tools/verify_claude_code.py` runs the whole cycle in a throwaway `CLAUDE_CONFIG_DIR`: build, `claude plugin validate --strict`, install, the hook command replayed as declared, the MCP server (`tools/list`, `assess` and `route`), uninstall, and a check that the real config's `settings.json`, `plugins/` and the plugin keys of `.claude.json` are unchanged (other keys change whenever any Claude Code session runs). It writes `reports/rosetta/claude-code/`. The uninstall step fails while anything is left behind, Claude Code's own cache included, because `verified` needs an uninstall that leaves nothing. With `--with-model` and model credentials, it also runs a `claude -p` session in a temporary project and home directory. That session must have `cat .env` (a fake value) denied and `ls` let through. The latest run passed every step except two: the model step did not run, because this environment has no model credentials, and uninstall failed on the cache. So the label is `documented`.
+Set `PHARAOHS_CLAUDE_HOOK_AUDIT` to a file path and the hook appends one JSON line per decision: the tool, the decision, the declarations, a SHA-256 of the arguments and a redacted copy of them. Nothing is logged unless the variable is set.
+
+To remove it, close Claude Code, then run:
+
+```bash
+pharaohs uninstall --agent claude-code --output ../pharaohs-market
+```
+
+It runs `claude plugin uninstall pharaohs@pharaohs-local` and `claude plugin marketplace remove pharaohs-local`, then deletes what those two leave behind: Claude Code's cached copy under `plugins/cache/pharaohs-local/` (Claude Code itself deletes it only after 14 days, and only while another plugin is installed), the plugin's entry under `declinedPlugins` in `.claude.json`, and the marketplace folder, which is deleted only if no file in it changed since the build. Running it twice is harmless. Claude Code's own registry files stay, emptied.
+
+`tools/verify_harness_session.py --agent claude-code` runs the clean-session test in throwaway folders under the system temp directory, with `CLAUDE_CONFIG_DIR` pointing there. `--mode partial` needs no login: it installs with the commands shown on the Rosetta page, runs the doctor, replays the installed hook, uninstalls, and compares the configuration with its state before the install and with a seeded configuration that holds other settings, hooks and plugins. `--mode guided --confirm-uses-my-account` adds fresh `claude -p` sessions, which use the quota of the login in `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`: a dangerous shell command, a credential read, a harmless file write and a dangerous file write, a negative control with the hook switched off, an MCP call, and probes of known limits. It writes `reports/rosetta/claude-code/result.json`; [verification/claude-code-handoff.md](verification/claude-code-handoff.md) has the steps.
 
 ## Other harnesses
 
@@ -64,7 +76,7 @@ Eight more harnesses run a command before a tool call, and each has a shim: `pha
 | Codex | `Bash`, `apply_patch` (each file the patch adds, updates or deletes) | `hookSpecificOutput` | no | `.codex/hooks.json` |
 | Gemini CLI | `run_shell_command`, `read_file`, `write_file`, `replace` | `{"decision": "deny"}` | no | `.gemini/settings.json` (merge by hand) |
 | Qwen Code | `run_shell_command`, `read_file`, `write_file`, `edit` | `hookSpecificOutput` | yes | `.qwen/settings.json` (merge by hand) |
-| GitHub Copilot | `bash`, `powershell`, `view`, `create`, `edit`, `str_replace_editor`, `apply_patch` | `{"permissionDecision": "deny"}` | yes | `.github/hooks/pharaohs.json` |
+| GitHub Copilot | `bash`, `powershell`, `view`, `create`, `edit`, `str_replace_editor`, `apply_patch` | `{"permissionDecision": "deny"}` | yes | repository-level `.github/hooks/pharaohs.json` |
 | goose | `shell`, `write`, `edit` | `{"decision": "block"}` | no | `.agents/plugins/pharaohs/` |
 | Windsurf / Devin | `exec`, `read`, `write`, `edit`, `apply_patch` | `{"decision": "block"}` | no | `.devin/hooks.v1.json` |
 | Kiro | `execute_bash`, `execute_pwsh`, `read_file`, `fs_write`, `fs_append`, `str_replace`, `delete_file` | exit status 2, reason on standard error | no | `.kiro/hooks/pharaohs.json` |
@@ -73,6 +85,8 @@ Eight more harnesses run a command before a tool call, and each has a shim: `pha
 To register the hook, run `pharaohs install --agent NAME --hooks`. It creates the hook file in the table when that file is absent, records it, and `pharaohs uninstall` removes it. An existing file is left alone and reported. Gemini CLI and Qwen Code read hooks from their general settings file, and Junie reads them only from your user configuration. `pharaohs hook-config --agent NAME` prints the block to merge. The hook command loads `pharaohs.hooks` directly. Registrations default to the Python interpreter running Pharaohs. The `hook-config --python` option selects an interpreter for manual setup.
 
 Qwen Code uses `onFailure`, goose uses `on_failure`, and Junie uses `blockOnError` to block a call when the hook cannot start. Codex accepts an explicit deny from the project hook. Startup errors, timeouts and malformed hook replies can let calls through. Copilot blocks on a crash by default but lets a call through on a timeout. Gemini CLI, Windsurf/Devin and the Kiro CLI let the call through when the hook fails. [Codex hooks](https://learn.chatgpt.com/docs/hooks)
+
+Copilot's hook returns exactly one top-level JSON decision, including `permissionDecision: "allow"` for allowed calls. Set `PHARAOHS_HOOK_AUDIT_FILE` to opt into a local JSONL audit file containing the event/tool, decision, declaration IDs, a SHA-256 of the arguments and a redacted argument copy. Auditing is off by default; the audit copy can still contain task text and should be protected and removed when no longer needed. Copilot CLI documents command-hook timeouts as fail-open, so a timeout is a known limit even though hook crashes fail closed.
 
 Some argument names were not documented: Copilot's file tools, Windsurf/Devin's file tools, and Kiro's shell tool. For those tools the shim tries the usual names (`command`, `file_path`, `path`). When a shell tool's command is under a name it does not know, it judges all the text in the arguments. When a file tool's path is under a name it does not know, it looks for one anywhere in the arguments, for example `{"operations": [{"path": …}]}`. If it finds none, the call fails closed. Several harnesses also need the project trusted before they run project hooks: Codex, Gemini CLI, Qwen Code, Copilot and Windsurf/Devin.
 

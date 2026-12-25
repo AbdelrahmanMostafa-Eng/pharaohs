@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 SITE = ROOT / "site"
 DATA = SITE / "src" / "data"
 ENGINE = SITE / "api" / "_engine"
@@ -84,6 +86,10 @@ def claims() -> list[dict[str, str]]:
     return rows
 
 
+def _commands(text: str) -> list[str]:
+    return [c for c in re.findall(r"`([^`]+)`", text) if c.startswith(("pharaohs ", "claude "))]
+
+
 def _install_steps() -> dict[str, dict[str, list[str]]]:
     """The install and uninstall commands per harness, read from docs/harnesses.md."""
     steps: dict[str, dict[str, list[str]]] = {}
@@ -95,7 +101,7 @@ def _install_steps() -> dict[str, dict[str, list[str]]]:
             continue
         if current is None or not re.match(r"\d+\. ", line):
             continue
-        commands = [c for c in re.findall(r"`([^`]+)`", line) if c.startswith(("pharaohs ", "claude "))]
+        commands = _commands(line)
         if "uninstall" in line or "remove" in line:
             current["uninstall"].extend(c for c in commands if "doctor" not in c)
         elif not current["uninstall"] and "doctor" not in line:
@@ -104,7 +110,7 @@ def _install_steps() -> dict[str, dict[str, list[str]]]:
 
 
 def matrix() -> dict[str, Any]:
-    from generate_matrix import _install, _uninstall
+    from tools.generate_matrix import _install, _uninstall
 
     source = _load("hieroglyphics/rosetta/matrix.json")
     steps = _install_steps()
@@ -113,6 +119,11 @@ def matrix() -> dict[str, Any]:
         own = steps.get(row["id"], {})
         if row["id"] == "codex" and not own:
             own = {"install": _install("codex"), "uninstall": [_uninstall("codex")]}
+        if row["id"] == "claude-code":
+            # Taken from the generator whatever the label: the checklist leaves docs/harnesses.md once the row is
+            # verified, and its Remove step also names the two `claude plugin` commands that the first one runs.
+            commands = [c for step in _install("claude-code") for c in _commands(step) if "doctor" not in c]
+            own = {"install": commands, "uninstall": _commands(_uninstall("claude-code"))[:1]}
         harnesses.append(
             {
                 "id": row["id"],

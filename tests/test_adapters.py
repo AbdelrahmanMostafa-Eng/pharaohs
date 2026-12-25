@@ -320,6 +320,77 @@ class KiloCodeMergeTests(unittest.TestCase):
         self.assertEqual(text.count('"pharaohs":'), 1)
 
 
+class CopilotMergeTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.project = Path(self.tmp.name)
+        self.adapter = adapters.registry()["copilot"]
+        (self.project / ".github" / "hooks").mkdir(parents=True)
+        (self.project / ".github" / "workflows").mkdir()
+        (self.project / ".github" / "copilot-instructions.md").write_bytes(
+            b"# Existing instructions\r\n\r\nKeep this text.\r\n"
+        )
+        (self.project / ".github" / "mcp.json").write_bytes(
+            b'{\n  // User-owned config\n  "mcpServers": { "other": { "command": "other" } },\n  "custom": true\n}\n'
+        )
+        (self.project / ".github" / "hooks" / "custom.json").write_text('{"custom": true}\n', encoding="utf-8")
+        (self.project / ".github" / "workflows" / "ci.yml").write_text("name: keep\n", encoding="utf-8")
+        (self.project / "AGENTS.md").write_text("# Existing agent guidance\n", encoding="utf-8")
+        self.instructions = self.project / ".github" / "copilot-instructions.md"
+        os.chmod(self.instructions, 0o640)
+        self.before = self.full_snapshot()
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def full_snapshot(self) -> dict[str, tuple[str, int, bytes | None]]:
+        return {
+            path.relative_to(self.project).as_posix(): (
+                "file" if path.is_file() else "dir",
+                path.stat().st_mode & 0o777,
+                path.read_bytes() if path.is_file() else None,
+            )
+            for path in sorted(self.project.rglob("*"))
+        }
+
+    def test_install_merges_existing_files_and_uninstall_restores_exact_tree(self) -> None:
+        result = self.adapter.install(ROOT, self.project, hooks=True, mcp=True)
+        self.assertIn(".github/hooks/pharaohs.json", result.written)
+        instructions = self.instructions.read_text(encoding="utf-8")
+        self.assertIn("# Existing instructions", instructions)
+        self.assertIn("BEGIN PHARAOHS MANAGED RULES", instructions)
+        self.assertIn('"custom": true', (self.project / ".github" / "mcp.json").read_text(encoding="utf-8"))
+        self.assertIn("// User-owned config", (self.project / ".github" / "mcp.json").read_text(encoding="utf-8"))
+        merged_mcp = adapters._jsonc_loads((self.project / ".github" / "mcp.json").read_text(encoding="utf-8"))
+        self.assertIn("other", merged_mcp["mcpServers"])
+        self.assertIn("pharaohs", merged_mcp["mcpServers"])
+        self.assertEqual(
+            (self.project / ".github" / "hooks" / "custom.json").read_text(encoding="utf-8"), '{"custom": true}\n'
+        )
+        self.assertEqual(
+            (self.project / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"),
+            "name: keep\n",
+        )
+        self.assertTrue(all(check["ok"] for check in self.adapter.doctor(self.project)))
+
+        removed, kept = self.adapter.uninstall(self.project)
+        self.assertEqual(kept, [])
+        self.assertEqual(sorted(removed), sorted(result.written))
+        self.assertEqual(self.full_snapshot(), self.before)
+        self.assertEqual(self.adapter.uninstall(self.project), ([], []))
+
+    def test_repeated_install_does_not_duplicate_managed_entries(self) -> None:
+        first = self.adapter.install(ROOT, self.project, hooks=True, mcp=True)
+        after_first = self.full_snapshot()
+        second = self.adapter.install(ROOT, self.project, hooks=True, mcp=True)
+        self.assertEqual(second.written, [])
+        self.assertEqual(set(second.already), set(first.written))
+        self.assertEqual(self.full_snapshot(), after_first)
+        self.assertEqual((self.instructions.read_text(encoding="utf-8").count("BEGIN PHARAOHS MANAGED RULES")), 1)
+        merged = adapters._jsonc_loads((self.project / ".github" / "mcp.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(merged["mcpServers"]).count("pharaohs"), 1)
+
+
 class RulesFileTests(unittest.TestCase):
     def test_an_existing_rules_file_is_left_alone_and_reported(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

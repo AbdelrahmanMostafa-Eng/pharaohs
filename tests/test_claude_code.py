@@ -55,12 +55,23 @@ class PluginTests(unittest.TestCase):
     def test_the_hook_matcher_names_exactly_the_tools_the_hook_judges(self) -> None:
         entry = self.read("hooks/hooks.json")["hooks"]["PreToolUse"][0]
         tools = set(entry["matcher"].split("|"))
-        judged = {"Bash", "Read", "Write", "Edit", "MultiEdit", "NotebookEdit", "Grep", "Glob", "WebFetch"}
+        judged = {
+            "Bash",
+            "PowerShell",
+            "Read",
+            "Write",
+            "Edit",
+            "MultiEdit",
+            "NotebookEdit",
+            "Grep",
+            "Glob",
+            "WebFetch",
+        }
         self.assertEqual(tools, judged)
         sample = {"command": "ls", "file_path": "a", "notebook_path": "a", "path": "a", "url": "https://a.example"}
         for tool in tools:
             self.assertIsNotNone(hooks.subject(tool, sample), tool)
-        self.assertIn("${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py", entry["hooks"][0]["command"])
+        self.assertEqual(entry["hooks"][0]["args"][0], "${CLAUDE_PLUGIN_ROOT}/scripts/pharaohs_hook.py")
 
     def test_skills_and_library(self) -> None:
         names = {name for name, _directory in canon_skills(ROOT)}
