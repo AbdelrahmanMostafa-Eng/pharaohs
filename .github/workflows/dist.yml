@@ -164,6 +164,9 @@ jobs:
           if ($server.HasExited) { throw "the MCP server did not stay running (exit $($server.ExitCode))" }
           Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
           if ($server.HasExited) { throw 'the upgrade stopped the running MCP server' }
+          # Upgrade again while the copy set aside by the first upgrade is still running.
+          Get-Content -Raw ./site/public/install.ps1 | Invoke-Expression
+          if ($server.HasExited) { throw 'the second upgrade stopped the running MCP server' }
           & $exe --version
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $server.StandardInput.Close()

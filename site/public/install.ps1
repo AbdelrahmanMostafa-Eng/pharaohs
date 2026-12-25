@@ -64,20 +64,24 @@
         # Stage the checked file beside its final place, prove it runs, then move it over any old copy.
         New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
         $Target = Join-Path $InstallDir 'pharaohs.exe'
-        $Old = Join-Path $InstallDir '.pharaohs.old.exe'
+        $Old = $null
         $Staged = Join-Path $InstallDir '.pharaohs.new.exe'
-        Remove-Item -LiteralPath $Old -Force -ErrorAction SilentlyContinue  # left by an upgrade while it ran
+        # Copies set aside by earlier upgrades while they ran; one still running stays until its program exits.
+        Get-ChildItem -LiteralPath $InstallDir -Filter '.pharaohs.old*.exe' -Force -ErrorAction SilentlyContinue |
+            Remove-Item -Force -ErrorAction SilentlyContinue
         Copy-Item -LiteralPath $Download -Destination $Staged -Force
         $Installed = & $Staged --version
         if ($LASTEXITCODE -ne 0) { Fail 'the downloaded executable did not run on this system; nothing was installed' }
-        # A running pharaohs.exe (an agent's MCP server, say) cannot be overwritten, but it can be renamed.
+        # A running pharaohs.exe (an agent's MCP server, say) cannot be overwritten, but it can be renamed. Each
+        # upgrade sets it aside under a name of its own, so a copy still running from an earlier upgrade never blocks.
         if (Test-Path -LiteralPath $Target) {
-            try { Move-Item -LiteralPath $Target -Destination $Old -Force }
+            $Old = Join-Path $InstallDir ('.pharaohs.old.' + [guid]::NewGuid().ToString('N') + '.exe')
+            try { Move-Item -LiteralPath $Target -Destination $Old }
             catch { Fail "could not replace $Target; close the programs using it and run the installer again" }
         }
         Move-Item -LiteralPath $Staged -Destination $Target -Force
         $Staged = $null
-        Remove-Item -LiteralPath $Old -Force -ErrorAction SilentlyContinue  # still running: removed next time
+        if ($Old) { Remove-Item -LiteralPath $Old -Force -ErrorAction SilentlyContinue }  # still running: removed next time
         Say "installed $Installed to $Target"
 
         # The user PATH is read and written raw, as REG_EXPAND_SZ, so entries such as %JAVA_HOME%\bin keep working.
