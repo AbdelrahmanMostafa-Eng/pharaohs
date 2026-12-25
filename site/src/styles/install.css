@@ -31,7 +31,7 @@
     .osx.live .os-panel:not([hidden]) { animation: os-in 560ms var(--ease-out) both; }
     .osx.live .os-panel:not([hidden]) .os-notes li { animation: os-in 640ms var(--ease-out) both; animation-delay: 90ms; }
     .osx.live .os-panel:not([hidden]) .os-notes li + li { animation-delay: 160ms; }
-    @keyframes os-in { from { opacity: 0; transform: translateY(10px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+    @keyframes os-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   }
 
   /* The install page */

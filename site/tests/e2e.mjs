@@ -470,6 +470,37 @@ for (const scheme of ["light", "dark"]) {
   await ctx.close();
 }
 
+// 6c. A page at rest costs nothing: once the pointer has stopped and the page has settled, no script keeps asking
+// for animation frames, and any animation that loops forever changes only transform or opacity, which the browser
+// composites without repainting. The marquee's speed-up loop and the cursor ring's trail used to run every frame for
+// as long as the page was open, and a box-shadow pulse repainted Home on every frame.
+{
+  for (const path of ["/", "/rosetta/", "/canon/", "/install/"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.__frames = 0;
+      window.requestAnimationFrame = (cb) => { window.__frames++; return raf(cb); };
+    });
+    const page = await ctx.newPage();
+    await page.goto(base + path, { waitUntil: "networkidle" });
+    await page.mouse.move(640, 400);
+    await page.mouse.wheel(0, 900);
+    await page.mouse.move(700, 420, { steps: 5 });
+    await page.waitForTimeout(3500);
+    const before = await page.evaluate(() => window.__frames);
+    await page.waitForTimeout(1500);
+    const frames = (await page.evaluate(() => window.__frames)) - before;
+    const painting = await page.evaluate(() => document.getAnimations()
+      .filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations === Infinity)
+      .flatMap((a) => a.effect.getKeyframes().flatMap((k) => Object.keys(k)))
+      .filter((k) => !["offset", "computedOffset", "easing", "composite", "transform", "opacity", "translate", "scale", "rotate"].includes(k)));
+    check(`${path} asks for no animation frames at rest`, frames === 0, `${frames} frames in 1.5 s`);
+    check(`${path} loops only composited animations`, painting.length === 0, [...new Set(painting)].join(", "));
+    await ctx.close();
+  }
+}
+
 // 6d. Nothing is cut off on a 320px screen: every visible block of text (and every table and code block) ends inside
 // the screen or inside a box that scrolls sideways. A section clips what overflows it, so a wide element there would
 // otherwise lose the end of its lines without any scroll bar (the docs pages did, before their grid could shrink).
