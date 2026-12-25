@@ -22,6 +22,7 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
   - The package carries the canon and the inputs of the generated rules (`pharaohs/resources/bundle`, written by `tools/build_bundle.py`, checked fresh in CI).
   - `tests/test_standalone.py` checks assess, install and uninstall, search, the hook and the MCP server from an empty folder, as an installed package and as the zipapp. Six of its ten checks failed before the fix.
 - **macOS paths:** macOS ships `/var` and `/tmp` as links into `/private`, so project policy refused every path under them, including all temporary folders (15 errors in the first macOS CI run, 51523843905). A link at the top of the filesystem owned by the administrator is now accepted; any other link is still refused, and on Windows, where every file reports that owner, every link and junction still is.
+- **A request could stall the risk check (found by CodeQL).** The pattern that decides whether a forbidden request asks for nothing else held words that join into other words of its list ("it" + "here", "i" + "there"), so a long run of such joins was split every possible way: each repetition doubled the time, 0.6 s at twenty and 9 s at twenty-four. Each word must now end at a word boundary; `tests/test_policy_properties.py` holds the case, and the evaluation still scores 486 of 486.
 - **Hook and MCP commands from the executable:** the files `install --hooks` and `hook-config` write call `<interpreter> -m pharaohs.hooks AGENT EVENT`. In the executable the interpreter is the executable, which now accepts that form and `-m pharaohs mcp`; the zipapp, which no other interpreter can import, refuses to write them instead of writing a command that cannot run. Hook commands quote the interpreter, whose default home under the user's profile may hold a space. `tests/test_entry.py` and the binary smoke test run the written command.
 
 ### Release and CI
@@ -33,7 +34,14 @@ All notable changes to Pharaohs (named AegisForge before 1.0.0rc1) are documente
 
 - **An Install page** with one command per system, the Claude Code plugin, the platforms, how to check a download and how to remove it. Install joins the header.
 - **Install tabs** on Home and the Install page open on the visitor's system, remember a choice, follow the ARIA tabs pattern, and slide a dark ink under the selected tab. Without JavaScript every system is listed.
-- **Motion:** scroll reveals settle with a slight scale and blur.
+- **Motion:** scroll reveals settle with a slight rise and scale, on opacity and transform alone so the GPU runs them.
+- **A page at rest costs nothing.** Measured with Chrome's CPU slowed four times, Home spent 1,202 ms of every 3 s at rest on script, style and paint; it now spends 4 ms. Rosetta, Canon and Install fell from 98–143 ms to 0–1 ms, and Home's frames over 50 ms while scrolling from 11 to 0 (`reports/site/idle-cost.md`). The causes, each fixed:
+  - the marquee's speed-up loop ran every frame for as long as the page was open. It now runs only while a scroll has sped the strip up, and the strip pauses off screen;
+  - the cursor ring kept its frame loop after it had caught up with the pointer. It stops once it arrives and starts on the next move;
+  - the assessor's live dot pulsed a box-shadow, which repainted it every frame. The halo is now its own layer that grows and fades;
+  - reveals and the install panel faded through a blur filter, which repaints while it changes;
+  - the reading line, the header, the Back to top seal and the Home statement each had a scroll handler of their own. They share one frame now, which reads the page before writing to it, and the page's height is measured only when it changes. Magnetic buttons and card light write once per frame instead of on every pointer event.
+  - `site/tests/e2e.mjs` checks that Home, Rosetta, Canon and Install request no animation frames once they settle, and loop no animation that repaints.
 
 ## 1.0.0rc1 - 2026-12-24 - Renamed to Pharaohs
 
