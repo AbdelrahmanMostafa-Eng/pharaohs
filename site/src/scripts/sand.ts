@@ -27,6 +27,8 @@ function sand(grid: HTMLElement): void {
   const age = new Float32Array(MAX), life = new Float32Array(MAX), size = new Float32Array(MAX), phase = new Float32Array(MAX);
   const tone = new Uint8Array(MAX), glint = new Uint8Array(MAX);
   let n = 0, w = 0, h = 0;
+  // The box the last frame drew in: only that is cleared, not the whole stage.
+  let bx0 = 0, by0 = 0, bx1 = -1, by1 = -1;
 
   const fit = () => {
     const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -75,7 +77,8 @@ function sand(grid: HTMLElement): void {
   function frame(now: number): void {
     const dt = Math.min(now - last, 48);
     last = now;
-    g!.clearRect(0, 0, w, h);
+    if (bx1 >= bx0) g!.clearRect(bx0 - 2, by0 - 2, bx1 - bx0 + 6, by1 - by0 + 6);
+    bx0 = by0 = Infinity; bx1 = by1 = -Infinity;
     g!.globalCompositeOperation = "lighter";
     const drag = Math.pow(0.9935, dt), near = !Number.isNaN(mx);
     let j = 0;
@@ -98,6 +101,7 @@ function sand(grid: HTMLElement): void {
       g!.globalAlpha = Math.min(1, Math.max(0, alpha));
       g!.fillStyle = gl ? "#fff4d6" : TONES[tn]!;
       g!.fillRect(nx, ny, sz, sz);
+      if (nx < bx0) bx0 = nx; if (ny < by0) by0 = ny; if (nx > bx1) bx1 = nx; if (ny > by1) by1 = ny;
       x[j] = nx; y[j] = ny; vx[j] = ux; vy[j] = uy; age[j] = a;
       life[j] = span; size[j] = sz; phase[j] = ph; tone[j] = tn; glint[j] = gl;
       j++;
@@ -106,6 +110,6 @@ function sand(grid: HTMLElement): void {
     g!.globalAlpha = 1;
     g!.globalCompositeOperation = "source-over";
     if (n > 0) requestAnimationFrame(frame);
-    else { running = false; g!.clearRect(0, 0, w, h); }
+    else { running = false; g!.clearRect(0, 0, w, h); bx0 = by0 = 0; bx1 = by1 = -1; }
   }
 }
