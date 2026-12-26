@@ -2,8 +2,109 @@
    statement, stat cards, process) and Icessia (the dark closing band, card footers). */
 @layer components {
   /* ------------------------------------------------------------------ hero */
+  /* The stage: Anubis, pictured against a warm charcoal backdrop that is this band's own colour (#504d4a, read from
+     the picture), so the picture has no edge. The band keeps its colours in both themes, as a picture would; the text
+     on it is ivory (7.3:1 on the stage). The portrait faces the intro at the top right; the headline sits low on the
+     left, over his shoulder and collar, where a floor shadow dims the picture enough for the words to read. */
   .hero { position: relative; }
-  .hero > .wrap { display: block; padding-top: clamp(1.5rem, 3vw, 2.25rem); padding-bottom: clamp(3rem, 6vw, 5rem); }
+  /* Free on the page, not a box: the stage runs edge to edge from the very top, under the floating header (whose place
+     in the flow is 3.9rem), and below the picture it dissolves into the page ground over an eased tail, so it has no
+     edge anywhere. The page's paper grain comes up through the dissolving foot, so the texture meets the page's own
+     grain with no seam; above the foot the stage stays clean, so nothing speckles the words or the picture. */
+  .hero.stage { --stage: #504d4a; --tail: clamp(9rem, 22vh, 15rem); --ink: #f4efe4; --ink-2: #cfc7b8; --soft: 1px solid rgb(244 239 228 / 0.14); --panel: rgb(23 21 19 / 0.5);
+    margin-top: -3.9rem; padding-bottom: var(--tail); border: 0; color: var(--ink); overflow: clip; isolation: isolate;
+    background-color: var(--stage);
+    background-image: linear-gradient(to bottom, var(--stage) calc(100% - var(--tail)), color-mix(in oklab, var(--stage) 82%, var(--ground)) calc(100% - var(--tail) * 0.72),
+      color-mix(in oklab, var(--stage) 48%, var(--ground)) calc(100% - var(--tail) * 0.44), color-mix(in oklab, var(--stage) 16%, var(--ground)) calc(100% - var(--tail) * 0.18),
+      color-mix(in oklab, var(--stage) 4%, var(--ground)) calc(100% - var(--tail) * 0.07), var(--ground)); }
+  .hero.stage::after { content: ""; position: absolute; z-index: 0; inset: auto 0 0; height: var(--tail); background-image: var(--grain); pointer-events: none;
+    mask-image: linear-gradient(to bottom, transparent, #000); }
+  .hero.stage > .wrap::before, .hero.stage > .wrap::after, .weigh-home > .wrap::before, .weigh-home > .wrap::after { display: none; }
+  .hero.stage > .wrap { border-inline: 0; }
+  /* The focus ring is gold on the stage: the site's blue ring would vanish on the charcoal (1.05:1). */
+  .hero.stage :focus-visible { outline-color: var(--gilt-hi); }
+  .hero.stage .hero-strip .live::before { background: #8fd9a8; }
+  /* Each headline line is a block in every motion setting, not only while it rises in. */
+  .stage-name .ln { display: block; }
+  .stage-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 21rem); grid-template-rows: auto auto minmax(4rem, 1fr) auto auto;
+    grid-template-areas: "strip strip" ". intro" ". ." "name name" "labels actions"; min-height: clamp(42rem, 100svh, 58rem);
+    padding-top: calc(3.9rem + clamp(2.1rem, 2.5vw, 2.25rem)); padding-bottom: clamp(1.25rem, 2.5vw, 2rem); }
+  .stage-grid .hero-strip { grid-area: strip; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); position: relative; z-index: 2; }
+  /* The portrait stands just left of the intro column, whatever the width, so his muzzle never runs under the text:
+     its right edge is the column's left edge, moved right by part of the picture's own empty margin (3% of its width). */
+  .stage-figure { position: absolute; z-index: 0; bottom: 0; right: calc(clamp(1rem, 3vw, 2.5rem) + 21rem); height: calc(100% - 7.15rem);
+    max-width: calc(100% - 21rem - 2 * clamp(1rem, 3vw, 2.5rem)); aspect-ratio: 880 / 1168; translate: 3% 0; pointer-events: none; }
+  .stage-figure img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+  .stage-intro { grid-area: intro; position: relative; z-index: 1; margin: 0; font-size: var(--step-0); line-height: 1.55; color: var(--ink-2); max-width: 34ch; justify-self: end; }
+  .stage-intro em { color: var(--ink); font-style: normal; font-weight: 500; }
+  .hero h1.stage-name { grid-area: name; position: relative; z-index: 1; max-width: none; margin: 0; font-size: clamp(2.7rem, 1rem + 4.8vw, 6.2rem); line-height: 0.95; letter-spacing: -0.04em; color: var(--ink);
+    justify-self: start; }
+  /* The floor shadow: it hangs from the headline, so it follows the words at every size. It begins 7rem above them,
+     runs down past the chamber links and fades away into the stage's dissolving foot, reaches out to the left edge, and
+     fades out 10rem right of the words; it dims the picture as well as the backdrop, so no edge appears. Under it the gold of the collar is dim
+     enough for the headline (3:1) and the small links (4.5:1); the face and the right of the collar keep their light. */
+  .hero h1.stage-name::before { content: ""; position: absolute; z-index: -1; top: -7rem; bottom: -14rem; left: -100vw; right: -10rem; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgb(30 28 26 / 0.3) 3.5rem, rgb(30 28 26 / 0.58) 7rem, rgb(30 28 26 / 0.84) 10.5rem, rgb(30 28 26 / 0.92) 14.5rem,
+      rgb(30 28 26 / 0.92) calc(100% - 8rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 12rem), transparent); }
+  .hero h1.stage-name em { color: var(--gilt-hi); }
+  .stage-labels { grid-area: labels; position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem clamp(1.25rem, 3vw, 2.75rem); align-self: end; margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }
+  .stage-labels a { color: var(--ink-2); text-decoration: none; padding-block: 0.35rem; border-bottom: 1px solid transparent; transition: color var(--fast), border-color var(--fast); }
+  .stage-labels a:hover { color: var(--ink); border-bottom-color: var(--gilt-mid); }
+  .stage-grid .hero-actions { grid-area: actions; position: relative; z-index: 1; justify-content: flex-end; align-self: end; margin-top: clamp(1.5rem, 3vw, 2.25rem); }
+  /* The two pills: Install it, the one to press, in ivory at the far right; Read the method dark beside it. */
+  .stage .btn-light { background: var(--ink); border-color: var(--ink); color: #1a1816; }
+  .stage .btn-light:hover { background: #fffaf0; border-color: #fffaf0; color: #1a1816; }
+  .stage .btn-light .chip { background: #161412; color: var(--ink); }
+  .stage .btn-quiet { background-color: #161412; border-color: rgb(244 239 228 / 0.3); color: var(--ink); }
+  .stage .btn-quiet:hover { background-color: #161412; border-color: rgb(244 239 228 / 0.6); color: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) {
+    :root.motion .stage-figure img { animation: stage-in 1600ms var(--ease-out) both; }
+  }
+  @keyframes stage-in { from { opacity: 0.25; transform: translateY(1.75rem) scale(1.025); } }
+  /* Leaving, slowly: over more than a full screen of scrolling the portrait sinks and grows a touch, slower than the
+     page, so it lingers, while the stage fades on a long eased curve (it barely moves at first, then lets go and
+     trails away). On a phone, where the intro and buttons come after the portrait, only the portrait fades. The scroll
+     drives it (opacity and transform only, no script, nothing at rest). Browsers without scroll-driven animations,
+     and readers who ask for less motion, keep the stage as it is. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Longhands only: the minifier folds a full set into the animation shorthand with the timeline inside it, which
+         browsers reject (the timeline is reset-only there), and the whole declaration is lost. */
+      :root.motion .stage-figure { --drift: 22%; transform-origin: 50% 100%; animation-name: stage-drift; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0 120vh; }
+      :root.motion .stage-grid { animation-name: stage-leave; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root block); animation-range: 0 115vh; }
+      @media (max-width: 52rem) {
+        :root.motion .stage-grid { animation-name: none; }
+        :root.motion .stage-figure { --drift: 8%; animation-name: stage-drift-fade; animation-range: 0 100vh; }
+      }
+    }
+  }
+  @keyframes stage-drift { to { transform: translateY(var(--drift)) scale(1.06); } }
+  @keyframes stage-leave { 20% { opacity: 0.96; } 40% { opacity: 0.84; } 60% { opacity: 0.6; } 80% { opacity: 0.3; } 92% { opacity: 0.1; } to { opacity: 0; } }
+  @keyframes stage-drift-fade { 20% { opacity: 0.96; } 40% { opacity: 0.84; } 60% { opacity: 0.6; } 80% { opacity: 0.3; } 92% { opacity: 0.1; }
+    to { opacity: 0; transform: translateY(var(--drift)) scale(1.06); } }
+  /* Sand: sand.ts lays a canvas over the picture and under the words, and draws on it only while grains are alive. */
+  .stage-sand { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  /* A phone: the portrait first, the headline over its faded foot, then the intro, the buttons and the labels. */
+  @media (max-width: 52rem) {
+    .stage-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "strip" "figure" "name" "intro" "actions" "labels"; min-height: 0; padding-top: 6rem; }
+    .hero h1.stage-name::before { display: none; }
+    .stage-figure { grid-area: figure; position: relative; right: auto; bottom: auto; translate: none; justify-self: center; width: min(100%, 26rem); max-width: none; height: auto; margin-top: -0.5rem; }
+    .hero h1.stage-name { margin-top: -5.5rem; font-size: clamp(2.5rem, 1.2rem + 6vw, 3.6rem); }
+    .stage-intro { justify-self: start; margin-top: 1.25rem; }
+    .stage-grid .hero-actions { justify-content: flex-start; margin-top: 1.5rem; }
+    .stage-labels { margin-top: 1.5rem; }
+  }
+
+  /* The weighing, right under the stage: the live card that used to share the hero. */
+  /* The page's side rules come up out of the stage's dissolving foot rather than starting at a hard line. */
+  .weigh-home > .wrap { display: block; padding-top: clamp(1rem, 2vw, 2rem); padding-bottom: clamp(3rem, 6vw, 5rem);
+    border-image: linear-gradient(to bottom, transparent, var(--line) clamp(4rem, 8vw, 7rem)) 1; }
+  .weigh-home { border-top: 0; }
+  .weigh-title { font-size: clamp(2.2rem, 1.3rem + 2.8vw, 3.6rem); line-height: 1; letter-spacing: -0.035em; max-width: 14ch; }
+  .weigh-home .lede { font-size: var(--step-0); line-height: 1.55; margin-top: 1.25rem; max-width: 44ch; color: var(--ink-2); }
+  .weigh-home .cmd.cmd-pill { margin: 1.6rem 0 0; }
   .hero-strip { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: center; max-width: none; font-family: var(--mono); font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2);
     padding-bottom: 1.1rem; margin-bottom: clamp(2.5rem, 6vw, 4.75rem); border-bottom: var(--soft); }
   .hero-strip span:last-child { justify-self: end; }
@@ -19,10 +120,6 @@
   .cmd.cmd-pill .copy { flex: none; }
   .cmd.cmd-pill .cmd-head { display: contents; }
 
-  .hero h1 { font-size: clamp(3rem, 1.4rem + 5.4vw, 6.6rem); line-height: 0.96; letter-spacing: -0.045em; max-width: 11ch; }
-  .hero h1 em { color: var(--ink-2); }
-  .hero .lede { font-size: var(--step-1); line-height: 1.5; margin-top: 1.6rem; max-width: 44ch; color: var(--ink-2); }
-  .hero .lede em { color: var(--ink); font-style: normal; font-weight: 500; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 2.1rem; }
   .hero-meta { display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin-top: 1.9rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
   .hero-meta span + span::before { content: "/"; margin-right: 1.4rem; }

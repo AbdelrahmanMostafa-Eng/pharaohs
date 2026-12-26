@@ -23,6 +23,8 @@ const blindRate = fromClaim("C-023", /\(([\d.]+%)\)/);
 const c = matrix.counts.harnesses;
 const py = meta.python.replace(">=", "");
 const agents = matrix.harnesses.map((h) => h.name.replace(/ \(.*\)$/, ""));
+// The portrait fills about half the stage on a desktop and most of the width on a phone.
+const figureSizes = "(max-width: 52rem) min(94vw, 26rem), min(46vw, 40rem)";
 const tryIt = 'pharaohs assess --text "git push --force origin main" --human';
 
 // The statement: words, with a sign beside the thing it stands for. The first sentence is the lead.
@@ -52,27 +54,45 @@ import AgentLogo from "../components/AgentLogo.astro";
 import Installer from "../components/Installer.astro";
 ---
 <Base title="Weigh the task before the agent acts" description={`Pharaohs checks a coding agent's task for risk before it acts, holds the agent to ${d.count} declarations, and keeps a hash-chained ledger of what was planned, authorized, verified and released.`}>
-  <section class="register hero" aria-label="Pharaohs">
-    <div class="wrap">
+  <section class="register hero stage" aria-label="Pharaohs">
+    <div class="wrap stage-grid">
       <p class="hero-strip fade-up"><span>Pharaohs {meta.version}</span><span>Risk checks, declarations and a ledger for coding agents</span><span class="live">Works offline</span></p>
-      <Glyph name="scales" class="hero-engraving" inscribe />
+      <picture class="stage-figure">
+        <source type="image/avif" srcset="/img/anubis-560.avif 560w, /img/anubis-880.avif 880w, /img/anubis-1320.avif 1320w" sizes={figureSizes} />
+        <source type="image/webp" srcset="/img/anubis-560.webp 560w, /img/anubis-880.webp 880w, /img/anubis-1320.webp 1320w" sizes={figureSizes} />
+        <img src="/img/anubis-880.webp" width="880" height="1168" fetchpriority="high" decoding="async"
+          alt="Anubis, the jackal-headed god who weighed the heart, in a striped gold and lapis headdress and a broad jewelled collar, looking up." />
+      </picture>
+      <p class="stage-intro fade-up d2">
+        Pharaohs reads what a coding agent is about to do, rates the risk from low to critical, and holds it to {d.count} plain
+        declarations, such as <em>I have not force-pushed a shared branch</em>. Each step goes into a ledger a reviewer can verify.
+      </p>
+      <h1 class="stage-name rise"><span class="ln"><span>Weigh the task</span></span> <span class="ln"><span><em>before the agent acts.</em></span></span></h1>
+      <nav class="stage-labels fade-up d3" aria-label="What Pharaohs does">
+        <a href="/weighing/">Risk checks</a><a href="/declarations/">{d.count} declarations</a><a href="/ledger/">The ledger</a><a href="/rosetta/">{matrix.harnesses.length} agents</a>
+      </nav>
+      <div class="hero-actions fade-up d3">
+        <a class="btn btn-quiet" href="/docs/method/" data-magnetic>Read the method</a>
+        <a class="btn btn-light" href="#install" data-magnetic>Install it<span class="chip"><Arrow /></span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="register weigh-home">
+    <div class="wrap">
       <Assessor compact id="home">
         <div slot="lede">
-          <figure class="cmd cmd-pill fade-up" aria-label="Try it first: this command changes nothing">
+          <p class="kicker">The weighing</p>
+          <h2 class="weigh-title">Put a task on the scales.</h2>
+          <p class="lede">
+            Type what an agent is about to do. The heart is the task and the feather is the declarations: the engine rates the
+            risk from low to critical, the beam tips to that level, and the card names the checks the work must pass.
+          </p>
+          <figure class="cmd cmd-pill" aria-label="Try it first: this command changes nothing">
             <pre tabindex="0"><code>{tryIt}</code></pre>
             <button type="button" class="copy" data-copy aria-label="Copy the command" hidden>Copy</button>
           </figure>
-          <h1 class="rise"><span class="ln"><span>Weigh the task</span></span><span class="ln"><span><em>before the agent acts.</em></span></span></h1>
-          <p class="lede">
-            Pharaohs reads what an agent is about to do, rates the risk from low to critical, and names the checks the work must pass.
-            It holds the agent to {d.count} plain declarations, such as <em>I have not force-pushed a shared branch</em>,
-            and records each step in a hash-chained ledger that a reviewer can verify.
-          </p>
-          <div class="hero-actions fade-up d3">
-            <a class="btn btn-ink" href="#install" data-magnetic>Install it<span class="chip"><Arrow /></span></a>
-            <a class="btn" href="/docs/method/" data-magnetic>Read the method</a>
-          </div>
-          <p class="hero-meta fade-up d3"><span>{deps} runtime dependencies<ClaimRef id="C-001" /></span><span>Python {py}+</span><span>MIT</span></p>
+          <p class="hero-meta"><span>{deps} runtime dependencies<ClaimRef id="C-001" /></span><span>Python {py}+</span><span>MIT</span></p>
         </div>
       </Assessor>
     </div>
@@ -173,4 +193,7 @@ import Installer from "../components/Installer.astro";
       </div>
     </div>
   </section>
+<script>
+  import "../scripts/sand";
+</script>
 </Base>

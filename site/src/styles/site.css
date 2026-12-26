@@ -456,7 +456,7 @@
   /* Paper: no header, footer, search, cursor or reading line; black on white; and every block that waits to be
      revealed or carved is shown, so a page printed before it was scrolled has no blank sections. */
   @media print {
-    .site-head, .site-foot, .skip, .qs, .progress, .cursor-dot, .cursor-ring, .marquee, .pt-watermark, .hero-engraving { display: none !important; }
+    .site-head, .site-foot, .skip, .qs, .progress, .cursor-dot, .cursor-ring, .marquee, .pt-watermark { display: none !important; }
     html, body { background: #fff !important; color: #000 !important; }
     /* Filled parts (the ink button, the level badges) keep their fill, or their light text would vanish on paper. */
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
