@@ -72,10 +72,11 @@ const browser = await chromium.launch();
 
 // Shows every block that waits for the scroll to fade in, then waits for the entrance animations to end, so axe
 // measures what a reader is left with on every part of the page rather than a heading half-way through its fade.
-// Endless animations (the marquee) keep running.
+// Endless animations (the marquee) keep running, and so do those the scroll drives (the stage fading as it leaves),
+// which never end in time.
 async function settle(page) {
   await page.evaluate(() => { for (const el of document.querySelectorAll(".rv")) el.classList.add("in"); });
-  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity || !(a.timeline instanceof DocumentTimeline)), null, { timeout: 10000 });
 }
 
 // 1. axe and console errors: every page at 1280 px and the main pages at 360 px, in both themes.
@@ -417,7 +418,7 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme });
     const page = await ctx.newPage();
     await page.goto(base + "/", { waitUntil: "networkidle" });
-    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))));
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))));
     const hero = await page.evaluate(async () => {
       const img = document.querySelector(".hero picture img");
       if (!img) return { found: false };
@@ -498,18 +499,104 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
     const name = await page.evaluate(() => { const h = document.querySelector(".stage-name"); return { text: h?.textContent.replace(/\s+/g, " ").trim(), tops: [...(h?.querySelectorAll(".ln") ?? [])].map((l) => Math.round(l.getBoundingClientRect().top)) }; });
     check("with reduced motion the headline keeps its two lines and the space between them", /task before/.test(name.text ?? "") && name.tops.length === 2 && name.tops[1] > name.tops[0], JSON.stringify(name));
     // The floating header bar overlaps the top of the stage; the strip of small type there must start below it.
-    const under = [];
+    // The stage is not a box on the page: it runs edge to edge from the very top, under the header, with square corners.
+    const under = [], boxed = [];
     for (let w = 320; w <= 1920; w += w < 1100 ? 20 : 120) {
       await page.setViewportSize({ width: w, height: 800 });
       const r = await page.evaluate(() => {
         const bar = document.querySelector(".head-bar").getBoundingClientRect().bottom;
         const t = document.createRange(); t.selectNodeContents(document.querySelector(".hero-strip"));
-        return { bar, text: Math.min(...[...t.getClientRects()].filter((x) => x.width).map((x) => x.top)) };
+        const hero = document.querySelector(".hero"), h = hero.getBoundingClientRect();
+        return { bar, text: Math.min(...[...t.getClientRects()].filter((x) => x.width).map((x) => x.top)),
+          top: h.top + scrollY, left: h.left, right: h.right, vw: document.documentElement.clientWidth, radius: getComputedStyle(hero).borderTopLeftRadius };
       });
       if (r.text < r.bar + 2) under.push(`${w}px: text at ${r.text.toFixed(1)}, bar ends ${r.bar.toFixed(1)}`);
+      if (Math.abs(r.top) > 0.5 || Math.abs(r.left) > 0.5 || Math.abs(r.right - r.vw) > 0.5 || r.radius !== "0px") boxed.push(`${w}px: ${JSON.stringify(r)}`);
     }
     check("the header bar never covers the strip at the top of the stage, 320px to 1920px", under.length === 0, under.slice(0, 6).join("; "));
+    check("the stage runs edge to edge from the top of the page, with no corners, 320px to 1920px", boxed.length === 0, boxed.slice(0, 4).join("; "));
+    // With reduced motion the portrait does not fade or drift as the page scrolls.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.evaluate(() => scrollTo(0, innerHeight * 0.6));
+    await page.waitForTimeout(300);
+    const still = await page.evaluate(() => { let o = 1; for (let el = document.querySelector(".stage-figure"); el && el !== document.body; el = el.parentElement) o *= +getComputedStyle(el).opacity; return o; });
+    check("with reduced motion the portrait stays whole as the page scrolls", still === 1, String(still));
     await ctx.close();
+  }
+  // Scrolling, the portrait fades out slowly and drifts, and the stage dissolves into the page below it: the colour at
+  // the foot of the stage is the colour just under it, in both themes, so no bottom edge shows either.
+  for (const scheme of ["light", "dark"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: scheme });
+    const page = await ctx.newPage();
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    const fade = async () => page.evaluate(() => { let o = 1; const f = document.querySelector(".stage-figure"); for (let el = f; el && el !== document.body; el = el.parentElement) o *= +getComputedStyle(el).opacity; return { o: +o.toFixed(3), t: getComputedStyle(f).transform }; });
+    const at0 = await fade();
+    const steps = [];
+    for (const k of [0.2, 0.4, 0.6]) { await page.evaluate((y) => scrollTo(0, innerHeight * y), k); await page.waitForTimeout(250); steps.push(await fade()); }
+    check(`${scheme}: scrolling, the portrait fades out slowly and drifts`, at0.o === 1 && steps[0].o > steps[1].o && steps[1].o > steps[2].o && steps[2].o < 0.75 && steps[2].o > 0 && steps[2].t !== at0.t, JSON.stringify({ at0, steps }));
+    const foot = await page.evaluate(() => { const h = document.querySelector(".hero").getBoundingClientRect(); return h.bottom + scrollY; });
+    await page.evaluate((y) => scrollTo(0, y - 400), foot);
+    await page.waitForTimeout(250);
+    const y = Math.round(foot - (await page.evaluate(() => scrollY)));
+    // Four rows either side of the foot: a step there is an edge; a gentle slope across them is the fade itself.
+    const buf = await page.screenshot({ clip: { x: 0, y: y - 4, width: 64, height: 8 } });
+    const seam = await page.evaluate(async (b64) => {
+      const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+      const mean = (y0, y1) => { const d = g.getImageData(0, y0, img.width, y1 - y0).data; const m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) m[j] += d[i + j]; return m.map((v) => +(v / (d.length / 4)).toFixed(1)); };
+      return { above: mean(0, 4), below: mean(4, 8) };
+    }, buf.toString("base64"));
+    check(`${scheme}: the stage dissolves into the page, with no bottom edge`, seam.above.every((v, i) => Math.abs(v - seam.below[i]) <= 4), JSON.stringify(seam));
+    await ctx.close();
+  }
+  // The fade lasts: a full screen down, the portrait is still there, fading, and still drifting.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    const at = async (k) => { await page.evaluate((y) => scrollTo(0, innerHeight * y), k); await page.waitForTimeout(250);
+      return page.evaluate(() => { let o = 1; const f = document.querySelector(".stage-figure"); for (let el = f; el && el !== document.body; el = el.parentElement) o *= +getComputedStyle(el).opacity; return { o: +o.toFixed(3), t: getComputedStyle(f).transform }; }); };
+    const [a, b, c] = [await at(0.1), await at(0.8), await at(1.0)];
+    check("the portrait's fade lasts more than a screen of scrolling", a.o > 0.9 && b.o > 0.05 && c.o > 0 && c.o < b.o && c.t !== b.t, JSON.stringify({ a, b, c }));
+    await ctx.close();
+  }
+  // Sand: a mouse crossing the stage lifts fine grains of sand that drift and fade; once the pointer rests, the grains
+  // are gone and nothing is drawn. Touch screens and reduced motion get no sand at all.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    await ctx.addInitScript(() => {
+      const raf = window.requestAnimationFrame.bind(window);
+      window.__frames = 0;
+      window.requestAnimationFrame = (cb) => { window.__frames++; return raf(cb); };
+    });
+    const page = await ctx.newPage();
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    const lit = () => page.evaluate(() => {
+      const c = document.querySelector(".hero .stage-sand");
+      if (!c) return { canvas: false, lit: 0 };
+      const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+      let lit = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 8) lit++;
+      return { canvas: true, lit, under: getComputedStyle(c).pointerEvents === "none" && c.getAttribute("aria-hidden") === "true" };
+    });
+    await page.mouse.move(380, 300);
+    await page.mouse.move(820, 520, { steps: 24 });
+    await page.waitForTimeout(120);
+    const moving = await lit();
+    check("a mouse crossing the stage lifts grains of sand", moving.canvas && moving.under && moving.lit >= 12, JSON.stringify(moving));
+    await page.waitForTimeout(2600);
+    const before = await page.evaluate(() => window.__frames);
+    await page.waitForTimeout(1000);
+    const rested = { ...(await lit()), frames: (await page.evaluate(() => window.__frames)) - before };
+    check("the sand settles and the stage asks for no frames once the pointer rests", rested.lit === 0 && rested.frames === 0, JSON.stringify(rested));
+    await ctx.close();
+    for (const [label, opts] of [["a touch screen", { hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } }], ["reduced motion", { reducedMotion: "reduce", viewport: { width: 1280, height: 800 } }]]) {
+      const c2 = await browser.newContext(opts);
+      const p2 = await c2.newPage();
+      await p2.goto(base + "/", { waitUntil: "networkidle" });
+      check(`no sand on ${label}`, (await p2.locator(".stage-sand").count()) === 0);
+      await c2.close();
+    }
   }
 }
 
