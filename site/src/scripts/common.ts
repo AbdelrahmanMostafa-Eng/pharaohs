@@ -284,6 +284,7 @@ function scrolling(): void {
   let visible = true;
   let decaying = false;
   let then = 0;
+  let applied = 1;
   // The speed-up fades by time, not by frame (a time constant of 270 ms, about 6% a frame at 60 Hz), so it settles
   // within about 2 s however fast the screen refreshes.
   const decay = (now: number) => {
@@ -291,7 +292,12 @@ function scrolling(): void {
     then = now;
     boost = 1 + (boost - 1) * Math.exp(-dt / 270);
     if (boost < 1.003) boost = 1;
-    for (const a of track?.getAnimations() ?? []) a.playbackRate = boost;
+    // Re-time the animations only when the speed has moved by an eighth or has come back to normal: each change sends
+    // the marquee back through the main thread, and doing it on every frame made scrolling Home stutter.
+    if (boost === 1 ? applied !== 1 : Math.abs(boost / applied - 1) > 0.125) {
+      applied = boost;
+      for (const a of track?.getAnimations() ?? []) a.playbackRate = boost;
+    }
     if (boost > 1) requestAnimationFrame(decay);
     else { decaying = false; then = 0; }
   };
@@ -351,17 +357,22 @@ function words(): void {
   if (!box) return;
   const list = [...box.querySelectorAll<HTMLElement>(".w")];
   let lit = -1;
-  let top = 0;
-  const read = () => { top = box.getBoundingClientRect().top; };
+  // Where the statement sits on the page, measured when the page changes size rather than on every frame: reading
+  // its box while scrolling made the browser lay the page out again in each frame.
+  let docTop = 0;
+  const measure = () => { docTop = box.getBoundingClientRect().top + scrollY; };
   const write = () => {
+    const top = docTop - scrollY;
     const p = Math.min(1, Math.max(0, (innerHeight * 0.85 - top) / (innerHeight * 0.55)));
     const on = Math.round(p * list.length);
     if (on === lit) return;
     lit = on;
     list.forEach((w, i) => w.classList.toggle("on", i < on));
   };
-  scrollParts.push({ read, write });
-  read();
+  scrollParts.push({ write });
+  measure();
+  addEventListener("resize", measure);
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
   write();
 }
 
@@ -414,8 +425,17 @@ function cursor(): void {
   document.addEventListener("pointerleave", () => root.classList.add("cursor-out"));
   document.addEventListener("pointerenter", () => root.classList.remove("cursor-out"));
   // The page moves under a still pointer: a card that arrives beneath it gets its label, a link that leaves loses it.
+  // Finding what is under the pointer makes the browser bring the page up to date, so while the page scrolls it is done
+  // at most every 120 ms, and once more just after the scroll stops.
+  let hitAt = 0, trail = 0;
   scrollParts.push({
-    read: () => { beneath = mouse && !modal ? document.elementFromPoint(x, y) : null; },
+    read: () => {
+      const now = performance.now();
+      clearTimeout(trail);
+      if (now - hitAt < 120) { beneath = null; trail = window.setTimeout(queueScroll, 130); return; }
+      hitAt = now;
+      beneath = mouse && !modal ? document.elementFromPoint(x, y) : null;
+    },
     write: () => { if (beneath) hover(beneath); },
   });
   const watchModal = () => {

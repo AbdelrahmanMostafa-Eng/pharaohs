@@ -559,6 +559,14 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
       return page.evaluate(() => { let o = 1; const f = document.querySelector(".stage-figure"); for (let el = f; el && el !== document.body; el = el.parentElement) o *= +getComputedStyle(el).opacity; return { o: +o.toFixed(3), t: getComputedStyle(f).transform }; }); };
     const [a, b, c] = [await at(0.1), await at(0.8), await at(1.0)];
     check("the portrait's fade lasts more than a screen of scrolling", a.o > 0.9 && b.o > 0.05 && c.o > 0 && c.o < b.o && c.t !== b.t, JSON.stringify({ a, b, c }));
+    // The words leave first, one after another and lifting as they go, while the portrait stays; the entrance still plays.
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300);
+    const words = async () => page.evaluate(() => [".hero-strip", ".stage-intro", ".stage-name", ".stage-labels"].map((q) => { const cs = getComputedStyle(document.querySelector(q)); return [+(+cs.opacity).toFixed(2), cs.translate]; }));
+    const top = await words();
+    await page.evaluate(() => scrollTo(0, innerHeight * 0.35)); await page.waitForTimeout(300);
+    const mid = await words();
+    const fig = await page.evaluate(() => +getComputedStyle(document.querySelector(".stage-figure")).opacity);
+    check("the words leave in turn, lifting, before the portrait", top.every(([o]) => o === 1) && mid[0][0] < mid[1][0] && mid[1][0] < mid[2][0] && mid[2][0] < mid[3][0] && mid[1][0] < 0.5 && mid[2][1] !== "none" && fig > 0.85, JSON.stringify({ top, mid, fig }));
     await ctx.close();
   }
   // Sand: a mouse crossing the stage lifts fine grains of sand that drift and fade; once the pointer rests, the grains
@@ -598,6 +606,29 @@ for (const [width, pages] of [[1280, ALL], [360, MAIN]]) {
       await c2.close();
     }
   }
+}
+
+// 4d. Scrolling Home stays light: the marquee's speed-up re-times its animations only when the speed has changed
+// noticeably, not on every frame (each change sends the animation back to the main thread).
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await ctx.addInitScript(() => {
+    window.__rate = 0;
+    const d = Object.getOwnPropertyDescriptor(Animation.prototype, "playbackRate");
+    Object.defineProperty(Animation.prototype, "playbackRate", { get() { return d.get.call(this); }, set(v) { window.__rate++; d.set.call(this, v); }, configurable: true });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.locator("[data-marquee]").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  const n = await page.evaluate(() => document.querySelector("[data-marquee]").getAnimations().length || 1);
+  await page.evaluate(() => { window.__rate = 0; });
+  await page.mouse.move(640, 400);
+  for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, i % 2 ? -120 : 120); await page.waitForTimeout(30); }
+  await page.waitForTimeout(2800);
+  const sets = await page.evaluate(() => window.__rate) / n;
+  check("the marquee's scroll speed-up re-times its animations sparingly", sets > 0 && sets <= 30, `${sets} changes per animation`);
+  await ctx.close();
 }
 
 // 5. Every ledger vector through the browser verifier, against the manifest.
